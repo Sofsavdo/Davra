@@ -1,0 +1,12 @@
+# API and worker image (Railway). The start command differs per service:
+#   api:    node apps/api/dist/main.js   (default CMD)
+#   worker: node apps/api/dist/worker.js
+FROM node:22-slim
+RUN apt-get update && apt-get install -y --no-install-recommends openssl ca-certificates \
+  && rm -rf /var/lib/apt/lists/* && corepack enable
+WORKDIR /app
+COPY . .
+RUN pnpm install --frozen-lockfile
+RUN pnpm --filter @davra/api... build
+ENV NODE_ENV=production
+CMD ["node", "apps/api/dist/main.js"]
