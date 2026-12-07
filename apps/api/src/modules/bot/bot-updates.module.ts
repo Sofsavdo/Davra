@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { AuthModule } from '../auth/auth.module';
+import { BotSetupService } from './bot-setup.service';
 import { BotUpdatesService } from './bot-updates.service';
 import { BotModule } from './bot.module';
 import { TelegramWebhookController } from './telegram-webhook.controller';
@@ -8,6 +9,6 @@ import { TelegramWebhookController } from './telegram-webhook.controller';
 @Module({
   imports: [BotModule, AuthModule],
   controllers: [TelegramWebhookController],
-  providers: [BotUpdatesService],
+  providers: [BotUpdatesService, BotSetupService],
 })
 export class BotUpdatesModule {}
