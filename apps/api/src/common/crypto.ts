@@ -1,3 +1,4 @@
+import { generatePublicId } from '@davra/shared';
 import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 
 /** URL-safe random token with `bytes` bytes of entropy. */
@@ -47,4 +48,9 @@ export function generateRecoveryCode(length = 6): string {
 /** Normalizes user input of a recovery code: trims, upper-cases, drops spaces and dashes. */
 export function normalizeRecoveryCode(input: string): string {
   return input.toUpperCase().replace(/[\s-]/g, '');
+}
+
+/** 10-character base62 id for share links (users, quizzes, letter boxes...). */
+export function newPublicId(): string {
+  return generatePublicId((n) => randomBytes(n));
 }

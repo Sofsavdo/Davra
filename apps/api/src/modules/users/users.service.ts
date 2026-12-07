@@ -19,6 +19,7 @@ export const DISPLAY_NAME_MAX = 32;
 export function toMeDto(user: User & { telegramIdentity?: TelegramIdentity | null }): MeDto {
   return {
     id: user.id,
+    publicId: user.publicId,
     displayName: user.displayName,
     avatarUrl: user.avatarUrl ?? undefined,
     lang: user.lang,

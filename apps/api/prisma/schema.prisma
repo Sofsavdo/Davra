@@ -26,6 +26,8 @@ enum UserStatus {
 /// A person on the platform. One profile across Web, Mini App and bot (TZ 3).
 model User {
   id                 String     @id @default(uuid()) @db.Uuid
+  /// Short id used in share links (`ref`), never secret.
+  publicId           String     @unique @map("public_id") @db.VarChar(10)
   displayName        String     @map("display_name") @db.VarChar(64)
   avatarUrl          String?    @map("avatar_url")
   lang               String     @default("uz") @db.VarChar(8)
@@ -47,6 +49,8 @@ model User {
   sessions         UserSession[]
   devices          UserDevice[]
   statusHistory    UserStatusHistory[]
+  quizzes          Quiz[]
+  quizAnswers      QuizAnswer[]
 
   @@index([status])
   @@map("users")
@@ -220,4 +224,144 @@ model SystemSetting {
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   @@map("system_settings")
+}
+
+// ------------------------------------------------------------------ seasons and BIZ (TZ 4.1, 2.3)
+
+/// A season of the calendar (TZ 2.3). The active season supplies seasonal BIZ questions.
+model Season {
+  id        String   @id @default(uuid()) @db.Uuid
+  code      String   @unique @db.VarChar(64)
+  startsAt  DateTime @map("starts_at") @db.Timestamptz(3)
+  endsAt    DateTime @map("ends_at") @db.Timestamptz(3)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  questions BizQuestion[]
+  quizzes   Quiz[]
+
+  @@index([startsAt, endsAt])
+  @@map("seasons")
+}
+
+enum QuestionStatus {
+  active
+  retired
+  draft
+}
+
+/// A ready-made BIZ question in one language with 4 emoji options (TZ 4.1).
+/// Quality counters feed the hit-rate metric (TZ 4.1, 11.2).
+model BizQuestion {
+  id            String         @id @default(uuid()) @db.Uuid
+  /// Same key for the translations of one question.
+  groupKey      String         @map("group_key") @db.VarChar(64)
+  lang          String         @db.VarChar(8)
+  section       String         @db.VarChar(32)
+  seasonId      String?        @map("season_id") @db.Uuid
+  text          String         @db.VarChar(200)
+  /// [{ "emoji": "🍕", "label": "Pizza" }] × 4
+  options       Json
+  status        QuestionStatus @default(active)
+  /// How many authors picked each option (index 0..3).
+  authorPicks   Int[]          @default([0, 0, 0, 0]) @map("author_picks")
+  friendAnswers Int            @default(0) @map("friend_answers")
+  friendCorrect Int            @default(0) @map("friend_correct")
+  retiredAt     DateTime?      @map("retired_at") @db.Timestamptz(3)
+  retiredReason String?        @map("retired_reason") @db.VarChar(64)
+  createdAt     DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  season        Season?        @relation(fields: [seasonId], references: [id])
+  quizQuestions QuizQuestion[]
+
+  @@unique([groupKey, lang])
+  @@index([lang, status, section])
+  @@map("question_bank")
+}
+
+enum QuizStatus {
+  draft
+  published
+  deleted
+}
+
+/// A BIZ test created by an author (TZ 4.1).
+model Quiz {
+  id              String     @id @default(uuid()) @db.Uuid
+  publicId        String     @unique @map("public_id") @db.VarChar(10)
+  authorId        String     @map("author_id") @db.Uuid
+  lang            String     @db.VarChar(8)
+  seasonId        String?    @map("season_id") @db.Uuid
+  questionCount   Int        @map("question_count")
+  status          QuizStatus @default(draft)
+  friendsAnswered Int        @default(0) @map("friends_answered")
+  publishedAt     DateTime?  @map("published_at") @db.Timestamptz(3)
+  createdAt       DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  author    User           @relation(fields: [authorId], references: [id])
+  season    Season?        @relation(fields: [seasonId], references: [id])
+  questions QuizQuestion[]
+  answers   QuizAnswer[]
+
+  @@index([authorId, createdAt])
+  @@map("quizzes")
+}
+
+/// One question of a quiz. `authorChoice` is the correct option and never leaves the server
+/// before a friend has answered.
+model QuizQuestion {
+  id           String   @id @default(uuid()) @db.Uuid
+  quizId       String   @map("quiz_id") @db.Uuid
+  position     Int
+  questionId   String   @map("question_id") @db.Uuid
+  authorChoice Int?     @map("author_choice") @db.SmallInt
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  quiz     Quiz        @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  question BizQuestion @relation(fields: [questionId], references: [id])
+
+  @@unique([quizId, position])
+  @@unique([quizId, questionId])
+  @@map("quiz_questions")
+}
+
+/// A friend's single attempt at a quiz (TZ 4.1: one attempt per friend).
+model QuizAnswer {
+  id        String   @id @default(uuid()) @db.Uuid
+  quizId    String   @map("quiz_id") @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  choices   Int[]
+  score     Int
+  deviceId  String?  @map("device_id") @db.VarChar(64)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  quiz Quiz @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id])
+
+  @@unique([quizId, userId])
+  @@index([quizId, score(sort: Desc), createdAt])
+  @@map("quiz_answers")
+}
+
+// ------------------------------------------------------------------ share events (TZ 2.2, 9.3)
+
+/// Share funnel events. Range-partitioned by month (raw SQL in the migration), so the primary key
+/// includes `created_at`.
+model ShareEvent {
+  id         String   @default(uuid()) @db.Uuid
+  objectType String   @map("object_type") @db.VarChar(32)
+  objectId   String   @map("object_id") @db.VarChar(10)
+  event      String   @db.VarChar(32)
+  src        String?  @db.VarChar(32)
+  refUserId  String?  @map("ref_user_id") @db.Uuid
+  userId     String?  @map("user_id") @db.Uuid
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@id([id, createdAt])
+  @@index([objectType, objectId, event])
+  @@map("share_events")
 }

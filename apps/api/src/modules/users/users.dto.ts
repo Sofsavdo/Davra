@@ -10,6 +10,7 @@ export class TelegramSummaryDto {
 /** The signed-in user's own profile (TZ 3.4). Never contains other users' data. */
 export class MeDto {
   @ApiProperty({ format: 'uuid' }) id!: string;
+  @ApiProperty({ description: 'Short id used as `ref` in share links' }) publicId!: string;
   @ApiProperty() displayName!: string;
   @ApiPropertyOptional() avatarUrl?: string;
   @ApiProperty({ enum: LOCALES }) lang!: string;

@@ -6,7 +6,12 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { generateRecoveryCode, normalizeRecoveryCode, randomToken } from '../../common/crypto';
+import {
+  generateRecoveryCode,
+  newPublicId,
+  normalizeRecoveryCode,
+  randomToken,
+} from '../../common/crypto';
 import { type EnvVars } from '../../config/env';
 import { type Prisma, type User } from '../../generated/prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
@@ -84,6 +89,7 @@ export class AuthService {
     return this.prisma.$transaction(async (tx) => {
       const user = await tx.user.create({
         data: {
+          publicId: newPublicId(),
           displayName,
           lang: dto.lang ?? 'uz',
           regionCode: dto.regionCode,
@@ -312,6 +318,7 @@ export class AuthService {
 
     const user = await tx.user.create({
       data: {
+        publicId: newPublicId(),
         displayName: this.telegramDisplayName(tgUser),
         lang:
           tgUser.languageCode === 'ru' || tgUser.languageCode === 'en' ? tgUser.languageCode : 'uz',
