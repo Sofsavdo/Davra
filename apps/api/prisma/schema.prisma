@@ -628,9 +628,14 @@ model AdminUser {
   createdAt          DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt          DateTime    @updatedAt @map("updated_at") @db.Timestamptz(3)
 
+  /// Set for sponsor cabinet users (TZ 5.3); null for platform staff. Scopes every cabinet query.
+  sponsorId String?  @map("sponsor_id") @db.Uuid
+  sponsor   Sponsor? @relation(fields: [sponsorId], references: [id], onDelete: Restrict)
+
   roles    AdminUserRole[]
   sessions AdminSession[]
 
+  @@index([sponsorId])
   @@map("admin_users")
 }
 
@@ -779,4 +784,143 @@ model Translation {
 
   @@id([lang, key])
   @@map("translations")
+}
+
+// ---------------------------------------------------------------------------------------------
+// Sponsors and campaigns (TZ 5)
+// ---------------------------------------------------------------------------------------------
+
+enum SponsorStatus {
+  pending
+  approved
+  rejected
+  suspended
+}
+
+/// A sponsor company (TZ 5.4). Its staff are AdminUser rows with `sponsorId` set.
+model Sponsor {
+  id            String        @id @default(uuid()) @db.Uuid
+  name          String        @db.VarChar(120)
+  logoUrl       String?       @map("logo_url") @db.VarChar(512)
+  website       String?       @db.VarChar(256)
+  telegram      String?       @db.VarChar(64)
+  instagram     String?       @db.VarChar(64)
+  contactName   String        @map("contact_name") @db.VarChar(120)
+  phone         String        @db.VarChar(32)
+  email         String        @db.VarChar(254)
+  /// Legal data: tax ID (STIR) and bank details (TZ 5.4). Never shown to other sponsors.
+  legalName     String?       @map("legal_name") @db.VarChar(200)
+  taxId         String?       @map("tax_id") @db.VarChar(32)
+  bankDetails   String?       @map("bank_details") @db.VarChar(500)
+  category      String?       @db.VarChar(64)
+  contractFile  String?       @map("contract_file") @db.VarChar(512)
+  contractUntil DateTime?     @map("contract_until") @db.Timestamptz(3)
+  paymentTerms  String?       @map("payment_terms") @db.VarChar(500)
+  status        SponsorStatus @default(pending)
+  reviewNote    String?       @map("review_note") @db.VarChar(500)
+  createdAt     DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  users     AdminUser[]
+  campaigns Campaign[]
+
+  @@index([status])
+  @@map("sponsors")
+}
+
+enum CampaignFormat {
+  channel_gate
+  broadcast
+  sponsor_unlock
+  ad_slot
+  branded_test
+  branded_skin
+  result_card
+  region_sponsorship
+  prize_campaign
+  web_network
+}
+
+enum PriceUnit {
+  per_1000
+  per_action
+  per_day
+  fixed
+}
+
+/// The price list (TZ 5): prices live here, not in code. One row per format.
+model PriceItem {
+  id           String         @id @default(uuid()) @db.Uuid
+  format       CampaignFormat @unique
+  unit         PriceUnit
+  /// Integer UZS per unit (per 1 000, per action, per day) or the fixed price.
+  unitPriceUzs Int            @map("unit_price_uzs")
+  minQuantity  Int            @default(1) @map("min_quantity")
+  active       Boolean        @default(true)
+  updatedBy    String?        @map("updated_by") @db.Uuid
+  updatedAt    DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("price_items")
+}
+
+enum CampaignStatus {
+  draft
+  submitted
+  returned
+  approved
+  active
+  paused
+  finished
+  rejected
+}
+
+model Campaign {
+  id          String         @id @default(uuid()) @db.Uuid
+  sponsorId   String         @map("sponsor_id") @db.Uuid
+  format      CampaignFormat
+  name        String         @db.VarChar(120)
+  status      CampaignStatus @default(draft)
+  /// Impressions, subscribers, messages, actions or days, depending on the price unit.
+  quantity    Int
+  unit        PriceUnit
+  /// Computed from the price list at submit time; the admin may override it when approving.
+  priceUzs    Int            @map("price_uzs")
+  startsAt    DateTime       @map("starts_at") @db.Timestamptz(3)
+  endsAt      DateTime       @map("ends_at") @db.Timestamptz(3)
+  audience    Json           @default("{}")
+  creative    Json           @default("{}")
+  reviewNote  String?        @map("review_note") @db.VarChar(500)
+  submittedAt DateTime?      @map("submitted_at") @db.Timestamptz(3)
+  decidedAt   DateTime?      @map("decided_at") @db.Timestamptz(3)
+  decidedBy   String?        @map("decided_by") @db.Uuid
+  /// Set by an admin once the invoice is paid or the prepayment condition is met (TZ 5.3 step 6).
+  paidAt      DateTime?      @map("paid_at") @db.Timestamptz(3)
+  createdBy   String         @map("created_by") @db.Uuid
+  createdAt   DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  sponsor Sponsor         @relation(fields: [sponsorId], references: [id], onDelete: Restrict)
+  events  CampaignEvent[]
+
+  @@index([sponsorId, status])
+  @@index([status, startsAt])
+  @@map("campaigns")
+}
+
+/// Append-only history of campaign status changes.
+model CampaignEvent {
+  id         String          @id @default(uuid()) @db.Uuid
+  campaignId String          @map("campaign_id") @db.Uuid
+  actorType  String          @map("actor_type") @db.VarChar(16)
+  actorId    String?         @map("actor_id") @db.Uuid
+  action     String          @db.VarChar(48)
+  fromStatus CampaignStatus? @map("from_status")
+  toStatus   CampaignStatus? @map("to_status")
+  note       String?         @db.VarChar(500)
+  createdAt  DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  campaign Campaign @relation(fields: [campaignId], references: [id], onDelete: Restrict)
+
+  @@index([campaignId, createdAt])
+  @@map("campaign_events")
 }

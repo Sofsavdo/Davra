@@ -33,6 +33,8 @@ export const PERMISSIONS = {
   'admins.write': 'Create staff and assign roles',
   'roles.write': 'Create roles and change their permissions',
   'audit.read': 'See the audit log and login history',
+  'cabinet.read': 'Sponsor cabinet: see own campaigns and aggregates',
+  'cabinet.orders': 'Sponsor cabinet: create and submit campaign orders',
 } as const;
 
 export type PermissionCode = keyof typeof PERMISSIONS;
@@ -41,7 +43,7 @@ export const ALL_PERMISSIONS = Object.keys(PERMISSIONS) as PermissionCode[];
 const group = (prefix: string): PermissionCode[] =>
   ALL_PERMISSIONS.filter((p) => p.startsWith(`${prefix}.`));
 
-/** The five built-in staff roles of TZ 8.1 (the sixth, the sponsor user, belongs to M6). */
+/** The built-in roles of TZ 8.1: five staff roles plus two sponsor cabinet roles (TZ 5.3). */
 export const SYSTEM_ROLES: Record<string, { name: string; permissions: PermissionCode[] }> = {
   super_admin: { name: 'Super Admin', permissions: ALL_PERMISSIONS },
   campaign_manager: {
@@ -77,7 +79,18 @@ export const SYSTEM_ROLES: Record<string, { name: string; permissions: Permissio
     name: 'Analyst',
     permissions: ['dashboard.read', 'analytics.read', 'analytics.export'],
   },
+  sponsor_manager: {
+    name: 'Sponsor Manager',
+    permissions: ['cabinet.read', 'cabinet.orders'],
+  },
+  sponsor_viewer: {
+    name: 'Sponsor Viewer',
+    permissions: ['cabinet.read'],
+  },
 };
+
+/** Roles a sponsor cabinet user may hold. */
+export const SPONSOR_ROLE_CODES = ['sponsor_manager', 'sponsor_viewer'] as const;
 
 export const ADMIN_COOKIE = 'davra_admin';
 export const ADMIN_CSRF_HEADER = 'x-davra-admin';

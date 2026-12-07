@@ -8,6 +8,8 @@ export interface AdminPrincipal {
   roles: string[];
   permissions: ReadonlySet<string>;
   mustChangePassword: boolean;
+  /** Set for sponsor cabinet users; every cabinet query is scoped to it (TZ 5.3). */
+  sponsorId: string | null;
 }
 
 export interface AdminRequest extends AppRequest {

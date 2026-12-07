@@ -85,6 +85,7 @@ export class AdminAuthController {
       roles: admin.roles,
       permissions: [...admin.permissions].sort(),
       mustChangePassword: admin.mustChangePassword,
+      sponsorId: admin.sponsorId,
     };
   }
 

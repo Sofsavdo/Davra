@@ -85,13 +85,15 @@ describe('Admin panel: auth, RBAC, audit (TZ 8, 7.3, 13.4.1, 13.4.2)', () => {
   };
 
   describe('seed', () => {
-    it('creates the 5 built-in roles with the expected reach', async () => {
+    it('creates the 7 built-in roles with the expected reach', async () => {
       const roles = await prisma.role.findMany({ include: { permissions: true } });
       expect(roles.map((r) => r.code).sort()).toEqual([
         'analyst',
         'campaign_manager',
         'moderator',
         'prize_manager',
+        'sponsor_manager',
+        'sponsor_viewer',
         'super_admin',
       ]);
       const perms = (code: string) =>

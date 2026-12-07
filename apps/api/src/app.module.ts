@@ -7,6 +7,7 @@ import { AuthModule } from './modules/auth/auth.module';
 import { BizModule } from './modules/biz/biz.module';
 import { BotUpdatesModule } from './modules/bot/bot-updates.module';
 import { LettersModule } from './modules/letters/letters.module';
+import { SponsorsModule } from './modules/sponsors/sponsors.module';
 import { ModerationModule } from './modules/moderation/moderation.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
 import { SettingsModule } from './modules/settings/settings.module';
@@ -31,6 +32,7 @@ import { RedisModule } from './redis/redis.module';
     ModerationModule,
     BizModule,
     LettersModule,
+    SponsorsModule,
     NotificationsModule,
     BotUpdatesModule,
   ],

@@ -2,6 +2,16 @@
 
 Newest first. Each entry: what was done, what is left, which TZ §13 criteria were closed.
 
+## M6a — Sponsors, cabinet API, price list, campaigns (2026-12-07) ✅
+
+- Done:
+  - M6.1 `sponsors` (TZ 5.4 profile, application form → pending → approve/reject/suspend), sponsor cabinet users (`admin_users.sponsor_id`, roles `sponsor_manager`/`sponsor_viewer`, creation needs 2FA), cabinet scope enforced by session (`SPONSOR_SCOPE_REQUIRED`, 404 on foreign ids).
+  - M6.2 price list (`price_items`, admin-editable, audited), campaigns for all 10 formats with a state machine (draft → submitted → returned/approved/rejected → active ↔ paused → finished), append-only `campaign_events`, auto-quote, admin decide (note required for return/reject, optional price override), `mark-paid`, worker tick every 5 min for auto start/finish.
+  - Bot: webhook and `/start` command menu are registered on start-up (webhook mode); confirmed in production logs.
+- Tests: API 192 (sponsors integration 6, pricing 3, state machine 3, bot setup 3).
+- TZ §13: 13.4.1 (no cross-sponsor access, tested), 13.3.1 started (order → approve → auto start/finish is tested; sponsor UI e2e is M6.8).
+- Left in M6: channel gate (M6.3/6.4), broadcast center (M6.5), ad slots/unlocks/skins (M6.6/6.7), cabinet UI (M6.8), finance (M6.9).
+
 ## M5 — Admin panel core (2026-12-07) ✅
 
 - Done:

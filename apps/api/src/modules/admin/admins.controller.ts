@@ -192,6 +192,7 @@ export class AdminsController {
   @Permissions('admins.read')
   async admins() {
     const admins = await this.prisma.adminUser.findMany({
+      where: { sponsorId: null },
       include: { roles: { include: { role: true } } },
       orderBy: { createdAt: 'asc' },
     });

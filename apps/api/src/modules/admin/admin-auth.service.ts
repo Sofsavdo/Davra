@@ -52,6 +52,7 @@ export interface AdminSummary {
   roles: string[];
   permissions: string[];
   mustChangePassword: boolean;
+  sponsorId: string | null;
 }
 
 function invalidCredentials(): UnauthorizedException {
@@ -267,6 +268,7 @@ export class AdminAuthService {
       roles: admin.roles.map((r) => r.role.code),
       permissions: [...permissions].sort(),
       mustChangePassword: admin.mustChangePassword,
+      sponsorId: admin.sponsorId,
     };
   }
 
@@ -300,6 +302,7 @@ export class AdminAuthService {
       roles: summary.roles,
       permissions: new Set(summary.permissions),
       mustChangePassword: summary.mustChangePassword,
+      sponsorId: summary.sponsorId,
     };
   }
 

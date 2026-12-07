@@ -3,6 +3,7 @@ import { ConfigModule } from '@nestjs/config';
 import { validateEnv } from './config/env';
 import { BizModule } from './modules/biz/biz.module';
 import { LettersModule } from './modules/letters/letters.module';
+import { CampaignsModule } from './modules/sponsors/campaigns.module';
 import { ModerationModule } from './modules/moderation/moderation.module';
 import { SettingsModule } from './modules/settings/settings.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
@@ -23,6 +24,7 @@ import { WorkersService } from './workers.service';
     ModerationModule,
     BizModule,
     LettersModule,
+    CampaignsModule,
   ],
   providers: [WorkersService],
 })

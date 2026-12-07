@@ -31,6 +31,8 @@ export class BotSetupService implements OnApplicationBootstrap {
 
   async onApplicationBootstrap(): Promise<void> {
     if (this.config.get('TELEGRAM_BOT_MODE', { infer: true }) !== 'webhook') return;
+    // Integration tests run in webhook mode with a fake token: never call Telegram from them.
+    if (this.config.get('NODE_ENV', { infer: true }) === 'test') return;
     try {
       await this.register();
     } catch (error) {
