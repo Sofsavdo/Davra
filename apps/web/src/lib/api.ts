@@ -2,6 +2,7 @@ import { getDeviceId, readStorage, STORAGE_KEYS, writeStorage } from './storage'
 
 export interface Me {
   id: string;
+  publicId: string;
   displayName: string;
   lang: string;
   regionCode?: string;
@@ -101,11 +102,19 @@ export function refreshSession(): Promise<boolean> {
   return refreshing;
 }
 
+export const meApi = {
+  update: (body: { displayName?: string; ageGroup?: string; lang?: string }) =>
+    api<Me>('PATCH', '/me', body),
+  consent: (kind: 'terms' | 'privacy', granted = true) =>
+    api<void>('POST', '/me/consents', { kind, granted }),
+};
+
 export const authApi = {
   guest: (body: {
     name?: string;
     acceptTerms?: boolean;
     lang?: string;
+    ageGroup?: string;
     ref?: string;
     src?: string;
   }) =>

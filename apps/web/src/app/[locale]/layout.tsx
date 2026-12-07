@@ -3,6 +3,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { type ReactNode } from 'react';
 import { SessionProvider } from '@/components/session-provider';
+import { StartParamRouter } from '@/components/start-param-router';
 import { routing } from '@/i18n/routing';
 import './globals.css';
 
@@ -13,7 +14,11 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: 'meta' });
-  return { title: t('title'), description: t('description') };
+  return {
+    metadataBase: new URL(process.env.WEB_BASE_URL ?? 'http://localhost:3000'),
+    title: t('title'),
+    description: t('description'),
+  };
 }
 
 export default async function LocaleLayout({
@@ -31,7 +36,10 @@ export default async function LocaleLayout({
     <html lang={locale}>
       <body>
         <NextIntlClientProvider>
-          <SessionProvider>{children}</SessionProvider>
+          <SessionProvider>
+            <StartParamRouter />
+            {children}
+          </SessionProvider>
         </NextIntlClientProvider>
       </body>
     </html>

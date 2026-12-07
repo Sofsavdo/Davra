@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { ConnectTelegram } from './connect-telegram';
+import { MyQuizzes } from './my-quizzes';
 import { useSession } from './session-provider';
 
 export function HomeView() {
@@ -16,7 +17,10 @@ export function HomeView() {
       {status === 'loading' && <p aria-busy="true">{t('loading')}</p>}
       {status === 'anonymous' && (
         <div className="stack">
-          <Link className="button primary" href="/start">
+          <Link className="button primary" href="/create">
+            {t('create')}
+          </Link>
+          <Link className="button secondary" href="/start">
             {t('start')}
           </Link>
           <Link className="link" href="/recover">
@@ -27,6 +31,10 @@ export function HomeView() {
       {status === 'signed-in' && me && (
         <div className="stack">
           <p data-testid="greeting">{t('greeting', { name: me.displayName })}</p>
+          <Link className="button primary" href="/create">
+            {t('create')}
+          </Link>
+          <MyQuizzes />
           {me.isTelegramVerified ? (
             <p className="hint">{t('telegramConnected')}</p>
           ) : (

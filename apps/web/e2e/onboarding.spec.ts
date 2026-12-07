@@ -1,6 +1,5 @@
-import { createHmac } from 'node:crypto';
 import { expect, test } from '@playwright/test';
-import { E2E_BOT_TOKEN } from '../playwright.config';
+import { mockTelegramScript } from './helpers';
 
 const uniqueName = () => `Ali${Math.floor(Math.random() * 1e6)}`;
 
@@ -53,32 +52,10 @@ test.describe('guest onboarding (TZ 3.1)', () => {
   });
 });
 
-function signInitData(user: Record<string, unknown>): string {
-  const params = new URLSearchParams({
-    user: JSON.stringify(user),
-    auth_date: String(Math.floor(Date.now() / 1000)),
-  });
-  const check = [...params.entries()]
-    .sort(([a], [b]) => (a < b ? -1 : 1))
-    .map(([k, v]) => `${k}=${v}`)
-    .join('\n');
-  const secret = createHmac('sha256', 'WebAppData').update(E2E_BOT_TOKEN).digest();
-  params.set('hash', createHmac('sha256', secret).update(check).digest('hex'));
-  return params.toString();
-}
-
 test('inside the Telegram Mini App the user is signed in automatically (TZ 3.2)', async ({
   page,
 }) => {
-  const id = Math.floor(Math.random() * 1e9);
-  const initData = signInitData({ id, first_name: 'Shahzod' });
-  // Stand-in for telegram-web-app.js: exposes signed initData like the real script does.
-  await page.route('https://telegram.org/js/telegram-web-app.js', (route) =>
-    route.fulfill({
-      contentType: 'application/javascript',
-      body: `window.Telegram={WebApp:{initData:${JSON.stringify(initData)},initDataUnsafe:{},colorScheme:'light',ready(){},expand(){},openTelegramLink(){}}};`,
-    }),
-  );
+  await mockTelegramScript(page, { first_name: 'Shahzod' });
   await page.goto('/#tgWebAppData=1');
   await expect(page.getByTestId('greeting')).toHaveText('Salom, Shahzod!');
   await expect(page.getByText('Telegram ulangan')).toBeVisible();

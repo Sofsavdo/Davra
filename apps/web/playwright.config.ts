@@ -7,8 +7,15 @@ const apiPort = 4000;
 /** Bot token the e2e API trusts; e2e tests sign fake Mini App initData with it. */
 export const E2E_BOT_TOKEN = '123456:E2E-test-token';
 
+export const E2E_DATABASE_URL =
+  process.env.E2E_DATABASE_URL ??
+  process.env.DATABASE_URL ??
+  'postgresql://davra:davra@localhost:5432/davra_test?schema=public';
+export const E2E_REDIS_URL = process.env.E2E_REDIS_URL ?? 'redis://localhost:6379/2';
+
 export default defineConfig({
   testDir: './e2e',
+  globalSetup: './e2e/global-setup.ts',
   fullyParallel: true,
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? 'github' : 'list',
@@ -26,11 +33,8 @@ export default defineConfig({
       env: {
         NODE_ENV: 'test',
         PORT: String(apiPort),
-        DATABASE_URL:
-          process.env.E2E_DATABASE_URL ??
-          process.env.DATABASE_URL ??
-          'postgresql://davra:davra@localhost:5432/davra_test?schema=public',
-        REDIS_URL: process.env.E2E_REDIS_URL ?? 'redis://localhost:6379/2',
+        DATABASE_URL: E2E_DATABASE_URL,
+        REDIS_URL: E2E_REDIS_URL,
         WEB_ORIGINS: `http://localhost:${webPort}`,
         JWT_SECRET: 'e2e-jwt-secret-e2e-jwt-secret-123456',
         TOKEN_PEPPER: 'e2e-pepper-e2e-pepper-e2e-pepper-1234',

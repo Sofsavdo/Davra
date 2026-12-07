@@ -50,7 +50,8 @@ export class AuthController {
 
   @Post('guest')
   @HttpCode(200)
-  @RateLimit({ name: 'auth.guest', limit: 30, windowSec: 3600, by: 'ip' })
+  // TODO(TZ 7.3): Q35 — mobile carriers share IPs (CGNAT); add a per-device limit with anti-fraud (M9).
+  @RateLimit({ name: 'auth.guest', limit: 300, windowSec: 3600, by: 'ip' })
   @ApiOkResponse({ type: AuthResponseDto, description: 'Resumed or created guest profile' })
   async guest(
     @Body() dto: GuestAuthDto,

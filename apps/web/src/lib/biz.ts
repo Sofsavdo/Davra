@@ -1,0 +1,133 @@
+import { encodeStartParam, type ShareSource } from '@davra/shared';
+import { api } from './api';
+
+export interface QuestionOption {
+  emoji: string;
+  label: string;
+}
+
+export interface PublicQuestion {
+  position: number;
+  text: string;
+  options: QuestionOption[];
+}
+
+export interface AuthorQuestion extends PublicQuestion {
+  section: string;
+  authorChoice: number | null;
+}
+
+export interface TierProgress {
+  tier: 'none' | 'silver' | 'gold' | 'diamond';
+  friendsAnswered: number;
+  nextTier: 'silver' | 'gold' | 'diamond' | null;
+  remaining: number | null;
+}
+
+export interface AuthorQuiz {
+  publicId: string;
+  status: 'draft' | 'published';
+  lang: string;
+  questionCount: number;
+  seasonCode: string | null;
+  questions: AuthorQuestion[];
+  progress: TierProgress;
+  publishedAt: string | null;
+}
+
+export interface QuizSummary {
+  publicId: string;
+  status: 'draft' | 'published';
+  questionCount: number;
+  progress: TierProgress;
+  createdAt: string;
+}
+
+export interface MyResult {
+  score: number;
+  total: number;
+  rank: number;
+}
+
+export interface PublicQuiz {
+  publicId: string;
+  authorName: string;
+  authorPublicId: string;
+  lang: string;
+  questionCount: number;
+  friendsAnswered: number;
+  seasonCode: string | null;
+  isAuthor: boolean;
+  questions: PublicQuestion[];
+  myResult: MyResult | null;
+}
+
+export interface AnswerResult extends MyResult {
+  authorName: string;
+  friendsAnswered: number;
+}
+
+export interface Leaderboard {
+  total: number;
+  questionCount: number;
+  entries: { rank: number; displayName: string; score: number; isMe: boolean }[];
+}
+
+const q = (publicId: string) => `/quizzes/${encodeURIComponent(publicId)}`;
+
+export const bizApi = {
+  create: (questionCount: number) => api<AuthorQuiz>('POST', '/quizzes', { questionCount }),
+  edit: (publicId: string) => api<AuthorQuiz>('GET', `${q(publicId)}/edit`),
+  replace: (publicId: string, position: number) =>
+    api<AuthorQuiz>('POST', `${q(publicId)}/questions/${position}/replace`),
+  choose: (publicId: string, position: number, choice: number) =>
+    api<AuthorQuiz>('PUT', `${q(publicId)}/questions/${position}/choice`, { choice }),
+  publish: (publicId: string) => api<AuthorQuiz>('POST', `${q(publicId)}/publish`),
+  remove: (publicId: string) => api<void>('DELETE', q(publicId)),
+  mine: () => api<QuizSummary[]>('GET', '/me/quizzes'),
+  get: (publicId: string) => api<PublicQuiz>('GET', q(publicId)),
+  answer: (
+    publicId: string,
+    body: { choices: number[]; deviceId?: string; ref?: string; src?: string },
+  ) => api<AnswerResult>('POST', `${q(publicId)}/answers`, body),
+  leaderboard: (publicId: string) => api<Leaderboard>('GET', `${q(publicId)}/leaderboard`),
+  shareEvent: (body: { objectId: string; event: string; ref?: string; src?: string }) =>
+    api<void>('POST', '/share-events', { objectType: 'quiz', ...body }).catch(() => undefined),
+};
+
+/** Web link with `ref` and `src` (TZ 2.2): opens in any browser, incl. Instagram's in-app one. */
+export function quizWebLink(
+  origin: string,
+  publicId: string,
+  ref: string | undefined,
+  src: ShareSource,
+): string {
+  const url = new URL(`/q/${publicId}`, origin);
+  if (ref) url.searchParams.set('ref', ref);
+  url.searchParams.set('src', src);
+  return url.toString();
+}
+
+/** Telegram Mini App link: `startapp` payload carries kind, object, ref and src (Q10). */
+export function quizTelegramLink(
+  publicId: string,
+  ref: string | undefined,
+  src: ShareSource,
+): string {
+  const bot = process.env.NEXT_PUBLIC_TELEGRAM_BOT_USERNAME ?? 'davra_bot';
+  const app = process.env.NEXT_PUBLIC_TELEGRAM_APP_NAME ?? 'app';
+  const startapp = encodeStartParam({ kind: 'quiz', objectId: publicId, refUserId: ref, src });
+  return `https://t.me/${bot}/${app}?startapp=${startapp}`;
+}
+
+/** Seasonal skin (TZ 4.1): every answer adds one element. */
+const SKINS: Record<string, string[]> = {
+  new_year_2027: ['🎄', '⭐', '🎁', '🔔', '❄️', '🍬', '🎀', '🕯️', '🧦', '🦌'],
+  navruz_2027: ['🌷', '🍲', '🥟', '🌿', '🪁', '🌸', '🍯', '🫖', '🌼', '🍞'],
+};
+const DEFAULT_SKIN = ['✨', '💫', '🌟', '⭐'];
+
+export function skinElements(seasonCode: string | null, count: number): string[] {
+  const set = (seasonCode && SKINS[seasonCode]) || DEFAULT_SKIN;
+  return Array.from({ length: count }, (_, i) => set[i % set.length]!);
+}

@@ -10,7 +10,11 @@
     "start": "Start",
     "haveCode": "I have a recovery code",
     "greeting": "Hi, {name}!",
-    "telegramConnected": "Telegram connected"
+    "telegramConnected": "Telegram connected",
+    "create": "Create a test",
+    "myQuizzes": "My tests",
+    "friendsCount": "{count} friends answered",
+    "draft": "Draft"
   },
   "start": {
     "title": "What is your name?",
@@ -40,6 +44,85 @@
     "RECOVERY_INVALID": "Code not found. Check it and try again.",
     "USE_TELEGRAM": "This profile is connected to Telegram. Sign in with Telegram.",
     "LINK_INVALID": "The link has expired. Please try again.",
-    "ALREADY_LINKED": "Another Telegram account is connected to this profile."
+    "ALREADY_LINKED": "Another Telegram account is connected to this profile.",
+    "QUIZ_NOT_FOUND": "Test not found or deleted.",
+    "ALREADY_ANSWERED": "You have already answered this test.",
+    "OWN_QUIZ": "This is your own test.",
+    "NOT_ENOUGH_QUESTIONS": "Not enough questions in this language yet. Try another number.",
+    "NO_MORE_QUESTIONS": "No other questions left.",
+    "QUIZ_INCOMPLETE": "Answer every question.",
+    "COUNT_RANGE": "Enter a number from 10 to 30."
+  },
+  "create": {
+    "nameTitle": "What’s your name?",
+    "countTitle": "How many questions?",
+    "countFast": "10 — quick, 1 minute",
+    "countN": "{count}",
+    "countCustom": "Custom (10–30)",
+    "countSubmit": "Start",
+    "progress": "{current} / {total}",
+    "another": "Another question",
+    "publishing": "Preparing your test…",
+    "aboutYou": "Answer about yourself"
+  },
+  "age": {
+    "title": "How old are you?",
+    "why": "Only used for safety and age-appropriate content.",
+    "13_15": "13–15",
+    "16_17": "16–17",
+    "18_plus": "18+",
+    "under13": "Under 13",
+    "blocked": "Sorry, Davra is for users aged 13 and over."
+  },
+  "consent": {
+    "title": "Before you continue",
+    "text": "By creating a test you accept the terms of use and the privacy policy.",
+    "accept": "I agree"
+  },
+  "quiz": {
+    "intro": "How well does {name} know you?",
+    "introHint": "{count} questions. One attempt.",
+    "start": "Start",
+    "question": "What did {name} pick?",
+    "nameTitle": "Your name to see the result",
+    "nameSubmit": "See my result",
+    "sending": "Counting…",
+    "score": "{score} / {total}",
+    "rank": "Rank {rank}",
+    "ladder": "Your step",
+    "leaderboard": "Full ranking",
+    "you": "you",
+    "createYours": "Now create yours",
+    "createHint": "1 minute. See how well your friends know you.",
+    "notFound": "Test not found or deleted."
+  },
+  "share": {
+    "ready": "Your test is ready!",
+    "tierGoal": "{count} friends play — {tier} level",
+    "tierTop": "Top level: {tier}",
+    "story": "Instagram Story",
+    "other": "Send somewhere else",
+    "telegram": "Send in Telegram",
+    "copied": "Link copied",
+    "storyGuide": "Link copied. Add the image to your Story, tap the “Link” sticker and paste it.",
+    "friends": "{count} friends answered",
+    "results": "Results",
+    "editAnswers": "Change my answers",
+    "editWarning": "If you change your answers, your friends’ scores will be recalculated. Continue?",
+    "delete": "Delete test",
+    "deleteWarning": "The test will be deleted and the link will stop working. Are you sure?",
+    "done": "Done"
+  },
+  "tiers": {
+    "none": "Basic",
+    "silver": "Silver",
+    "gold": "Gold",
+    "diamond": "Diamond"
+  },
+  "card": {
+    "title": "How well do you know {name}?",
+    "subtitle": "{count} questions · friendship test",
+    "linkHere": "Link here",
+    "cta": "Answer and create your own"
   }
 }

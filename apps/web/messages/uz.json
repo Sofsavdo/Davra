@@ -10,7 +10,11 @@
     "start": "Boshlash",
     "haveCode": "Menda tiklash kodi bor",
     "greeting": "Salom, {name}!",
-    "telegramConnected": "Telegram ulangan"
+    "telegramConnected": "Telegram ulangan",
+    "create": "Test yaratish",
+    "myQuizzes": "Mening testlarim",
+    "friendsCount": "{count} do‘st javob berdi",
+    "draft": "Qoralama"
   },
   "start": {
     "title": "Isming nima?",
@@ -40,6 +44,85 @@
     "RECOVERY_INVALID": "Kod topilmadi. Tekshirib qaytadan kirit.",
     "USE_TELEGRAM": "Bu profil Telegramga ulangan. Telegram orqali kiring.",
     "LINK_INVALID": "Havola eskirdi. Qaytadan urinib ko‘ring.",
-    "ALREADY_LINKED": "Bu profilga boshqa Telegram akkaunt ulangan."
+    "ALREADY_LINKED": "Bu profilga boshqa Telegram akkaunt ulangan.",
+    "QUIZ_NOT_FOUND": "Test topilmadi yoki o‘chirilgan.",
+    "ALREADY_ANSWERED": "Sen bu testga allaqachon javob bergansan.",
+    "OWN_QUIZ": "Bu sening testing.",
+    "NOT_ENOUGH_QUESTIONS": "Bu tilda savollar yetarli emas. Boshqa son tanlab ko‘r.",
+    "NO_MORE_QUESTIONS": "Boshqa savol qolmadi.",
+    "QUIZ_INCOMPLETE": "Hamma savollarga javob ber.",
+    "COUNT_RANGE": "10 dan 30 gacha son kirit."
+  },
+  "create": {
+    "nameTitle": "Isming nima?",
+    "countTitle": "Nechta savol bo‘lsin?",
+    "countFast": "10 ta — tez, 1 daqiqa",
+    "countN": "{count} ta",
+    "countCustom": "O‘zim kiritaman (10–30)",
+    "countSubmit": "Boshlash",
+    "progress": "{current} / {total}",
+    "another": "Boshqa savol",
+    "publishing": "Test tayyorlanmoqda…",
+    "aboutYou": "O‘zing haqingda javob ber"
+  },
+  "age": {
+    "title": "Yoshing nechida?",
+    "why": "Bu faqat xavfsizlik va mos kontent uchun.",
+    "13_15": "13–15",
+    "16_17": "16–17",
+    "18_plus": "18+",
+    "under13": "13 dan kichik",
+    "blocked": "Kechirasan, Davra 13 yoshdan katta foydalanuvchilar uchun."
+  },
+  "consent": {
+    "title": "Davom etishdan oldin",
+    "text": "Test yaratish orqali foydalanish shartlari va maxfiylik siyosatiga rozilik bildirasan.",
+    "accept": "Roziman"
+  },
+  "quiz": {
+    "intro": "{name} seni qanchalik yaxshi biladi?",
+    "introHint": "{count} ta savol. Har biriga bitta urinish.",
+    "start": "Boshlash",
+    "question": "{name} qaysi birini tanlagan?",
+    "nameTitle": "Natijani ko‘rish uchun isming",
+    "nameSubmit": "Natijani ko‘rish",
+    "sending": "Hisoblanmoqda…",
+    "score": "{score} / {total}",
+    "rank": "Reytingda {rank}-o‘rin",
+    "ladder": "Pog‘onang",
+    "leaderboard": "To‘liq reyting",
+    "you": "sen",
+    "createYours": "Endi sen ham yarat",
+    "createHint": "1 daqiqa. Do‘stlaring seni qanchalik bilishini ko‘r.",
+    "notFound": "Test topilmadi yoki o‘chirilgan."
+  },
+  "share": {
+    "ready": "Testing tayyor!",
+    "tierGoal": "{count} do‘st o‘ynasa — {tier} daraja",
+    "tierTop": "Eng yuqori daraja: {tier}",
+    "story": "Instagram Story",
+    "other": "Boshqa joyga yuborish",
+    "telegram": "Telegramda yuborish",
+    "copied": "Havola nusxalandi",
+    "storyGuide": "Havola nusxalandi. Story’ga rasmni qo‘y, «Havola» stikerini bosib, havolani joylashtir.",
+    "friends": "{count} do‘st javob berdi",
+    "results": "Natijalar",
+    "editAnswers": "Javoblarimni o‘zgartirish",
+    "editWarning": "Javoblaringni o‘zgartirsang, do‘stlaringning ballari qayta hisoblanadi. Davom etasanmi?",
+    "delete": "Testni o‘chirish",
+    "deleteWarning": "Test o‘chiriladi va havola ishlamay qoladi. Ishonchingiz komilmi?",
+    "done": "Tayyor"
+  },
+  "tiers": {
+    "none": "Oddiy",
+    "silver": "Kumush",
+    "gold": "Oltin",
+    "diamond": "Olmos"
+  },
+  "card": {
+    "title": "{name}ni qanchalik yaxshi bilasan?",
+    "subtitle": "{count} ta savol · do‘stlik testi",
+    "linkHere": "Havola shu yerda",
+    "cta": "Javob ber va o‘zingnikini yarat"
   }
 }

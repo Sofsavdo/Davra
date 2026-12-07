@@ -1,0 +1,129 @@
+import { type Page, expect, test } from '@playwright/test';
+import { mockTelegramScript } from './helpers';
+
+const uniqueName = (prefix: string) => `${prefix}${Math.floor(Math.random() * 1e6)}`;
+
+/** Taps the first option of every question until the share screen appears. */
+async function answerAll(page: Page, until: 'share' | 'name' | 'result') {
+  const done = {
+    share: page.getByTestId('share-view'),
+    name: page.getByPlaceholder('Ismingni yoz'),
+    result: page.getByTestId('result'),
+  }[until];
+  for (let i = 0; i < 31; i++) {
+    if (await done.isVisible()) return;
+    const text = await page.getByTestId('question-text').textContent();
+    await page.locator('.option').first().click();
+    await expect(page.getByTestId('question-text').or(done).first()).not.toHaveText(text ?? '', {
+      timeout: 5000,
+    });
+  }
+  await expect(done).toBeVisible();
+}
+
+async function createQuiz(page: Page, name: string): Promise<string> {
+  await page.goto('/create');
+  await page.getByPlaceholder('Ismingni yoz').fill(name);
+  await page.getByRole('button', { name: 'Boshlash' }).click();
+  await page.getByRole('button', { name: '10 ta — tez, 1 daqiqa' }).click();
+  await page.getByRole('button', { name: '18+' }).click();
+  await expect(page.getByTestId('question-text')).toBeVisible();
+  await answerAll(page, 'share');
+  return (await page.getByTestId('share-view').getAttribute('data-public-id'))!;
+}
+
+test.describe('BIZ friendship test (TZ 4.1, 2.2)', () => {
+  test('a friend answers without login and creates their own test within 30 s (13.1.1, 13.1.2)', async ({
+    page,
+    browser,
+  }) => {
+    const author = uniqueName('Muallif');
+    const publicId = await createQuiz(page, author);
+    await expect(page.getByText('3 do‘st o‘ynasa — Kumush daraja')).toBeVisible();
+
+    // Instagram in-app browser: a fresh device, no profile, arrives by the shared link.
+    const context = await browser.newContext({
+      locale: 'uz-UZ',
+      userAgent:
+        'Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36 Instagram 350.0.0.0',
+    });
+    const friend = await context.newPage();
+    const started = Date.now();
+    await friend.goto(`/q/${publicId}?src=instagram`);
+    await expect(
+      friend.getByRole('heading', { name: `${author} seni qanchalik yaxshi biladi?` }),
+    ).toBeVisible();
+    await friend.getByTestId('quiz-start').click();
+    await answerAll(friend, 'name');
+    await friend.getByPlaceholder('Ismingni yoz').fill(uniqueName('Dost'));
+    await friend.getByRole('button', { name: 'Natijani ko‘rish' }).click();
+    await expect(friend.getByTestId('result')).toContainText('/ 10');
+    await expect(friend.getByTestId('leaderboard')).toBeVisible();
+
+    await friend.getByTestId('create-yours').click();
+    await friend.getByRole('button', { name: '10 ta — tez, 1 daqiqa' }).click();
+    await friend.getByRole('button', { name: '16–17' }).click();
+    await expect(friend.getByTestId('question-text')).toBeVisible();
+    await answerAll(friend, 'share');
+    expect(Date.now() - started).toBeLessThan(30_000);
+
+    // A second visit shows the stored result instead of a new attempt (one attempt per friend).
+    await friend.goto(`/q/${publicId}`);
+    await expect(friend.getByTestId('result')).toBeVisible();
+    await context.close();
+
+    // The author sees the friend on their test page.
+    await page.goto(`/q/${publicId}`);
+    await expect(page.getByTestId('leaderboard').locator('li')).toHaveCount(1);
+    await expect(page.getByText('1 do‘st javob berdi')).toBeVisible();
+  });
+
+  test('share cards render as PNG within 300 ms (13.1.5)', async ({ page, request }) => {
+    const publicId = await createQuiz(page, uniqueName('Karta'));
+    for (const [variant, width, height] of [
+      ['story', 1080, 1920],
+      ['preview', 1200, 630],
+    ] as const) {
+      await request.get(`/card/quiz/${publicId}/${variant}`); // warm-up (font load, JIT)
+      const started = Date.now();
+      const res = await request.get(`/card/quiz/${publicId}/${variant}`);
+      const elapsed = Date.now() - started;
+      expect(res.status()).toBe(200);
+      expect(res.headers()['content-type']).toBe('image/png');
+      const png = await res.body();
+      expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([width, height]);
+      expect(elapsed).toBeLessThan(300);
+    }
+    // The link preview points at the card.
+    await page.goto(`/q/${publicId}`);
+    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+      'content',
+      new RegExp(`/card/quiz/${publicId}/preview$`),
+    );
+  });
+
+  test('a Mini App startapp link opens the shared test with ref and src (TZ 3.2)', async ({
+    page,
+    browser,
+  }) => {
+    const author = uniqueName('Tg');
+    const publicId = await createQuiz(page, author);
+    const context = await browser.newContext({ locale: 'uz-UZ' });
+    const friend = await context.newPage();
+    await mockTelegramScript(friend, { first_name: 'Javohir' }, `t_${publicId}__s`);
+    await friend.goto('/#tgWebAppData=1');
+    await expect(friend).toHaveURL(new RegExp(`/q/${publicId}\\?src=telegram_story$`));
+    await expect(
+      friend.getByRole('heading', { name: `${author} seni qanchalik yaxshi biladi?` }),
+    ).toBeVisible();
+    // Already signed in through Telegram: no name step, straight to the result.
+    await friend.getByTestId('quiz-start').click();
+    await answerAll(friend, 'result');
+    await context.close();
+  });
+
+  test('an unknown test shows a friendly message', async ({ page }) => {
+    await page.goto('/q/AAAAAAAAAA');
+    await expect(page.getByText('Test topilmadi yoki o‘chirilgan.')).toBeVisible();
+  });
+});

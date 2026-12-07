@@ -1,0 +1,132 @@
+'use client';
+
+import { type ShareSource, TIERS } from '@davra/shared';
+import { useTranslations } from 'next-intl';
+import { useEffect, useState } from 'react';
+import { bizApi, quizTelegramLink, quizWebLink, type TierProgress } from '@/lib/biz';
+import { currentTelegramWebApp } from '@/lib/telegram';
+import { useSession } from './session-provider';
+
+const GUIDE_MS = 3000;
+const MAX_DOTS = 10;
+
+async function copy(text: string): Promise<boolean> {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * First screen after creating (TZ 2.2): the tier goal with 1-2-3 dots, Instagram Story first,
+ * "send somewhere else" second. In the Mini App, Story goes through Telegram's shareToStory.
+ */
+export function ShareView({ publicId, progress }: { publicId: string; progress: TierProgress }) {
+  const t = useTranslations('share');
+  const tiers = useTranslations('tiers');
+  const { me, isMiniApp } = useSession();
+  const [notice, setNotice] = useState<string | null>(null);
+  const ref = me?.publicId;
+
+  useEffect(() => {
+    if (!notice) return;
+    const timer = setTimeout(() => setNotice(null), GUIDE_MS);
+    return () => clearTimeout(timer);
+  }, [notice]);
+
+  const goal = TIERS.find((x) => x.tier === progress.nextTier);
+  const done = goal ? progress.friendsAnswered : 0;
+  const storyUrl = () => new URL(`/card/quiz/${publicId}/story`, window.location.origin).toString();
+  const event = (name: string, src: ShareSource) =>
+    void bizApi.shareEvent({ objectId: publicId, event: name, ref, src });
+
+  async function shareStory() {
+    const webApp = currentTelegramWebApp();
+    if (isMiniApp && webApp?.shareToStory) {
+      const link = quizTelegramLink(publicId, ref, 'telegram_story');
+      event('story_click', 'telegram_story');
+      webApp.shareToStory(storyUrl(), {
+        text: link,
+        ...(webApp.initDataUnsafe.user?.is_premium ? { widget_link: { url: link } } : {}),
+      });
+      return;
+    }
+    event('story_click', 'instagram');
+    await copy(quizWebLink(window.location.origin, publicId, ref, 'instagram'));
+    setNotice(t('storyGuide'));
+    try {
+      const blob = await (await fetch(storyUrl())).blob();
+      const file = new File([blob], `davra-${publicId}.png`, { type: 'image/png' });
+      if (navigator.canShare?.({ files: [file] })) {
+        await new Promise((r) => setTimeout(r, GUIDE_MS));
+        await navigator.share({ files: [file] });
+        return;
+      }
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = file.name;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    } catch {
+      // The user cancelled the share sheet or the browser blocked it; the link is copied anyway.
+    }
+  }
+
+  async function shareElsewhere() {
+    const webApp = currentTelegramWebApp();
+    if (isMiniApp && webApp) {
+      const link = quizTelegramLink(publicId, ref, 'telegram');
+      event('share_click', 'telegram');
+      webApp.openTelegramLink(`https://t.me/share/url?url=${encodeURIComponent(link)}`);
+      return;
+    }
+    const link = quizWebLink(window.location.origin, publicId, ref, 'other');
+    event('share_click', 'other');
+    if (navigator.share) {
+      try {
+        await navigator.share({ url: link });
+        return;
+      } catch {
+        // fall through to copying
+      }
+    }
+    if (await copy(link)) setNotice(t('copied'));
+  }
+
+  return (
+    <section className="card stack" data-testid="share-view" data-public-id={publicId}>
+      <h2>{t('ready')}</h2>
+      {goal ? (
+        <>
+          <p>{t('tierGoal', { count: goal.friends, tier: tiers(goal.tier) })}</p>
+          {goal.friends <= MAX_DOTS ? (
+            <ol className="dots" aria-label={t('friends', { count: done })}>
+              {Array.from({ length: goal.friends }, (_, i) => (
+                <li key={i} className={i < done ? 'on' : ''}>
+                  {i + 1}
+                </li>
+              ))}
+            </ol>
+          ) : (
+            <progress max={goal.friends} value={done} aria-label={t('friends', { count: done })} />
+          )}
+        </>
+      ) : (
+        <p>{t('tierTop', { tier: tiers(progress.tier) })}</p>
+      )}
+      <button type="button" className="primary" onClick={shareStory}>
+        {t('story')}
+      </button>
+      <button type="button" className="secondary" onClick={shareElsewhere}>
+        {isMiniApp ? t('telegram') : t('other')}
+      </button>
+      {notice && (
+        <p role="status" className="notice">
+          {notice}
+        </p>
+      )}
+    </section>
+  );
+}

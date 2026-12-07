@@ -11,6 +11,13 @@ const KNOWN = new Set([
   'USE_TELEGRAM',
   'LINK_INVALID',
   'ALREADY_LINKED',
+  'QUIZ_NOT_FOUND',
+  'ALREADY_ANSWERED',
+  'OWN_QUIZ',
+  'NOT_ENOUGH_QUESTIONS',
+  'NO_MORE_QUESTIONS',
+  'QUIZ_INCOMPLETE',
+  'COUNT_RANGE',
 ]);
 
 /** Translates an API error code; unknown codes get the generic message. */

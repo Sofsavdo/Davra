@@ -128,3 +128,157 @@ button:disabled {
   color: var(--danger);
   margin: 0;
 }
+
+.options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.option {
+  display: grid;
+  gap: 6px;
+  justify-items: center;
+  background: var(--bg);
+  color: var(--fg);
+  border: 2px solid transparent;
+  min-height: 96px;
+}
+
+.option .emoji {
+  font-size: 2.2rem;
+  line-height: 1;
+}
+
+.option.selected {
+  border-color: var(--accent);
+}
+
+.link-button {
+  background: transparent;
+  color: var(--accent);
+  font-weight: 500;
+  padding: 8px;
+}
+
+.danger {
+  color: var(--danger);
+}
+
+.inline {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+}
+
+.skin {
+  font-size: 1.6rem;
+  min-height: 2rem;
+  margin: 0;
+}
+
+.dots {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.dots li {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--accent);
+  font-weight: 600;
+}
+
+.dots li.on {
+  background: var(--accent);
+  color: var(--accent-fg);
+}
+
+progress {
+  width: 100%;
+}
+
+.notice {
+  margin: 0;
+  padding: 10px;
+  border-radius: 10px;
+  background: var(--bg);
+}
+
+.score-big {
+  font-size: 3rem;
+  font-weight: 800;
+  margin: 0;
+}
+
+.ladder {
+  list-style: none;
+  padding: 0;
+  margin: 0 auto;
+  display: grid;
+  gap: 4px;
+  width: 120px;
+}
+
+.ladder li {
+  height: 22px;
+  border-radius: 6px;
+  background: var(--bg);
+  display: grid;
+  place-items: center;
+  font-size: 0.9rem;
+}
+
+.ladder li.passed,
+.ladder li.me {
+  background: var(--accent);
+}
+
+.leaderboard,
+.list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 6px;
+  text-align: left;
+}
+
+.leaderboard li {
+  display: grid;
+  grid-template-columns: 2rem 1fr auto;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--card);
+}
+
+.leaderboard li.podium {
+  font-weight: 700;
+}
+
+.leaderboard li.p1 {
+  background: #fde68a;
+  color: #111111;
+}
+
+.leaderboard li.p2 {
+  background: #e5e7eb;
+  color: #111111;
+}
+
+.leaderboard li.p3 {
+  background: #fcd9b6;
+  color: #111111;
+}
+
+.leaderboard li.me {
+  outline: 2px solid var(--accent);
+}

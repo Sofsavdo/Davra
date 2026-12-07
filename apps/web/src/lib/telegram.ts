@@ -1,12 +1,19 @@
 // Thin typed access to the official Telegram Web Apps script (open question Q29: no npm SDK).
 
-interface TelegramWebApp {
+export interface StoryShareParams {
+  text?: string;
+  widget_link?: { url: string; name?: string };
+}
+
+export interface TelegramWebApp {
   initData: string;
-  initDataUnsafe: { start_param?: string };
+  initDataUnsafe: { start_param?: string; user?: { is_premium?: boolean } };
   colorScheme: 'light' | 'dark';
   ready(): void;
   expand(): void;
   openTelegramLink(url: string): void;
+  /** Bot API 7.8+; missing on old clients. */
+  shareToStory?(mediaUrl: string, params?: StoryShareParams): void;
 }
 
 declare global {
@@ -48,4 +55,9 @@ export function loadTelegramWebApp(): Promise<TelegramWebApp | null> {
     document.head.appendChild(script);
   });
   return loading;
+}
+
+/** The already-loaded WebApp object, if any (call after loadTelegramWebApp). */
+export function currentTelegramWebApp(): TelegramWebApp | null {
+  return typeof window === 'undefined' ? null : (window.Telegram?.WebApp ?? null);
 }
