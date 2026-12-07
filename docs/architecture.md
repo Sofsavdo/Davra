@@ -328,3 +328,10 @@ Proposed, to be confirmed by the owner (see open-questions Q20): `pino`/`nestjs-
 `@sentry/nextjs`, `posthog-node`, `posthog-js`, `prom-client`, `otplib` (admin 2FA), `exceljs` (Excel import/export),
 `csv-parse`, `pdfkit` (PDF reports), `@aws-sdk/client-s3` (S3 storage), `zod` (shared env/schema validation),
 `k6` (load testing, a dev tool).
+
+## 8. Admin panel notes (M5)
+
+- All staff endpoints live under `/api/v1/admin` (cookie `davra_admin`, `Path=/api/v1/admin`, httpOnly, SameSite=Strict) and are guarded by `AdminGuard`: session → CSRF header `X-Davra-Admin: 1` on mutations → permission check → optional `@RequireReauth()`.
+- Permissions are DB rows (`permissions`, `roles`, `role_permissions`, `admin_user_roles`); the seed only adds missing permissions to built-in roles, so custom edits survive upgrades.
+- Settings: `SettingsService` (15 s cache) is the single reader of `system_settings`; games are `games.<code>` JSON keys and `assertGameEnabled` is called in every game write path.
+- Translations: `translations(lang,key,value)` overrides, served by `GET /i18n/:lang`, merged by `apps/web/src/i18n/request.ts` (`overrides.ts`).

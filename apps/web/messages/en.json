@@ -199,5 +199,148 @@
       "spam": "Spam",
       "other": "Other"
     }
+  },
+  "admin": {
+    "title": "Admin",
+    "loading": "Loading…",
+    "logout": "Sign out",
+    "noAccess": "Your role has no access to this section.",
+    "nav": {
+      "label": "Admin sections",
+      "dashboard": "Dashboard",
+      "users": "Users",
+      "moderation": "Moderation",
+      "content": "Content",
+      "settings": "Settings",
+      "staff": "Staff",
+      "audit": "Audit"
+    },
+    "reauth": {
+      "label": "2FA code for critical actions"
+    },
+    "login": {
+      "title": "Staff sign-in",
+      "email": "Email",
+      "password": "Password",
+      "submit": "Continue"
+    },
+    "totp": {
+      "title": "Two-factor code",
+      "enroll": "Add this secret to your authenticator app, then enter the 6-digit code.",
+      "openApp": "Open in authenticator app",
+      "enter": "Enter the 6-digit code from your authenticator app.",
+      "code": "6-digit code",
+      "submit": "Sign in"
+    },
+    "password": {
+      "title": "Set a new password",
+      "hint": "You must change the temporary password before continuing.",
+      "current": "Current password",
+      "next": "New password (12+ characters)",
+      "submit": "Change password"
+    },
+    "errors": {
+      "generic": "Something went wrong ({code}).",
+      "ADMIN_AUTH_REQUIRED": "Please sign in.",
+      "ADMIN_CHALLENGE_EXPIRED": "The sign-in step expired. Start again.",
+      "ADMIN_FORBIDDEN": "Your role does not allow this.",
+      "ADMIN_INVALID_CREDENTIALS": "Wrong email or password.",
+      "ADMIN_LOCKED": "Account locked. Try again later.",
+      "ADMIN_TOTP_INVALID": "The 2FA code is wrong.",
+      "PASSWORD_WEAK": "The password is too weak.",
+      "REAUTH_REQUIRED": "Enter a fresh 2FA code in the header first.",
+      "REAUTH_INVALID": "The 2FA code is wrong or already used.",
+      "RATE_LIMITED": "Too many attempts. Wait a bit.",
+      "GAME_DISABLED": "This game is switched off."
+    },
+    "dashboard": {
+      "title": "Dashboard"
+    },
+    "users": {
+      "title": "Users",
+      "search": "Name, public ID or @username",
+      "find": "Search",
+      "blockHint": "Blocking asks for a fresh 2FA code (header).",
+      "name": "Name",
+      "publicId": "Public ID",
+      "status": "Status",
+      "lang": "Language",
+      "telegram": "Telegram",
+      "block": "Block",
+      "unblock": "Unblock",
+      "requests": "Open data requests",
+      "kind": "Kind",
+      "created": "Created",
+      "resolve": "Resolve",
+      "reject": "Reject"
+    },
+    "moderation": {
+      "title": "Moderation",
+      "queue": "Report queue",
+      "empty": "Nothing to review.",
+      "reports": "{count} reports",
+      "keep": "Keep",
+      "hide": "Hide",
+      "blockAuthor": "Block author",
+      "words": "Word filters",
+      "term": "Term",
+      "kind": "Kind",
+      "active": "Active",
+      "add": "Add",
+      "enable": "Enable",
+      "disable": "Disable",
+      "delete": "Delete"
+    },
+    "content": {
+      "title": "Content",
+      "games": "Games",
+      "game": "Game",
+      "live": "Live",
+      "enabled": "On",
+      "attempts": "Attempts",
+      "switchOn": "Switch on",
+      "switchOff": "Switch off",
+      "seasons": "Seasons",
+      "code": "Code",
+      "starts": "Starts",
+      "ends": "Ends",
+      "questions": "Questions ({count})",
+      "lang": "Language",
+      "section": "Section",
+      "text": "Text",
+      "status": "Status"
+    },
+    "settings": {
+      "title": "Settings",
+      "key": "Key",
+      "description": "Description",
+      "value": "Value",
+      "save": "Save",
+      "translations": "Translation overrides",
+      "reset": "Reset"
+    },
+    "staff": {
+      "title": "Staff",
+      "email": "Email",
+      "name": "Name",
+      "roles": "Roles",
+      "status": "Status",
+      "disable": "Disable",
+      "enable": "Enable",
+      "reset2fa": "Reset 2FA",
+      "rolesTitle": "Roles",
+      "role": "Role",
+      "count": "Staff",
+      "permissions": "Permissions"
+    },
+    "audit": {
+      "title": "Audit log",
+      "audit": "Changes",
+      "security": "Security",
+      "when": "When",
+      "actor": "Actor",
+      "action": "Action",
+      "target": "Target"
+    }
   }
 }

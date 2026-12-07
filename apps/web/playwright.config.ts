@@ -7,6 +7,9 @@ const apiPort = 4000;
 /** Bot token the e2e API trusts; e2e tests sign fake Mini App initData with it. */
 export const E2E_BOT_TOKEN = '123456:E2E-test-token';
 
+export const E2E_ADMIN_EMAIL = 'e2e-admin@davra.test';
+export const E2E_ADMIN_PASSWORD = 'E2e-Temp-Password-2027';
+
 export const E2E_DATABASE_URL =
   process.env.E2E_DATABASE_URL ??
   process.env.DATABASE_URL ??

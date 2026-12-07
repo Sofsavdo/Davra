@@ -199,5 +199,148 @@
       "spam": "Spam",
       "other": "Boshqa"
     }
+  },
+  "admin": {
+    "title": "Admin",
+    "loading": "Yuklanmoqda…",
+    "logout": "Chiqish",
+    "noAccess": "Rolingizda bu bo‘limga ruxsat yo‘q.",
+    "nav": {
+      "label": "Admin bo‘limlari",
+      "dashboard": "Boshqaruv paneli",
+      "users": "Foydalanuvchilar",
+      "moderation": "Moderatsiya",
+      "content": "Kontent",
+      "settings": "Sozlamalar",
+      "staff": "Xodimlar",
+      "audit": "Audit"
+    },
+    "reauth": {
+      "label": "Muhim amallar uchun 2FA kodi"
+    },
+    "login": {
+      "title": "Xodimlar kirishi",
+      "email": "Email",
+      "password": "Parol",
+      "submit": "Davom etish"
+    },
+    "totp": {
+      "title": "Ikki bosqichli kod",
+      "enroll": "Bu sirni autentifikator ilovasiga qo‘shing va 6 xonali kodni kiriting.",
+      "openApp": "Autentifikatorda ochish",
+      "enter": "Autentifikator ilovasidagi 6 xonali kodni kiriting.",
+      "code": "6 xonali kod",
+      "submit": "Kirish"
+    },
+    "password": {
+      "title": "Yangi parol o‘rnating",
+      "hint": "Davom etishdan oldin vaqtinchalik parolni almashtirishingiz kerak.",
+      "current": "Joriy parol",
+      "next": "Yangi parol (kamida 12 belgi)",
+      "submit": "Parolni almashtirish"
+    },
+    "errors": {
+      "generic": "Nimadir xato ketdi ({code}).",
+      "ADMIN_AUTH_REQUIRED": "Iltimos, tizimga kiring.",
+      "ADMIN_CHALLENGE_EXPIRED": "Kirish bosqichi muddati tugadi. Qaytadan boshlang.",
+      "ADMIN_FORBIDDEN": "Rolingiz bu amalga ruxsat bermaydi.",
+      "ADMIN_INVALID_CREDENTIALS": "Email yoki parol noto‘g‘ri.",
+      "ADMIN_LOCKED": "Akkaunt bloklandi. Keyinroq urinib ko‘ring.",
+      "ADMIN_TOTP_INVALID": "2FA kodi noto‘g‘ri.",
+      "PASSWORD_WEAK": "Parol juda oddiy.",
+      "REAUTH_REQUIRED": "Avval yuqoridagi maydonga yangi 2FA kodini kiriting.",
+      "REAUTH_INVALID": "2FA kodi noto‘g‘ri yoki allaqachon ishlatilgan.",
+      "RATE_LIMITED": "Urinishlar ko‘p. Biroz kuting.",
+      "GAME_DISABLED": "Bu o‘yin o‘chirilgan."
+    },
+    "dashboard": {
+      "title": "Boshqaruv paneli"
+    },
+    "users": {
+      "title": "Foydalanuvchilar",
+      "search": "Ism, ommaviy ID yoki @username",
+      "find": "Qidirish",
+      "blockHint": "Bloklash uchun yangi 2FA kodi kerak (yuqorida).",
+      "name": "Ism",
+      "publicId": "Ommaviy ID",
+      "status": "Holat",
+      "lang": "Til",
+      "telegram": "Telegram",
+      "block": "Bloklash",
+      "unblock": "Blokdan chiqarish",
+      "requests": "Ochiq ma’lumot so‘rovlari",
+      "kind": "Turi",
+      "created": "Yaratilgan",
+      "resolve": "Bajarish",
+      "reject": "Rad etish"
+    },
+    "moderation": {
+      "title": "Moderatsiya",
+      "queue": "Shikoyatlar navbati",
+      "empty": "Ko‘rib chiqiladigan narsa yo‘q.",
+      "reports": "Shikoyatlar: {count}",
+      "keep": "Qoldirish",
+      "hide": "Yashirish",
+      "blockAuthor": "Muallifni bloklash",
+      "words": "So‘z filtrlari",
+      "term": "So‘z",
+      "kind": "Turi",
+      "active": "Faol",
+      "add": "Qo‘shish",
+      "enable": "Yoqish",
+      "disable": "O‘chirish",
+      "delete": "O‘chirib tashlash"
+    },
+    "content": {
+      "title": "Kontent",
+      "games": "O‘yinlar",
+      "game": "O‘yin",
+      "live": "Ishga tushgan",
+      "enabled": "Yoqilgan",
+      "attempts": "Urinishlar",
+      "switchOn": "Yoqish",
+      "switchOff": "O‘chirish",
+      "seasons": "Mavsumlar",
+      "code": "Kod",
+      "starts": "Boshlanishi",
+      "ends": "Tugashi",
+      "questions": "Savollar ({count})",
+      "lang": "Til",
+      "section": "Bo‘lim",
+      "text": "Matn",
+      "status": "Holat"
+    },
+    "settings": {
+      "title": "Sozlamalar",
+      "key": "Kalit",
+      "description": "Tavsif",
+      "value": "Qiymat",
+      "save": "Saqlash",
+      "translations": "Tarjima o‘zgartirishlari",
+      "reset": "Asliga qaytarish"
+    },
+    "staff": {
+      "title": "Xodimlar",
+      "email": "Email",
+      "name": "Ism",
+      "roles": "Rollar",
+      "status": "Holat",
+      "disable": "O‘chirish",
+      "enable": "Yoqish",
+      "reset2fa": "2FA ni tiklash",
+      "rolesTitle": "Rollar",
+      "role": "Rol",
+      "count": "Xodimlar",
+      "permissions": "Ruxsatlar"
+    },
+    "audit": {
+      "title": "Audit jurnali",
+      "audit": "O‘zgarishlar",
+      "security": "Xavfsizlik",
+      "when": "Qachon",
+      "actor": "Kim",
+      "action": "Amal",
+      "target": "Obyekt"
+    }
   }
 }

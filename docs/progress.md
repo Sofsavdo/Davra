@@ -2,6 +2,22 @@
 
 Newest first. Each entry: what was done, what is left, which TZ §13 criteria were closed.
 
+## M5 — Admin panel core (2026-12-07) ✅
+
+- Done:
+  - M5.1 Staff accounts: scrypt passwords, mandatory TOTP 2FA (secret encrypted AES-256-GCM, single-use time steps), two-step login with Redis challenge, lockout, httpOnly cookie sessions with idle/absolute expiry, forced password change for the bootstrap Super Admin (`ADMIN_BOOTSTRAP_EMAIL`/`ADMIN_BOOTSTRAP_PASSWORD`, seeded once).
+  - M5.2 RBAC: 33 permission codes, 5 built-in roles (Super Admin, Campaign Manager, Prize Manager, Moderator, Analyst), custom roles and multiple roles per admin without code changes; critical actions require a fresh 2FA code (`X-Admin-Totp`); CSRF header on mutations.
+  - M5.3 Audit: append-only `audit_logs` (DB trigger) with before/after and secret redaction; security events and login history.
+  - M5.4 Users: search, card, status/block (reauth), letter restrictions, export/erasure data requests (user side `POST /me/data-requests`).
+  - M5.5 Moderation: report queue, letter and quiz decisions (block author needs reauth), word-filter dictionary.
+  - M5.6 Content: question bank (list/create/update, CSV export/import with dry run), seasons, game switches (`GAME_DISABLED` is enforced by the API immediately), platform settings registry (letter limit, auto-hide threshold, restriction days), translation overrides (public `GET /i18n/:lang`; the web merges them).
+  - M5.7 Dashboard with aggregates only (no personal data).
+  - M5.8 `/admin` UI in the web app (uz/ru/en): sign-in, 2FA enrolment, forced password change, permission-filtered sections (dashboard, users, moderation, content, settings + translations, staff/roles, audit).
+- Tests: API 177 (admin 14 + admin-features 12 integration, csv, password), web 8 unit + 16 e2e (admin sign-in/enrolment/password change/nav, wrong password).
+- TZ §13 criteria closed: 13.4.1 (role permissions enforced, tested per role), 13.4.2 (audit with before/after, immutable), 13.2.1 (game on/off takes effect at once).
+- Left / follow-ups: sponsor role and cabinet (M6, Q47); Excel import (Q44); erasure semantics (Q43, lawyer); admin UI is functional but minimal (no pagination controls, no question editor form, no role editor UI yet — the API supports them).
+- Deploy: set `ADMIN_BOOTSTRAP_EMAIL` and `ADMIN_BOOTSTRAP_PASSWORD` on the `api` service before the first deploy that seeds; change the password at first sign-in.
+
 ## M4 — Secret letters and moderation (2026-12-07) ✅
 
 - Done:
