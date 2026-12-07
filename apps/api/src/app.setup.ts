@@ -1,5 +1,6 @@
 import { type INestApplication, ValidationPipe } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { type NestExpressApplication } from '@nestjs/platform-express';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { AllExceptionsFilter } from './common/http-exception.filter';
 import { type EnvVars } from './config/env';
@@ -9,6 +10,10 @@ export const API_PREFIX = 'api/v1';
 /** Shared HTTP setup used by main.ts and by integration tests, so tests run the real pipeline. */
 export function configureApp(app: INestApplication): void {
   const config = app.get<ConfigService<EnvVars, true>>(ConfigService);
+
+  // Behind a reverse proxy, req.ip must come from X-Forwarded-For of the trusted hops only.
+  const hops = config.get('TRUST_PROXY_HOPS', { infer: true });
+  if (hops > 0) (app as NestExpressApplication).set('trust proxy', hops);
 
   app.setGlobalPrefix(API_PREFIX);
   app.enableCors({

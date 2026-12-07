@@ -34,12 +34,181 @@ model User {
   status             UserStatus @default(active)
   isTelegramVerified Boolean    @default(false) @map("is_telegram_verified")
   mergedIntoId       String?    @map("merged_into_id") @db.Uuid
+  signupSrc          String?    @map("signup_src") @db.VarChar(32)
+  signupRefUserId    String?    @map("signup_ref_user_id") @db.Uuid
   lastActiveAt       DateTime?  @map("last_active_at") @db.Timestamptz(3)
   createdAt          DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt          DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
 
+  guestIdentity    GuestIdentity?
+  telegramIdentity TelegramIdentity?
+  settings         UserSettings?
+  consents         UserConsent[]
+  sessions         UserSession[]
+  devices          UserDevice[]
+  statusHistory    UserStatusHistory[]
+
   @@index([status])
   @@map("users")
+}
+
+/// Credentials of a guest (browser) profile: a long-lived device token and a recovery code (TZ 3.1).
+/// Only hashes are stored.
+model GuestIdentity {
+  id               String   @id @default(uuid()) @db.Uuid
+  userId           String   @unique @map("user_id") @db.Uuid
+  tokenHash        String   @unique @map("token_hash") @db.VarChar(64)
+  recoveryCodeHash String   @unique @map("recovery_code_hash") @db.VarChar(64)
+  lastSeenAt       DateTime @default(now()) @map("last_seen_at") @db.Timestamptz(3)
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("guest_identities")
+}
+
+/// A Telegram account verified on the server via initData, Login Widget or the bot (TZ 3.2).
+model TelegramIdentity {
+  id           String    @id @default(uuid()) @db.Uuid
+  userId       String    @unique @map("user_id") @db.Uuid
+  telegramId   BigInt    @unique @map("telegram_id")
+  username     String?   @db.VarChar(64)
+  firstName    String?   @map("first_name") @db.VarChar(128)
+  lastName     String?   @map("last_name") @db.VarChar(128)
+  languageCode String?   @map("language_code") @db.VarChar(16)
+  isPremium    Boolean   @default(false) @map("is_premium")
+  photoUrl     String?   @map("photo_url")
+  botStartedAt DateTime? @map("bot_started_at") @db.Timestamptz(3)
+  botBlockedAt DateTime? @map("bot_blocked_at") @db.Timestamptz(3)
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("telegram_identities")
+}
+
+/// Notification and privacy preferences (TZ 3.4).
+model UserSettings {
+  userId              String   @id @map("user_id") @db.Uuid
+  notifyFlags         Json     @default("{}") @map("notify_flags")
+  adsOptOut           Boolean  @default(false) @map("ads_opt_out")
+  lettersSignedOnly   Boolean  @default(false) @map("letters_signed_only")
+  lettersAnonymousOff Boolean  @default(false) @map("letters_anonymous_off")
+  createdAt           DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt           DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_settings")
+}
+
+enum ConsentKind {
+  terms
+  privacy
+  ads
+}
+
+/// Consent records (TZ 10.1). A revocation is a new row; rows are never updated.
+model UserConsent {
+  id        String      @id @default(uuid()) @db.Uuid
+  userId    String      @map("user_id") @db.Uuid
+  kind      ConsentKind
+  version   String      @db.VarChar(16)
+  granted   Boolean
+  createdAt DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, kind, createdAt])
+  @@map("user_consents")
+}
+
+/// A refresh-token session bound to one device (TZ 7.3). Rotated on every refresh;
+/// all rotations of one login share a family id so reuse of an old token revokes the family.
+model UserSession {
+  id               String    @id @default(uuid()) @db.Uuid
+  userId           String    @map("user_id") @db.Uuid
+  deviceId         String    @map("device_id") @db.Uuid
+  familyId         String    @map("family_id") @db.Uuid
+  refreshTokenHash String    @unique @map("refresh_token_hash") @db.VarChar(64)
+  expiresAt        DateTime  @map("expires_at") @db.Timestamptz(3)
+  revokedAt        DateTime? @map("revoked_at") @db.Timestamptz(3)
+  replacedById     String?   @map("replaced_by_id") @db.Uuid
+  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user   User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  device UserDevice @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([familyId])
+  @@map("user_sessions")
+}
+
+/// A browser or Telegram client seen for a user. `clientDeviceId` is generated by the client and kept in storage.
+model UserDevice {
+  id             String   @id @default(uuid()) @db.Uuid
+  userId         String   @map("user_id") @db.Uuid
+  clientDeviceId String   @map("client_device_id") @db.VarChar(64)
+  userAgent      String?  @map("user_agent") @db.VarChar(512)
+  ipHash         String?  @map("ip_hash") @db.VarChar(64)
+  lastSeenAt     DateTime @default(now()) @map("last_seen_at") @db.Timestamptz(3)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user     User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sessions UserSession[]
+
+  @@unique([userId, clientDeviceId])
+  @@index([clientDeviceId])
+  @@map("user_devices")
+}
+
+/// Append-only history of status changes (TZ 3.4).
+model UserStatusHistory {
+  id           String      @id @default(uuid()) @db.Uuid
+  userId       String      @map("user_id") @db.Uuid
+  fromStatus   UserStatus? @map("from_status")
+  toStatus     UserStatus  @map("to_status")
+  reason       String      @db.VarChar(256)
+  actorAdminId String?     @map("actor_admin_id") @db.Uuid
+  createdAt    DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@map("user_status_history")
+}
+
+/// Append-only record of guest → Telegram profile merges (TZ 3.1).
+model UserMerge {
+  id         String   @id @default(uuid()) @db.Uuid
+  fromUserId String   @map("from_user_id") @db.Uuid
+  toUserId   String   @map("to_user_id") @db.Uuid
+  summary    Json
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([fromUserId])
+  @@index([toUserId])
+  @@map("user_merges")
+}
+
+/// One-time token used to link a web guest to Telegram through the bot deep link (TZ 3.1, Q9).
+model TelegramLinkToken {
+  id           String    @id @default(uuid()) @db.Uuid
+  tokenHash    String    @unique @map("token_hash") @db.VarChar(64)
+  userId       String    @map("user_id") @db.Uuid
+  telegramId   BigInt?   @map("telegram_id")
+  telegramData Json?     @map("telegram_data")
+  confirmedAt  DateTime? @map("confirmed_at") @db.Timestamptz(3)
+  consumedAt   DateTime? @map("consumed_at") @db.Timestamptz(3)
+  expiresAt    DateTime  @map("expires_at") @db.Timestamptz(3)
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([userId])
+  @@map("telegram_link_tokens")
 }
 
 /// Key/value platform settings editable from the admin panel (TZ 8.2.12).

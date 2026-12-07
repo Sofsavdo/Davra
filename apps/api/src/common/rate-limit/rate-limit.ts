@@ -1,0 +1,75 @@
+import {
+  type CanActivate,
+  type ExecutionContext,
+  HttpException,
+  HttpStatus,
+  Inject,
+  Injectable,
+  SetMetadata,
+} from '@nestjs/common';
+import { Reflector } from '@nestjs/core';
+import type { Response } from 'express';
+import { Redis } from 'ioredis';
+import { REDIS } from '../../redis/redis.module';
+import { type AppRequest, clientIp } from '../request';
+
+/**
+ * A fixed-window limit (TZ 7.3: by IP, user and endpoint). `by: 'user'` falls back to the IP
+ * when the request is anonymous, so a limit can never be skipped by not logging in.
+ */
+export interface RateLimitRule {
+  name: string;
+  limit: number;
+  windowSec: number;
+  by: 'ip' | 'user';
+}
+
+const RATE_LIMIT_RULES = 'rate-limit:rules';
+
+export const RateLimit = (...rules: RateLimitRule[]) => SetMetadata(RATE_LIMIT_RULES, rules);
+
+export class RateLimitedException extends HttpException {
+  constructor(retryAfterSec: number) {
+    super(
+      { code: 'RATE_LIMITED', message: 'Too many requests', details: { retryAfterSec } },
+      HttpStatus.TOO_MANY_REQUESTS,
+    );
+  }
+}
+
+@Injectable()
+export class RateLimitGuard implements CanActivate {
+  constructor(
+    private readonly reflector: Reflector,
+    @Inject(REDIS) private readonly redis: Redis,
+  ) {}
+
+  async canActivate(context: ExecutionContext): Promise<boolean> {
+    const rules = this.reflector.getAllAndOverride<RateLimitRule[] | undefined>(RATE_LIMIT_RULES, [
+      context.getHandler(),
+      context.getClass(),
+    ]);
+    if (!rules?.length) return true;
+
+    const req = context.switchToHttp().getRequest<AppRequest>();
+    const res = context.switchToHttp().getResponse<Response>();
+    const nowSec = Math.floor(Date.now() / 1000);
+
+    for (const rule of rules) {
+      const subject = rule.by === 'user' && req.user ? `u:${req.user.id}` : `ip:${clientIp(req)}`;
+      const windowStart = nowSec - (nowSec % rule.windowSec);
+      const key = `rl:${rule.name}:${subject}:${windowStart}`;
+      const [[, count]] = (await this.redis
+        .multi()
+        .incr(key)
+        .expire(key, rule.windowSec + 1)
+        .exec()) as [[Error | null, number], [Error | null, number]];
+      if (count > rule.limit) {
+        const retryAfterSec = windowStart + rule.windowSec - nowSec;
+        res.setHeader('Retry-After', String(retryAfterSec));
+        throw new RateLimitedException(retryAfterSec);
+      }
+    }
+    return true;
+  }
+}
