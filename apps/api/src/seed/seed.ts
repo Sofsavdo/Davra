@@ -1,6 +1,7 @@
 // Development seed. Idempotent: safe to run many times.
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '../generated/prisma/client';
+import { seedAdmin } from './seed-admin';
 import { seedBiz } from './seed-biz';
 
 const prisma = new PrismaClient({
@@ -15,6 +16,13 @@ async function main(): Promise<void> {
   });
   const questions = await seedBiz(prisma);
   console.warn(`seed: ${questions} BIZ questions`);
+  const admin = await seedAdmin(prisma, {
+    email: process.env.ADMIN_BOOTSTRAP_EMAIL,
+    password: process.env.ADMIN_BOOTSTRAP_PASSWORD,
+  });
+  console.warn(
+    `seed: admin roles ready${admin.createdBootstrap ? ', bootstrap Super Admin created' : ''}`,
+  );
 }
 
 main()

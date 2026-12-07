@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { validateEnv } from './config/env';
 import { HealthModule } from './health/health.module';
+import { AdminModule } from './modules/admin/admin.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { BizModule } from './modules/biz/biz.module';
 import { BotUpdatesModule } from './modules/bot/bot-updates.module';
@@ -23,6 +24,7 @@ import { RedisModule } from './redis/redis.module';
     HealthModule,
     UsersModule,
     AuthModule,
+    AdminModule,
     ShareModule,
     ModerationModule,
     BizModule,

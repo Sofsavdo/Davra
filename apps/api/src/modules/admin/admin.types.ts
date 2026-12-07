@@ -1,0 +1,17 @@
+import { type AppRequest } from '../../common/request';
+
+export interface AdminPrincipal {
+  id: string;
+  email: string;
+  displayName: string;
+  sessionId: string;
+  roles: string[];
+  permissions: ReadonlySet<string>;
+  mustChangePassword: boolean;
+}
+
+export interface AdminRequest extends AppRequest {
+  admin?: AdminPrincipal;
+  /** Set once a handler wrote its own audit entry, so the interceptor does not add a generic one. */
+  auditRecorded?: boolean;
+}
