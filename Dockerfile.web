@@ -6,7 +6,8 @@ ARG NEXT_PUBLIC_TELEGRAM_BOT_USERNAME
 ARG NEXT_PUBLIC_TELEGRAM_APP_NAME
 ARG API_ORIGIN
 COPY . .
-RUN pnpm install --frozen-lockfile
+# prisma generate (postinstall) only needs a syntactically valid URL, never connects
+RUN DATABASE_URL=postgresql://build:build@localhost:5432/build pnpm install --frozen-lockfile
 RUN pnpm --filter @davra/web... build
 ENV NODE_ENV=production
 CMD ["sh", "-c", "pnpm --filter @davra/web exec next start --port ${PORT:-3000}"]

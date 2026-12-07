@@ -6,7 +6,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends openssl ca-cert
   && rm -rf /var/lib/apt/lists/* && corepack enable
 WORKDIR /app
 COPY . .
-RUN pnpm install --frozen-lockfile
+# prisma generate (postinstall) only needs a syntactically valid URL, never connects
+RUN DATABASE_URL=postgresql://build:build@localhost:5432/build pnpm install --frozen-lockfile
 RUN pnpm --filter @davra/api... build
 ENV NODE_ENV=production
 CMD ["node", "apps/api/dist/main.js"]
