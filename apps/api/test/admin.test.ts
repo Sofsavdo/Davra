@@ -4,6 +4,7 @@ import { generateSync } from 'otplib';
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { hashPassword } from '../src/modules/admin/password';
+import { decryptSecret } from '../src/modules/admin/totp';
 import { PrismaService } from '../src/prisma/prisma.service';
 import { REDIS } from '../src/redis/redis.module';
 import { seedAdmin } from '../src/seed/seed-admin';
@@ -63,7 +64,6 @@ describe('Admin panel: auth, RBAC, audit (TZ 8, 7.3, 13.4.1, 13.4.2)', () => {
     let secret: string = first.body.enroll?.secret;
     if (first.body.step === 'totp') {
       const admin = await prisma.adminUser.findUniqueOrThrow({ where: { email } });
-      const { decryptSecret } = await import('../src/modules/admin/totp');
       secret = decryptSecret(admin.totpSecretEnc!, 'test-pepper-test-pepper-test-pepper-1234');
     }
     const verified = await http()
@@ -77,8 +77,8 @@ describe('Admin panel: auth, RBAC, audit (TZ 8, 7.3, 13.4.1, 13.4.2)', () => {
   const get = (s: Staff, path: string) =>
     http().get(`/api/v1/admin${path}`).set('Cookie', s.cookie);
   const send = (s: Staff, method: 'post' | 'put' | 'delete', path: string, totp?: string) => {
-    const req = http()
-      [method](`/api/v1/admin${path}`)
+    const agent = http();
+    const req = agent[method](`/api/v1/admin${path}`)
       .set('Cookie', s.cookie)
       .set('X-Davra-Admin', '1');
     return totp ? req.set('X-Admin-Totp', totp) : req;
