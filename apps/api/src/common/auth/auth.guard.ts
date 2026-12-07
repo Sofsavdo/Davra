@@ -93,3 +93,29 @@ export const CurrentUser = createParamDecorator((_: unknown, ctx: ExecutionConte
     throw new UnauthorizedException({ code: 'AUTH_REQUIRED', message: 'Not authenticated' });
   return user;
 });
+
+/**
+ * Public routes that behave differently for a signed-in viewer (e.g. "you already answered").
+ * A missing or invalid token never blocks the request (TZ 2.2: no gate before the first play).
+ */
+@Injectable()
+export class OptionalAuthGuard implements CanActivate {
+  constructor(private readonly auth: AuthGuard) {}
+
+  async canActivate(context: ExecutionContext): Promise<boolean> {
+    const req = context.switchToHttp().getRequest<AppRequest>();
+    if (!req.headers.authorization) return true;
+    try {
+      await this.auth.canActivate(context);
+    } catch {
+      req.user = undefined;
+    }
+    return true;
+  }
+}
+
+/** The signed-in viewer, or undefined on public routes. */
+export const ViewerUser = createParamDecorator(
+  (_: unknown, ctx: ExecutionContext): AuthUser | undefined =>
+    ctx.switchToHttp().getRequest<AppRequest>().user,
+);

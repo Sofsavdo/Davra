@@ -1,0 +1,15 @@
+import { Module } from '@nestjs/common';
+import { AuthGuard, OptionalAuthGuard } from '../../common/auth/auth.guard';
+import { ShareModule } from '../share/share.module';
+import { UsersModule } from '../users/users.module';
+import { QuestionQualityService } from './question-quality.service';
+import { MyQuizzesController, QuizController } from './quiz.controller';
+import { QuizService } from './quiz.service';
+
+@Module({
+  imports: [UsersModule, ShareModule],
+  controllers: [QuizController, MyQuizzesController],
+  providers: [QuizService, QuestionQualityService, AuthGuard, OptionalAuthGuard],
+  exports: [QuizService, QuestionQualityService],
+})
+export class BizModule {}

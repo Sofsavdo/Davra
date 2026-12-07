@@ -1,0 +1,29 @@
+import { Body, Controller, HttpCode, Post, UseGuards } from '@nestjs/common';
+import { ApiNoContentResponse, ApiTags } from '@nestjs/swagger';
+import { OptionalAuthGuard, ViewerUser } from '../../common/auth/auth.guard';
+import { RateLimit, RateLimitGuard } from '../../common/rate-limit/rate-limit';
+import { type AuthUser } from '../../common/request';
+import { ShareEventsService } from './share-events.service';
+import { ShareEventDto } from './share.dto';
+
+@ApiTags('share')
+@UseGuards(OptionalAuthGuard, RateLimitGuard)
+@Controller('share-events')
+export class ShareController {
+  constructor(private readonly events: ShareEventsService) {}
+
+  @Post()
+  @HttpCode(204)
+  @RateLimit({ name: 'share.event', limit: 120, windowSec: 3600, by: 'ip' })
+  @ApiNoContentResponse({ description: 'Recorded (best effort)' })
+  async record(@Body() dto: ShareEventDto, @ViewerUser() viewer?: AuthUser): Promise<void> {
+    await this.events.record({
+      objectType: dto.objectType,
+      objectId: dto.objectId,
+      event: dto.event,
+      src: dto.src,
+      userId: viewer?.id,
+      refUserId: await this.events.userIdByPublicId(dto.ref),
+    });
+  }
+}

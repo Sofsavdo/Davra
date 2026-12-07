@@ -426,8 +426,8 @@ export class AuthService {
     return `Davra ${String(tgUser.id).slice(-4)}`;
   }
 
-  private async existingUserId(id: string): Promise<string | undefined> {
-    const user = await this.prisma.user.findUnique({ where: { id }, select: { id: true } });
+  private async existingUserId(publicId: string): Promise<string | undefined> {
+    const user = await this.prisma.user.findUnique({ where: { publicId }, select: { id: true } });
     return user?.id;
   }
 

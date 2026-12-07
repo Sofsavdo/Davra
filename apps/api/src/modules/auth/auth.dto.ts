@@ -64,9 +64,9 @@ export class GuestAuthDto extends DeviceBound {
   @IsIn(AGE_GROUPS)
   ageGroup?: string;
 
-  @ApiPropertyOptional({ description: 'Who shared the link (user id)', format: 'uuid' })
+  @ApiPropertyOptional({ description: 'Who shared the link: public id of the user (10 chars)' })
   @IsOptional()
-  @IsUUID()
+  @Matches(/^[0-9A-Za-z]{10}$/)
   ref?: string;
 
   @ApiPropertyOptional({ description: 'Traffic source: telegram, instagram, group, channel, ...' })
