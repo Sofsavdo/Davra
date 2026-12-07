@@ -1,0 +1,25 @@
+import { describe, expect, it } from 'vitest';
+import { BOT_MESSAGES, botLocale, botText } from './bot.messages';
+
+describe('bot messages', () => {
+  it('has the same keys and placeholders in uz, ru and en', () => {
+    const placeholders = (s: string) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
+    for (const key of Object.keys(BOT_MESSAGES.uz) as (keyof typeof BOT_MESSAGES.uz)[]) {
+      for (const locale of ['ru', 'en'] as const) {
+        expect(BOT_MESSAGES[locale][key], `${locale}.${key}`).toBeTruthy();
+        expect(placeholders(BOT_MESSAGES[locale][key]), `${locale}.${key}`).toEqual(
+          placeholders(BOT_MESSAGES.uz[key]),
+        );
+      }
+    }
+  });
+
+  it('falls back to Uzbek and fills placeholders as plain text', () => {
+    expect(botLocale('ru-RU')).toBe('ru');
+    expect(botLocale('de')).toBe('uz');
+    expect(botLocale(undefined)).toBe('uz');
+    expect(botText('en', 'quizAnswer', { friend: '<b>x</b>', score: 3, total: 10 })).toBe(
+      '<b>x</b> answered your test: 3/10.',
+    );
+  });
+});

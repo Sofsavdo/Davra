@@ -1,0 +1,214 @@
+import { decodeStartParam, isPublicId } from '@davra/shared';
+import { Injectable, Logger, type OnModuleInit } from '@nestjs/common';
+import { type Context, InlineKeyboard } from 'grammy';
+import type { InlineQueryResultArticle } from 'grammy/types';
+import { PrismaService } from '../../prisma/prisma.service';
+import { AuthService } from '../auth/auth.service';
+import { type TelegramUserData } from '../auth/telegram-auth';
+import { miniAppLink, webAppUrl } from './bot-links';
+import { type BotLocale, botLocale, botText } from './bot.messages';
+import { BotService } from './bot.service';
+
+const INLINE_LIMIT = 10;
+
+function telegramUser(from: NonNullable<Context['from']>): TelegramUserData {
+  return {
+    id: from.id,
+    firstName: from.first_name,
+    lastName: from.last_name,
+    username: from.username,
+    languageCode: from.language_code,
+    isPremium: from.is_premium === true,
+    // The user pressed Start in a private chat, so the bot may write to them.
+    allowsWriteToPm: true,
+  };
+}
+
+/**
+ * Bot update handlers (TZ 3.3): `/start` with payload routing, inline mode, group membership.
+ * Privacy mode stays on: in groups the bot only sees commands addressed to it.
+ */
+@Injectable()
+export class BotUpdatesService implements OnModuleInit {
+  private readonly logger = new Logger(BotUpdatesService.name);
+
+  constructor(
+    private readonly bots: BotService,
+    private readonly prisma: PrismaService,
+    private readonly auth: AuthService,
+  ) {}
+
+  onModuleInit(): void {
+    const bot = this.bots.bot;
+    bot.command('start', (ctx) => this.onStart(ctx));
+    bot.on('inline_query', (ctx) => this.onInlineQuery(ctx));
+    bot.on('my_chat_member', (ctx) => this.onMyChatMember(ctx));
+  }
+
+  private async localeFor(telegramId: number, fallback?: string): Promise<BotLocale> {
+    const identity = await this.prisma.telegramIdentity.findUnique({
+      where: { telegramId: BigInt(telegramId) },
+      select: { user: { select: { lang: true } } },
+    });
+    return botLocale(identity?.user.lang ?? fallback);
+  }
+
+  async onStart(ctx: Context): Promise<void> {
+    if (!ctx.from || !ctx.chat) return;
+    const locale = await this.localeFor(ctx.from.id, ctx.from.language_code);
+    const links = this.bots.links;
+
+    if (ctx.chat.type !== 'private') {
+      await ctx.reply(botText(locale, 'groupHello'), {
+        reply_markup: new InlineKeyboard().url(botText(locale, 'openApp'), miniAppLink(links)),
+      });
+      return;
+    }
+
+    // Pressing Start (again) makes the user reachable, also after an earlier block (TZ 3.3).
+    await this.prisma.telegramIdentity.updateMany({
+      where: { telegramId: BigInt(ctx.from.id) },
+      data: { botStartedAt: new Date(), botBlockedAt: null },
+    });
+
+    const payload = typeof ctx.match === 'string' ? ctx.match.trim() : '';
+    if (payload.startsWith('link_')) {
+      const ok = await this.auth.confirmLink(payload.slice(5), telegramUser(ctx.from));
+      await ctx.reply(botText(locale, ok ? 'linkConfirmed' : 'linkInvalid'));
+      return;
+    }
+    if (payload === 'create') {
+      await ctx.reply(botText(locale, 'createQuiz'), {
+        reply_markup: new InlineKeyboard().webApp(
+          botText(locale, 'createQuiz'),
+          webAppUrl(links, '/create'),
+        ),
+      });
+      return;
+    }
+
+    const share = decodeStartParam(payload);
+    if (share?.kind === 'quiz') {
+      const quiz = await this.prisma.quiz.findUnique({
+        where: { publicId: share.objectId },
+        select: { status: true, author: { select: { displayName: true } } },
+      });
+      if (quiz?.status === 'published') {
+        const url = webAppUrl(links, `/q/${share.objectId}`, {
+          ref: share.refUserId,
+          src: share.src ?? 'telegram',
+        });
+        await ctx.reply(botText(locale, 'quizInvite', { name: quiz.author.displayName }), {
+          reply_markup: new InlineKeyboard().webApp(botText(locale, 'openQuiz'), url),
+        });
+        return;
+      }
+    } else if (share) {
+      // TODO(TZ 3.2): letter boxes, duels, group challenges and prizes route here once they exist (M4–M6).
+      await ctx.reply(botText(locale, 'welcome', { name: ctx.from.first_name }), {
+        reply_markup: new InlineKeyboard().url(
+          botText(locale, 'openApp'),
+          miniAppLink(links, share),
+        ),
+      });
+      return;
+    }
+
+    await ctx.reply(botText(locale, 'welcome', { name: ctx.from.first_name }), {
+      reply_markup: new InlineKeyboard().webApp(botText(locale, 'openApp'), webAppUrl(links, '/')),
+    });
+  }
+
+  /**
+   * Inline mode (TZ 3.3): `@bot` in any chat offers the sender's own tests; a test's public id as the
+   * query shares that test. Links carry the sender as `ref` and `telegram` as `src`.
+   */
+  async onInlineQuery(ctx: Context): Promise<void> {
+    const query = ctx.inlineQuery;
+    if (!query) return;
+    const locale = await this.localeFor(query.from.id, query.from.language_code);
+    const identity = await this.prisma.telegramIdentity.findUnique({
+      where: { telegramId: BigInt(query.from.id) },
+      select: { user: { select: { id: true, publicId: true, status: true } } },
+    });
+    const sender = identity?.user.status === 'active' ? identity.user : null;
+    const text = query.query.trim();
+
+    const quizzes = await this.prisma.quiz.findMany({
+      where: isPublicId(text)
+        ? { publicId: text, status: 'published' }
+        : sender
+          ? { authorId: sender.id, status: 'published' }
+          : { id: { in: [] } },
+      orderBy: { publishedAt: 'desc' },
+      take: INLINE_LIMIT,
+      select: { publicId: true, questionCount: true, author: { select: { displayName: true } } },
+    });
+
+    const results: InlineQueryResultArticle[] = quizzes.map((quiz) => ({
+      type: 'article',
+      id: quiz.publicId,
+      title: botText(locale, 'inlineQuizTitle'),
+      description: botText(locale, 'inlineQuizDescription', { count: quiz.questionCount }),
+      input_message_content: {
+        message_text: botText(locale, 'quizInvite', { name: quiz.author.displayName }),
+      },
+      reply_markup: new InlineKeyboard().url(
+        botText(locale, 'openQuiz'),
+        miniAppLink(this.bots.links, {
+          kind: 'quiz',
+          objectId: quiz.publicId,
+          refUserId: sender?.publicId,
+          src: 'telegram',
+        }),
+      ),
+    }));
+
+    await ctx.answerInlineQuery(results, {
+      cache_time: 10,
+      is_personal: true,
+      button: { text: botText(locale, 'inlineCreate'), start_parameter: 'create' },
+    });
+  }
+
+  /** Tracks groups/channels (TZ 3.3) and private-chat blocks (403 → "bot unreachable"). */
+  async onMyChatMember(ctx: Context): Promise<void> {
+    const update = ctx.myChatMember;
+    if (!update) return;
+    const status = update.new_chat_member.status;
+    const chat = update.chat;
+
+    if (chat.type === 'private') {
+      const blocked = status === 'kicked';
+      await this.prisma.telegramIdentity.updateMany({
+        where: { telegramId: BigInt(chat.id) },
+        data: blocked
+          ? { botBlockedAt: new Date() }
+          : { botStartedAt: new Date(), botBlockedAt: null },
+      });
+      return;
+    }
+
+    const mapped =
+      status === 'creator' || status === 'administrator'
+        ? 'administrator'
+        : status === 'member' || status === 'restricted'
+          ? 'member'
+          : status === 'kicked'
+            ? 'kicked'
+            : 'left';
+    const title = 'title' in chat ? chat.title : null;
+    await this.prisma.botChat.upsert({
+      where: { chatId: BigInt(chat.id) },
+      create: {
+        chatId: BigInt(chat.id),
+        type: chat.type,
+        title,
+        status: mapped,
+        addedBy: BigInt(update.from.id),
+      },
+      update: { type: chat.type, title, status: mapped, addedBy: BigInt(update.from.id) },
+    });
+    this.logger.log(`chat ${chat.id} (${chat.type}) → ${mapped}`);
+  }
+}

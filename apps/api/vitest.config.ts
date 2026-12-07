@@ -22,6 +22,9 @@ export default defineConfig({
       // Fixed test bot identity: tests sign initData with this token (test/helpers/app.ts).
       TELEGRAM_BOT_TOKEN: '123456:TEST-integration-token',
       TELEGRAM_BOT_USERNAME: 'davra_test_bot',
+      TELEGRAM_BOT_MODE: 'webhook',
+      TELEGRAM_WEBHOOK_SECRET: 'test-webhook-secret-0123456789',
+      WEB_BASE_URL: 'https://davra.test',
       JWT_SECRET: process.env.JWT_SECRET ?? 'test-jwt-secret-test-jwt-secret-1234',
       TOKEN_PEPPER: process.env.TOKEN_PEPPER ?? 'test-pepper-test-pepper-test-pepper-1234',
     },

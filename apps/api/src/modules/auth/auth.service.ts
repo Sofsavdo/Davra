@@ -296,6 +296,7 @@ export class AuthService {
       languageCode: tgUser.languageCode ?? null,
       isPremium: tgUser.isPremium ?? false,
       photoUrl: tgUser.photoUrl ?? null,
+      ...(tgUser.allowsWriteToPm ? { writeAccessAt: new Date() } : {}),
     };
     const existing = await tx.telegramIdentity.findUnique({ where: { telegramId } });
 

@@ -97,6 +97,13 @@ export class UsersService {
     await this.prisma.$transaction((tx) => this.recordConsents(tx, userId, [consent]));
   }
 
+  async grantWriteAccess(userId: string): Promise<void> {
+    await this.prisma.telegramIdentity.updateMany({
+      where: { userId },
+      data: { writeAccessAt: new Date(), botBlockedAt: null },
+    });
+  }
+
   /** Changes a user's status and appends the change to user_status_history (TZ 3.4). */
   async changeStatus(
     tx: Tx,

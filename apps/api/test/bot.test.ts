@@ -1,0 +1,432 @@
+import { type INestApplication } from '@nestjs/common';
+import { randomUUID } from 'node:crypto';
+import request from 'supertest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { BotService } from '../src/modules/bot/bot.service';
+import { NotificationProcessor } from '../src/modules/notifications/notification.processor';
+import { NotificationsService } from '../src/modules/notifications/notifications.service';
+import { PrismaService } from '../src/prisma/prisma.service';
+import { seedBiz } from '../src/seed/seed-biz';
+import { createTestApp, resetState, TEST_BOT_TOKEN } from './helpers/app';
+import { signInitData } from './helpers/telegram';
+
+const SECRET = 'test-webhook-secret-0123456789';
+
+interface ApiCall {
+  method: string;
+  payload: Record<string, unknown>;
+}
+type Responder = (call: ApiCall) =>
+  | {
+      ok: boolean;
+      result?: unknown;
+      error_code?: number;
+      description?: string;
+      parameters?: Record<string, unknown>;
+    }
+  | undefined;
+
+describe('Telegram bot and notifications (TZ 3.3, 9.2)', () => {
+  let app: INestApplication;
+  let prisma: PrismaService;
+  let calls: ApiCall[] = [];
+  let responder: Responder = () => undefined;
+  let updateId = 1;
+  const http = () => request(app.getHttpServer());
+
+  const update = (body: Record<string, unknown>, secret: string | null = SECRET) => {
+    const req = http().post('/api/v1/webhooks/telegram');
+    if (secret) req.set('X-Telegram-Bot-Api-Secret-Token', secret);
+    return req.send({ update_id: updateId++, ...body });
+  };
+
+  const from = (id: number, extra: Record<string, unknown> = {}) => ({
+    id,
+    is_bot: false,
+    first_name: 'Sardor',
+    language_code: 'uz',
+    ...extra,
+  });
+
+  const startMessage = (
+    id: number,
+    text: string,
+    chat: Record<string, unknown> = { id, type: 'private' },
+  ) => ({
+    message: {
+      message_id: updateId,
+      date: Math.floor(Date.now() / 1000),
+      chat,
+      from: from(id),
+      text,
+      entities: [{ type: 'bot_command', offset: 0, length: text.split(' ')[0]!.length }],
+    },
+  });
+
+  const lastCall = (method: string) => [...calls].reverse().find((c) => c.method === method);
+
+  /** Signs in through the Mini App (initData), optionally with permission to write. */
+  const telegramUser = async (id: number, allowWrite = true) => {
+    const initData = signInitData(TEST_BOT_TOKEN, {
+      user: { id, first_name: 'Author', language_code: 'uz', allows_write_to_pm: allowWrite },
+    });
+    const res = await http()
+      .post('/api/v1/auth/telegram')
+      .send({ initData, deviceId: randomUUID() })
+      .expect(200);
+    return {
+      id: res.body.user.id as string,
+      publicId: res.body.user.publicId as string,
+      token: res.body.accessToken as string,
+    };
+  };
+
+  const publishQuiz = async (token: string) => {
+    const auth = { Authorization: `Bearer ${token}` };
+    await http().patch('/api/v1/me').set(auth).send({ ageGroup: '18_plus' }).expect(200);
+    await http()
+      .post('/api/v1/me/consents')
+      .set(auth)
+      .send({ kind: 'terms', granted: true })
+      .expect(204);
+    const quiz = (
+      await http().post('/api/v1/quizzes').set(auth).send({ questionCount: 10 }).expect(201)
+    ).body as {
+      publicId: string;
+      questions: { position: number }[];
+    };
+    for (const q of quiz.questions) {
+      await http()
+        .put(`/api/v1/quizzes/${quiz.publicId}/questions/${q.position}/choice`)
+        .set(auth)
+        .send({ choice: 0 })
+        .expect(200);
+    }
+    await http().post(`/api/v1/quizzes/${quiz.publicId}/publish`).set(auth).expect(200);
+    return quiz.publicId;
+  };
+
+  const friendAnswers = async (publicId: string, name: string) => {
+    const guest = await http()
+      .post('/api/v1/auth/guest')
+      .send({ name, acceptTerms: true, deviceId: randomUUID() })
+      .expect(200);
+    await http()
+      .post(`/api/v1/quizzes/${publicId}/answers`)
+      .set('Authorization', `Bearer ${guest.body.accessToken}`)
+      .send({ choices: Array(10).fill(0) })
+      .expect(200);
+  };
+
+  beforeAll(async () => {
+    app = await createTestApp();
+    prisma = app.get(PrismaService);
+    // Stand-in for the Bot API: record every call, answer like Telegram would.
+    app.get(BotService).bot.api.config.use(async (_prev, method, payload) => {
+      const call = { method, payload: payload as Record<string, unknown> };
+      calls.push(call);
+      const custom = responder(call);
+      if (custom) return custom as never;
+      const result =
+        method === 'sendMessage'
+          ? { message_id: calls.length, date: 0, chat: { id: 1, type: 'private' } }
+          : true;
+      return { ok: true, result } as never;
+    });
+  });
+  beforeEach(async () => {
+    await resetState(app);
+    await seedBiz(prisma);
+    calls = [];
+    responder = () => undefined;
+  });
+  afterAll(() => app.close());
+
+  describe('webhook (M3.1)', () => {
+    it('rejects updates without the secret token', async () => {
+      await update(startMessage(1, '/start'), null).expect(401);
+      await update(startMessage(1, '/start'), 'wrong-secret-wrong-secret').expect(401);
+      expect(calls).toHaveLength(0);
+      await update(startMessage(1, '/start')).expect(200);
+      expect(calls).toHaveLength(1);
+    });
+  });
+
+  describe('/start (M3.2)', () => {
+    it('opens the Mini App and marks the user reachable', async () => {
+      const user = await telegramUser(5001, false);
+      await prisma.telegramIdentity.update({
+        where: { userId: user.id },
+        data: { botBlockedAt: new Date() },
+      });
+      await update(startMessage(5001, '/start')).expect(200);
+      const reply = lastCall('sendMessage')!;
+      expect(reply.payload.text).toContain('Salom, Sardor!');
+      expect(JSON.stringify(reply.payload.reply_markup)).toContain(
+        '"web_app":{"url":"https://davra.test/"}',
+      );
+      const identity = await prisma.telegramIdentity.findUniqueOrThrow({
+        where: { userId: user.id },
+      });
+      expect(identity.botStartedAt).not.toBeNull();
+      expect(identity.botBlockedAt).toBeNull();
+    });
+
+    it('routes a quiz payload to the quiz with ref and src', async () => {
+      const author = await telegramUser(5002);
+      const publicId = await publishQuiz(author.token);
+      await update(startMessage(5003, `/start t_${publicId}_${author.publicId}_i`)).expect(200);
+      const markup = JSON.stringify(lastCall('sendMessage')!.payload.reply_markup);
+      expect(markup).toContain(
+        `https://davra.test/q/${publicId}?ref=${author.publicId}&src=instagram`,
+      );
+    });
+
+    it('confirms a deep-link token so the web profile gets Telegram (TZ 3.1)', async () => {
+      const guest = await http()
+        .post('/api/v1/auth/guest')
+        .send({ name: 'Webchi', acceptTerms: true, deviceId: randomUUID() })
+        .expect(200);
+      const auth = { Authorization: `Bearer ${guest.body.accessToken}` };
+      const start = await http().post('/api/v1/auth/telegram-link/start').set(auth).expect(201);
+      await update(startMessage(5004, `/start link_${start.body.linkToken}`)).expect(200);
+      expect(lastCall('sendMessage')!.payload.text).toBe(
+        'Telegram ulandi! Endi brauzerga qaytishing mumkin.',
+      );
+
+      await http()
+        .post('/api/v1/auth/telegram-link')
+        .set(auth)
+        .send({ linkToken: start.body.linkToken, deviceId: randomUUID() })
+        .expect(200);
+      const identity = await prisma.telegramIdentity.findUniqueOrThrow({
+        where: { userId: guest.body.user.id },
+      });
+      expect(identity.telegramId).toBe(5004n);
+      expect(identity.writeAccessAt).not.toBeNull();
+
+      await update(startMessage(5005, '/start link_not-a-real-token')).expect(200);
+      expect(lastCall('sendMessage')!.payload.text).toContain('eskirgan');
+    });
+
+    it('replies in a group without reading other messages (privacy mode)', async () => {
+      await update(
+        startMessage(5006, '/start', { id: -100123, type: 'supergroup', title: 'Sinf' }),
+      ).expect(200);
+      const reply = lastCall('sendMessage')!;
+      expect(reply.payload.chat_id).toBe(-100123);
+      // web_app buttons are private-chat only; groups get a t.me link.
+      expect(JSON.stringify(reply.payload.reply_markup)).toContain(
+        'https://t.me/davra_test_bot/app',
+      );
+    });
+  });
+
+  describe('inline mode (M3.3)', () => {
+    it("offers the sender's own tests with their ref", async () => {
+      const author = await telegramUser(5010);
+      const publicId = await publishQuiz(author.token);
+      await update({ inline_query: { id: 'q1', from: from(5010), query: '', offset: '' } }).expect(
+        200,
+      );
+      const answer = lastCall('answerInlineQuery')!;
+      const results = answer.payload.results as { id: string; reply_markup: unknown }[];
+      expect(results.map((r) => r.id)).toEqual([publicId]);
+      expect(JSON.stringify(results[0]!.reply_markup)).toContain(
+        `startapp=t_${publicId}_${author.publicId}_t`,
+      );
+      expect(answer.payload.button).toMatchObject({ start_parameter: 'create' });
+    });
+  });
+
+  describe('chat membership (M3.4)', () => {
+    const member = (chat: Record<string, unknown>, status: string) => ({
+      my_chat_member: {
+        chat,
+        from: from(5020),
+        date: 0,
+        old_chat_member: {
+          status: 'left',
+          user: { id: 123456, is_bot: true, first_name: 'Davra' },
+        },
+        new_chat_member: { status, user: { id: 123456, is_bot: true, first_name: 'Davra' } },
+      },
+    });
+
+    it('tracks groups the bot joins and leaves', async () => {
+      const chat = { id: -100777, type: 'group', title: '9-B' };
+      await update(member(chat, 'member')).expect(200);
+      expect(await prisma.botChat.findUnique({ where: { chatId: -100777n } })).toMatchObject({
+        status: 'member',
+        title: '9-B',
+      });
+      await update(member(chat, 'left')).expect(200);
+      expect((await prisma.botChat.findUniqueOrThrow({ where: { chatId: -100777n } })).status).toBe(
+        'left',
+      );
+    });
+
+    it('marks a user who blocks the bot as unreachable', async () => {
+      const user = await telegramUser(5021);
+      await update(member({ id: 5021, type: 'private', first_name: 'A' }, 'kicked')).expect(200);
+      expect(
+        (await prisma.telegramIdentity.findUniqueOrThrow({ where: { userId: user.id } }))
+          .botBlockedAt,
+      ).not.toBeNull();
+    });
+  });
+
+  describe('notifications (M3.5, M3.6)', () => {
+    it('tells the author about new answers: 5 a day, then a digest (TZ 4.1)', async () => {
+      const author = await telegramUser(5030);
+      const publicId = await publishQuiz(author.token);
+      for (let i = 0; i < 6; i++) await friendAnswers(publicId, `Dost${i}`);
+      const rows = await prisma.notification.findMany({
+        where: { userId: author.id },
+        orderBy: { createdAt: 'asc' },
+      });
+      expect(rows.map((r) => r.status)).toEqual([
+        'pending',
+        'pending',
+        'pending',
+        'pending',
+        'pending',
+        'batched',
+      ]);
+
+      const processor = app.get(NotificationProcessor);
+      expect(await processor.processSend(rows[0]!.id)).toEqual({ status: 'sent' });
+      const sent = lastCall('sendMessage')!;
+      expect(sent.payload).toMatchObject({
+        chat_id: 5030,
+        text: 'Dost0 testingga javob berdi: 10/10.',
+      });
+      expect(JSON.stringify(sent.payload.reply_markup)).toContain(
+        `https://davra.test/q/${publicId}`,
+      );
+
+      // Same chat again within a second: delayed for this chat only (TZ 9.2 ~1 msg/s per chat).
+      expect(await processor.processSend(rows[1]!.id)).toEqual({
+        status: 'retry',
+        delayMs: 1000,
+        global: false,
+      });
+    });
+
+    it('sends the digest once for everything batched today', async () => {
+      const author = await telegramUser(5031);
+      await prisma.notification.createMany({
+        data: [1, 2, 3].map((n) => ({
+          userId: author.id,
+          kind: 'quiz_answer',
+          priority: 'service' as const,
+          status: 'batched' as const,
+          payload: { n },
+        })),
+      });
+      const day = new Date(Date.now() + 5 * 3600_000).toISOString().slice(0, 10);
+      const processor = app.get(NotificationProcessor);
+      expect(await processor.processDigest(author.id, 'quiz_answer', day)).toEqual({
+        status: 'sent',
+      });
+      expect(lastCall('sendMessage')!.payload.text).toBe(
+        'Bugun testlaringga yana 3 do‘st javob berdi.',
+      );
+      expect(await processor.processDigest(author.id, 'quiz_answer', day)).toEqual({
+        status: 'skipped',
+        reason: 'empty_digest',
+      });
+    });
+
+    it('marks the user unreachable on 403 and drops their queued messages (TZ 3.3)', async () => {
+      const author = await telegramUser(5032);
+      const service = app.get(NotificationsService);
+      await service.notify(author.id, 'quiz_answer', {
+        publicId: 'AAAAAAAAAA',
+        friendName: 'A',
+        score: 1,
+        total: 10,
+      });
+      await service.notify(author.id, 'quiz_answer', {
+        publicId: 'AAAAAAAAAA',
+        friendName: 'B',
+        score: 2,
+        total: 10,
+      });
+      const [first, second] = await prisma.notification.findMany({
+        where: { userId: author.id },
+        orderBy: { createdAt: 'asc' },
+      });
+      responder = (c) =>
+        c.method === 'sendMessage'
+          ? { ok: false, error_code: 403, description: 'Forbidden: bot was blocked by the user' }
+          : undefined;
+
+      expect(await app.get(NotificationProcessor).processSend(first!.id)).toEqual({
+        status: 'failed',
+        reason: 'bot_unreachable',
+      });
+      const identity = await prisma.telegramIdentity.findUniqueOrThrow({
+        where: { userId: author.id },
+      });
+      expect(identity.botBlockedAt).not.toBeNull();
+      expect(
+        (await prisma.notification.findUniqueOrThrow({ where: { id: second!.id } })).status,
+      ).toBe('skipped');
+      // New notifications are not even queued.
+      expect(await service.notify(author.id, 'quiz_answer', { publicId: 'AAAAAAAAAA' })).toBe(
+        'skipped',
+      );
+    });
+
+    it('pauses the whole queue for retry_after on 429 (TZ 9.2)', async () => {
+      const author = await telegramUser(5033);
+      await app.get(NotificationsService).notify(author.id, 'quiz_answer', {
+        publicId: 'AAAAAAAAAA',
+        friendName: 'A',
+        score: 1,
+        total: 10,
+      });
+      const row = await prisma.notification.findFirstOrThrow({ where: { userId: author.id } });
+      responder = (c) =>
+        c.method === 'sendMessage'
+          ? {
+              ok: false,
+              error_code: 429,
+              description: 'Too Many Requests: retry after 7',
+              parameters: { retry_after: 7 },
+            }
+          : undefined;
+      expect(await app.get(NotificationProcessor).processSend(row.id)).toEqual({
+        status: 'retry',
+        delayMs: 7000,
+        global: true,
+      });
+      expect((await prisma.notification.findUniqueOrThrow({ where: { id: row.id } })).status).toBe(
+        'pending',
+      );
+    });
+
+    it('skips users without Telegram or without permission to write', async () => {
+      const guest = await http()
+        .post('/api/v1/auth/guest')
+        .send({ name: 'Mehmon', acceptTerms: true, deviceId: randomUUID() })
+        .expect(200);
+      const service = app.get(NotificationsService);
+      expect(await service.notify(guest.body.user.id, 'quiz_answer', {})).toBe('skipped');
+      const silent = await telegramUser(5034, false);
+      expect(await service.notify(silent.id, 'quiz_answer', {})).toBe('skipped');
+      const reasons = (await prisma.notification.findMany()).map((n) => n.reason).sort();
+      expect(reasons).toEqual(['bot_unreachable', 'no_telegram']);
+
+      // The Mini App reports requestWriteAccess → reachable.
+      await http()
+        .post('/api/v1/me/telegram/write-access')
+        .set('Authorization', `Bearer ${silent.token}`)
+        .expect(204);
+      expect(await service.notify(silent.id, 'quiz_answer', { publicId: 'AAAAAAAAAA' })).toBe(
+        'queued',
+      );
+    });
+  });
+});

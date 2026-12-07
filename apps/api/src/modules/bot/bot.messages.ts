@@ -1,0 +1,77 @@
+/**
+ * Bot texts (TZ 3.3) in uz (Latin), ru and en. Admin overrides come with the translations table (Q11).
+ * Placeholders: `{name}`; values are inserted as plain text (no parse mode), so user names cannot inject markup.
+ */
+
+export const BOT_LOCALES = ['uz', 'ru', 'en'] as const;
+export type BotLocale = (typeof BOT_LOCALES)[number];
+
+const uz = {
+  welcome: 'Salom, {name}! Davra — do‘stlar bilan bepul o‘yinlar. Boshlash uchun tugmani bos.',
+  openApp: 'Davra’ni ochish',
+  openQuiz: 'Testni ochish',
+  createQuiz: 'Test yaratish',
+  quizInvite: '{name} seni qanchalik yaxshi bilasan? Testni ochib, javob ber!',
+  linkConfirmed: 'Telegram ulandi! Endi brauzerga qaytishing mumkin.',
+  linkInvalid: 'Bu havola eskirgan. Saytda «Telegramni ulash» tugmasini qayta bos.',
+  quizAnswer: '{friend} testingga javob berdi: {score}/{total}.',
+  quizDigest: 'Bugun testlaringga yana {count} do‘st javob berdi.',
+  viewResults: 'Natijalarni ko‘rish',
+  inlineQuizTitle: 'Meni qanchalik yaxshi bilasan?',
+  inlineQuizDescription: '{count} ta savol · do‘stlik testi',
+  inlineCreate: 'Test yaratish',
+  groupHello: 'Salom! Men guruh xabarlarini o‘qimayman — faqat o‘yin kartalarini yuboraman.',
+} as const;
+
+export type BotMessageKey = keyof typeof uz;
+
+const ru: Record<BotMessageKey, string> = {
+  welcome: 'Привет, {name}! Davra — бесплатные игры с друзьями. Нажми на кнопку, чтобы начать.',
+  openApp: 'Открыть Davra',
+  openQuiz: 'Открыть тест',
+  createQuiz: 'Создать тест',
+  quizInvite: 'Насколько хорошо ты знаешь {name}? Открой тест и ответь!',
+  linkConfirmed: 'Telegram подключён! Можно вернуться в браузер.',
+  linkInvalid: 'Ссылка устарела. Нажми «Подключить Telegram» на сайте ещё раз.',
+  quizAnswer: '{friend} ответил(а) на твой тест: {score}/{total}.',
+  quizDigest: 'Сегодня на твои тесты ответили ещё {count} друзей.',
+  viewResults: 'Посмотреть результаты',
+  inlineQuizTitle: 'Насколько хорошо ты меня знаешь?',
+  inlineQuizDescription: 'Вопросов: {count} · тест дружбы',
+  inlineCreate: 'Создать тест',
+  groupHello: 'Привет! Я не читаю сообщения группы — только отправляю игровые карточки.',
+};
+
+const en: Record<BotMessageKey, string> = {
+  welcome: 'Hi, {name}! Davra is free games with friends. Tap the button to start.',
+  openApp: 'Open Davra',
+  openQuiz: 'Open the test',
+  createQuiz: 'Create a test',
+  quizInvite: 'How well do you know {name}? Open the test and answer!',
+  linkConfirmed: 'Telegram connected! You can go back to the browser.',
+  linkInvalid: 'This link has expired. Tap “Connect Telegram” on the site again.',
+  quizAnswer: '{friend} answered your test: {score}/{total}.',
+  quizDigest: '{count} more friends answered your tests today.',
+  viewResults: 'See results',
+  inlineQuizTitle: 'How well do you know me?',
+  inlineQuizDescription: '{count} questions · friendship test',
+  inlineCreate: 'Create a test',
+  groupHello: 'Hi! I don’t read group messages — I only post game cards.',
+};
+
+export const BOT_MESSAGES: Record<BotLocale, Record<BotMessageKey, string>> = { uz, ru, en };
+
+export function botLocale(value: string | null | undefined): BotLocale {
+  const short = value?.slice(0, 2).toLowerCase();
+  return (BOT_LOCALES as readonly string[]).includes(short ?? '') ? (short as BotLocale) : 'uz';
+}
+
+export function botText(
+  locale: BotLocale,
+  key: BotMessageKey,
+  params: Record<string, string | number> = {},
+): string {
+  return BOT_MESSAGES[locale][key].replace(/\{(\w+)\}/g, (match, name: string) =>
+    name in params ? String(params[name]) : match,
+  );
+}

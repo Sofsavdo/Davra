@@ -1,0 +1,93 @@
+import {
+  Inject,
+  Injectable,
+  Logger,
+  type OnApplicationBootstrap,
+  type OnApplicationShutdown,
+} from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { DelayedError, type Job, type Queue, Worker } from 'bullmq';
+import { type EnvVars } from './config/env';
+import { QuestionQualityService } from './modules/biz/question-quality.service';
+import {
+  NotificationProcessor,
+  type Outcome,
+} from './modules/notifications/notification.processor';
+import { MAINTENANCE } from './queues/queues.module';
+import { bullConnection, MAINTENANCE_QUEUE, NOTIFICATIONS_QUEUE } from './queues/queues';
+
+/** Nightly question quality run at 03:10 Tashkent time (TZ 4.1). */
+const QUALITY_CRON = '10 3 * * *';
+
+/**
+ * BullMQ consumers (TZ 9.2). The notification worker is limited to TELEGRAM_SEND_RATE_PER_SEC
+ * (25/s by default) across all worker processes, because BullMQ keeps the limiter in Redis.
+ */
+@Injectable()
+export class WorkersService implements OnApplicationBootstrap, OnApplicationShutdown {
+  private readonly logger = new Logger(WorkersService.name);
+  private readonly workers: Worker[] = [];
+
+  constructor(
+    private readonly config: ConfigService<EnvVars, true>,
+    private readonly notifications: NotificationProcessor,
+    private readonly quality: QuestionQualityService,
+    @Inject(MAINTENANCE) private readonly maintenance: Queue,
+  ) {}
+
+  async onApplicationBootstrap(): Promise<void> {
+    const url = this.config.get('REDIS_URL', { infer: true });
+    const rate = this.config.get('TELEGRAM_SEND_RATE_PER_SEC', { infer: true });
+
+    const notifications: Worker = new Worker(
+      NOTIFICATIONS_QUEUE,
+      async (job: Job, token?: string) => {
+        const outcome = await this.runNotification(job);
+        if (outcome.status !== 'retry') return outcome;
+        if (outcome.global) {
+          await notifications.rateLimit(outcome.delayMs);
+          throw Worker.RateLimitError();
+        }
+        await job.moveToDelayed(Date.now() + outcome.delayMs, token);
+        throw new DelayedError();
+      },
+      { connection: bullConnection(url), concurrency: 10, limiter: { max: rate, duration: 1000 } },
+    );
+
+    const maintenance = new Worker(
+      MAINTENANCE_QUEUE,
+      async (job: Job) => {
+        if (job.name === 'question-quality') return this.quality.run();
+        this.logger.warn(`unknown maintenance job ${job.name}`);
+        return null;
+      },
+      { connection: bullConnection(url), concurrency: 1 },
+    );
+    await this.maintenance.upsertJobScheduler(
+      'question-quality',
+      { pattern: QUALITY_CRON, tz: 'Asia/Tashkent' },
+      { name: 'question-quality' },
+    );
+
+    for (const worker of [notifications, maintenance]) {
+      worker.on('failed', (job, error) =>
+        this.logger.warn(`${worker.name} job ${job?.id} failed: ${error.message}`),
+      );
+      this.workers.push(worker);
+    }
+    this.logger.log(`workers started (send rate ${rate}/s)`);
+  }
+
+  private runNotification(job: Job): Promise<Outcome> {
+    const data = job.data as { id?: string; userId?: string; kind?: string; day?: string };
+    if (job.name === 'send' && data.id) return this.notifications.processSend(data.id);
+    if (job.name === 'digest' && data.userId && data.kind && data.day) {
+      return this.notifications.processDigest(data.userId, data.kind, data.day);
+    }
+    return Promise.resolve({ status: 'failed', reason: 'bad_job' });
+  }
+
+  async onApplicationShutdown(): Promise<void> {
+    await Promise.all(this.workers.map((w) => w.close()));
+  }
+}

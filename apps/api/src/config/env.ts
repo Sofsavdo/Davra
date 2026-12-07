@@ -21,6 +21,8 @@ export type NodeEnv = (typeof NODE_ENVS)[number];
  * Environment variables the API needs. The app refuses to start when a required value
  * is missing or malformed, so misconfiguration fails fast instead of at first use.
  */
+export const BOT_MODES = ['off', 'polling', 'webhook'] as const;
+
 export class EnvVars {
   @IsIn(NODE_ENVS)
   NODE_ENV: NodeEnv = 'development';
@@ -102,6 +104,29 @@ export class EnvVars {
   @IsOptional()
   @IsString()
   COOKIE_DOMAIN?: string;
+
+  /**
+   * How the bot receives updates: `webhook` (production), `polling` (local development) or `off`
+   * (tests, and the API process when another instance owns the bot).
+   */
+  @IsIn(BOT_MODES)
+  TELEGRAM_BOT_MODE: (typeof BOT_MODES)[number] = 'off';
+
+  /** Checked against `X-Telegram-Bot-Api-Secret-Token` on every webhook call. Required for `webhook`. */
+  @IsOptional()
+  @Matches(/^[A-Za-z0-9_-]{16,256}$/)
+  TELEGRAM_WEBHOOK_SECRET?: string;
+
+  /** Mini App short name from BotFather: https://t.me/<bot>/<app>. */
+  @IsString()
+  TELEGRAM_MINI_APP_NAME: string = 'app';
+
+  /** Global send rate of the notification worker (TZ 9.2: 25 msg/s on the free tier). */
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(1000)
+  TELEGRAM_SEND_RATE_PER_SEC: number = 25;
 }
 
 export function validateEnv(raw: Record<string, unknown>): EnvVars {
@@ -112,6 +137,11 @@ export function validateEnv(raw: Record<string, unknown>): EnvVars {
       .map((e) => `${e.property}: ${Object.values(e.constraints ?? {}).join(', ')}`)
       .join('; ');
     throw new Error(`Invalid environment configuration — ${details}`);
+  }
+  if (env.TELEGRAM_BOT_MODE === 'webhook' && !env.TELEGRAM_WEBHOOK_SECRET) {
+    throw new Error(
+      'Invalid environment configuration — TELEGRAM_WEBHOOK_SECRET is required in webhook mode',
+    );
   }
   return env;
 }

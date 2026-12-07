@@ -9,6 +9,7 @@ import {
 import { newPublicId } from '../../common/crypto';
 import { type Prisma } from '../../generated/prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
+import { NotificationsService } from '../notifications/notifications.service';
 import { ShareEventsService } from '../share/share-events.service';
 import { UserMergeService } from '../users/user-merge.service';
 import {
@@ -66,6 +67,7 @@ export class QuizService implements OnModuleInit {
     private readonly prisma: PrismaService,
     private readonly merges: UserMergeService,
     private readonly shareEvents: ShareEventsService,
+    private readonly notifications: NotificationsService,
   ) {}
 
   onModuleInit(): void {
@@ -375,9 +377,21 @@ export class QuizService implements OnModuleInit {
         rank: await this.rankOf(tx, quiz.id, score, answer.createdAt),
         authorName: quiz.author.displayName,
         friendsAnswered: updated.friendsAnswered,
+        authorId: quiz.authorId,
       };
     });
-    // TODO(TZ 4.1): M3 — notify the author (≤ 5/day, then a digest) through the notification queue.
+    const { authorId, ...response } = result;
+    // TZ 4.1: the author hears about every new answer (≤ 5 a day, then a digest).
+    const friend = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { displayName: true },
+    });
+    await this.notifications.notify(authorId, 'quiz_answer', {
+      publicId,
+      friendName: friend?.displayName ?? '',
+      score: response.score,
+      total: response.total,
+    });
     const refUserId = await this.shareEvents.userIdByPublicId(dto.ref);
     await this.shareEvents.record({
       objectType: 'quiz',
@@ -387,7 +401,7 @@ export class QuizService implements OnModuleInit {
       refUserId,
       src: dto.src,
     });
-    return result;
+    return response;
   }
 
   /** Podium + full ranking (TZ 4.1): by score, ties by who answered first (Q3). */

@@ -74,22 +74,25 @@ model GuestIdentity {
 
 /// A Telegram account verified on the server via initData, Login Widget or the bot (TZ 3.2).
 model TelegramIdentity {
-  id           String    @id @default(uuid()) @db.Uuid
-  userId       String    @unique @map("user_id") @db.Uuid
-  telegramId   BigInt    @unique @map("telegram_id")
-  username     String?   @db.VarChar(64)
-  firstName    String?   @map("first_name") @db.VarChar(128)
-  lastName     String?   @map("last_name") @db.VarChar(128)
-  languageCode String?   @map("language_code") @db.VarChar(16)
-  isPremium    Boolean   @default(false) @map("is_premium")
-  photoUrl     String?   @map("photo_url")
-  botStartedAt DateTime? @map("bot_started_at") @db.Timestamptz(3)
-  botBlockedAt DateTime? @map("bot_blocked_at") @db.Timestamptz(3)
-  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt    DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  id            String    @id @default(uuid()) @db.Uuid
+  userId        String    @unique @map("user_id") @db.Uuid
+  telegramId    BigInt    @unique @map("telegram_id")
+  username      String?   @db.VarChar(64)
+  firstName     String?   @map("first_name") @db.VarChar(128)
+  lastName      String?   @map("last_name") @db.VarChar(128)
+  languageCode  String?   @map("language_code") @db.VarChar(16)
+  isPremium     Boolean   @default(false) @map("is_premium")
+  photoUrl      String?   @map("photo_url")
+  botStartedAt  DateTime? @map("bot_started_at") @db.Timestamptz(3)
+  botBlockedAt  DateTime? @map("bot_blocked_at") @db.Timestamptz(3)
+  /// The user allowed the bot to write (Mini App `allows_write_to_pm` / requestWriteAccess).
+  writeAccessAt DateTime? @map("write_access_at") @db.Timestamptz(3)
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
+  @@index([botBlockedAt])
   @@map("telegram_identities")
 }
 
@@ -364,4 +367,65 @@ model ShareEvent {
   @@id([id, createdAt])
   @@index([objectType, objectId, event])
   @@map("share_events")
+}
+
+// ------------------------------------------------------------------ bot (TZ 3.3, 9.2)
+
+enum BotChatStatus {
+  member
+  administrator
+  left
+  kicked
+}
+
+/// Groups and channels the bot was added to (`my_chat_member`). Privacy mode stays on (TZ 3.3).
+model BotChat {
+  id        String        @id @default(uuid()) @db.Uuid
+  chatId    BigInt        @unique @map("chat_id")
+  type      String        @db.VarChar(16)
+  title     String?       @db.VarChar(256)
+  status    BotChatStatus
+  /// Telegram id of whoever changed the bot's membership.
+  addedBy   BigInt?       @map("added_by")
+  createdAt DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("bot_chats")
+}
+
+/// Queue priority (TZ 9.2): security > prize > service > ads.
+enum NotificationPriority {
+  security
+  prize
+  service
+  ads
+}
+
+enum NotificationStatus {
+  pending
+  sent
+  batched
+  skipped
+  failed
+}
+
+/// Outbox of bot notifications. Delivery runs on BullMQ; this table is the source of truth for caps,
+/// digests and the delivery report.
+model Notification {
+  id        String               @id @default(uuid()) @db.Uuid
+  userId    String               @map("user_id") @db.Uuid
+  kind      String               @db.VarChar(32)
+  priority  NotificationPriority
+  payload   Json
+  status    NotificationStatus   @default(pending)
+  /// Why it was skipped or failed (e.g. no_telegram, bot_unreachable, daily_cap).
+  reason    String?              @db.VarChar(64)
+  attempts  Int                  @default(0)
+  sentAt    DateTime?            @map("sent_at") @db.Timestamptz(3)
+  createdAt DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime             @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@index([userId, kind, createdAt])
+  @@index([status, createdAt])
+  @@map("notifications")
 }

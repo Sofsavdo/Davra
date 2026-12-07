@@ -10,6 +10,8 @@ export interface TelegramUserData {
   languageCode?: string;
   isPremium?: boolean;
   photoUrl?: string;
+  /** The bot may write to this user (initData `allows_write_to_pm`, or the user pressed Start). */
+  allowsWriteToPm?: boolean;
 }
 
 export interface VerifiedInitData {
@@ -86,6 +88,7 @@ export function verifyInitData(
         languageCode: typeof user.language_code === 'string' ? user.language_code : undefined,
         isPremium: user.is_premium === true,
         photoUrl: typeof user.photo_url === 'string' ? user.photo_url : undefined,
+        allowsWriteToPm: user.allows_write_to_pm === true,
       },
       authDate,
       startParam: params.get('start_param') ?? undefined,

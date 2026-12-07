@@ -4,9 +4,12 @@ import { validateEnv } from './config/env';
 import { HealthModule } from './health/health.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { BizModule } from './modules/biz/biz.module';
+import { BotUpdatesModule } from './modules/bot/bot-updates.module';
+import { NotificationsModule } from './modules/notifications/notifications.module';
 import { ShareModule } from './modules/share/share.module';
 import { UsersModule } from './modules/users/users.module';
 import { PrismaModule } from './prisma/prisma.module';
+import { QueuesModule } from './queues/queues.module';
 import { RedisModule } from './redis/redis.module';
 
 @Module({
@@ -14,11 +17,14 @@ import { RedisModule } from './redis/redis.module';
     ConfigModule.forRoot({ isGlobal: true, cache: true, validate: validateEnv }),
     PrismaModule,
     RedisModule,
+    QueuesModule,
     HealthModule,
     UsersModule,
     AuthModule,
     ShareModule,
     BizModule,
+    NotificationsModule,
+    BotUpdatesModule,
   ],
 })
 export class AppModule {}

@@ -1,0 +1,38 @@
+import { type BotLinkConfig, webAppUrl } from '../bot/bot-links';
+import { type BotLocale, botText } from '../bot/bot.messages';
+
+export interface RenderedMessage {
+  text: string;
+  button?: { text: string; url: string };
+}
+
+/** Turns a stored notification into bot text in the user's language. Payload values are plain text. */
+export function renderNotification(
+  kind: string,
+  payload: Record<string, unknown>,
+  locale: BotLocale,
+  links: BotLinkConfig,
+): RenderedMessage | null {
+  const str = (key: string) => String(payload[key] ?? '');
+  switch (kind) {
+    case 'quiz_answer':
+      return {
+        text: botText(locale, 'quizAnswer', {
+          friend: str('friendName'),
+          score: str('score'),
+          total: str('total'),
+        }),
+        button: {
+          text: botText(locale, 'viewResults'),
+          url: webAppUrl(links, `/q/${str('publicId')}`),
+        },
+      };
+    case 'quiz_digest':
+      return {
+        text: botText(locale, 'quizDigest', { count: str('count') }),
+        button: { text: botText(locale, 'viewResults'), url: webAppUrl(links, '/') },
+      };
+    default:
+      return null;
+  }
+}

@@ -33,6 +33,7 @@ describe('verifyInitData', () => {
           username: 'ali',
           languageCode: 'uz',
           isPremium: true,
+          allowsWriteToPm: false,
           photoUrl: undefined,
         },
         authDate: NOW - 10,
