@@ -1,0 +1,108 @@
+import { createHash } from 'node:crypto';
+
+/**
+ * Unlock rules and the daily word reveal of secret letters (TZ 4.2). Pure functions, so the schedule
+ * can be tested with a fake clock. All calendar rules use Tashkent time (UTC+5, no daylight saving).
+ */
+
+export type UnlockRule = 'date' | 'weekly' | 'friends' | 'birthday';
+
+const HOUR = 3_600_000;
+const DAY = 24 * HOUR;
+const TZ_OFFSET = 5 * HOUR;
+
+/** Friends needed for the `friends` rule (TZ 4.2). */
+export const FRIENDS_TO_UNLOCK = 3;
+
+/** Next Sunday 21:00 Tashkent strictly after `after` (TZ 4.2). */
+export function nextSundayNine(after: Date): Date {
+  const local = after.getTime() + TZ_OFFSET;
+  const midnight = Math.floor(local / DAY) * DAY;
+  const weekday = new Date(midnight).getUTCDay(); // 0 = Sunday
+  let candidate = midnight + ((7 - weekday) % 7) * DAY + 21 * HOUR;
+  if (candidate <= local) candidate += 7 * DAY;
+  return new Date(candidate - TZ_OFFSET);
+}
+
+/**
+ * Next birthday 00:00 Tashkent strictly after `after`. A 29 February birthday opens on 1 March
+ * in years without a leap day.
+ */
+export function nextBirthday(month: number, day: number, after: Date): Date {
+  const year = new Date(after.getTime() + TZ_OFFSET).getUTCFullYear();
+  for (const y of [year, year + 1]) {
+    const at = Date.UTC(y, month - 1, day) - TZ_OFFSET;
+    if (at > after.getTime()) return new Date(at);
+  }
+  return new Date(Date.UTC(year + 2, month - 1, day) - TZ_OFFSET);
+}
+
+export interface BoxRule {
+  unlockRule: UnlockRule;
+  unlockAt: Date | null;
+  birthdayMonth: number | null;
+  birthdayDay: number | null;
+}
+
+/** When a letter written at `createdAt` opens; null for the `friends` rule (depends on friends, not time). */
+export function opensAtFor(box: BoxRule, createdAt: Date): Date | null {
+  switch (box.unlockRule) {
+    case 'date':
+      return box.unlockAt;
+    case 'weekly':
+      return nextSundayNine(createdAt);
+    case 'birthday':
+      return box.birthdayMonth && box.birthdayDay
+        ? nextBirthday(box.birthdayMonth, box.birthdayDay, createdAt)
+        : null;
+    case 'friends':
+      return null;
+  }
+}
+
+/** A box is only usable once its rule is complete (a date or a birthday is chosen). */
+export function isRuleComplete(box: BoxRule): boolean {
+  if (box.unlockRule === 'date') return box.unlockAt !== null;
+  if (box.unlockRule === 'birthday') return box.birthdayMonth !== null && box.birthdayDay !== null;
+  return true;
+}
+
+export function isOpen(
+  box: BoxRule,
+  letter: { opensAt: Date | null },
+  friendsPlayed: number,
+  now: Date,
+): boolean {
+  if (box.unlockRule === 'friends') return friendsPlayed >= FRIENDS_TO_UNLOCK;
+  return letter.opensAt !== null && letter.opensAt.getTime() <= now.getTime();
+}
+
+/** Words of a letter that count for the reveal game: tokens with at least one letter or digit (Q6). */
+function revealableIndexes(tokens: string[]): number[] {
+  const out: number[] = [];
+  tokens.forEach((t, i) => {
+    if (/[\p{L}\p{N}]/u.test(t)) out.push(i);
+  });
+  return out;
+}
+
+/**
+ * Daily word reveal: every full day since the letter was written opens one more word, in an order
+ * fixed by the letter id (Q6). Hidden words are returned as `null` so the text never leaves the server.
+ */
+export function revealedWords(
+  letterId: string,
+  body: string,
+  createdAt: Date,
+  now: Date,
+): (string | null)[] {
+  const tokens = body.split(/\s+/).filter((t) => t.length > 0);
+  const order = revealableIndexes(tokens).sort((a, b) => {
+    const ka = createHash('sha256').update(`${letterId}:${a}`).digest('hex');
+    const kb = createHash('sha256').update(`${letterId}:${b}`).digest('hex');
+    return ka < kb ? -1 : 1;
+  });
+  const days = Math.max(0, Math.floor((now.getTime() - createdAt.getTime()) / DAY));
+  const open = new Set(order.slice(0, days));
+  return tokens.map((t, i) => (open.has(i) || !/[\p{L}\p{N}]/u.test(t) ? t : null));
+}

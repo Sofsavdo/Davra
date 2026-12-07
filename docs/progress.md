@@ -2,6 +2,18 @@
 
 Newest first. Each entry: what was done, what is left, which TZ §13 criteria were closed.
 
+## M4 — Secret letters and moderation (2026-12-07) ✅
+
+- Done:
+  - M4.1 Letter box per user, public write screen `/l/<publicId>` straight from the link (no login before composing; name asked on send), share events and startapp kind `l`.
+  - M4.2 Unlock rules: every Sunday 09:00, chosen date, 3 friends played, birthday (Tashkent time); locked letters show only the words revealed so far (one per full day); daily 10:00 reminder job (`letters-daily`).
+  - M4.3 Moderation: word filter (profanity, links, phones, spam, admin-editable `word_filters`), classifier interface + stub, held letters, report (6 reasons) with auto-hide at 3 distinct reporters for letters and quizzes, block (user and via anonymous letter), 30-day letter restriction, append-only `moderation_actions`.
+  - M4.4 Web: `/l/[publicId]`, `/letters` (settings, inbox, report/block/remove), report/block on the quiz intro, uz/ru/en strings and error codes.
+- Tests: api 14 letters integration + 2 filter unit; web e2e 2 letters (+12 earlier).
+- TZ §13 criteria closed: 13.2.2 (letters unlock by condition), 13.4.3 (filter, report, block flow; moderator UI comes in M5).
+- Open: Q40–Q42 (limits, birthday storage, filtered mode; classifier provider Q12).
+- Left: moderator queue UI and word-filter admin (M5).
+
 ## M3 — Bot (2026-12-07) ✅
 
 - Done:

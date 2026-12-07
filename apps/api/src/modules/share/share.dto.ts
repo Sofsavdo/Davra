@@ -3,7 +3,7 @@ import { IsIn, IsOptional, Matches } from 'class-validator';
 
 /** Events the client may report; create/publish/answer are written by the server itself. */
 export const CLIENT_SHARE_EVENTS = ['open', 'share_click', 'story_click', 'copy_link'] as const;
-export const SHARE_OBJECT_TYPES = ['quiz'] as const;
+export const SHARE_OBJECT_TYPES = ['quiz', 'letter_box'] as const;
 
 export class ShareEventDto {
   @ApiProperty({ enum: SHARE_OBJECT_TYPES })

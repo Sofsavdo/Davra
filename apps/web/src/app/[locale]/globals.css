@@ -282,3 +282,34 @@ progress {
 .leaderboard li.me {
   outline: 2px solid var(--accent);
 }
+
+textarea {
+  font: inherit;
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 1px solid var(--muted);
+  background: var(--bg);
+  color: var(--fg);
+  resize: vertical;
+}
+
+.row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+}
+
+.words {
+  font-size: 1.1rem;
+  letter-spacing: 0.04em;
+  word-break: break-word;
+  margin: 0;
+}
+
+button.link {
+  background: transparent;
+  color: var(--accent);
+  padding: 6px;
+  text-align: center;
+}

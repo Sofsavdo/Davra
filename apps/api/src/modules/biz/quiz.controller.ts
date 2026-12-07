@@ -30,12 +30,32 @@ import {
   SetChoiceDto,
   SubmitAnswersDto,
 } from './biz.dto';
+import { ModerationService } from '../moderation/moderation.service';
+import { ReportDto } from '../letters/letters.dto';
 import { QuizService } from './quiz.service';
 
 @ApiTags('biz')
 @Controller('quizzes')
 export class QuizController {
-  constructor(private readonly quizzes: QuizService) {}
+  constructor(
+    private readonly quizzes: QuizService,
+    private readonly moderation: ModerationService,
+  ) {}
+
+  @Post(':publicId/report')
+  @HttpCode(204)
+  @UseGuards(AuthGuard, RateLimitGuard)
+  @RateLimit({ name: 'quiz.report', limit: 60, windowSec: 3600, by: 'user' })
+  @ApiBearerAuth()
+  @ApiNoContentResponse({ description: '3 reports hide the quiz (TZ 7.1)' })
+  async report(
+    @CurrentUser() user: AuthUser,
+    @Param('publicId', PublicIdPipe) publicId: string,
+    @Body() dto: ReportDto,
+  ): Promise<void> {
+    await this.quizzes.assertReportable(user.id, publicId);
+    await this.moderation.report(user.id, 'quiz', publicId, dto.reason);
+  }
 
   @Post()
   @UseGuards(AuthGuard, RateLimitGuard)

@@ -17,11 +17,12 @@ export function StartParamRouter() {
     if (handled.current || !isMiniApp || status === 'loading' || pathname !== '/') return;
     handled.current = true;
     const payload = decodeStartParam(currentTelegramWebApp()?.initDataUnsafe.start_param);
-    if (payload?.kind !== 'quiz') return;
+    if (payload?.kind !== 'quiz' && payload?.kind !== 'letter_box') return;
     const query = new URLSearchParams();
     if (payload.refUserId) query.set('ref', payload.refUserId);
     query.set('src', payload.src ?? 'telegram');
-    router.replace(`/q/${payload.objectId}?${query.toString()}`);
+    const base = payload.kind === 'letter_box' ? '/l' : '/q';
+    router.replace(`${base}/${payload.objectId}?${query.toString()}`);
   }, [status, isMiniApp, pathname, router]);
 
   return null;

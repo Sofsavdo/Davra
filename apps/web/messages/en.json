@@ -14,7 +14,8 @@
     "create": "Create a test",
     "myQuizzes": "My tests",
     "friendsCount": "{count} friends answered",
-    "draft": "Draft"
+    "draft": "Draft",
+    "letters": "My letter box"
   },
   "start": {
     "title": "What is your name?",
@@ -53,7 +54,20 @@
     "NOT_ENOUGH_QUESTIONS": "Not enough questions in this language yet. Try another number.",
     "NO_MORE_QUESTIONS": "No other questions left.",
     "QUIZ_INCOMPLETE": "Answer every question.",
-    "COUNT_RANGE": "Enter a number from 10 to 30."
+    "COUNT_RANGE": "Enter a number from 10 to 30.",
+    "LETTER_BOX_NOT_FOUND": "Letter box not found.",
+    "OWN_LETTER_BOX": "You can’t write to yourself.",
+    "LETTERS_RESTRICTED": "Writing letters is limited for now.",
+    "LETTER_NOT_ALLOWED": "This letter box doesn’t accept letters right now.",
+    "SIGNED_ONLY": "This box accepts only signed letters.",
+    "TELEGRAM_REQUIRED": "Connect Telegram to write here.",
+    "LETTER_LIMIT": "You’ve written a lot to this box today. Try again tomorrow.",
+    "LETTER_REJECTED": "Try writing it differently.",
+    "BIRTHDAY_INVALID": "Enter a valid birthday.",
+    "UNLOCK_DATE_INVALID": "Pick a date in the future.",
+    "LETTER_NOT_FOUND": "Letter not found.",
+    "USER_NOT_FOUND": "User not found.",
+    "CANNOT_BLOCK_SELF": "You can’t block yourself."
   },
   "create": {
     "nameTitle": "What’s your name?",
@@ -126,5 +140,64 @@
     "subtitle": "{count} questions · friendship test",
     "linkHere": "Link here",
     "cta": "Answer and create your own"
+  },
+  "letters": {
+    "loading": "Loading…",
+    "notFound": "Letter box not found.",
+    "writeTitle": "Write a secret letter to {name}",
+    "placeholder": "What do you want to say?",
+    "anonymous": "Write anonymously",
+    "signedOnlyNotice": "This box accepts only signed letters.",
+    "telegramOnlyNotice": "Only users with Telegram connected can write here.",
+    "send": "Send",
+    "rejected": "Try writing it differently: the text isn’t allowed (profanity, link, phone or spam).",
+    "nameTitle": "What’s your name?",
+    "sentTitle": "Letter sent!",
+    "sentHint": "The owner will open it once their condition is met.",
+    "createYours": "Now make your own test",
+    "ownBox": "This is the link to your own letter box.",
+    "openInbox": "Open the box",
+    "needProfile": "You need a profile for the letter box.",
+    "createProfile": "Create a profile",
+    "inboxTitle": "My letter box",
+    "copyLink": "Copy link",
+    "linkCopied": "Link copied",
+    "filteredMode": "Filtered mode is on: suspicious letters are shown after review.",
+    "empty": "No letters yet. Send the link to your friends.",
+    "fromAnonymous": "Anonymous",
+    "fromName": "From {name}",
+    "opensAt": "Opens: {date}",
+    "friendsProgress": "Opens when {done} / {needed} friends play the test",
+    "locked": "Still locked. One word opens every day.",
+    "remove": "Delete letter",
+    "settings": "Settings",
+    "ruleTitle": "When should letters open?",
+    "rules": {
+      "weekly": "Every Sunday at 09:00",
+      "date": "On a chosen date",
+      "friends": "When 3 friends play my test",
+      "birthday": "On my birthday"
+    },
+    "month": "Month",
+    "day": "Day",
+    "signedOnly": "Signed letters only",
+    "telegramOnly": "Only people with Telegram can write",
+    "save": "Save",
+    "saved": "Saved"
+  },
+  "moderation": {
+    "open": "Report / block",
+    "reason": "Choose a reason",
+    "reported": "Report sent. Thank you.",
+    "blocked": "User blocked.",
+    "block": "Block the author",
+    "reasons": {
+      "abuse": "Abuse",
+      "threat": "Threat",
+      "sexual": "Inappropriate content",
+      "self_harm": "Self-harm",
+      "spam": "Spam",
+      "other": "Other"
+    }
   }
 }

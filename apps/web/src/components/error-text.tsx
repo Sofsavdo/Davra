@@ -18,6 +18,19 @@ const KNOWN = new Set([
   'NO_MORE_QUESTIONS',
   'QUIZ_INCOMPLETE',
   'COUNT_RANGE',
+  'LETTER_BOX_NOT_FOUND',
+  'OWN_LETTER_BOX',
+  'LETTERS_RESTRICTED',
+  'LETTER_NOT_ALLOWED',
+  'SIGNED_ONLY',
+  'TELEGRAM_REQUIRED',
+  'LETTER_LIMIT',
+  'LETTER_REJECTED',
+  'BIRTHDAY_INVALID',
+  'UNLOCK_DATE_INVALID',
+  'LETTER_NOT_FOUND',
+  'USER_NOT_FOUND',
+  'CANNOT_BLOCK_SELF',
 ]);
 
 /** Translates an API error code; unknown codes get the generic message. */

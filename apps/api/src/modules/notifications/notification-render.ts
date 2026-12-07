@@ -32,6 +32,11 @@ export function renderNotification(
         text: botText(locale, 'quizDigest', { count: str('count') }),
         button: { text: botText(locale, 'viewResults'), url: webAppUrl(links, '/') },
       };
+    case 'letter_word':
+      return {
+        text: botText(locale, 'letterWord'),
+        button: { text: botText(locale, 'openLetters'), url: webAppUrl(links, '/letters') },
+      };
     default:
       return null;
   }

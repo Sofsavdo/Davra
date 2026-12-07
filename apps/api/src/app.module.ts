@@ -5,6 +5,8 @@ import { HealthModule } from './health/health.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { BizModule } from './modules/biz/biz.module';
 import { BotUpdatesModule } from './modules/bot/bot-updates.module';
+import { LettersModule } from './modules/letters/letters.module';
+import { ModerationModule } from './modules/moderation/moderation.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
 import { ShareModule } from './modules/share/share.module';
 import { UsersModule } from './modules/users/users.module';
@@ -22,7 +24,9 @@ import { RedisModule } from './redis/redis.module';
     UsersModule,
     AuthModule,
     ShareModule,
+    ModerationModule,
     BizModule,
+    LettersModule,
     NotificationsModule,
     BotUpdatesModule,
   ],

@@ -260,7 +260,12 @@ status columns are Postgres enums; money is `numeric(14,2)` + `currency`; `*_eve
 
 ### Moderation
 
-- `reports`, `moderation_queue`, `moderation_actions`, `word_filters`, `user_blocks` (added: blocker_id, blocked_id).
+- `reports` (unique reporter + target), `moderation_actions` (append-only trigger), `word_filters` (admin-editable stems/words,
+  merged into the built-in dictionary, 60 s cache), `user_blocks`, `user_restrictions` (kind `letters`, expiry).
+- No separate queue table: the moderator queue is a query over `letters` with status `held` (classifier) or reported.
+- Text pipeline: `WordFilterService.check` (profanity, links, phones, spam, length) → `ContentClassifier` (stub, Q12).
+  3 distinct reports auto-hide a letter or quiz and journal it. Blocks are never disclosed to the blocked user.
+- Letters: locked text never leaves the server; daily word reveal is computed on read, a 10:00 Tashkent job only notifies.
 
 ### Finance
 

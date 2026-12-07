@@ -9,6 +9,7 @@ import { ConfigService } from '@nestjs/config';
 import { DelayedError, type Job, type Queue, Worker } from 'bullmq';
 import { type EnvVars } from './config/env';
 import { QuestionQualityService } from './modules/biz/question-quality.service';
+import { LettersDailyService } from './modules/letters/letters-daily.service';
 import {
   NotificationProcessor,
   type Outcome,
@@ -18,6 +19,8 @@ import { bullConnection, MAINTENANCE_QUEUE, NOTIFICATIONS_QUEUE } from './queues
 
 /** Nightly question quality run at 03:10 Tashkent time (TZ 4.1). */
 const QUALITY_CRON = '10 3 * * *';
+/** Daily "a new word is open" reminder at 10:00 Tashkent time (TZ 4.2). */
+const LETTERS_DAILY_CRON = '0 10 * * *';
 
 /**
  * BullMQ consumers (TZ 9.2). The notification worker is limited to TELEGRAM_SEND_RATE_PER_SEC
@@ -32,6 +35,7 @@ export class WorkersService implements OnApplicationBootstrap, OnApplicationShut
     private readonly config: ConfigService<EnvVars, true>,
     private readonly notifications: NotificationProcessor,
     private readonly quality: QuestionQualityService,
+    private readonly lettersDaily: LettersDailyService,
     @Inject(MAINTENANCE) private readonly maintenance: Queue,
   ) {}
 
@@ -58,6 +62,7 @@ export class WorkersService implements OnApplicationBootstrap, OnApplicationShut
       MAINTENANCE_QUEUE,
       async (job: Job) => {
         if (job.name === 'question-quality') return this.quality.run();
+        if (job.name === 'letters-daily') return this.lettersDaily.run();
         this.logger.warn(`unknown maintenance job ${job.name}`);
         return null;
       },
@@ -67,6 +72,12 @@ export class WorkersService implements OnApplicationBootstrap, OnApplicationShut
       'question-quality',
       { pattern: QUALITY_CRON, tz: 'Asia/Tashkent' },
       { name: 'question-quality' },
+    );
+
+    await this.maintenance.upsertJobScheduler(
+      'letters-daily',
+      { pattern: LETTERS_DAILY_CRON, tz: 'Asia/Tashkent' },
+      { name: 'letters-daily' },
     );
 
     for (const worker of [notifications, maintenance]) {

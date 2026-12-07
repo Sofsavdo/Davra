@@ -246,6 +246,15 @@ export class QuizService implements OnModuleInit {
     await this.prisma.quiz.update({ where: { id: quiz.id }, data: { status: 'deleted' } });
   }
 
+  /** A quiz can be reported only while published and never by its own author. */
+  async assertReportable(userId: string, publicId: string): Promise<void> {
+    const quiz = await this.prisma.quiz.findUnique({
+      where: { publicId },
+      select: { status: true, authorId: true },
+    });
+    if (!quiz || quiz.status !== 'published' || quiz.authorId === userId) throw quizNotFound();
+  }
+
   async listMine(userId: string): Promise<QuizSummaryDto[]> {
     const quizzes = await this.prisma.quiz.findMany({
       where: { authorId: userId, status: { not: 'deleted' } },

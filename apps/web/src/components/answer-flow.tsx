@@ -4,6 +4,8 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 import { getDeviceId } from '@/lib/storage';
 import { bizApi, type MyResult, type PublicQuiz } from '@/lib/biz';
+import { lettersApi } from '@/lib/letters';
+import { ReportMenu } from './report-menu';
 import { AuthorQuizView } from './author-quiz-view';
 import { ErrorText } from './error-text';
 import { NameStep } from './name-step';
@@ -134,6 +136,12 @@ export function AnswerFlow({ initial }: { initial: PublicQuiz }) {
       >
         {t('start')}
       </button>
+      {status === 'signed-in' && (
+        <ReportMenu
+          onReport={(reason) => lettersApi.reportQuiz(quiz.publicId, reason)}
+          onBlock={() => lettersApi.block(quiz.authorPublicId)}
+        />
+      )}
     </section>
   );
 }

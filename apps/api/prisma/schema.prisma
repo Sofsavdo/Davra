@@ -51,6 +51,12 @@ model User {
   statusHistory    UserStatusHistory[]
   quizzes          Quiz[]
   quizAnswers      QuizAnswer[]
+  letterBox        LetterBox?
+  lettersWritten   Letter[]
+  reports          Report[]
+  blocksMade       UserBlock[]         @relation("BlocksMade")
+  blocksReceived   UserBlock[]         @relation("BlocksReceived")
+  restrictions     UserRestriction[]
 
   @@index([status])
   @@map("users")
@@ -103,6 +109,8 @@ model UserSettings {
   adsOptOut           Boolean  @default(false) @map("ads_opt_out")
   lettersSignedOnly   Boolean  @default(false) @map("letters_signed_only")
   lettersAnonymousOff Boolean  @default(false) @map("letters_anonymous_off")
+  /// Only Telegram-verified users may write letters (open question Q4: Telegram has no friend list).
+  lettersTelegramOnly Boolean  @default(false) @map("letters_telegram_only")
   createdAt           DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt           DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 
@@ -287,6 +295,8 @@ enum QuizStatus {
   draft
   published
   deleted
+  /// Hidden by 3 reports or a moderator; the link stops working but the author keeps the row.
+  hidden
 }
 
 /// A BIZ test created by an author (TZ 4.1).
@@ -428,4 +438,166 @@ model Notification {
   @@index([userId, kind, createdAt])
   @@index([status, createdAt])
   @@map("notifications")
+}
+
+// ------------------------------------------------------------------ secret letters (TZ 4.2)
+
+enum LetterUnlockRule {
+  /// A fixed moment, e.g. Navruz 21 March 00:00 Tashkent.
+  date
+  /// Every Sunday 21:00 Tashkent.
+  weekly
+  /// After 3 distinct friends have played any of the owner's BIZ tests (Q5).
+  friends
+  /// On the owner's birthday (month and day only).
+  birthday
+}
+
+model LetterBox {
+  id            String           @id @default(uuid()) @db.Uuid
+  publicId      String           @unique @map("public_id") @db.VarChar(10)
+  ownerId       String           @unique @map("owner_id") @db.Uuid
+  unlockRule    LetterUnlockRule @default(weekly) @map("unlock_rule")
+  /// Used by `date`.
+  unlockAt      DateTime?        @map("unlock_at") @db.Timestamptz(3)
+  birthdayMonth Int?             @map("birthday_month") @db.SmallInt
+  birthdayDay   Int?             @map("birthday_day") @db.SmallInt
+  createdAt     DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  owner   User     @relation(fields: [ownerId], references: [id])
+  letters Letter[]
+
+  @@map("letter_boxes")
+}
+
+enum LetterStatus {
+  visible
+  /// High-risk text waiting for a moderator; never delivered to the recipient (TZ 7.1).
+  held
+  /// 3 reports or a moderator decision.
+  hidden
+  /// The recipient removed it.
+  removed
+}
+
+model Letter {
+  id        String       @id @default(uuid()) @db.Uuid
+  boxId     String       @map("box_id") @db.Uuid
+  /// The system always knows the author; anonymity is only towards the recipient (TZ 4.2).
+  authorId  String       @map("author_id") @db.Uuid
+  anonymous Boolean
+  body      String       @db.VarChar(2000)
+  status    LetterStatus @default(visible)
+  /// Fixed when the letter is written, except for the `friends` rule (null).
+  opensAt   DateTime?    @map("opens_at") @db.Timestamptz(3)
+  /// Classifier verdict: low | medium | high.
+  risk      String       @default("low") @db.VarChar(8)
+  /// Hash of the normalized text, to detect repeated spam.
+  bodyHash  String       @map("body_hash") @db.VarChar(64)
+  createdAt DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  box    LetterBox @relation(fields: [boxId], references: [id], onDelete: Cascade)
+  author User      @relation(fields: [authorId], references: [id])
+
+  @@index([boxId, status, createdAt])
+  @@index([authorId, createdAt])
+  @@index([status, opensAt])
+  @@map("letters")
+}
+
+// ------------------------------------------------------------------ moderation (TZ 7.1)
+
+enum ReportTargetType {
+  letter
+  quiz
+}
+
+enum ReportReason {
+  abuse
+  threat
+  sexual
+  self_harm
+  spam
+  other
+}
+
+model Report {
+  id         String           @id @default(uuid()) @db.Uuid
+  reporterId String           @map("reporter_id") @db.Uuid
+  targetType ReportTargetType @map("target_type")
+  /// Letter id (uuid) or quiz public id.
+  targetId   String           @map("target_id") @db.VarChar(36)
+  reason     ReportReason
+  createdAt  DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  reporter User @relation(fields: [reporterId], references: [id])
+
+  /// A person can report the same content once, so 3 reports mean 3 different people.
+  @@unique([reporterId, targetType, targetId])
+  @@index([targetType, targetId])
+  @@map("reports")
+}
+
+model UserBlock {
+  id        String   @id @default(uuid()) @db.Uuid
+  blockerId String   @map("blocker_id") @db.Uuid
+  blockedId String   @map("blocked_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  blocker User @relation("BlocksMade", fields: [blockerId], references: [id])
+  blocked User @relation("BlocksReceived", fields: [blockedId], references: [id])
+
+  @@unique([blockerId, blockedId])
+  @@index([blockedId])
+  @@map("user_blocks")
+}
+
+/// A restriction on one capability, e.g. writing letters after a confirmed report (TZ 4.2).
+model UserRestriction {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  kind      String    @db.VarChar(32)
+  reason    String    @db.VarChar(256)
+  expiresAt DateTime? @map("expires_at") @db.Timestamptz(3)
+  liftedAt  DateTime? @map("lifted_at") @db.Timestamptz(3)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([userId, kind])
+  @@map("user_restrictions")
+}
+
+/// Append-only journal of moderation decisions (TZ 7.1; trigger in the migration).
+model ModerationAction {
+  id           String   @id @default(uuid()) @db.Uuid
+  /// null = the system (auto-hide, held by the classifier); admin ids arrive with the admin module (M5).
+  actorAdminId String?  @map("actor_admin_id") @db.Uuid
+  targetType   String   @map("target_type") @db.VarChar(16)
+  targetId     String   @map("target_id") @db.VarChar(36)
+  action       String   @db.VarChar(32)
+  reason       String?  @db.VarChar(256)
+  before       Json?
+  after        Json?
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([targetType, targetId])
+  @@index([createdAt])
+  @@map("moderation_actions")
+}
+
+/// Admin-editable additions to the built-in dictionaries (TZ 7.1, 8.2).
+model WordFilter {
+  id        String   @id @default(uuid()) @db.Uuid
+  term      String   @db.VarChar(64)
+  /// `stem` matches inside words, `word` only whole words.
+  kind      String   @db.VarChar(8)
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@unique([term, kind])
+  @@map("word_filters")
 }

@@ -21,6 +21,8 @@ const uz = {
   inlineQuizDescription: '{count} ta savol · do‘stlik testi',
   inlineCreate: 'Test yaratish',
   groupHello: 'Salom! Men guruh xabarlarini o‘qimayman — faqat o‘yin kartalarini yuboraman.',
+  letterWord: 'Maktubingdan yana bir so‘z ochildi — kim yozganini top!',
+  openLetters: 'Maktublarni ochish',
 } as const;
 
 export type BotMessageKey = keyof typeof uz;
@@ -40,6 +42,8 @@ const ru: Record<BotMessageKey, string> = {
   inlineQuizDescription: 'Вопросов: {count} · тест дружбы',
   inlineCreate: 'Создать тест',
   groupHello: 'Привет! Я не читаю сообщения группы — только отправляю игровые карточки.',
+  letterWord: 'В твоём письме открылось ещё одно слово — угадай, кто написал!',
+  openLetters: 'Открыть письма',
 };
 
 const en: Record<BotMessageKey, string> = {
@@ -57,6 +61,8 @@ const en: Record<BotMessageKey, string> = {
   inlineQuizDescription: '{count} questions · friendship test',
   inlineCreate: 'Create a test',
   groupHello: 'Hi! I don’t read group messages — I only post game cards.',
+  letterWord: 'Another word opened in your letter — guess who wrote it!',
+  openLetters: 'Open letters',
 };
 
 export const BOT_MESSAGES: Record<BotLocale, Record<BotMessageKey, string>> = { uz, ru, en };

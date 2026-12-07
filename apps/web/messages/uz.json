@@ -14,7 +14,8 @@
     "create": "Test yaratish",
     "myQuizzes": "Mening testlarim",
     "friendsCount": "{count} do‘st javob berdi",
-    "draft": "Qoralama"
+    "draft": "Qoralama",
+    "letters": "Maktub qutim"
   },
   "start": {
     "title": "Isming nima?",
@@ -53,7 +54,20 @@
     "NOT_ENOUGH_QUESTIONS": "Bu tilda savollar yetarli emas. Boshqa son tanlab ko‘r.",
     "NO_MORE_QUESTIONS": "Boshqa savol qolmadi.",
     "QUIZ_INCOMPLETE": "Hamma savollarga javob ber.",
-    "COUNT_RANGE": "10 dan 30 gacha son kirit."
+    "COUNT_RANGE": "10 dan 30 gacha son kirit.",
+    "LETTER_BOX_NOT_FOUND": "Maktub qutisi topilmadi.",
+    "OWN_LETTER_BOX": "O‘zingga yozib bo‘lmaydi.",
+    "LETTERS_RESTRICTED": "Hozircha maktub yozish cheklangan.",
+    "LETTER_NOT_ALLOWED": "Bu qutiga hozir maktub yozib bo‘lmaydi.",
+    "SIGNED_ONLY": "Bu qutiga faqat ismli maktub yozish mumkin.",
+    "TELEGRAM_REQUIRED": "Bu yerga yozish uchun Telegramni ulang.",
+    "LETTER_LIMIT": "Bugun bu qutiga juda ko‘p yozding. Ertaga yoz.",
+    "LETTER_REJECTED": "Boshqacha yozib ko‘r.",
+    "BIRTHDAY_INVALID": "Tug‘ilgan kunni to‘g‘ri kiriting.",
+    "UNLOCK_DATE_INVALID": "Kelajakdagi sanani tanlang.",
+    "LETTER_NOT_FOUND": "Maktub topilmadi.",
+    "USER_NOT_FOUND": "Foydalanuvchi topilmadi.",
+    "CANNOT_BLOCK_SELF": "O‘zingni bloklab bo‘lmaydi."
   },
   "create": {
     "nameTitle": "Isming nima?",
@@ -126,5 +140,64 @@
     "subtitle": "{count} ta savol · do‘stlik testi",
     "linkHere": "Havola shu yerda",
     "cta": "Javob ber va o‘zingnikini yarat"
+  },
+  "letters": {
+    "loading": "Yuklanmoqda…",
+    "notFound": "Maktub qutisi topilmadi.",
+    "writeTitle": "{name}ga sirli maktub yoz",
+    "placeholder": "Nima demoqchisan?",
+    "anonymous": "Anonim yozish",
+    "signedOnlyNotice": "Bu qutiga faqat ismli maktub yuboriladi.",
+    "telegramOnlyNotice": "Bu qutiga faqat Telegram ulangan foydalanuvchilar yoza oladi.",
+    "send": "Yuborish",
+    "rejected": "Boshqacha yozib ko‘r: matn mos emas (so‘kinish, havola, telefon yoki spam).",
+    "nameTitle": "Isming nima?",
+    "sentTitle": "Maktub yuborildi!",
+    "sentHint": "Egasi uni shartlari bajarilgach ochadi.",
+    "createYours": "Endi sen ham test yarat",
+    "ownBox": "Bu sening maktub qutingning havolasi.",
+    "openInbox": "Qutini ochish",
+    "needProfile": "Maktub qutisi uchun profil kerak.",
+    "createProfile": "Profil yaratish",
+    "inboxTitle": "Maktub qutim",
+    "copyLink": "Havolani nusxalash",
+    "linkCopied": "Havola nusxalandi",
+    "filteredMode": "Filtrlangan rejim yoqilgan: shubhali maktublar tekshiruvdan keyin ko‘rsatiladi.",
+    "empty": "Hozircha maktub yo‘q. Havolani do‘stlaringga yubor.",
+    "fromAnonymous": "Anonim",
+    "fromName": "{name}dan",
+    "opensAt": "Ochiladi: {date}",
+    "friendsProgress": "{done} / {needed} do‘st test o‘ynasa ochiladi",
+    "locked": "Hali yopiq. Har kuni bitta so‘z ochiladi.",
+    "remove": "Maktubni o‘chirish",
+    "settings": "Sozlamalar",
+    "ruleTitle": "Maktublar qachon ochiladi?",
+    "rules": {
+      "weekly": "Har yakshanba 09:00",
+      "date": "Belgilangan sanada",
+      "friends": "3 do‘st testimni o‘ynasa",
+      "birthday": "Tug‘ilgan kunimda"
+    },
+    "month": "Oy",
+    "day": "Kun",
+    "signedOnly": "Faqat ismli maktublar",
+    "telegramOnly": "Faqat Telegram ulanganlar yozsin",
+    "save": "Saqlash",
+    "saved": "Saqlandi"
+  },
+  "moderation": {
+    "open": "Shikoyat / bloklash",
+    "reason": "Sababni tanla",
+    "reported": "Shikoyat yuborildi. Rahmat.",
+    "blocked": "Foydalanuvchi bloklandi.",
+    "block": "Muallifni bloklash",
+    "reasons": {
+      "abuse": "Haqorat",
+      "threat": "Tahdid",
+      "sexual": "Nomaqbul mazmun",
+      "self_harm": "O‘ziga zarar",
+      "spam": "Spam",
+      "other": "Boshqa"
+    }
   }
 }
