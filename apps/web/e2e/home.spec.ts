@@ -19,11 +19,15 @@ test.describe('home page', () => {
     });
   }
 
-  test('detects a Russian browser language', async ({ browser }) => {
+  test('stays Uzbek for a Russian browser and switches only on request', async ({ browser }) => {
     const context = await browser.newContext({ locale: 'ru-RU' });
     const page = await context.newPage();
     await page.goto('/');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'uz');
+    await page.getByRole('link', { name: 'Русский' }).click();
     await expect(page.locator('html')).toHaveAttribute('lang', 'ru');
+    await page.getByRole('link', { name: 'English' }).click();
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     await context.close();
   });
 });

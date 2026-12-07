@@ -384,3 +384,19 @@ button.link {
   flex-direction: column;
   gap: 4px;
 }
+
+.lang-switcher {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  padding: 8px 12px;
+  font-size: 0.9rem;
+}
+.lang-switcher .lang {
+  color: var(--muted);
+  text-decoration: none;
+}
+.lang-switcher .lang.on {
+  color: var(--fg);
+  font-weight: 600;
+}

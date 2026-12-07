@@ -2,6 +2,10 @@
 
 Newest first. Each entry: what was done, what is left, which TZ §13 criteria were closed.
 
+## Fix — default language (2026-12-08)
+
+- Bug: bot and site showed Russian because Telegram's `language_code` / the browser language decided the language. Now Uzbek is the default for everyone (Q52); site switcher and bot `/lang` let people choose and the choice is saved on the profile; bot links open the site in the saved language. A data migration reset existing users to Uzbek.
+
 ## M6a — Sponsors, cabinet API, price list, campaigns (2026-12-07) ✅
 
 - Done:

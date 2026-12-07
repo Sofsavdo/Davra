@@ -3,11 +3,11 @@ import { ConfigService } from '@nestjs/config';
 import { type EnvVars } from '../../config/env';
 import { ALLOWED_UPDATES, BotService } from './bot.service';
 
-/** Command list shown in Telegram's menu, per language (`/start` is the only command, TZ 3.3). */
-export const START_COMMAND_DESCRIPTIONS = {
-  uz: 'Boshlash',
-  ru: 'Начать',
-  en: 'Start',
+/** Command list shown in Telegram's menu, per language (TZ 3.3). */
+export const COMMAND_DESCRIPTIONS = {
+  uz: { start: 'Boshlash', lang: 'Til' },
+  ru: { start: 'Начать', lang: 'Язык' },
+  en: { start: 'Start', lang: 'Language' },
 } as const;
 
 /**
@@ -51,9 +51,13 @@ export class BotSetupService implements OnApplicationBootstrap {
       secret_token: this.config.get('TELEGRAM_WEBHOOK_SECRET', { infer: true }),
       allowed_updates: [...ALLOWED_UPDATES],
     });
-    await api.setMyCommands([{ command: 'start', description: START_COMMAND_DESCRIPTIONS.uz }]);
-    for (const [lang, description] of Object.entries(START_COMMAND_DESCRIPTIONS)) {
-      await api.setMyCommands([{ command: 'start', description }], {
+    const list = (d: { start: string; lang: string }) => [
+      { command: 'start', description: d.start },
+      { command: 'lang', description: d.lang },
+    ];
+    await api.setMyCommands(list(COMMAND_DESCRIPTIONS.uz));
+    for (const [lang, d] of Object.entries(COMMAND_DESCRIPTIONS)) {
+      await api.setMyCommands(list(d), {
         language_code: lang as 'uz' | 'ru' | 'en',
       });
     }

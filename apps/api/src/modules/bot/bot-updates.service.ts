@@ -6,7 +6,13 @@ import { PrismaService } from '../../prisma/prisma.service';
 import { AuthService } from '../auth/auth.service';
 import { type TelegramUserData } from '../auth/telegram-auth';
 import { miniAppLink, webAppUrl } from './bot-links';
-import { type BotLocale, botLocale, botText } from './bot.messages';
+import {
+  type BotLocale,
+  botLocale,
+  botText,
+  LANGUAGE_BUTTONS,
+  localizedPath,
+} from './bot.messages';
 import { BotService } from './bot.service';
 
 const INLINE_LIMIT = 10;
@@ -41,6 +47,8 @@ export class BotUpdatesService implements OnModuleInit {
   onModuleInit(): void {
     const bot = this.bots.bot;
     bot.command('start', (ctx) => this.onStart(ctx));
+    bot.command('lang', (ctx) => this.onLangMenu(ctx));
+    bot.callbackQuery(/^lang:(uz|ru|en)$/, (ctx) => this.onLangChosen(ctx));
     bot.on('inline_query', (ctx) => this.onInlineQuery(ctx));
     bot.on('my_chat_member', (ctx) => this.onMyChatMember(ctx));
   }
@@ -50,7 +58,9 @@ export class BotUpdatesService implements OnModuleInit {
       where: { telegramId: BigInt(telegramId) },
       select: { user: { select: { lang: true } } },
     });
-    return botLocale(identity?.user.lang ?? fallback);
+    // Telegram's own language_code is not trusted for the choice: many Uzbek users run Russian phones.
+    void fallback;
+    return botLocale(identity?.user.lang);
   }
 
   async onStart(ctx: Context): Promise<void> {
@@ -81,7 +91,7 @@ export class BotUpdatesService implements OnModuleInit {
       await ctx.reply(botText(locale, 'createQuiz'), {
         reply_markup: new InlineKeyboard().webApp(
           botText(locale, 'createQuiz'),
-          webAppUrl(links, '/create'),
+          webAppUrl(links, localizedPath(locale, '/create')),
         ),
       });
       return;
@@ -94,7 +104,7 @@ export class BotUpdatesService implements OnModuleInit {
         select: { status: true, author: { select: { displayName: true } } },
       });
       if (quiz?.status === 'published') {
-        const url = webAppUrl(links, `/q/${share.objectId}`, {
+        const url = webAppUrl(links, localizedPath(locale, `/q/${share.objectId}`), {
           ref: share.refUserId,
           src: share.src ?? 'telegram',
         });
@@ -115,7 +125,39 @@ export class BotUpdatesService implements OnModuleInit {
     }
 
     await ctx.reply(botText(locale, 'welcome', { name: ctx.from.first_name }), {
-      reply_markup: new InlineKeyboard().webApp(botText(locale, 'openApp'), webAppUrl(links, '/')),
+      reply_markup: this.welcomeKeyboard(locale),
+    });
+  }
+
+  private welcomeKeyboard(locale: BotLocale): InlineKeyboard {
+    const kb = new InlineKeyboard().webApp(
+      botText(locale, 'openApp'),
+      webAppUrl(this.bots.links, localizedPath(locale, '/')),
+    );
+    kb.row();
+    for (const { locale: code, label } of LANGUAGE_BUTTONS) kb.text(label, `lang:${code}`);
+    return kb;
+  }
+
+  async onLangMenu(ctx: Context): Promise<void> {
+    if (!ctx.from) return;
+    const locale = await this.localeFor(ctx.from.id);
+    const kb = new InlineKeyboard();
+    for (const { locale: code, label } of LANGUAGE_BUTTONS) kb.text(label, `lang:${code}`);
+    await ctx.reply(botText(locale, 'chooseLanguage'), { reply_markup: kb });
+  }
+
+  /** Saves the choice for signed-up users; the reply and the app button switch language at once. */
+  async onLangChosen(ctx: Context): Promise<void> {
+    const code = ctx.match?.[1] as BotLocale | undefined;
+    if (!ctx.from || !code) return;
+    await this.prisma.user.updateMany({
+      where: { telegramIdentity: { telegramId: BigInt(ctx.from.id) } },
+      data: { lang: code },
+    });
+    await ctx.answerCallbackQuery();
+    await ctx.reply(botText(code, 'languageChanged'), {
+      reply_markup: this.welcomeKeyboard(code),
     });
   }
 

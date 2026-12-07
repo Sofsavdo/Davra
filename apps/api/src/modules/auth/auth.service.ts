@@ -321,8 +321,8 @@ export class AuthService {
       data: {
         publicId: newPublicId(),
         displayName: this.telegramDisplayName(tgUser),
-        lang:
-          tgUser.languageCode === 'ru' || tgUser.languageCode === 'en' ? tgUser.languageCode : 'uz',
+        // Uzbek unless the person picks another language: Telegram's language_code is often Russian.
+        lang: 'uz',
         isTelegramVerified: true,
         signupSrc: 'telegram',
       },

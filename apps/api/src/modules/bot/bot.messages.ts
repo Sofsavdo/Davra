@@ -23,6 +23,8 @@ const uz = {
   groupHello: 'Salom! Men guruh xabarlarini o‘qimayman — faqat o‘yin kartalarini yuboraman.',
   letterWord: 'Maktubingdan yana bir so‘z ochildi — kim yozganini top!',
   openLetters: 'Maktublarni ochish',
+  chooseLanguage: 'Tilni tanla:',
+  languageChanged: 'Til o‘zgartirildi: o‘zbekcha.',
 } as const;
 
 export type BotMessageKey = keyof typeof uz;
@@ -44,6 +46,8 @@ const ru: Record<BotMessageKey, string> = {
   groupHello: 'Привет! Я не читаю сообщения группы — только отправляю игровые карточки.',
   letterWord: 'В твоём письме открылось ещё одно слово — угадай, кто написал!',
   openLetters: 'Открыть письма',
+  chooseLanguage: 'Выбери язык:',
+  languageChanged: 'Язык изменён: русский.',
 };
 
 const en: Record<BotMessageKey, string> = {
@@ -63,6 +67,8 @@ const en: Record<BotMessageKey, string> = {
   groupHello: 'Hi! I don’t read group messages — I only post game cards.',
   letterWord: 'Another word opened in your letter — guess who wrote it!',
   openLetters: 'Open letters',
+  chooseLanguage: 'Choose your language:',
+  languageChanged: 'Language changed: English.',
 };
 
 export const BOT_MESSAGES: Record<BotLocale, Record<BotMessageKey, string>> = { uz, ru, en };
@@ -81,3 +87,14 @@ export function botText(
     name in params ? String(params[name]) : match,
   );
 }
+
+/** Path of a web page in the user's language; Uzbek is the default and has no prefix. */
+export function localizedPath(locale: BotLocale, path: string): string {
+  return locale === 'uz' ? path : `/${locale}${path === '/' ? '' : path}`;
+}
+
+export const LANGUAGE_BUTTONS: { locale: BotLocale; label: string }[] = [
+  { locale: 'uz', label: '🇺🇿 O‘zbekcha' },
+  { locale: 'ru', label: '🇷🇺 Русский' },
+  { locale: 'en', label: '🇬🇧 English' },
+];

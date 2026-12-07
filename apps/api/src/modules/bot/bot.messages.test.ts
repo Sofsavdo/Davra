@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BOT_MESSAGES, botLocale, botText } from './bot.messages';
+import { BOT_MESSAGES, botLocale, botText, localizedPath } from './bot.messages';
 
 describe('bot messages', () => {
   it('has the same keys and placeholders in uz, ru and en', () => {
@@ -21,5 +21,13 @@ describe('bot messages', () => {
     expect(botText('en', 'quizAnswer', { friend: '<b>x</b>', score: 3, total: 10 })).toBe(
       '<b>x</b> answered your test: 3/10.',
     );
+  });
+});
+
+describe('localizedPath', () => {
+  it('keeps Uzbek unprefixed and prefixes the other languages', () => {
+    expect(localizedPath('uz', '/q/abc')).toBe('/q/abc');
+    expect(localizedPath('ru', '/q/abc')).toBe('/ru/q/abc');
+    expect(localizedPath('en', '/')).toBe('/en');
   });
 });

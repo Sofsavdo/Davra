@@ -1,5 +1,5 @@
 import { type BotLinkConfig, webAppUrl } from '../bot/bot-links';
-import { type BotLocale, botText } from '../bot/bot.messages';
+import { type BotLocale, botText, localizedPath } from '../bot/bot.messages';
 
 export interface RenderedMessage {
   text: string;
@@ -24,18 +24,24 @@ export function renderNotification(
         }),
         button: {
           text: botText(locale, 'viewResults'),
-          url: webAppUrl(links, `/q/${str('publicId')}`),
+          url: webAppUrl(links, localizedPath(locale, `/q/${str('publicId')}`)),
         },
       };
     case 'quiz_digest':
       return {
         text: botText(locale, 'quizDigest', { count: str('count') }),
-        button: { text: botText(locale, 'viewResults'), url: webAppUrl(links, '/') },
+        button: {
+          text: botText(locale, 'viewResults'),
+          url: webAppUrl(links, localizedPath(locale, '/')),
+        },
       };
     case 'letter_word':
       return {
         text: botText(locale, 'letterWord'),
-        button: { text: botText(locale, 'openLetters'), url: webAppUrl(links, '/letters') },
+        button: {
+          text: botText(locale, 'openLetters'),
+          url: webAppUrl(links, localizedPath(locale, '/letters')),
+        },
       };
     default:
       return null;
