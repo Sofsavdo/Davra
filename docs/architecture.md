@@ -111,7 +111,7 @@ frame) and `/preview` (1200×630, used as `og:image`). They render with `next/og
 with Next.js, so no extra dependency) and the Inter Bold font in `apps/web/assets/fonts` (SIL OFL; covers Uzbek
 Latin and Cyrillic). Text comes from the `card` translation namespace in the quiz language. Responses are
 HTTP-cacheable (`s-maxage=86400`), so a CDN in front of the web app is the cache; `share_assets` + S3 are
-deferred until a card shows per-user data (M4 card constructor). Measured ≈ 50–150 ms warm (target < 300 ms).
+deferred until a card shows per-user data (M4 card constructor). The e2e suite asserts < 300 ms for a warm render.
 Share links: web `/q/<id>?ref=<userPublicId>&src=<source>`, Mini App `t.me/<bot>/<app>?startapp=<codec>`;
 funnel events go to `share_events` (`POST /share-events` from the client; create/publish/answer server-side).
 
