@@ -1,0 +1,148 @@
+import { getDeviceId, readStorage, STORAGE_KEYS, writeStorage } from './storage';
+
+export interface Me {
+  id: string;
+  displayName: string;
+  lang: string;
+  regionCode?: string;
+  ageGroup?: string;
+  isTelegramVerified: boolean;
+  telegram?: { username?: string };
+}
+
+export interface AuthResponse {
+  user: Me;
+  accessToken: string;
+  accessTokenExpiresIn: number;
+  refreshToken: string;
+  guestToken?: string;
+  recoveryCode?: string;
+}
+
+/** Error with the API's stable error code; the UI translates `code`, never the message. */
+export class ApiError extends Error {
+  constructor(
+    readonly status: number,
+    readonly code: string,
+    readonly details?: unknown,
+  ) {
+    super(code);
+  }
+}
+
+const BASE = '/api/v1';
+let accessToken: string | null = null;
+let refreshing: Promise<boolean> | null = null;
+
+async function send<T>(method: string, path: string, body?: unknown, auth = true): Promise<T> {
+  const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+  if (auth && accessToken) headers.Authorization = `Bearer ${accessToken}`;
+  const res = await fetch(`${BASE}${path}`, {
+    method,
+    headers,
+    credentials: 'same-origin',
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  if (res.status === 204) return undefined as T;
+  const json: unknown = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const error = (json as { error?: { code?: string; details?: unknown } }).error;
+    throw new ApiError(res.status, error?.code ?? 'NETWORK_ERROR', error?.details);
+  }
+  return json as T;
+}
+
+/** Calls the API; on an expired access token refreshes once (serialized) and retries. */
+export async function api<T>(method: string, path: string, body?: unknown): Promise<T> {
+  try {
+    return await send<T>(method, path, body);
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 401 && (await refreshSession())) {
+      return send<T>(method, path, body);
+    }
+    throw error;
+  }
+}
+
+export function applyAuth(result: AuthResponse): Me {
+  accessToken = result.accessToken;
+  writeStorage(STORAGE_KEYS.refreshToken, result.refreshToken);
+  if (result.guestToken) writeStorage(STORAGE_KEYS.guestToken, result.guestToken);
+  return result.user;
+}
+
+export function clearAuth(): void {
+  accessToken = null;
+  writeStorage(STORAGE_KEYS.refreshToken, null);
+}
+
+/** One refresh at a time: parallel refreshes would look like token reuse and revoke the session. */
+export function refreshSession(): Promise<boolean> {
+  refreshing ??= (async () => {
+    try {
+      const result = await send<AuthResponse>(
+        'POST',
+        '/auth/refresh',
+        {
+          deviceId: getDeviceId(),
+          refreshToken: readStorage(STORAGE_KEYS.refreshToken) ?? undefined,
+        },
+        false,
+      );
+      applyAuth(result);
+      return true;
+    } catch {
+      clearAuth();
+      return false;
+    } finally {
+      refreshing = null;
+    }
+  })();
+  return refreshing;
+}
+
+export const authApi = {
+  guest: (body: {
+    name?: string;
+    acceptTerms?: boolean;
+    lang?: string;
+    ref?: string;
+    src?: string;
+  }) =>
+    send<AuthResponse>(
+      'POST',
+      '/auth/guest',
+      {
+        ...body,
+        deviceId: getDeviceId(),
+        guestToken: readStorage(STORAGE_KEYS.guestToken) ?? undefined,
+      },
+      false,
+    ),
+  resumeGuest: () => {
+    const guestToken = readStorage(STORAGE_KEYS.guestToken) ?? undefined;
+    return send<AuthResponse>(
+      'POST',
+      '/auth/guest',
+      { deviceId: getDeviceId(), guestToken },
+      false,
+    );
+  },
+  telegram: (initData: string) =>
+    send<AuthResponse>(
+      'POST',
+      '/auth/telegram',
+      {
+        initData,
+        deviceId: getDeviceId(),
+        guestToken: readStorage(STORAGE_KEYS.guestToken) ?? undefined,
+      },
+      false,
+    ),
+  recover: (code: string) =>
+    send<AuthResponse>('POST', '/auth/recover', { code, deviceId: getDeviceId() }, false),
+  startLink: () =>
+    api<{ url: string; linkToken: string; expiresAt: string }>('POST', '/auth/telegram-link/start'),
+  completeLink: (linkToken: string) =>
+    api<AuthResponse>('POST', '/auth/telegram-link', { linkToken, deviceId: getDeviceId() }),
+};

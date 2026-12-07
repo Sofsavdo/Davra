@@ -1,0 +1,51 @@
+// Thin typed access to the official Telegram Web Apps script (open question Q29: no npm SDK).
+
+interface TelegramWebApp {
+  initData: string;
+  initDataUnsafe: { start_param?: string };
+  colorScheme: 'light' | 'dark';
+  ready(): void;
+  expand(): void;
+  openTelegramLink(url: string): void;
+}
+
+declare global {
+  interface Window {
+    Telegram?: { WebApp?: TelegramWebApp };
+  }
+}
+
+const SCRIPT_URL = 'https://telegram.org/js/telegram-web-app.js';
+const MINI_APP_FLAG = 'davra.miniApp';
+
+/** Telegram passes launch data in the URL hash; remember it for in-app navigation. */
+export function isTelegramMiniApp(): boolean {
+  if (typeof window === 'undefined') return false;
+  if (window.location.hash.includes('tgWebAppData')) {
+    sessionStorage.setItem(MINI_APP_FLAG, '1');
+    return true;
+  }
+  return sessionStorage.getItem(MINI_APP_FLAG) === '1';
+}
+
+let loading: Promise<TelegramWebApp | null> | null = null;
+
+/** Loads telegram-web-app.js only inside Telegram, so the guest web page stays small. */
+export function loadTelegramWebApp(): Promise<TelegramWebApp | null> {
+  if (!isTelegramMiniApp()) return Promise.resolve(null);
+  if (window.Telegram?.WebApp) return Promise.resolve(window.Telegram.WebApp);
+  loading ??= new Promise((resolve) => {
+    const script = document.createElement('script');
+    script.src = SCRIPT_URL;
+    script.async = true;
+    script.onload = () => {
+      const webApp = window.Telegram?.WebApp ?? null;
+      webApp?.ready();
+      webApp?.expand();
+      resolve(webApp);
+    };
+    script.onerror = () => resolve(null);
+    document.head.appendChild(script);
+  });
+  return loading;
+}

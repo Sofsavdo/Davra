@@ -2,6 +2,37 @@
 
 Newest first. Each entry: what was done, what is left, which TZ §13 criteria were closed.
 
+## M1 — Identity (2026-12-07) ✅
+
+- Done:
+  - M1.1 Schema: users (+signup src/ref), guest_identities, telegram_identities, user_settings, user_consents,
+    user_sessions, user_devices, user_status_history, user_merges, telegram_link_tokens. Append-only DB triggers
+    on status history, consents and merges.
+  - M1.2 `POST /auth/guest`: name only, moderated; guest token (httpOnly cookie + localStorage backup); 6-char
+    recovery code (stored as a peppered hash).
+  - M1.3 HS256 access JWT (1 h, no library), device-bound refresh tokens (30 d) with rotation and reuse detection
+    that revokes the whole family; `/auth/refresh`, `/auth/logout`.
+  - M1.4 `POST /auth/telegram`: server-side initData HMAC-SHA256, `auth_date` ≤ 24 h, forged/foreign/expired rejected.
+  - M1.5 `/auth/telegram-link` (initData, Login Widget or bot deep-link token) + transactional merge with a
+    participant registry for later modules; old guest tokens resolve to the surviving profile.
+  - M1.6 `POST /auth/recover`: rotates code and token; rate limited (5/15 min, 20/day per IP); never opens a
+    Telegram-verified profile (prize protection).
+  - M1.7 Redis fixed-window rate-limit guard (IP or user), 429 + `Retry-After`.
+  - M1.8 `GET/PATCH /me`, `POST /me/consents`, `POST /me/delete-request` (status history).
+  - M1.9 Web: same-origin API client with serialized refresh, guest onboarding, recovery screen, Mini App
+    auto sign-in (Telegram script loaded only inside Telegram), "Connect Telegram" via bot deep link.
+  - Basic moderation filter for names (uz Latin/Cyrillic, ru, en; links; phones) — full module in M4.
+- Tests: api 70 (unit + integration on a separate test DB), web 6 unit + 8 e2e (incl. Mini App sign-in with
+  signed initData).
+- Left / notes:
+  - Bot side of the deep-link flow (`/start link_<token>` → `AuthService.confirmLink`) lands in M3.
+  - Initial JS of the home page is 192 KB gzip (Q33) — watch in M2.
+  - CI cannot run: GitHub reports the account is locked due to a billing issue (owner action needed).
+  - New open questions Q31–Q34.
+- TZ §13 criteria closed: **13.1.3** (guest → Telegram keeps data; recovery code works),
+  **13.1.4** (one profile across Telegram and Web; initData verified on the server). 13.1.2 is partly covered
+  (no login wall on the web); the friend-link flow itself is M2.
+
 ## M0 — Foundation (2026-12-07) ✅
 
 - Done:

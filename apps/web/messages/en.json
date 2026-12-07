@@ -5,6 +5,41 @@
   },
   "home": {
     "title": "Davra",
-    "tagline": "How well do your friends know you?"
+    "tagline": "How well do your friends know you?",
+    "loading": "Loading…",
+    "start": "Start",
+    "haveCode": "I have a recovery code",
+    "greeting": "Hi, {name}!",
+    "telegramConnected": "Telegram connected"
+  },
+  "start": {
+    "title": "What is your name?",
+    "placeholder": "Type your name",
+    "submit": "Continue",
+    "consent": "By continuing you accept the terms of use and the privacy policy. Free. No sign-up needed."
+  },
+  "recovery": {
+    "title": "Your recovery code",
+    "explain": "Keep this code: if your browser data is wiped, it brings your profile back.",
+    "saved": "I saved it"
+  },
+  "recover": {
+    "title": "Enter your recovery code",
+    "submit": "Restore profile"
+  },
+  "telegram": {
+    "connect": "Connect Telegram",
+    "waiting": "Press “Start” in the bot…",
+    "why": "Needed for prizes and notifications."
+  },
+  "errors": {
+    "generic": "Something went wrong. Please try again.",
+    "NAME_REJECTED": "This name cannot be used. Try writing it differently.",
+    "NAME_REQUIRED": "Type your name.",
+    "RATE_LIMITED": "Too many attempts. Try again a bit later.",
+    "RECOVERY_INVALID": "Code not found. Check it and try again.",
+    "USE_TELEGRAM": "This profile is connected to Telegram. Sign in with Telegram.",
+    "LINK_INVALID": "The link has expired. Please try again.",
+    "ALREADY_LINKED": "Another Telegram account is connected to this profile."
   }
 }

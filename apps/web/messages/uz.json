@@ -5,6 +5,41 @@
   },
   "home": {
     "title": "Davra",
-    "tagline": "Do‘stlaring seni qanchalik yaxshi biladi?"
+    "tagline": "Do‘stlaring seni qanchalik yaxshi biladi?",
+    "loading": "Yuklanmoqda…",
+    "start": "Boshlash",
+    "haveCode": "Menda tiklash kodi bor",
+    "greeting": "Salom, {name}!",
+    "telegramConnected": "Telegram ulangan"
+  },
+  "start": {
+    "title": "Isming nima?",
+    "placeholder": "Ismingni yoz",
+    "submit": "Davom etish",
+    "consent": "Davom etish orqali foydalanish shartlari va maxfiylik siyosatiga rozilik bildirasan. Bepul. Ro‘yxatdan o‘tish shart emas."
+  },
+  "recovery": {
+    "title": "Tiklash kodingiz",
+    "explain": "Bu kodni saqlab qo‘y: brauzer ma’lumotlari o‘chsa, profilingni shu kod bilan qaytarasan.",
+    "saved": "Saqlab qo‘ydim"
+  },
+  "recover": {
+    "title": "Tiklash kodini kiriting",
+    "submit": "Profilni tiklash"
+  },
+  "telegram": {
+    "connect": "Telegramni ulash",
+    "waiting": "Botda «Start» tugmasini bosing…",
+    "why": "Sovrin olish va xabarnomalar uchun kerak."
+  },
+  "errors": {
+    "generic": "Nimadir xato ketdi. Qaytadan urinib ko‘r.",
+    "NAME_REJECTED": "Bu ismni ishlatib bo‘lmaydi. Boshqacha yozib ko‘r.",
+    "NAME_REQUIRED": "Ismingni yoz.",
+    "RATE_LIMITED": "Juda ko‘p urinish. Birozdan keyin qaytadan urin.",
+    "RECOVERY_INVALID": "Kod topilmadi. Tekshirib qaytadan kirit.",
+    "USE_TELEGRAM": "Bu profil Telegramga ulangan. Telegram orqali kiring.",
+    "LINK_INVALID": "Havola eskirdi. Qaytadan urinib ko‘ring.",
+    "ALREADY_LINKED": "Bu profilga boshqa Telegram akkaunt ulangan."
   }
 }

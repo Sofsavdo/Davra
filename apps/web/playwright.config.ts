@@ -1,6 +1,11 @@
 import { defineConfig, devices } from '@playwright/test';
 
-const port = Number(process.env.WEB_E2E_PORT ?? 3100);
+const webPort = Number(process.env.WEB_E2E_PORT ?? 3100);
+// The web build rewrites /api to API_ORIGIN (default http://localhost:4000), so the API listens there.
+const apiPort = 4000;
+
+/** Bot token the e2e API trusts; e2e tests sign fake Mini App initData with it. */
+export const E2E_BOT_TOKEN = '123456:E2E-test-token';
 
 export default defineConfig({
   testDir: './e2e',
@@ -8,13 +13,36 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? 'github' : 'list',
   use: {
-    baseURL: `http://localhost:${port}`,
+    baseURL: `http://localhost:${webPort}`,
   },
   projects: [{ name: 'mobile-chrome', use: { ...devices['Pixel 7'], locale: 'uz-UZ' } }],
-  webServer: {
-    command: `pnpm exec next start --port ${port}`,
-    port,
-    reuseExistingServer: !process.env.CI,
-    timeout: 60_000,
-  },
+  webServer: [
+    {
+      command: 'node dist/main.js',
+      cwd: '../api',
+      port: apiPort,
+      reuseExistingServer: !process.env.CI,
+      timeout: 60_000,
+      env: {
+        NODE_ENV: 'test',
+        PORT: String(apiPort),
+        DATABASE_URL:
+          process.env.E2E_DATABASE_URL ??
+          process.env.DATABASE_URL ??
+          'postgresql://davra:davra@localhost:5432/davra_test?schema=public',
+        REDIS_URL: process.env.E2E_REDIS_URL ?? 'redis://localhost:6379/2',
+        WEB_ORIGINS: `http://localhost:${webPort}`,
+        JWT_SECRET: 'e2e-jwt-secret-e2e-jwt-secret-123456',
+        TOKEN_PEPPER: 'e2e-pepper-e2e-pepper-e2e-pepper-1234',
+        TELEGRAM_BOT_TOKEN: E2E_BOT_TOKEN,
+        TELEGRAM_BOT_USERNAME: 'davra_e2e_bot',
+      },
+    },
+    {
+      command: `pnpm exec next start --port ${webPort}`,
+      port: webPort,
+      reuseExistingServer: !process.env.CI,
+      timeout: 60_000,
+    },
+  ],
 });
