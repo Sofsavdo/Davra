@@ -4,17 +4,16 @@ import {
   type ReportReason,
   type ReportTargetType,
 } from '../../generated/prisma/client';
+import { SettingsService } from '../settings/settings.service';
 import { PrismaService } from '../../prisma/prisma.service';
 
 type Tx = Prisma.TransactionClient;
 
 /** 3 reports from 3 different people hide the content automatically (TZ 7.1). */
-export const AUTO_HIDE_REPORTS = 3;
 /** Restriction kinds. */
 export const RESTRICT_LETTERS = 'letters';
 /** How long a confirmed report keeps an author from writing letters, unless a moderator lifts it earlier. */
 // TODO(TZ 4.2): Q40 — the TZ gives no duration; 30 days is the conservative default, configurable in M5.
-export const LETTER_RESTRICTION_DAYS = 30;
 
 export type ModerationDecision = 'keep' | 'hide' | 'restrict_author' | 'block_author';
 
@@ -24,7 +23,10 @@ export type ModerationDecision = 'keep' | 'hide' | 'restrict_author' | 'block_au
  */
 @Injectable()
 export class ModerationService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly settings: SettingsService,
+  ) {}
 
   // ------------------------------------------------------------------ journal
 
@@ -73,7 +75,8 @@ export class ModerationService {
         throw error;
       }
       const count = await tx.report.count({ where: { targetType, targetId } });
-      if (count < AUTO_HIDE_REPORTS) return { hidden: false };
+      if (count < (await this.settings.get('moderation.auto_hide_reports')))
+        return { hidden: false };
       return {
         hidden: await this.hideTarget(tx, targetType, targetId, 'auto_hide', `${count} reports`),
       };
@@ -203,6 +206,7 @@ export class ModerationService {
     actorAdminId?: string,
     now = new Date(),
   ): Promise<void> {
+    const restrictionDays = await this.settings.get('moderation.letter_restriction_days');
     await this.prisma.$transaction(async (tx) => {
       const letter = await tx.letter.findUnique({ where: { id: letterId } });
       if (!letter)
@@ -245,7 +249,7 @@ export class ModerationService {
             userId: letter.authorId,
             kind: RESTRICT_LETTERS,
             reason,
-            expiresAt: new Date(now.getTime() + LETTER_RESTRICTION_DAYS * 86_400_000),
+            expiresAt: new Date(now.getTime() + restrictionDays * 86_400_000),
           },
         });
         await this.log(tx, {

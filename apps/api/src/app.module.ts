@@ -9,6 +9,7 @@ import { BotUpdatesModule } from './modules/bot/bot-updates.module';
 import { LettersModule } from './modules/letters/letters.module';
 import { ModerationModule } from './modules/moderation/moderation.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
+import { SettingsModule } from './modules/settings/settings.module';
 import { ShareModule } from './modules/share/share.module';
 import { UsersModule } from './modules/users/users.module';
 import { PrismaModule } from './prisma/prisma.module';
@@ -26,6 +27,7 @@ import { RedisModule } from './redis/redis.module';
     AuthModule,
     AdminModule,
     ShareModule,
+    SettingsModule,
     ModerationModule,
     BizModule,
     LettersModule,

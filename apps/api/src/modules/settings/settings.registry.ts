@@ -1,0 +1,75 @@
+/** Platform settings the admin panel may edit (TZ 8.2.12). Unknown keys are rejected. */
+export interface IntSetting {
+  type: 'int';
+  default: number;
+  min: number;
+  max: number;
+  description: string;
+}
+export interface StringSetting {
+  type: 'string';
+  default: string;
+  max: number;
+  description: string;
+}
+export type SettingDef = IntSetting | StringSetting;
+
+export const SETTING_DEFS = {
+  'platform.name': { type: 'string', default: 'Davra', max: 64, description: 'Platform name' },
+  'platform.logo_url': { type: 'string', default: '', max: 300, description: 'Logo URL' },
+  'letters.per_box_per_day': {
+    type: 'int',
+    default: 3,
+    min: 1,
+    max: 50,
+    description: 'Letters one person may send to one box per day (Q40)',
+  },
+  'moderation.auto_hide_reports': {
+    type: 'int',
+    default: 3,
+    min: 1,
+    max: 20,
+    description: 'Distinct reports that hide a letter or quiz automatically (TZ 7.1)',
+  },
+  'moderation.letter_restriction_days': {
+    type: 'int',
+    default: 30,
+    min: 1,
+    max: 365,
+    description: 'How long a moderator restriction on writing letters lasts (Q40)',
+  },
+} as const satisfies Record<string, SettingDef>;
+
+export type SettingKey = keyof typeof SETTING_DEFS;
+export const SETTING_KEYS = Object.keys(SETTING_DEFS) as SettingKey[];
+
+/** Games with an admin-editable config (TZ 8.2.3, 13.2.1). `live` games exist in the code today. */
+export const GAME_DEFS = {
+  biz: { live: true },
+  letters: { live: true },
+  blitz: { live: false },
+  word_top: { live: false },
+  duel: { live: false },
+  group_challenge: { live: false },
+  live_room: { live: false },
+} as const;
+
+export type GameCode = keyof typeof GAME_DEFS;
+export const GAME_CODES = Object.keys(GAME_DEFS) as GameCode[];
+
+export interface GameConfig {
+  enabled: boolean;
+  /** XP per completed play; consumed by the gamification milestone. */
+  xpReward: number;
+  /** Plays per user per day, 0 = unlimited. */
+  attemptLimit: number;
+  /** Round length in seconds, 0 = not timed. */
+  durationSec: number;
+}
+
+export const DEFAULT_GAME_CONFIG: GameConfig = {
+  enabled: true,
+  xpReward: 10,
+  attemptLimit: 0,
+  durationSec: 0,
+};

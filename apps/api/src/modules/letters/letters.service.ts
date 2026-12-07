@@ -1,3 +1,4 @@
+import { SettingsService } from '../settings/settings.service';
 import { isMinor, type AgeGroup } from '@davra/shared';
 import {
   BadRequestException,
@@ -41,7 +42,6 @@ type Db = Tx | PrismaService;
 const INBOX_LIMIT = 200;
 /** Letters one person may send to one box per day (spam control). */
 // TODO(TZ 4.2): Q40 — the TZ sets no per-box limit; 3 a day keeps a letter box from being flooded.
-export const LETTERS_PER_BOX_PER_DAY = 3;
 
 function notFound(code: string, message: string): NotFoundException {
   return new NotFoundException({ code, message });
@@ -77,6 +77,7 @@ export class LettersService implements OnModuleInit {
     private readonly classifier: ContentClassifier,
     private readonly shareEvents: ShareEventsService,
     private readonly merges: UserMergeService,
+    private readonly settings: SettingsService,
   ) {}
 
   onModuleInit(): void {
@@ -221,6 +222,7 @@ export class LettersService implements OnModuleInit {
     dto: WriteLetterDto,
     now = new Date(),
   ): Promise<void> {
+    await this.settings.assertGameEnabled('letters');
     const box = await this.prisma.letterBox.findUnique({
       where: { publicId: boxPublicId },
       include: { owner: { select: { id: true, status: true, ageGroup: true, lang: true } } },
@@ -287,7 +289,10 @@ export class LettersService implements OnModuleInit {
         details: { reasons: ['spam'] },
       });
     }
-    if (recent.filter((l) => l.boxId === box.id).length >= LETTERS_PER_BOX_PER_DAY) {
+    if (
+      recent.filter((l) => l.boxId === box.id).length >=
+      (await this.settings.get('letters.per_box_per_day'))
+    ) {
       throw new HttpException(
         { code: 'LETTER_LIMIT', message: 'Too many letters to this box today' },
         HttpStatus.TOO_MANY_REQUESTS,

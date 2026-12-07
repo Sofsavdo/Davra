@@ -4,6 +4,7 @@ import { validateEnv } from './config/env';
 import { BizModule } from './modules/biz/biz.module';
 import { LettersModule } from './modules/letters/letters.module';
 import { ModerationModule } from './modules/moderation/moderation.module';
+import { SettingsModule } from './modules/settings/settings.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { QueuesModule } from './queues/queues.module';
@@ -18,6 +19,7 @@ import { WorkersService } from './workers.service';
     RedisModule,
     QueuesModule,
     NotificationsModule,
+    SettingsModule,
     ModerationModule,
     BizModule,
     LettersModule,

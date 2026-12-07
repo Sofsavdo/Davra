@@ -1,5 +1,10 @@
 import { Global, Module } from '@nestjs/common';
 import { APP_INTERCEPTOR } from '@nestjs/core';
+import { AuthGuard } from '../../common/auth/auth.guard';
+import { AdminContentController } from './admin-content.controller';
+import { AdminModerationController } from './admin-moderation.controller';
+import { AdminPlatformController, I18nController } from './admin-platform.controller';
+import { AdminUsersController, MyDataRequestsController } from './admin-users.controller';
 import { AdminAuthController } from './admin-auth.controller';
 import { AdminAuthService } from './admin-auth.service';
 import { AdminGuard, AuditInterceptor } from './admin.guard';
@@ -9,11 +14,22 @@ import { AuditService } from './audit.service';
 
 @Global()
 @Module({
-  controllers: [AdminAuthController, AdminsController, AuditController],
+  controllers: [
+    AdminAuthController,
+    AdminsController,
+    AuditController,
+    AdminUsersController,
+    MyDataRequestsController,
+    AdminModerationController,
+    AdminContentController,
+    AdminPlatformController,
+    I18nController,
+  ],
   providers: [
     AdminAuthService,
     AuditService,
     AdminGuard,
+    AuthGuard,
     { provide: APP_INTERCEPTOR, useClass: AuditInterceptor },
   ],
   exports: [AdminAuthService, AuditService, AdminGuard],

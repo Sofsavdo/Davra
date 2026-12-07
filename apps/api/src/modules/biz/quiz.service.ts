@@ -8,6 +8,7 @@ import {
 } from '@nestjs/common';
 import { newPublicId } from '../../common/crypto';
 import { type Prisma } from '../../generated/prisma/client';
+import { SettingsService } from '../settings/settings.service';
 import { PrismaService } from '../../prisma/prisma.service';
 import { NotificationsService } from '../notifications/notifications.service';
 import { ShareEventsService } from '../share/share-events.service';
@@ -68,6 +69,7 @@ export class QuizService implements OnModuleInit {
     private readonly merges: UserMergeService,
     private readonly shareEvents: ShareEventsService,
     private readonly notifications: NotificationsService,
+    private readonly settings: SettingsService,
   ) {}
 
   onModuleInit(): void {
@@ -77,6 +79,7 @@ export class QuizService implements OnModuleInit {
   // ------------------------------------------------------------------ author
 
   async create(userId: string, questionCount: number): Promise<AuthorQuizDto> {
+    await this.settings.assertGameEnabled('biz');
     const user = await this.prisma.user.findUniqueOrThrow({
       where: { id: userId },
       select: { lang: true, ageGroup: true },
@@ -329,6 +332,7 @@ export class QuizService implements OnModuleInit {
     publicId: string,
     dto: SubmitAnswersDto,
   ): Promise<AnswerResultDto> {
+    await this.settings.assertGameEnabled('biz');
     const result = await this.prisma.$transaction(async (tx) => {
       const quiz = await tx.quiz.findUnique({
         where: { publicId },
