@@ -2,6 +2,41 @@
 
 Newest first. Each entry: what was done, what is left, which TZ §13 criteria were closed.
 
+## M2 — BIZ end-to-end (2026-12-07) ✅
+
+- Done:
+  - M2.1 Schema: seasons, question_bank (emoji options, quality counters), quizzes, quiz_questions, quiz_answers,
+    share_events (monthly range partitions); CHECKs on counts and choices; users get a 10-char `public_id`.
+  - M2.2 Question selection: 20% seasonal (min 2), the rest round-robin over the 6 daily sections (Q1);
+    "another question" from the same section; retired questions are never offered.
+  - M2.3 Create API: draft → author picks (stored server-side) → publish; age group and terms consent are asked
+    before creating own content only (Q31, Q32). Contract test: correct answers never appear in public responses.
+  - M2.4 Friend API: public quiz page (no login, optional auth), one attempt, server scoring, rank (ties by time,
+    Q3), podium + full leaderboard; author cannot answer own quiz; author may change answers (friends are
+    rescored in one transaction) or delete (soft).
+  - M2.5 Friend tiers 3/10/25 with "k more friends" on the share screen and in "My tests".
+  - M2.6 Quality metrics (hit rate vs. baseline, 70% single option, 33–60% band) + retirement service (Q2).
+  - M2.7 Share links (web `ref`/`src`, Mini App `startapp` codec) + `share_events` (open, share/story clicks,
+    create, publish, answer with ref/src).
+  - M2.8 Story 1080×1920 and preview 1200×630 PNG cards (next/og = Satori + resvg), `og:image` on quiz pages.
+  - M2.9 Web/Mini App screens: create (name → count → age → one tap per question with seasonal skin → share),
+    answer (intro → questions → name → result ladder → leaderboard → "now create yours"), author view (share,
+    results, change answers, delete with warnings), Instagram Story flow (copy link + 3 s guide + share sheet),
+    Telegram `shareToStory`, Mini App `startapp` routing.
+  - M2.11 Seed: 36 questions × uz/ru/en (6 New Year + 6 Navro‘z seasonal, 4 per daily section).
+- Tests: api 99 (incl. 15 BIZ integration), shared 12, web 6 unit + 12 e2e (friend flow end-to-end in ≈ 4 s on a
+  mobile viewport with an Instagram user agent; cards < 300 ms; Mini App startapp).
+- Left / notes:
+  - M2.10 author notifications move to M3 (needs the bot and the notification queue); marked `TODO(TZ 4.1)`.
+  - The quality job is a service; nightly scheduling lands with the worker entrypoint (M3), the report in /admin (M5).
+  - Friend page initial JS: 159 KB gzip (Q33 budget 200 KB).
+  - Guest rate limit raised for CGNAT (Q35). New questions Q35–Q37.
+  - Card font asset: Inter Bold (SIL OFL) in `apps/web/assets/fonts` with its licence.
+- TZ §13 criteria closed: **13.1.1** (friend answers and creates own test without registration, e2e < 30 s),
+  **13.1.2** (no gate or login before the first answer), **13.1.5** (Story and link PNG < 300 ms). Partly:
+  **13.1.6** (ref/src recorded in share_events; the K-factor dashboard is M10), **13.2.5** (scores only on the
+  server for BIZ).
+
 ## M1 — Identity (2026-12-07) ✅
 
 - Done:

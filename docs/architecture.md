@@ -106,8 +106,14 @@ Friend: open link (no gate, no login; guest auto-created on first answer) → an
 
 ### 3.5 Share card (TZ 2.2)
 
-`POST /share/generate {objectType, objectId, format: story|preview}` → cache hit in S3 by content hash, else
-render with Satori → resvg → PNG (target < 300 ms) → upload → return URL + share link with `ref`/`src`.
+Implemented in M2 as web route handlers: `GET /card/quiz/:publicId/story` (1080×1920, with the "link here"
+frame) and `/preview` (1200×630, used as `og:image`). They render with `next/og` (Satori + resvg-wasm, bundled
+with Next.js, so no extra dependency) and the Inter Bold font in `apps/web/assets/fonts` (SIL OFL; covers Uzbek
+Latin and Cyrillic). Text comes from the `card` translation namespace in the quiz language. Responses are
+HTTP-cacheable (`s-maxage=86400`), so a CDN in front of the web app is the cache; `share_assets` + S3 are
+deferred until a card shows per-user data (M4 card constructor). Measured ≈ 50–150 ms warm (target < 300 ms).
+Share links: web `/q/<id>?ref=<userPublicId>&src=<source>`, Mini App `t.me/<bot>/<app>?startapp=<codec>`;
+funnel events go to `share_events` (`POST /share-events` from the client; create/publish/answer server-side).
 
 ### 3.6 Channel gate (TZ 5.1)
 
