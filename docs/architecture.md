@@ -32,46 +32,46 @@ sponsor cabinet (route groups, code-split per area).
 
 Processes (same codebase, different entrypoints):
 
-| Process | Entrypoint | Role |
-| --- | --- | --- |
-| `api` | `apps/api/src/main.ts` | HTTP API, Socket.IO gateway, Telegram webhook |
+| Process  | Entrypoint               | Role                                                                                             |
+| -------- | ------------------------ | ------------------------------------------------------------------------------------------------ |
+| `api`    | `apps/api/src/main.ts`   | HTTP API, Socket.IO gateway, Telegram webhook                                                    |
 | `worker` | `apps/api/src/worker.ts` | BullMQ processors: broadcast, notifications, subscription re-checks, card render, scheduled jobs |
-| `web` | `apps/web` | SSR pages (share previews), Mini App, admin, sponsor cabinet |
+| `web`    | `apps/web`               | SSR pages (share previews), Mini App, admin, sponsor cabinet                                     |
 
 ## 2. Backend modules (`apps/api/src/modules`)
 
-| Module | TZ | Responsibility |
-| --- | --- | --- |
-| `config` | 9 | Typed env loading/validation |
-| `prisma` | 9.3 | DB client, transaction helpers |
-| `redis` | 9.1 | Redis client, cache helpers |
-| `health` | M0 | `/health` liveness, `/health/ready` (DB + Redis) |
-| `auth` | 3, 7.3 | Guest token, recovery code, Telegram initData HMAC, JWT access/refresh, guest→Telegram link and profile merge |
-| `users` | 3.4 | Profile, settings, consents, statuses + history, deletion requests, devices |
-| `i18n` | 9.6 | Translation table (DB overrides) and export for the web |
-| `moderation` | 7.1, 7.2 | Word filter (uz Latin/Cyrillic, ru, en), phone/link/spam detection, AI classifier hook, reports, blocks, moderation queue |
-| `game-engine` | 4.8 | Game catalog/configs, sessions with signed tokens, server-side scoring, idempotent completion, XP grant, anti-cheat flags |
-| `gamification` | 2.3 | XP journal, levels, streaks (+ freeze), leagues, achievements, friend-count tiers (Silver/Gold/Diamond), regions contest |
-| `biz` | 4.1 | Question bank selection, quiz creation, friend answers, leaderboard, question quality metrics |
-| `letters` | 4.2 | Letter boxes, letters, unlock rules, daily word reveal |
-| `cards` | 4.3 | Card templates, unlocks (friend/level/sponsor), card constructor |
-| `share` | 2.2 | Share links (`startapp`/web, `ref`, `src`), Satori+resvg renderer (1080×1920, 1200×630), share events |
-| `games` | 4.4, 4.7 | BLITZ, SO‘Z TOP, REAKSIYA, MEMORY, TAXMIN, daily challenge, duels |
-| `groups` | 4.5 | Group challenges, rate-limited group card edits |
-| `live-room` | 4.6 | Real-time rooms (Socket.IO), countdown, live leaderboard, rejoin, idle close |
-| `referrals` | 2.1, 7.5 | Referral tracking, qualification (Telegram-verified + 2 games on different days), rewards |
-| `bot` | 3.3 | grammY: `/start`, startapp routing, inline mode, `startgroup`, my_chat_member, 403 handling |
-| `notifications` | 2.3, 9.2 | Notification rules, per-user batching, daily caps, priority queue (security > prize > service > ads) |
-| `sponsors` | 5.3, 5.4, 8.3 | Sponsors, sponsor users, contracts, assets, sponsor cabinet API (aggregates only) |
-| `campaigns` | 5 | Campaigns, 10 formats, placements, creatives, price list, ad slots, web ad network + control group |
-| `gates` | 5.1 | Channel gates, `getChatMember` checks (Redis 30 min cache), 24 h / 7 d re-checks, fail-open |
-| `broadcasts` | 5.2 | Segments, schedule, 25 msg/s throttle (paid mode setting), weekly cap, opt-out, delivery report |
-| `prizes` | 6 | Prizes, inventory, allocations, dynamic daily limit, winners, claim flow |
-| `vouchers` | 6.2, 6.3 | Batches (CSV/Excel import), encrypted codes, lifecycle, `SKIP LOCKED` assignment, idempotency, sponsor deep-link adapters |
-| `finance` | 8.2 | Invoices, payments (manual mark), financial journal |
-| `admin` | 8 | Admin users, RBAC (roles → permissions), 2FA, audit log, second confirmation for critical actions, settings |
-| `analytics` | 11 | Event dictionary, event ingestion → PostHog + internal tables, K-factor, dashboards, CSV/Excel export |
-| `external-games` | 4.8 | HTML5 SDK: allowed origins, signed score callback, licenses |
+| Module           | TZ            | Responsibility                                                                                                            |
+| ---------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `config`         | 9             | Typed env loading/validation                                                                                              |
+| `prisma`         | 9.3           | DB client, transaction helpers                                                                                            |
+| `redis`          | 9.1           | Redis client, cache helpers                                                                                               |
+| `health`         | M0            | `/health` liveness, `/health/ready` (DB + Redis)                                                                          |
+| `auth`           | 3, 7.3        | Guest token, recovery code, Telegram initData HMAC, JWT access/refresh, guest→Telegram link and profile merge             |
+| `users`          | 3.4           | Profile, settings, consents, statuses + history, deletion requests, devices                                               |
+| `i18n`           | 9.6           | Translation table (DB overrides) and export for the web                                                                   |
+| `moderation`     | 7.1, 7.2      | Word filter (uz Latin/Cyrillic, ru, en), phone/link/spam detection, AI classifier hook, reports, blocks, moderation queue |
+| `game-engine`    | 4.8           | Game catalog/configs, sessions with signed tokens, server-side scoring, idempotent completion, XP grant, anti-cheat flags |
+| `gamification`   | 2.3           | XP journal, levels, streaks (+ freeze), leagues, achievements, friend-count tiers (Silver/Gold/Diamond), regions contest  |
+| `biz`            | 4.1           | Question bank selection, quiz creation, friend answers, leaderboard, question quality metrics                             |
+| `letters`        | 4.2           | Letter boxes, letters, unlock rules, daily word reveal                                                                    |
+| `cards`          | 4.3           | Card templates, unlocks (friend/level/sponsor), card constructor                                                          |
+| `share`          | 2.2           | Share links (`startapp`/web, `ref`, `src`), Satori+resvg renderer (1080×1920, 1200×630), share events                     |
+| `games`          | 4.4, 4.7      | BLITZ, SO‘Z TOP, REAKSIYA, MEMORY, TAXMIN, daily challenge, duels                                                         |
+| `groups`         | 4.5           | Group challenges, rate-limited group card edits                                                                           |
+| `live-room`      | 4.6           | Real-time rooms (Socket.IO), countdown, live leaderboard, rejoin, idle close                                              |
+| `referrals`      | 2.1, 7.5      | Referral tracking, qualification (Telegram-verified + 2 games on different days), rewards                                 |
+| `bot`            | 3.3           | grammY: `/start`, startapp routing, inline mode, `startgroup`, my_chat_member, 403 handling                               |
+| `notifications`  | 2.3, 9.2      | Notification rules, per-user batching, daily caps, priority queue (security > prize > service > ads)                      |
+| `sponsors`       | 5.3, 5.4, 8.3 | Sponsors, sponsor users, contracts, assets, sponsor cabinet API (aggregates only)                                         |
+| `campaigns`      | 5             | Campaigns, 10 formats, placements, creatives, price list, ad slots, web ad network + control group                        |
+| `gates`          | 5.1           | Channel gates, `getChatMember` checks (Redis 30 min cache), 24 h / 7 d re-checks, fail-open                               |
+| `broadcasts`     | 5.2           | Segments, schedule, 25 msg/s throttle (paid mode setting), weekly cap, opt-out, delivery report                           |
+| `prizes`         | 6             | Prizes, inventory, allocations, dynamic daily limit, winners, claim flow                                                  |
+| `vouchers`       | 6.2, 6.3      | Batches (CSV/Excel import), encrypted codes, lifecycle, `SKIP LOCKED` assignment, idempotency, sponsor deep-link adapters |
+| `finance`        | 8.2           | Invoices, payments (manual mark), financial journal                                                                       |
+| `admin`          | 8             | Admin users, RBAC (roles → permissions), 2FA, audit log, second confirmation for critical actions, settings               |
+| `analytics`      | 11            | Event dictionary, event ingestion → PostHog + internal tables, K-factor, dashboards, CSV/Excel export                     |
+| `external-games` | 4.8           | HTML5 SDK: allowed origins, signed score callback, licenses                                                               |
 
 Module rule: a module talks to another module only through its exported service; no cross-module Prisma writes
 to tables owned by another module. Append-only journals are written only by their owning module.
@@ -79,37 +79,44 @@ to tables owned by another module. Append-only journals are written only by thei
 ## 3. Key data flows
 
 ### 3.1 Guest entry (TZ 3.1)
+
 1. `POST /auth/guest {name, lang, region?, ref?, src?}` → moderation of `name` → create `users` + `guest_identities`.
 2. Response: access JWT (1 h), refresh token (30 d, bound to a device id), `guest_token` (signed, httpOnly cookie +
    localStorage backup) and a 6-character recovery code (shown once, stored as a hash).
 3. `POST /auth/recover {code, name?}` restores the guest profile on a new browser (rate limited).
 
 ### 3.2 Telegram entry (TZ 3.2)
+
 1. Mini App sends raw `initData` → `POST /auth/telegram`.
 2. Server verifies HMAC-SHA256 with the bot token, rejects `auth_date` older than 24 h, upserts `telegram_identities`.
 3. If the request also carries a valid guest token → link + merge (3.3 below).
 
 ### 3.3 Guest → Telegram link and merge (TZ 3.1)
+
 One DB transaction: move quizzes, letter boxes, letters, cards, duels, sessions, referrals to the surviving user;
 XP journal entries are re-pointed (never deleted); streak/level = max of both; record a `user_merge` audit entry.
 If the Telegram user already has a profile, the Telegram profile survives and the guest profile becomes `merged`.
 
 ### 3.4 BIZ (TZ 4.1)
+
 Author: name → choose count (10/15/20/10–30) → server picks questions (seasonal + daily sections, quality-filtered)
 → author answers one by one (“another question” swaps) → quiz published → share screen.
 Friend: open link (no gate, no login; guest auto-created on first answer) → answers → server scores
 (correct options never leave the server) → podium/leaderboard → “create your own”.
 
 ### 3.5 Share card (TZ 2.2)
+
 `POST /share/generate {objectType, objectId, format: story|preview}` → cache hit in S3 by content hash, else
 render with Satori → resvg → PNG (target < 300 ms) → upload → return URL + share link with `ref`/`src`.
 
 ### 3.6 Channel gate (TZ 5.1)
-Only before *creating* own content in the Mini App. `GET /gates/active` → up to 2 channels → `POST /gates/:id/check`
+
+Only before _creating_ own content in the Mini App. `GET /gates/active` → up to 2 channels → `POST /gates/:id/check`
 → `getChatMember` (cached 30 min in Redis) → pass. Any Telegram error → pass (fail-open) + `gate_check_failed` event.
 BullMQ delayed jobs re-check after 24 h and 7 d → `subscription_checks` → sponsor report.
 
 ### 3.7 Voucher assignment (TZ 6.3)
+
 ```sql
 BEGIN;
 INSERT INTO prize_allocations (idempotency_key, ...) ON CONFLICT (idempotency_key) DO NOTHING RETURNING id;
@@ -123,11 +130,13 @@ COMMIT;
 ```
 
 ### 3.8 Broadcast (TZ 5.2, 9.2)
+
 Admin builds segment → snapshot into `broadcast_deliveries` (chunked) → BullMQ queue with a global limiter
 (25 jobs/s, or paid-mode limit) → grammY send → 403 marks user `bot_unreachable` → 429 re-queues after `retry_after`.
 Weekly ad cap per user enforced at snapshot time and again at send time.
 
 ### 3.9 Group card (TZ 4.5)
+
 Leaderboard changes mark the challenge dirty in Redis; a per-group scheduler edits the card at most once per 30 s
 and keeps the per-group send budget under 20/min.
 
@@ -139,6 +148,7 @@ status columns are Postgres enums; money is `numeric(14,2)` + `currency`; `*_eve
 `share_events` are range-partitioned by month (raw SQL migration).
 
 ### Users
+
 - `users` — id, display_name, avatar_url, lang, region_code, age_group (`13_15|16_17|18_plus`), status
   (`active|inactive|bot_unreachable|suspicious|restricted|blocked|deletion_requested|merged`), merged_into_id,
   is_telegram_verified, last_active_at.
@@ -152,6 +162,7 @@ status columns are Postgres enums; money is `numeric(14,2)` + `currency`; `*_eve
 - `user_status_history` — user_id, from_status, to_status, reason, actor_admin_id (append-only).
 
 ### Gamification
+
 - `xp_transactions` — user_id, amount (signed), reason, source_type, source_id, idempotency_key (unique) — append-only.
 - `user_levels` — user_id, level, xp_total (materialized from the journal).
 - `streaks` — user_id, current, best, last_day, freeze_available_week.
@@ -160,6 +171,7 @@ status columns are Postgres enums; money is `numeric(14,2)` + `currency`; `*_eve
 - `region_scores` (added) — region_code, season_id, points (Redis sorted set is the hot copy).
 
 ### Games
+
 - `games` — id, code (`biz|letters|cards|blitz|soz_top|duel|group_challenge|live_room|reaksiya|memory|taxmin|external`), enabled.
 - `game_configs` — game_id, key/value jsonb (XP, attempts, duration).
 - `game_sessions` — id, user_id, game_id, seed, token_hash, started_at, completed_at, score, flags.
@@ -170,6 +182,7 @@ status columns are Postgres enums; money is `numeric(14,2)` + `currency`; `*_eve
 - `daily_challenges` — date, blitz_set, soz_top_puzzle.
 
 ### BIZ and letters
+
 - `quizzes` — id, author_id, title, question_count, season_id, skin_id, tier (`none|silver|gold|diamond`), friends_answered, status.
 - `quiz_questions` — quiz_id, position, question_id (nullable for custom), custom_text, options jsonb, author_choice (server only).
 - `quiz_answers` — quiz_id, user_id, answers jsonb, score, device_id; unique (quiz_id, user_id).
@@ -178,6 +191,7 @@ status columns are Postgres enums; money is `numeric(14,2)` + `currency`; `*_eve
 - `letter_unlock_rules` — id, kind (`season_date|weekly_sunday_21|friends_3|birthday`), at (timestamptz), timezone `Asia/Tashkent`.
 
 ### Cards and skins
+
 - `seasons` — id, code, starts_at, ends_at, hero_mechanic.
 - `skins` — id, season_id, sponsor_id?, assets jsonb.
 - `card_templates` — id, season_id, kind (`greeting|result`), locked, unlock_methods, sponsor_id?.
@@ -186,15 +200,18 @@ status columns are Postgres enums; money is `numeric(14,2)` + `currency`; `*_eve
 - `share_events` (partitioned) — object_type, object_id, ref_user_id, src, event (`clicked|opened`).
 
 ### Groups and rooms
+
 - `group_challenges`, `group_challenge_members` — chat_id, game_id, ends_at, message_id, last_edit_at.
 - `rooms`, `room_members`, `room_events` — live_room; code, owner_id, game_id, state, last_activity_at.
 - `duels` — id, game_id, seed, challenger_id, opponent_id, results, rematch_of.
 
 ### Referral
+
 - `referrals` — inviter_id, invitee_id (unique), src, qualified_at.
 - `referral_rewards` — referral_id, reward_type, granted_at.
 
 ### Sponsors and campaigns
+
 - `sponsors`, `sponsor_users`, `sponsor_contracts`, `sponsor_assets`.
 - `campaigns` — sponsor_id, format (10 values), status (`draft|pending|approved|active|paused|finished|rejected|cancelled`), budget, starts_at, ends_at, limits jsonb.
 - `campaign_placements`, `campaign_creatives` (moderation_status), `price_list`.
@@ -203,11 +220,13 @@ status columns are Postgres enums; money is `numeric(14,2)` + `currency`; `*_eve
 - `sponsor_tasks`, `task_completions`, `campaign_events` (partitioned).
 
 ### Broadcast
+
 - `broadcasts` — template jsonb, segment_id, scheduled_at, mode (`free|paid`), status.
 - `broadcast_segments` — filter jsonb.
 - `broadcast_deliveries` — broadcast_id, user_id, status (`queued|delivered|blocked|failed|clicked|opted_out`), error.
 
 ### Prizes and vouchers
+
 - `prizes` — sponsor_id, type, title, validity_days, daily limit settings (k, min, max, mode).
 - `prize_inventory` — prize_id, total, allocated, assigned, redeemed, expired, revoked; CHECK each ≥ 0 and assigned ≤ total.
 - `prize_allocations` — prize_id, campaign_id, user_id, idempotency_key (unique), status.
@@ -218,12 +237,15 @@ status columns are Postgres enums; money is `numeric(14,2)` + `currency`; `*_eve
 - `voucher_events` — voucher_id, from_status, to_status, actor, reason — append-only.
 
 ### Moderation
+
 - `reports`, `moderation_queue`, `moderation_actions`, `word_filters`, `user_blocks` (added: blocker_id, blocked_id).
 
 ### Finance
+
 - `invoices`, `payments`, `financial_transactions` (append-only).
 
 ### Admin
+
 - `admin_users` (totp_secret encrypted), `roles`, `permissions`, `role_permissions`, `admin_user_roles` (added),
   `audit_logs` (actor, action, entity, before jsonb, after jsonb) — append-only, `security_events`,
   `system_settings`, `translations` (key, lang, value).
@@ -233,21 +255,21 @@ status columns are Postgres enums; money is `numeric(14,2)` + `currency`; `*_eve
 REST under `/api/v1`, OpenAPI at `/api/docs`. Every endpoint documents auth, validation, error codes and rate limit.
 Error shape: `{ "error": { "code": "STRING_CODE", "message": "...", "details": {} } }`.
 
-| Group | Endpoints |
-| --- | --- |
-| Health | `GET /health`, `GET /health/ready` |
-| Auth | `POST /auth/guest`, `/auth/telegram`, `/auth/telegram-link`, `/auth/recover`, `/auth/refresh`, `/auth/logout` |
-| Profile | `GET/PATCH /me`, `GET /me/history`, `/me/rewards`, `/me/referrals`, `POST /me/delete-request` |
-| BIZ | `POST /quizzes`, `GET /quizzes/:id`, `POST /quizzes/:id/answers`, `GET /quizzes/:id/leaderboard` |
-| Letters | `POST /letter-boxes`, `POST /letter-boxes/:id/letters`, `GET /me/letters`, `POST /letters/:id/report` |
-| Cards/share | `GET /templates`, `POST /templates/:id/unlock`, `POST /share/generate`, `POST /share/events` |
-| Games | `GET /games`, `POST /games/:id/sessions`, `POST /sessions/:id/complete`, `GET /games/:id/leaderboard`, `POST /duels`, `POST /duels/:id/accept`, `GET /daily` |
-| Groups/rooms | `POST /group-challenges`, `POST /rooms`, `POST /rooms/:id/join|start|leave`, WS namespace `/rooms` |
-| Gates/tasks | `GET /gates/active`, `POST /gates/:id/check`, `GET /sponsor-tasks`, `POST /sponsor-tasks/:id/complete` |
-| Prizes | `GET /prizes/active`, `GET /me/prizes`, `POST /prizes/:id/claim`, `GET /me/vouchers` |
-| Sponsor cabinet | `/sponsor/dashboard`, `/sponsor/campaigns`, `/sponsor/prizes`, `/sponsor/reports`, `/sponsor/invoices` |
-| Admin | `/admin/*` CRUD per module, `/admin/broadcasts`, `/admin/vouchers/import`, `/admin/moderation`, `/admin/analytics`, `/admin/audit-logs`, `/admin/settings` |
-| Webhooks | `POST /webhooks/telegram`, `POST /webhooks/sponsors/:id/redemption` (HMAC-signed) |
+| Group           | Endpoints                                                                                                                                                    |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Health          | `GET /health`, `GET /health/ready`                                                                                                                           |
+| Auth            | `POST /auth/guest`, `/auth/telegram`, `/auth/telegram-link`, `/auth/recover`, `/auth/refresh`, `/auth/logout`                                                |
+| Profile         | `GET/PATCH /me`, `GET /me/history`, `/me/rewards`, `/me/referrals`, `POST /me/delete-request`                                                                |
+| BIZ             | `POST /quizzes`, `GET /quizzes/:id`, `POST /quizzes/:id/answers`, `GET /quizzes/:id/leaderboard`                                                             |
+| Letters         | `POST /letter-boxes`, `POST /letter-boxes/:id/letters`, `GET /me/letters`, `POST /letters/:id/report`                                                        |
+| Cards/share     | `GET /templates`, `POST /templates/:id/unlock`, `POST /share/generate`, `POST /share/events`                                                                 |
+| Games           | `GET /games`, `POST /games/:id/sessions`, `POST /sessions/:id/complete`, `GET /games/:id/leaderboard`, `POST /duels`, `POST /duels/:id/accept`, `GET /daily` |
+| Groups/rooms    | `POST /group-challenges`, `POST /rooms`, `POST /rooms/:id/join                                                                                               | start | leave`, WS namespace `/rooms` |
+| Gates/tasks     | `GET /gates/active`, `POST /gates/:id/check`, `GET /sponsor-tasks`, `POST /sponsor-tasks/:id/complete`                                                       |
+| Prizes          | `GET /prizes/active`, `GET /me/prizes`, `POST /prizes/:id/claim`, `GET /me/vouchers`                                                                         |
+| Sponsor cabinet | `/sponsor/dashboard`, `/sponsor/campaigns`, `/sponsor/prizes`, `/sponsor/reports`, `/sponsor/invoices`                                                       |
+| Admin           | `/admin/*` CRUD per module, `/admin/broadcasts`, `/admin/vouchers/import`, `/admin/moderation`, `/admin/analytics`, `/admin/audit-logs`, `/admin/settings`   |
+| Webhooks        | `POST /webhooks/telegram`, `POST /webhooks/sponsors/:id/redemption` (HMAC-signed)                                                                            |
 
 ## 6. Cross-cutting
 
@@ -267,6 +289,13 @@ platform-socket.io, terminus, throttler), `prisma` + `@prisma/client`, `bullmq`,
 `socket.io`, `socket.io-client`, `@socket.io/redis-adapter`, `grammy` (+ official grammY plugins), `satori`,
 `@resvg/resvg-js`, `vitest`, `@playwright/test`, `supertest`, `class-validator`, `class-transformer`
 (NestJS validation), `reflect-metadata`, `rxjs`.
+
+Added in M0 because the stack requires them (recorded here for the owner):
+
+- `@prisma/adapter-pg` + `pg` — Prisma 7 needs a driver adapter; this is the official PostgreSQL one.
+- `unplugin-swc` + `@swc/core` — Vitest uses esbuild, which does not emit decorator metadata; NestJS DI needs it.
+- `eslint-config-next` — official Next.js lint rules (pins ESLint to 9.x until its plugins support ESLint 10).
+- `@nestjs/cli`, `@nestjs/testing` — Nest build/watch and the testing module.
 
 Proposed, to be confirmed by the owner (see open-questions Q20): `pino`/`nestjs-pino` (logs), `@sentry/node`,
 `@sentry/nextjs`, `posthog-node`, `posthog-js`, `prom-client`, `otplib` (admin 2FA), `exceljs` (Excel import/export),

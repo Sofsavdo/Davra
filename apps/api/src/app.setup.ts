@@ -1,0 +1,34 @@
+import { type INestApplication, ValidationPipe } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import { AllExceptionsFilter } from './common/http-exception.filter';
+import { type EnvVars } from './config/env';
+
+export const API_PREFIX = 'api/v1';
+
+/** Shared HTTP setup used by main.ts and by integration tests, so tests run the real pipeline. */
+export function configureApp(app: INestApplication): void {
+  const config = app.get<ConfigService<EnvVars, true>>(ConfigService);
+
+  app.setGlobalPrefix(API_PREFIX);
+  app.enableCors({
+    origin: config
+      .get('WEB_ORIGINS', { infer: true })
+      .split(',')
+      .map((o) => o.trim()),
+    credentials: true,
+  });
+  app.useGlobalPipes(
+    new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }),
+  );
+  app.useGlobalFilters(new AllExceptionsFilter());
+  app.enableShutdownHooks();
+
+  const openApi = new DocumentBuilder()
+    .setTitle('Davra API')
+    .setDescription('REST API for the Davra Web App, Telegram Mini App and bot (TZ 9.4)')
+    .setVersion('0.1.0')
+    .addBearerAuth()
+    .build();
+  SwaggerModule.setup('api/docs', app, () => SwaggerModule.createDocument(app, openApi));
+}

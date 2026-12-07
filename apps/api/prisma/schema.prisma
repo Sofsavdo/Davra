@@ -1,0 +1,54 @@
+// Davra database schema. Source of truth for tables: docs/tz.md §9.3, draft in docs/architecture.md §4.
+// Things Prisma cannot express (CHECK constraints, partitions, append-only triggers) live in raw SQL
+// inside the migration files.
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserStatus {
+  active
+  inactive
+  bot_unreachable
+  suspicious
+  restricted
+  blocked
+  deletion_requested
+  merged
+}
+
+/// A person on the platform. One profile across Web, Mini App and bot (TZ 3).
+model User {
+  id                 String     @id @default(uuid()) @db.Uuid
+  displayName        String     @map("display_name") @db.VarChar(64)
+  avatarUrl          String?    @map("avatar_url")
+  lang               String     @default("uz") @db.VarChar(8)
+  regionCode         String?    @map("region_code") @db.VarChar(8)
+  ageGroup           String?    @map("age_group") @db.VarChar(8)
+  status             UserStatus @default(active)
+  isTelegramVerified Boolean    @default(false) @map("is_telegram_verified")
+  mergedIntoId       String?    @map("merged_into_id") @db.Uuid
+  lastActiveAt       DateTime?  @map("last_active_at") @db.Timestamptz(3)
+  createdAt          DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt          DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@index([status])
+  @@map("users")
+}
+
+/// Key/value platform settings editable from the admin panel (TZ 8.2.12).
+model SystemSetting {
+  key       String   @id @db.VarChar(128)
+  value     Json
+  updatedBy String?  @map("updated_by") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("system_settings")
+}

@@ -10,18 +10,18 @@ Open questions: `docs/open-questions.md`. Progress: `docs/progress.md`.
 
 ## Stack (do not change without asking)
 
-| Area | Choice |
-| --- | --- |
-| Language | TypeScript everywhere (strict) |
-| Monorepo | pnpm workspaces + Turborepo |
-| Web + Mini App + admin + sponsor cabinet | Next.js (App Router), Telegram Web Apps SDK, next-intl |
-| API | NestJS (REST `/api/v1`, OpenAPI via `@nestjs/swagger`) |
-| DB | PostgreSQL 16 + Prisma (raw SQL migrations for CHECKs, partitions, `SKIP LOCKED`) |
-| Queues | BullMQ on Redis 7 |
-| Real-time | Socket.IO + Redis adapter |
-| Bot | grammY, a module inside `apps/api` |
-| Share cards | Satori + resvg |
-| Tests | Vitest (unit/integration), Playwright (e2e) |
+| Area                                     | Choice                                                                            |
+| ---------------------------------------- | --------------------------------------------------------------------------------- |
+| Language                                 | TypeScript everywhere (strict)                                                    |
+| Monorepo                                 | pnpm workspaces + Turborepo                                                       |
+| Web + Mini App + admin + sponsor cabinet | Next.js (App Router), Telegram Web Apps SDK, next-intl                            |
+| API                                      | NestJS (REST `/api/v1`, OpenAPI via `@nestjs/swagger`)                            |
+| DB                                       | PostgreSQL 16 + Prisma (raw SQL migrations for CHECKs, partitions, `SKIP LOCKED`) |
+| Queues                                   | BullMQ on Redis 7                                                                 |
+| Real-time                                | Socket.IO + Redis adapter                                                         |
+| Bot                                      | grammY, a module inside `apps/api`                                                |
+| Share cards                              | Satori + resvg                                                                    |
+| Tests                                    | Vitest (unit/integration), Playwright (e2e)                                       |
 
 Before adding any library that is not listed here or in `docs/architecture.md` → "Approved libraries",
 state the reason and ask the owner.
@@ -43,19 +43,19 @@ infra/            docker-compose and ops scripts
 
 ## Commands (run from repo root)
 
-| Purpose | Command |
-| --- | --- |
-| Install | `pnpm install` |
+| Purpose                | Command                                            |
+| ---------------------- | -------------------------------------------------- |
+| Install                | `pnpm install`                                     |
 | Start Postgres + Redis | `docker compose -f infra/docker-compose.yml up -d` |
-| Dev (all apps) | `pnpm dev` |
-| Lint | `pnpm lint` |
-| Typecheck | `pnpm typecheck` |
-| Unit/integration tests | `pnpm test` |
-| E2E tests | `pnpm test:e2e` |
-| DB migrate (dev) | `pnpm db:migrate` |
-| DB seed | `pnpm db:seed` |
-| Generate Prisma client | `pnpm db:generate` |
-| Build | `pnpm build` |
+| Dev (all apps)         | `pnpm dev`                                         |
+| Lint                   | `pnpm lint`                                        |
+| Typecheck              | `pnpm typecheck`                                   |
+| Unit/integration tests | `pnpm test`                                        |
+| E2E tests              | `pnpm test:e2e`                                    |
+| DB migrate (dev)       | `pnpm db:migrate`                                  |
+| DB seed                | `pnpm db:seed`                                     |
+| Generate Prisma client | `pnpm db:generate`                                 |
+| Build                  | `pnpm build`                                       |
 
 ## Unbreakable rules
 
