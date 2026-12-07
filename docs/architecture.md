@@ -115,6 +115,22 @@ deferred until a card shows per-user data (M4 card constructor). The e2e suite a
 Share links: web `/q/<id>?ref=<userPublicId>&src=<source>`, Mini App `t.me/<bot>/<app>?startapp=<codec>`;
 funnel events go to `share_events` (`POST /share-events` from the client; create/publish/answer server-side).
 
+### 3.5a Bot and notifications (TZ 3.3, 9.2) — implemented in M3
+
+- `BotModule` owns the grammY `Bot` (botInfo from config, no `getMe` at start). `BotUpdatesModule` (API process
+  only) registers `/start` payload routing (`link_<token>`, `create`, share codec), inline mode, and
+  `my_chat_member`; updates arrive at `POST /api/v1/webhooks/telegram` (secret header, constant-time compare)
+  or by long polling when `TELEGRAM_BOT_MODE=polling`. `pnpm --filter @davra/api bot:set-webhook <https origin>`
+  registers the webhook.
+- Reachability: `telegram_identities.bot_started_at` / `write_access_at` (initData `allows_write_to_pm`, Mini App
+  `requestWriteAccess`, `/start`) vs. `bot_blocked_at` (403 or `my_chat_member: kicked`).
+- `NotificationsService.notify(user, kind, payload)` → outbox row in `notifications` → BullMQ `notifications`
+  queue (priority security 1 > prize 2 > service 3 > ads 4). Daily caps use an atomic Redis counter per
+  user/kind/Tashkent day; over the cap: digest job (one per user/kind/day, 20:00 local) or skip.
+- Worker (`node dist/worker.js`): BullMQ limiter `TELEGRAM_SEND_RATE_PER_SEC` (25/s, shared in Redis), per-chat
+  1 msg/s via `SET NX PX 1000` + `moveToDelayed`, 429 → `worker.rateLimit(retry_after)`, 403 → user unreachable
+  and their queued messages skipped. Maintenance queue runs the question-quality job at 03:10 Tashkent.
+
 ### 3.6 Channel gate (TZ 5.1)
 
 Only before _creating_ own content in the Mini App. `GET /gates/active` → up to 2 channels → `POST /gates/:id/check`

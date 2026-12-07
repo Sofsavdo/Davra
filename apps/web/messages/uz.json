@@ -34,7 +34,9 @@
   "telegram": {
     "connect": "Telegramni ulash",
     "waiting": "Botda «Start» tugmasini bosing…",
-    "why": "Sovrin olish va xabarnomalar uchun kerak."
+    "why": "Sovrin olish va xabarnomalar uchun kerak.",
+    "notify": "Telegram’da xabar olish",
+    "notifyWhy": "Do‘sting javob berganda bot xabar yuboradi (kuniga 5 tagacha)."
   },
   "errors": {
     "generic": "Nimadir xato ketdi. Qaytadan urinib ko‘r.",

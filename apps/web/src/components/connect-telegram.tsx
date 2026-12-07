@@ -13,7 +13,11 @@ const MAX_POLLS = 120; // ~5 minutes; the link token itself lives 15 minutes
  * Web guest → Telegram (TZ 3.1, open question Q9): opens the bot with a one-time link token,
  * then waits until the bot has confirmed it. Needed only for prizes and notifications.
  */
-export function ConnectTelegram() {
+export function ConnectTelegram({
+  purpose = 'general',
+}: {
+  purpose?: 'general' | 'notifications';
+}) {
   const t = useTranslations('telegram');
   const { accept } = useSession();
   const [state, setState] = useState<'idle' | 'waiting' | 'error'>('idle');
@@ -45,9 +49,13 @@ export function ConnectTelegram() {
   return (
     <div className="stack">
       <button type="button" className="secondary" onClick={connect} disabled={state === 'waiting'}>
-        {state === 'waiting' ? t('waiting') : t('connect')}
+        {state === 'waiting'
+          ? t('waiting')
+          : purpose === 'notifications'
+            ? t('notify')
+            : t('connect')}
       </button>
-      <p className="hint">{t('why')}</p>
+      <p className="hint">{purpose === 'notifications' ? t('notifyWhy') : t('why')}</p>
       <ErrorText error={error} />
     </div>
   );

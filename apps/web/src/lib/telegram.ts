@@ -14,6 +14,8 @@ export interface TelegramWebApp {
   openTelegramLink(url: string): void;
   /** Bot API 7.8+; missing on old clients. */
   shareToStory?(mediaUrl: string, params?: StoryShareParams): void;
+  /** Bot API 6.9+: asks the user to let the bot write to them. */
+  requestWriteAccess?(callback?: (granted: boolean) => void): void;
 }
 
 declare global {

@@ -34,7 +34,9 @@
   "telegram": {
     "connect": "Connect Telegram",
     "waiting": "Press “Start” in the bot…",
-    "why": "Needed for prizes and notifications."
+    "why": "Needed for prizes and notifications.",
+    "notify": "Get notified in Telegram",
+    "notifyWhy": "The bot tells you when a friend answers (up to 5 a day)."
   },
   "errors": {
     "generic": "Something went wrong. Please try again.",

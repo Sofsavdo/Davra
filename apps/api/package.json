@@ -16,7 +16,8 @@
     "db:seed": "nest build && prisma db seed",
     "postinstall": "prisma generate",
     "dev:worker": "nest start --watch --entryFile worker",
-    "start:worker": "node dist/worker.js"
+    "start:worker": "node dist/worker.js",
+    "bot:set-webhook": "node dist/scripts/set-webhook.js"
   },
   "dependencies": {
     "@davra/shared": "workspace:*",

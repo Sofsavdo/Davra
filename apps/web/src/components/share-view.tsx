@@ -3,12 +3,14 @@
 import { type ShareSource, TIERS } from '@davra/shared';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
+import { meApi } from '@/lib/api';
 import { bizApi, quizTelegramLink, quizWebLink, type TierProgress } from '@/lib/biz';
 import { currentTelegramWebApp } from '@/lib/telegram';
 import { useSession } from './session-provider';
 
 const GUIDE_MS = 3000;
 const MAX_DOTS = 10;
+const WRITE_ACCESS_FLAG = 'davra.writeAccessAsked';
 
 async function copy(text: string): Promise<boolean> {
   try {
@@ -29,6 +31,15 @@ export function ShareView({ publicId, progress }: { publicId: string; progress: 
   const { me, isMiniApp } = useSession();
   const [notice, setNotice] = useState<string | null>(null);
   const ref = me?.publicId;
+
+  // Mini App: ask once per session for permission to message the author (TZ 4.1 "automatically").
+  useEffect(() => {
+    if (!isMiniApp || sessionStorage.getItem(WRITE_ACCESS_FLAG)) return;
+    sessionStorage.setItem(WRITE_ACCESS_FLAG, '1');
+    currentTelegramWebApp()?.requestWriteAccess?.((granted) => {
+      if (granted) void meApi.writeAccess().catch(() => undefined);
+    });
+  }, [isMiniApp]);
 
   useEffect(() => {
     if (!notice) return;

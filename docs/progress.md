@@ -2,6 +2,35 @@
 
 Newest first. Each entry: what was done, what is left, which TZ §13 criteria were closed.
 
+## M3 — Bot (2026-12-07) ✅
+
+- Done:
+  - M3.1 grammY bot module; webhook `POST /api/v1/webhooks/telegram` checks `X-Telegram-Bot-Api-Secret-Token`
+    (forged updates → 401 before parsing); polling for local development; `bot:set-webhook` script.
+  - M3.2 `/start` routing: plain start (Mini App button), `link_<token>` (confirms the web → Telegram link),
+    `create`, share payloads (`t_<quiz>_<ref>_<src>` → quiz with ref/src; other kinds open the Mini App).
+    `/start` marks the user reachable again after a block.
+  - M3.3 Inline mode: `@bot` offers the sender's own published tests (ref = sender) or a test by public id,
+    plus a "Create a test" button.
+  - M3.4 `my_chat_member`: groups/channels tracked in `bot_chats`; privacy mode stays on (groups get a t.me
+    link, not a web_app button); a private "kicked" marks the user unreachable.
+  - M3.5 Notification outbox + BullMQ queue with priorities, 25/s global limiter, 1/s per chat, daily caps
+    (answers: 5/day then one digest at 20:00 Tashkent; other service kinds: 2/day), worker entrypoint.
+  - M3.6 403 → `bot_blocked_at`, pending/batched messages skipped, new ones not queued; 429 → whole queue
+    paused for `retry_after`.
+  - M2.10 done: the author is notified about every new answer. Web: "Get notified in Telegram" on the share
+    screen; Mini App: `requestWriteAccess` once, reported to `POST /me/telegram/write-access`.
+  - Nightly question-quality job scheduled in the worker (03:10 Tashkent).
+  - Bot texts in uz/ru/en with a key/placeholder parity test.
+- Tests: api 121 (incl. 13 bot/notification integration through the webhook with a fake Bot API, a real BullMQ
+  worker test, policy tests with a fake clock), web 6 unit + 12 e2e.
+- Left / notes:
+  - BotFather setup is an owner task: Mini App short name (`TELEGRAM_MINI_APP_NAME`), inline mode on, privacy
+    mode on, domain for the Login Widget (Q9). Webhook registered with `bot:set-webhook` after deploy.
+  - Paid broadcast mode (Q17) and mass broadcast are M7; voucher delivery M8.
+  - New questions Q38, Q39.
+- TZ §13 criteria closed: none fully new (13.3.3 broadcast is M7); groundwork for 13.3.3 (25/s, `retry_after`).
+
 ## M2 — BIZ end-to-end (2026-12-07) ✅
 
 - Done:

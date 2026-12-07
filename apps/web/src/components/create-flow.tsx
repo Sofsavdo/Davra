@@ -6,6 +6,7 @@ import { type FormEvent, useState } from 'react';
 import { ApiError } from '@/lib/api';
 import { type AuthorQuiz, bizApi, skinElements } from '@/lib/biz';
 import { AgeStep, ConsentStep } from './age-consent-step';
+import { ConnectTelegram } from './connect-telegram';
 import { ErrorText } from './error-text';
 import { NameStep } from './name-step';
 import { QuestionCard } from './question-card';
@@ -21,7 +22,7 @@ type Step = 'count' | 'age' | 'consent' | 'questions' | 'publishing' | 'share';
  */
 export function CreateFlow() {
   const t = useTranslations('create');
-  const { status } = useSession();
+  const { status, me, isMiniApp } = useSession();
   const [step, setStep] = useState<Step>('count');
   const [count, setCount] = useState(QUIZ_QUESTION_COUNTS[0] as number);
   const [custom, setCustom] = useState('');
@@ -111,6 +112,7 @@ export function CreateFlow() {
     return (
       <div className="stack">
         <ShareView publicId={quiz.publicId} progress={quiz.progress} />
+        {!isMiniApp && me && !me.isTelegramVerified && <ConnectTelegram purpose="notifications" />}
         {recoveryCode && (
           <RecoveryCodeCard code={recoveryCode} onDone={() => setRecoveryCode(null)} />
         )}

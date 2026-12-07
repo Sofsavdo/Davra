@@ -48,6 +48,7 @@ infra/            docker-compose and ops scripts
 | Install                | `pnpm install`                                     |
 | Start Postgres + Redis | `docker compose -f infra/docker-compose.yml up -d` |
 | Dev (all apps)         | `pnpm dev`                                         |
+| Dev worker (queues)    | `pnpm --filter @davra/api dev:worker`              |
 | Lint                   | `pnpm lint`                                        |
 | Typecheck              | `pnpm typecheck`                                   |
 | Unit/integration tests | `pnpm test`                                        |

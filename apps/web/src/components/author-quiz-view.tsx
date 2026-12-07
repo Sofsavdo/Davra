@@ -4,15 +4,18 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { useRouter } from '@/i18n/navigation';
 import { type AuthorQuiz, bizApi } from '@/lib/biz';
+import { ConnectTelegram } from './connect-telegram';
 import { ErrorText } from './error-text';
 import { QuestionCard } from './question-card';
 import { LeaderboardList } from './result-view';
+import { useSession } from './session-provider';
 import { ShareView } from './share-view';
 
 /** The author's own test: share screen, results, change answers or delete (with a warning, TZ 4.1). */
 export function AuthorQuizView({ publicId }: { publicId: string }) {
   const t = useTranslations('share');
   const router = useRouter();
+  const { me, isMiniApp } = useSession();
   const [quiz, setQuiz] = useState<AuthorQuiz | null>(null);
   const [editing, setEditing] = useState<number | null>(null);
   const [error, setError] = useState<unknown>(null);
@@ -52,6 +55,7 @@ export function AuthorQuizView({ publicId }: { publicId: string }) {
   return (
     <div className="stack">
       <ShareView publicId={publicId} progress={quiz.progress} />
+      {!isMiniApp && me && !me.isTelegramVerified && <ConnectTelegram purpose="notifications" />}
       <p>{t('friends', { count: quiz.progress.friendsAnswered })}</p>
       <LeaderboardList publicId={publicId} />
       <button
