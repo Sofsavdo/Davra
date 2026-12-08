@@ -2,6 +2,16 @@
 
 Newest first. Each entry: what was done, what is left, which TZ §13 criteria were closed.
 
+## M8.2 — BLITZ QUIZ (2026-12-08) ✅
+
+- Game on the shared engine: 60 s round (admin `durationSec` can change it), 10 points per correct answer + speed bonus up to 10 (fades over 5 s), wrong answers score nothing. The key stays in `game_sessions.private_state`; the client gets questions and options only.
+- Anti-cheat (TZ 7.4): an answer under 300 ms or times that exceed the server-measured round flag the play -> no XP, out of rankings.
+- Question bank `blitz_questions` (migration `20261208080000_blitz`, CHECKs: 4 options, key 0-3, CEFR level). Categories: general, english, cefr, ielts, logic, russian. Seed: 90 starter questions (general, logic, English basics, uz/ru/en); the rest is content work (Q78).
+- Admin: `GET /admin/blitz/stats`, `POST /admin/blitz/import` (CSV, `dryRun`, whole-file rejection on any bad line, audited).
+- Web: `/blitz` (category -> round -> result), link on the home page, strings in uz/ru/en, error codes translated.
+- Tests: scoring unit tests (5), integration (8), e2e (1). API 292, e2e 19.
+- Not yet: duel/daily challenge use this game (M8.4, M8.5); rankings by `suspicious=false` come with M8.6/M8.7.
+
 ## TZ audit pass (2026-12-08) ✅
 
 Whole `docs/tz.md` re-read against the code and the plan.

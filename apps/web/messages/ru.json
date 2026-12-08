@@ -14,6 +14,7 @@
     "create": "Создать тест",
     "myQuizzes": "Мои тесты",
     "friendsCount": "Ответили друзей: {count}",
+    "blitz": "Играть в BLITZ",
     "proofPlayers": "Сыграли: {count}",
     "proofInstagram": "Пришли из Instagram: {count}",
     "proofRecent": "Недавно играли",
@@ -43,7 +44,29 @@
     "notify": "Получать уведомления в Telegram",
     "notifyWhy": "Бот напишет, когда друг ответит (до 5 в день)."
   },
+  "blitz": {
+    "title": "BLITZ",
+    "intro": "Ответьте на как можно больше вопросов за 60 секунд. Быстрый и верный ответ даёт больше очков.",
+    "loading": "Загрузка…",
+    "needName": "Сначала введите своё имя.",
+    "signIn": "Начать",
+    "timeLeft": "Осталось: {seconds} с",
+    "resultTitle": "Результат",
+    "score": "Очки: {score}",
+    "correct": "Верных ответов: {correct} из {answered}",
+    "notCounted": "Эта игра не попала в рейтинг.",
+    "xp": "+{xp} XP",
+    "again": "Играть ещё",
+    "categories": {
+      "general": "Общие знания",
+      "logic": "Логика",
+      "english": "Английский язык"
+    }
+  },
   "errors": {
+    "GAME_DISABLED": "Эта игра сейчас отключена.",
+    "BLITZ_NOT_ENOUGH_QUESTIONS": "В этом разделе пока мало вопросов.",
+    "ATTEMPT_LIMIT": "Попытки на сегодня закончились.",
     "generic": "Что-то пошло не так. Попробуй ещё раз.",
     "NAME_REJECTED": "Это имя нельзя использовать. Попробуй написать иначе.",
     "NAME_REQUIRED": "Напиши своё имя.",

@@ -1,0 +1,25 @@
+import { type PrismaClient } from '../generated/prisma/client';
+import { blitzSeed } from './blitz-questions';
+
+/** Upserts the starter BLITZ questions; the correct option rotates by position so the key is not fixed. */
+export async function seedBlitz(prisma: PrismaClient): Promise<number> {
+  const items = blitzSeed();
+  for (const [i, q] of items.entries()) {
+    const shift = i % 4;
+    const options = q.options.map((_, k) => q.options[(k + 4 - shift) % 4]!);
+    const correct = shift; // the original first option moved to index `shift`
+    await prisma.blitzQuestion.upsert({
+      where: { lang_category_text: { lang: q.lang, category: q.category, text: q.text } },
+      create: {
+        category: q.category,
+        level: q.level ?? null,
+        lang: q.lang,
+        text: q.text,
+        options,
+        correct,
+      },
+      update: { level: q.level ?? null, options, correct },
+    });
+  }
+  return items.length;
+}

@@ -14,6 +14,7 @@
     "create": "Test yaratish",
     "myQuizzes": "Mening testlarim",
     "friendsCount": "{count} do‘st javob berdi",
+    "blitz": "BLITZ o‘ynash",
     "proofPlayers": "{count} kishi o‘ynadi",
     "proofInstagram": "{count} kishi Instagram’dan keldi",
     "proofRecent": "Oxirgi o‘ynaganlar",
@@ -43,7 +44,29 @@
     "notify": "Telegram’da xabar olish",
     "notifyWhy": "Do‘sting javob berganda bot xabar yuboradi (kuniga 5 tagacha)."
   },
+  "blitz": {
+    "title": "BLITZ",
+    "intro": "60 soniyada iloji boricha ko‘p savolga javob bering. To‘g‘ri va tez javob ko‘proq ball beradi.",
+    "loading": "Yuklanmoqda…",
+    "needName": "O‘ynash uchun avval ismingizni kiriting.",
+    "signIn": "Boshlash",
+    "timeLeft": "Qolgan vaqt: {seconds} s",
+    "resultTitle": "Natija",
+    "score": "Ball: {score}",
+    "correct": "To‘g‘ri javoblar: {correct} / {answered}",
+    "notCounted": "Bu o‘yin reytingga qo‘shilmadi.",
+    "xp": "+{xp} XP",
+    "again": "Yana o‘ynash",
+    "categories": {
+      "general": "Umumiy bilim",
+      "logic": "Mantiq",
+      "english": "Ingliz tili"
+    }
+  },
   "errors": {
+    "GAME_DISABLED": "Bu o‘yin hozir o‘chirilgan.",
+    "BLITZ_NOT_ENOUGH_QUESTIONS": "Bu bo‘limda savollar hali yetarli emas.",
+    "ATTEMPT_LIMIT": "Bugungi urinishlar tugadi.",
     "generic": "Nimadir xato ketdi. Qaytadan urinib ko‘r.",
     "NAME_REJECTED": "Bu ismni ishlatib bo‘lmaydi. Boshqacha yozib ko‘r.",
     "NAME_REQUIRED": "Ismingni yoz.",

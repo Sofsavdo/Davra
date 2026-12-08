@@ -35,6 +35,9 @@ const KNOWN = new Set([
   'CLAIM_WINDOW_CLOSED',
   'VOUCHER_EXPIRED',
   'VOUCHER_NOT_FOUND',
+  'GAME_DISABLED',
+  'BLITZ_NOT_ENOUGH_QUESTIONS',
+  'ATTEMPT_LIMIT',
 ]);
 
 /** Translates an API error code; unknown codes get the generic message. */

@@ -128,7 +128,7 @@ export const SETTING_KEYS = Object.keys(SETTING_DEFS) as SettingKey[];
 export const GAME_DEFS = {
   biz: { live: true },
   letters: { live: true },
-  blitz: { live: false },
+  blitz: { live: true },
   word_top: { live: false },
   duel: { live: false },
   group_challenge: { live: false },

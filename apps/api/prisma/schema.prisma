@@ -1348,3 +1348,25 @@ model UserLevel {
 
   @@map("user_levels")
 }
+
+// ---------------------------------------------------------------- BLITZ (TZ 4.4)
+
+/// One BLITZ question with a single correct option. Unlike BIZ questions it has an answer key,
+/// which never leaves the server (TZ 7.4). `lang` is the language of the text; `level` is a CEFR
+/// level (A1-C1) for the language categories.
+model BlitzQuestion {
+  id        String   @id @default(uuid()) @db.Uuid
+  category  String   @db.VarChar(24)
+  level     String?  @db.VarChar(2)
+  lang      String   @db.VarChar(8)
+  text      String   @db.VarChar(240)
+  options   String[]
+  correct   Int
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@unique([lang, category, text])
+  @@index([category, lang, active])
+  @@map("blitz_questions")
+}

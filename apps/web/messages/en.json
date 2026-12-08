@@ -14,6 +14,7 @@
     "create": "Create a test",
     "myQuizzes": "My tests",
     "friendsCount": "{count} friends answered",
+    "blitz": "Play BLITZ",
     "proofPlayers": "{count} people played",
     "proofInstagram": "{count} came from Instagram",
     "proofRecent": "Recently played",
@@ -43,7 +44,29 @@
     "notify": "Get notified in Telegram",
     "notifyWhy": "The bot tells you when a friend answers (up to 5 a day)."
   },
+  "blitz": {
+    "title": "BLITZ",
+    "intro": "Answer as many questions as you can in 60 seconds. Fast and correct answers score more.",
+    "loading": "Loading…",
+    "needName": "Enter your name first.",
+    "signIn": "Get started",
+    "timeLeft": "Time left: {seconds} s",
+    "resultTitle": "Result",
+    "score": "Score: {score}",
+    "correct": "Correct answers: {correct} of {answered}",
+    "notCounted": "This play was not counted in the ranking.",
+    "xp": "+{xp} XP",
+    "again": "Play again",
+    "categories": {
+      "general": "General knowledge",
+      "logic": "Logic",
+      "english": "English"
+    }
+  },
   "errors": {
+    "GAME_DISABLED": "This game is switched off right now.",
+    "BLITZ_NOT_ENOUGH_QUESTIONS": "There are not enough questions here yet.",
+    "ATTEMPT_LIMIT": "You are out of attempts for today.",
     "generic": "Something went wrong. Please try again.",
     "NAME_REJECTED": "This name cannot be used. Try writing it differently.",
     "NAME_REQUIRED": "Type your name.",
