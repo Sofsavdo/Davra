@@ -2127,9 +2127,6 @@ section.stack > h2,
 
 /* ---- Mountain scene (TZ 4.1): the product's central picture ---- */
 .mountain {
-  --mt-sky-top: #1d2466;
-  --mt-sky-bottom: #7a86e8;
-  --mt-ground: #2d3a8c;
   position: relative;
   margin: 0;
   width: 100%;
@@ -2246,9 +2243,12 @@ section.stack > h2,
   z-index: 2;
 }
 .mountain .mt-banner strong {
-  font-size: 1rem;
+  font-size: 0.9rem;
   line-height: 1.15;
-  overflow-wrap: anywhere;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
 }
 .mountain .mt-banner span {
   font-size: 0.7rem;

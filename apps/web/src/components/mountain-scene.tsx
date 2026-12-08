@@ -1,6 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
+import { MountainArt, variantFor } from './mountain-art';
 
 /** Landmarks that appear on the mountain, one per answer, from the foot to the summit. */
 const LANDMARKS = ['⛺', '🌲', '🏮', '🌉', '🐐', '🛖', '⛲', '🦅', '❄️', '🚩', '🌟', '🌈'];
@@ -54,34 +55,7 @@ export function MountainScene({
 
   return (
     <figure className="mountain" data-testid="mountain" aria-label={t('label', { name: owner })}>
-      <svg viewBox="0 0 360 300" role="img" aria-hidden="true">
-        <defs>
-          <linearGradient id="mt-sky" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="var(--mt-sky-top)" />
-            <stop offset="1" stopColor="var(--mt-sky-bottom)" />
-          </linearGradient>
-          <linearGradient id="mt-rock" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#f4f6ff" />
-            <stop offset="0.35" stopColor="#a9b4e8" />
-            <stop offset="1" stopColor="#5b4be7" />
-          </linearGradient>
-        </defs>
-        <rect width="360" height="300" fill="url(#mt-sky)" rx="20" />
-        <circle cx="312" cy="48" r="16" fill="#fff6c8" opacity="0.9" />
-        <path d="M0 268 L70 170 L125 236 L180 150 L360 268 Z" fill="#8f9be0" opacity="0.45" />
-        <path
-          d={`M180 ${TOP_Y} L${180 - (BASE_Y - TOP_Y) * SLOPE} ${BASE_Y} L${
-            180 + (BASE_Y - TOP_Y) * SLOPE
-          } ${BASE_Y} Z`}
-          fill="url(#mt-rock)"
-        />
-        <path
-          d={`M180 ${TOP_Y} L152 ${TOP_Y + 30} L168 ${TOP_Y + 24} L180 ${TOP_Y + 38} L192 ${TOP_Y + 24} L208 ${TOP_Y + 30} Z`}
-          fill="#fff"
-          opacity="0.95"
-        />
-        <rect y="268" width="360" height="32" fill="var(--mt-ground)" rx="0" />
-      </svg>
+      <MountainArt variant={variantFor(owner)} />
       {LANDMARKS.slice(0, count).map((emoji, i) => {
         const y = BASE_Y - 8 - (i / steps) * (BASE_Y - TOP_Y - 70);
         const x = slopeX(y, lane(i + 3));

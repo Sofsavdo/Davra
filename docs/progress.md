@@ -637,3 +637,11 @@ Tablets now use the same shell as desktop in compact form: a 76 px icon rail (ho
 
 - The Story (1080×1920) and preview (1200×630) cards now show the mountain (SVG shapes; Satori has
   no emoji font, so the art is plain shapes). Not yet: friends' climbers on the card, sound.
+
+## M13.5 — Cartoon mountains (owner's reference style)
+
+- New `MountainArt`: flat cartoon vector (dark outline, lit/shaded rock faces, snow caps, clouds, grass,
+  pines). Three palettes (alpine, dusk, green) picked per owner name, so each person's mountain looks
+  different; the share cards use the alpine one. Still hand-drawn SVG: real illustrations from the owner
+  (or generated art) can replace `mountain-art.tsx` without touching the scene logic.
+- Banner is one line and no longer covers the peak.
