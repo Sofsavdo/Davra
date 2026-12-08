@@ -1112,17 +1112,29 @@
       "kinds": {
         "prizes": "Sovrinlar",
         "ads": "Reklama",
-        "finance": "Moliya"
+        "finance": "Moliya",
+        "moderation": "Moderatsiya",
+        "quality": "Savol sifati",
+        "levels": "Darajalar",
+        "regions": "Viloyatlar",
+        "growth": "O‘sish manbalari"
       },
       "about": {
         "prizes": "Har bir sovrin nechta omborda, nechta berilgan, nechtasi ishlatilgan yoki muddati o‘tgan. Grafikda kunlik berilgan va ishlatilgan kodlar.",
         "ads": "Har bir reklama kampaniyasi necha marta ko‘rsatilgan va bosilgan. Bosilish ulushi — bosganlar / ko‘rganlar.",
-        "finance": "Homiylar bo‘yicha: qancha hisob-faktura chiqarilgan, qancha to‘langan, qancha qarz. Grafikda kunlik chiqarilgan va kelgan pul."
+        "finance": "Homiylar bo‘yicha: qancha hisob-faktura chiqarilgan, qancha to‘langan, qancha qarz. Grafikda kunlik chiqarilgan va kelgan pul.",
+        "moderation": "Shikoyatlar sabablar bo‘yicha: nechta shikoyat va nechta alohida kontentga. Grafikda kunlik shikoyatlar.",
+        "quality": "Eng ko‘p javob olgan BIZ savollari va do‘stlar necha foizi to‘g‘ri topgani. Juda oson yoki juda qiyin savollar belgilanadi.",
+        "levels": "Har bir darajada nechta o‘yinchi bor.",
+        "regions": "Viloyatlar bo‘yicha o‘yinchilar: jami, davrda yangi va so‘nggi 7 kunda faol.",
+        "growth": "Yangi o‘yinchilar qaysi manbadan kelgani va ulardan qanchasi ertasi kuni qaytgani. Reklama tarmog‘ining guruhdagi ta’siri bu yerda o‘lchanmaydi."
       },
       "chartTitle": {
         "prizes": "Kunlik sovrinlar",
         "ads": "Kunlik reklama",
-        "finance": "Kunlik pul harakati"
+        "finance": "Kunlik pul harakati",
+        "moderation": "Kunlik shikoyatlar",
+        "growth": "Kunlik yangi o‘yinchilar"
       },
       "series": {
         "given": "Berilgan",
@@ -1130,7 +1142,9 @@
         "impressions": "Ko‘rsatildi",
         "clicks": "Bosildi",
         "invoicedDaily": "Chiqarilgan hisob-faktura, so‘m",
-        "receivedDaily": "Kelgan to‘lov, so‘m"
+        "receivedDaily": "Kelgan to‘lov, so‘m",
+        "reports": "Shikoyatlar",
+        "newUsers": "Yangi o‘yinchilar"
       },
       "cols": {
         "prize": "Sovrin",
@@ -1151,7 +1165,25 @@
         "invoiced": "Hisob-faktura, so‘m",
         "paid": "To‘langan, so‘m",
         "debt": "Qarz, so‘m",
-        "overdue": "Muddati o‘tgan qarz, so‘m"
+        "overdue": "Muddati o‘tgan qarz, so‘m",
+        "reason": "Sabab",
+        "reports": "Shikoyatlar",
+        "targets": "Alohida kontent",
+        "question": "Savol",
+        "lang": "Til",
+        "section": "Bo‘lim",
+        "answers": "Javoblar",
+        "correctRate": "To‘g‘ri topilgan",
+        "flag": "Baho",
+        "level": "Daraja",
+        "users": "O‘yinchilar",
+        "share": "Ulushi",
+        "region": "Viloyat",
+        "newUsers": "Yangi",
+        "activeWeek": "7 kunda faol",
+        "source": "Manba",
+        "returned": "Qaytgan",
+        "returnRate": "Qaytish ulushi"
       },
       "values": {
         "format": {
@@ -1175,6 +1207,23 @@
           "paused": "To‘xtatilgan",
           "finished": "Tugagan",
           "rejected": "Rad etilgan"
+        },
+        "reason": {
+          "abuse": "Haqorat",
+          "threat": "Tahdid",
+          "sexual": "Nomaqbul kontent",
+          "self_harm": "O‘ziga zarar",
+          "spam": "Spam",
+          "other": "Boshqa"
+        },
+        "flag": {
+          "few": "Ma’lumot kam",
+          "easy": "Juda oson",
+          "hard": "Juda qiyin",
+          "ok": "Yaxshi"
+        },
+        "source": {
+          "direct": "To‘g‘ridan-to‘g‘ri"
         }
       }
     },

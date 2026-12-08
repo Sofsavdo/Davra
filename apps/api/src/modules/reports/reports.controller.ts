@@ -23,12 +23,26 @@ class RangeDto {
   @IsOptional() @IsIn(['uz', 'ru', 'en']) lang?: 'uz' | 'ru' | 'en';
 }
 
-const KINDS: ReportKind[] = ['prizes', 'ads', 'finance'];
+const KINDS: ReportKind[] = [
+  'prizes',
+  'ads',
+  'finance',
+  'moderation',
+  'quality',
+  'levels',
+  'regions',
+  'growth',
+];
 /** Who may read each report (it is the same data the matching section already shows). */
 const NEEDS: Record<ReportKind, string> = {
   prizes: 'prizes.read',
   ads: 'analytics.read',
   finance: 'finance.read',
+  moderation: 'moderation.read',
+  quality: 'content.read',
+  levels: 'analytics.read',
+  regions: 'analytics.read',
+  growth: 'analytics.read',
 };
 
 /** Prize, advertising and finance reports with Excel and CSV export (TZ 11.2). */

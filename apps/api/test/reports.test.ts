@@ -209,6 +209,56 @@ describe('Prize, ad and finance reports (TZ 11.2)', () => {
     expect(ws.getRow(3).getCell(1).value).toBe('Jami');
   });
 
+  it('moderation, question quality, levels, regions and growth reports read real data', async () => {
+    const reporter = await prisma.user.create({
+      data: {
+        publicId: 'rp000002',
+        displayName: 'R',
+        regionCode: 'tashkent',
+        signupSrc: 'instagram',
+      },
+    });
+    await prisma.report.create({
+      data: { reporterId: reporter.id, targetType: 'letter', targetId: 'x1', reason: 'spam' },
+    });
+    await prisma.userLevel.create({ data: { userId: reporter.id, xpTotal: 150, level: 2 } });
+    await prisma.bizQuestion.create({
+      data: {
+        groupKey: 'q1',
+        lang: 'uz',
+        section: 'food',
+        text: 'Pizza yoki osh?',
+        options: [],
+        friendAnswers: 40,
+        friendCorrect: 38,
+      },
+    });
+    const cookie = await signIn('super_admin');
+    const get = (kind: string) =>
+      http().get(`/api/v1/admin/reports/${kind}?days=7`).set('Cookie', cookie).expect(200);
+
+    expect((await get('moderation')).body.rows[0]).toMatchObject({
+      reason: 'spam',
+      reports: 1,
+      targets: 1,
+    });
+    expect((await get('quality')).body.rows[0]).toMatchObject({
+      answers: 40,
+      correctRate: 95,
+      flag: 'easy',
+    });
+    expect((await get('levels')).body.rows[0]).toMatchObject({ level: 2, users: 1, share: 100 });
+    expect((await get('regions')).body.rows[0]).toMatchObject({
+      region: 'tashkent',
+      users: 1,
+      newUsers: 1,
+    });
+    const growth = (await get('growth')).body;
+    expect(growth.rows[0]).toMatchObject({ source: 'instagram', users: 1 });
+    expect(growth.chart.series[0].values.reduce((a: number, b: number) => a + b, 0)).toBe(1);
+    expect((await get('quality')).body.chart).toBeNull();
+  });
+
   it('refuses a report the person has no permission for, and strangers', async () => {
     const cookie = await signIn('analyst');
     await http().get('/api/v1/admin/reports/prizes').set('Cookie', cookie).expect(403);

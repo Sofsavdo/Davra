@@ -7,6 +7,11 @@ const TITLES: Record<Report['kind'], Record<Lang, string>> = {
   prizes: { uz: 'Sovrinlar hisoboti', ru: 'Отчёт по призам', en: 'Prizes report' },
   ads: { uz: 'Reklama hisoboti', ru: 'Отчёт по рекламе', en: 'Advertising report' },
   finance: { uz: 'Moliya hisoboti', ru: 'Финансовый отчёт', en: 'Finance report' },
+  moderation: { uz: 'Moderatsiya hisoboti', ru: 'Отчёт по модерации', en: 'Moderation report' },
+  quality: { uz: 'Savol sifati hisoboti', ru: 'Качество вопросов', en: 'Question quality report' },
+  levels: { uz: 'Darajalar hisoboti', ru: 'Отчёт по уровням', en: 'Levels report' },
+  regions: { uz: 'Viloyatlar hisoboti', ru: 'Отчёт по регионам', en: 'Regions report' },
+  growth: { uz: 'O‘sish hisoboti', ru: 'Отчёт по росту', en: 'Growth report' },
 };
 
 /** Column headers in plain words, one dictionary per language (the panel uses its own i18n files). */
@@ -34,6 +39,24 @@ const HEAD: Record<string, Record<Lang, string>> = {
   paid: { uz: 'To‘langan, so‘m', ru: 'Оплачено, сум', en: 'Paid, UZS' },
   debt: { uz: 'Qarz, so‘m', ru: 'Долг, сум', en: 'Debt, UZS' },
   overdue: { uz: 'Muddati o‘tgan qarz, so‘m', ru: 'Просрочено, сум', en: 'Overdue, UZS' },
+  reason: { uz: 'Sabab', ru: 'Причина', en: 'Reason' },
+  reports: { uz: 'Shikoyatlar', ru: 'Жалобы', en: 'Reports' },
+  targets: { uz: 'Turli obyektlar', ru: 'Разных объектов', en: 'Different items' },
+  question: { uz: 'Savol', ru: 'Вопрос', en: 'Question' },
+  lang: { uz: 'Til', ru: 'Язык', en: 'Language' },
+  section: { uz: 'Bo‘lim', ru: 'Раздел', en: 'Section' },
+  answers: { uz: 'Javoblar', ru: 'Ответы', en: 'Answers' },
+  correctRate: { uz: 'To‘g‘ri topish ulushi, %', ru: 'Доля верных, %', en: 'Correct share, %' },
+  flag: { uz: 'Baho', ru: 'Оценка', en: 'Verdict' },
+  level: { uz: 'Daraja', ru: 'Уровень', en: 'Level' },
+  users: { uz: 'Odamlar', ru: 'Люди', en: 'People' },
+  share: { uz: 'Ulushi, %', ru: 'Доля, %', en: 'Share, %' },
+  region: { uz: 'Viloyat', ru: 'Регион', en: 'Region' },
+  newUsers: { uz: 'Yangi', ru: 'Новые', en: 'New' },
+  activeWeek: { uz: 'Haftada faol', ru: 'Активны за неделю', en: 'Active this week' },
+  source: { uz: 'Manba', ru: 'Источник', en: 'Source' },
+  returned: { uz: 'Qaytganlar', ru: 'Вернулись', en: 'Came back' },
+  returnRate: { uz: 'Qaytish ulushi, %', ru: 'Доля вернувшихся, %', en: 'Came-back share, %' },
 };
 
 const TOTAL: Record<Lang, string> = { uz: 'Jami', ru: 'Итого', en: 'Total' };

@@ -3,7 +3,8 @@ import { Prisma } from '../../generated/prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
 import { FinanceService } from '../finance/finance.service';
 
-export type ReportKind = 'prizes' | 'ads' | 'finance';
+export type ReportKind =
+  'prizes' | 'ads' | 'finance' | 'moderation' | 'quality' | 'levels' | 'regions' | 'growth';
 export type ColType = 'text' | 'int' | 'uzs' | 'pct';
 
 export interface Report {
@@ -13,7 +14,8 @@ export interface Report {
   rows: Record<string, string | number>[];
   /** Totals row for the number columns; absent when it makes no sense. */
   totals: Record<string, number> | null;
-  chart: { labels: string[]; series: { key: string; values: number[] }[] };
+  /** Per-day lines; null for reports that are a plain table (distributions, rankings). */
+  chart: { labels: string[]; series: { key: string; values: number[] }[] } | null;
 }
 
 const TZ = 'Asia/Tashkent';
@@ -30,6 +32,11 @@ export class ReportsService {
   build(kind: ReportKind, days: number): Promise<Report> {
     if (kind === 'prizes') return this.prizes(days);
     if (kind === 'ads') return this.ads(days);
+    if (kind === 'moderation') return this.moderation(days);
+    if (kind === 'quality') return this.quality(days);
+    if (kind === 'levels') return this.levels(days);
+    if (kind === 'regions') return this.regions(days);
+    if (kind === 'growth') return this.growth(days);
     return this.financeReport(days);
   }
 
@@ -229,6 +236,216 @@ export class ReportsService {
           { key: 'receivedDaily', values: this.series(labels, received) },
         ],
       },
+    };
+  }
+
+  /** Reports by reason, how many different things were reported, and the per-day flow. */
+  private async moderation(days: number): Promise<Report> {
+    const since = new Date(Date.now() - days * 86_400_000);
+    const [byReason, perDay, targets] = await Promise.all([
+      this.prisma.report.groupBy({
+        by: ['reason'],
+        where: { createdAt: { gte: since } },
+        _count: { _all: true },
+      }),
+      this.prisma.$queryRaw<{ day: string; n: number }[]>(Prisma.sql`
+        SELECT to_char(created_at AT TIME ZONE ${TZ}, 'YYYY-MM-DD') AS day, count(*)::int AS n
+        FROM reports WHERE created_at >= ${since} GROUP BY 1`),
+      this.prisma.$queryRaw<{ reason: string; n: number }[]>(Prisma.sql`
+        SELECT reason::text AS reason, count(DISTINCT (target_type, target_id))::int AS n
+        FROM reports WHERE created_at >= ${since} GROUP BY 1`),
+    ]);
+    const distinct = new Map(targets.map((t) => [t.reason, t.n]));
+    const rows = byReason
+      .map((r) => ({
+        reason: r.reason,
+        reports: r._count._all,
+        targets: distinct.get(r.reason) ?? 0,
+      }))
+      .sort((a, b) => b.reports - a.reports);
+    const labels = this.labels(days);
+    return {
+      kind: 'moderation',
+      days,
+      columns: [
+        { key: 'reason', type: 'text' },
+        { key: 'reports', type: 'int' },
+        { key: 'targets', type: 'int' },
+      ],
+      rows,
+      totals: {
+        reports: rows.reduce((s, r) => s + r.reports, 0),
+        targets: rows.reduce((s, r) => s + r.targets, 0),
+      },
+      chart: { labels, series: [{ key: 'reports', values: this.series(labels, perDay) }] },
+    };
+  }
+
+  /** How BIZ questions perform: the busiest ones with how often friends guess right, flagged when lopsided. */
+  private async quality(days: number): Promise<Report> {
+    void days;
+    const questions = await this.prisma.bizQuestion.findMany({
+      where: { friendAnswers: { gt: 0 } },
+      orderBy: { friendAnswers: 'desc' },
+      take: 50,
+      select: {
+        text: true,
+        lang: true,
+        section: true,
+        status: true,
+        friendAnswers: true,
+        friendCorrect: true,
+      },
+    });
+    const MIN = 30;
+    const rows = questions.map((q) => {
+      const rate = round1((q.friendCorrect / q.friendAnswers) * 100);
+      return {
+        question: q.text,
+        lang: q.lang,
+        section: q.section,
+        status: q.status,
+        answers: q.friendAnswers,
+        correctRate: rate,
+        flag: q.friendAnswers < MIN ? 'few' : rate >= 90 ? 'easy' : rate <= 15 ? 'hard' : 'ok',
+      };
+    });
+    return {
+      kind: 'quality',
+      days,
+      columns: [
+        { key: 'question', type: 'text' },
+        { key: 'lang', type: 'text' },
+        { key: 'section', type: 'text' },
+        { key: 'status', type: 'text' },
+        { key: 'answers', type: 'int' },
+        { key: 'correctRate', type: 'pct' },
+        { key: 'flag', type: 'text' },
+      ],
+      rows,
+      totals: null,
+      chart: null,
+    };
+  }
+
+  /** How many people are on each level (the level comes from the XP journal). */
+  private async levels(days: number): Promise<Report> {
+    const grouped = await this.prisma.userLevel.groupBy({
+      by: ['level'],
+      _count: { _all: true },
+      orderBy: { level: 'asc' },
+    });
+    const total = grouped.reduce((s, g) => s + g._count._all, 0);
+    const rows = grouped.map((g) => ({
+      level: g.level,
+      users: g._count._all,
+      share: total === 0 ? 0 : round1((g._count._all / total) * 100),
+    }));
+    return {
+      kind: 'levels',
+      days,
+      columns: [
+        { key: 'level', type: 'int' },
+        { key: 'users', type: 'int' },
+        { key: 'share', type: 'pct' },
+      ],
+      rows,
+      totals: { users: total },
+      chart: null,
+    };
+  }
+
+  /** People per region: all, new in the period and active this week. */
+  private async regions(days: number): Promise<Report> {
+    const since = new Date(Date.now() - days * 86_400_000);
+    const week = new Date(Date.now() - 7 * 86_400_000);
+    const [all, fresh, active] = await Promise.all([
+      this.prisma.user.groupBy({
+        by: ['regionCode'],
+        where: { mergedIntoId: null },
+        _count: { _all: true },
+      }),
+      this.prisma.user.groupBy({
+        by: ['regionCode'],
+        where: { mergedIntoId: null, createdAt: { gte: since } },
+        _count: { _all: true },
+      }),
+      this.prisma.user.groupBy({
+        by: ['regionCode'],
+        where: { mergedIntoId: null, lastActiveAt: { gte: week } },
+        _count: { _all: true },
+      }),
+    ]);
+    const m = (rows: { regionCode: string | null; _count: { _all: number } }[]) =>
+      new Map(rows.map((r) => [r.regionCode ?? '', r._count._all]));
+    const f = m(fresh);
+    const a = m(active);
+    const rows = all
+      .map((r) => ({
+        region: r.regionCode ?? '',
+        users: r._count._all,
+        newUsers: f.get(r.regionCode ?? '') ?? 0,
+        activeWeek: a.get(r.regionCode ?? '') ?? 0,
+      }))
+      .sort((x, y) => y.users - x.users);
+    return {
+      kind: 'regions',
+      days,
+      columns: [
+        { key: 'region', type: 'text' },
+        { key: 'users', type: 'int' },
+        { key: 'newUsers', type: 'int' },
+        { key: 'activeWeek', type: 'int' },
+      ],
+      rows,
+      totals: {
+        users: rows.reduce((s, r) => s + r.users, 0),
+        newUsers: rows.reduce((s, r) => s + r.newUsers, 0),
+        activeWeek: rows.reduce((s, r) => s + r.activeWeek, 0),
+      },
+      chart: null,
+    };
+  }
+
+  /** Where new people come from and how many of them came back the next day or later. */
+  private async growth(days: number): Promise<Report> {
+    const since = new Date(Date.now() - days * 86_400_000);
+    const [bySource, perDay] = await Promise.all([
+      this.prisma.$queryRaw<{ source: string; users: number; returned: number }[]>(Prisma.sql`
+        SELECT coalesce(signup_src, 'direct') AS source, count(*)::int AS users,
+               count(*) FILTER (WHERE last_active_at >= created_at + interval '1 day')::int AS returned
+        FROM users WHERE merged_into_id IS NULL AND created_at >= ${since} GROUP BY 1`),
+      this.prisma.$queryRaw<{ day: string; n: number }[]>(Prisma.sql`
+        SELECT to_char(created_at AT TIME ZONE ${TZ}, 'YYYY-MM-DD') AS day, count(*)::int AS n
+        FROM users WHERE merged_into_id IS NULL AND created_at >= ${since} GROUP BY 1`),
+    ]);
+    const rows = bySource
+      .map((r) => ({
+        source: r.source,
+        users: r.users,
+        returned: r.returned,
+        returnRate: r.users === 0 ? 0 : round1((r.returned / r.users) * 100),
+      }))
+      .sort((a, b) => b.users - a.users);
+    const users = rows.reduce((s, r) => s + r.users, 0);
+    const returned = rows.reduce((s, r) => s + r.returned, 0);
+    const labels = this.labels(days);
+    return {
+      kind: 'growth',
+      days,
+      columns: [
+        { key: 'source', type: 'text' },
+        { key: 'users', type: 'int' },
+        { key: 'returned', type: 'int' },
+        { key: 'returnRate', type: 'pct' },
+      ],
+      rows,
+      totals: {
+        users,
+        returned,
+        returnRate: users === 0 ? 0 : round1((returned / users) * 100),
+      },
+      chart: { labels, series: [{ key: 'newUsers', values: this.series(labels, perDay) }] },
     };
   }
 }

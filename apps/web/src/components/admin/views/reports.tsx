@@ -7,11 +7,17 @@ import { useAdmin } from '../admin-context';
 import { AdminError } from '../admin-error';
 import { useLoad } from '../admin-hooks';
 
-type Kind = 'prizes' | 'ads' | 'finance';
+type Kind =
+  'prizes' | 'ads' | 'finance' | 'moderation' | 'quality' | 'levels' | 'regions' | 'growth';
 const KINDS: { id: Kind; permission: string }[] = [
   { id: 'prizes', permission: 'prizes.read' },
   { id: 'ads', permission: 'analytics.read' },
   { id: 'finance', permission: 'finance.read' },
+  { id: 'moderation', permission: 'moderation.read' },
+  { id: 'quality', permission: 'content.read' },
+  { id: 'levels', permission: 'analytics.read' },
+  { id: 'regions', permission: 'analytics.read' },
+  { id: 'growth', permission: 'analytics.read' },
 ];
 const DAY_OPTIONS = [7, 30, 90];
 const COLORS = ['#2563eb', '#16a34a'];
@@ -20,13 +26,19 @@ interface ReportData {
   columns: { key: string; type: 'text' | 'int' | 'uzs' | 'pct' }[];
   rows: Record<string, string | number>[];
   totals: Record<string, number> | null;
-  chart: { labels: string[]; series: { key: string; values: number[] }[] };
+  chart: { labels: string[]; series: { key: string; values: number[] }[] } | null;
 }
 
 const fmt = (v: number) => new Intl.NumberFormat('en-US').format(v).replace(/,/g, ' ');
 
 /** Two-line chart as plain SVG: readable labels, no chart library, values under the mouse via <title>. */
-function LineChart({ data, label }: { data: ReportData['chart']; label: (key: string) => string }) {
+function LineChart({
+  data,
+  label,
+}: {
+  data: NonNullable<ReportData['chart']>;
+  label: (key: string) => string;
+}) {
   const W = 640;
   const H = 180;
   const pad = 28;
@@ -101,7 +113,8 @@ export function Reports() {
   const cell = (type: string, v: string | number | undefined, col: string) => {
     if (v === undefined || v === '') return '';
     if (typeof v === 'string') {
-      return col === 'format' || col === 'status' ? t(`values.${col}.${v}`) : v;
+      const translated = ['format', 'status', 'reason', 'flag', 'source'];
+      return translated.includes(col) && t.has(`values.${col}.${v}`) ? t(`values.${col}.${v}`) : v;
     }
     if (type === 'pct') return `${v}%`;
     return fmt(v);
@@ -142,10 +155,12 @@ export function Reports() {
       <AdminError error={error} />
       {data && (
         <>
-          <section className="card stack">
-            <h3>{t(`chartTitle.${kind}`)}</h3>
-            <LineChart data={data.chart} label={(k) => t(`series.${k}`)} />
-          </section>
+          {data.chart && (
+            <section className="card stack">
+              <h3>{t(`chartTitle.${kind}`)}</h3>
+              <LineChart data={data.chart} label={(k) => t(`series.${k}`)} />
+            </section>
+          )}
           {data.rows.length === 0 ? (
             <p className="hint">{t('empty')}</p>
           ) : (
