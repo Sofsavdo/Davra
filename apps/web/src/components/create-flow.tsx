@@ -14,6 +14,8 @@ import { GateStep } from './gate-step';
 import { InstagramStep } from './instagram-step';
 import { NameStep } from './name-step';
 import { QuestionCard } from './question-card';
+import { QuestionProgress } from './question-progress';
+import { RefreshCw } from 'lucide-react';
 import { RecoveryCodeCard } from './recovery-code-card';
 import { useSession } from './session-provider';
 import { ShareView } from './share-view';
@@ -174,9 +176,11 @@ export function CreateFlow() {
             season?.skin?.elements,
           ).join(' ')}
         </p>
-        <p className="hint">
-          {t('progress', { current: current + 1, total: quiz.questions.length })}
-        </p>
+        <QuestionProgress
+          label={t('progress', { current: current + 1, total: quiz.questions.length })}
+          current={current + 1}
+          total={quiz.questions.length}
+        />
         <QuestionCard
           question={question}
           heading={t('aboutYou')}
@@ -188,7 +192,7 @@ export function CreateFlow() {
           <p aria-busy="true">{t('publishing')}</p>
         ) : (
           <button type="button" className="link-button" disabled={pending} onClick={another}>
-            {t('another')}
+            <RefreshCw size={16} aria-hidden="true" /> {t('another')}
           </button>
         )}
         <ErrorText error={error} />

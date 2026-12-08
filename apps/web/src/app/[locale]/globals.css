@@ -22,6 +22,7 @@
   --ring: 0 0 0 3px rgb(91 75 231 / 35%);
   --nav-h: 72px;
   font-family:
+    'Inter Variable',
     Inter,
     system-ui,
     -apple-system,
@@ -245,21 +246,26 @@ button:disabled {
 
 .option {
   display: grid;
-  gap: 6px;
+  gap: 8px;
+  align-content: center;
   justify-items: center;
-  background: var(--bg);
+  background: var(--card);
   color: var(--fg);
-  border: 2px solid transparent;
-  min-height: 96px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  min-height: 128px;
+  overflow-wrap: anywhere;
 }
 
 .option .emoji {
-  font-size: 2.2rem;
+  font-size: 2.8rem;
   line-height: 1;
 }
 
 .option.selected {
-  border-color: var(--accent);
+  border: 2px solid var(--accent);
+  background: var(--accent-soft);
 }
 
 .link-button {
@@ -762,4 +768,37 @@ body:has(.bottom-nav) {
 /* Admin dark theme: left nav pills stay readable */
 .theme-dark .tab {
   border-color: var(--line);
+}
+
+.q-progress {
+  display: grid;
+  gap: 6px;
+  text-align: center;
+}
+.q-progress .hint {
+  margin: 0;
+}
+.link-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+}
+
+.result-trophy {
+  justify-self: center;
+  color: var(--amber);
+}
+.card:has(.result-trophy) {
+  text-align: center;
+  justify-items: center;
+}
+.button,
+button.primary,
+button.secondary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
 }

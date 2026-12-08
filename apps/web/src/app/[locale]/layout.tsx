@@ -8,6 +8,7 @@ import { LanguageSwitcher } from '@/components/language-switcher';
 import { SessionProvider } from '@/components/session-provider';
 import { StartParamRouter } from '@/components/start-param-router';
 import { routing } from '@/i18n/routing';
+import '@fontsource-variable/inter';
 import './globals.css';
 
 export function generateStaticParams() {

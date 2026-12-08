@@ -1,5 +1,6 @@
 'use client';
 
+import { Plus, Trophy } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { Link } from '@/i18n/navigation';
@@ -62,6 +63,7 @@ export function ResultView({ publicId, result }: { publicId: string; result: MyR
   return (
     <div className="stack">
       <section className="card stack" data-testid="result">
+        <Trophy className="result-trophy" size={56} aria-hidden="true" />
         <p className="score-big">{t('score', { score: result.score, total: result.total })}</p>
         <p>{t('rank', { rank: result.rank })}</p>
         <ol className="ladder" aria-label={t('ladder')}>
@@ -76,7 +78,7 @@ export function ResultView({ publicId, result }: { publicId: string; result: MyR
         </ol>
       </section>
       <Link className="button primary" href="/create" data-testid="create-yours">
-        {t('createYours')}
+        <Plus size={18} aria-hidden="true" /> {t('createYours')}
       </Link>
       <p className="hint">{t('createHint')}</p>
       <LeaderboardList publicId={publicId} />

@@ -1,15 +1,16 @@
 'use client';
 
+import { House, Mail, Plus, Trophy, User } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Link, usePathname } from '@/i18n/navigation';
 import { useSession } from './session-provider';
 
 const ITEMS = [
-  { key: 'home', href: '/', icon: '🏠' },
-  { key: 'rating', href: '/regions', icon: '🏆' },
-  { key: 'create', href: '/create', icon: '＋', create: true },
-  { key: 'inbox', href: '/letters', icon: '💌' },
-  { key: 'profile', href: '/progress', icon: '👤' },
+  { key: 'home', href: '/', Icon: House },
+  { key: 'rating', href: '/regions', Icon: Trophy },
+  { key: 'create', href: '/create', Icon: Plus, create: true },
+  { key: 'inbox', href: '/letters', Icon: Mail },
+  { key: 'profile', href: '/progress', Icon: User },
 ] as const;
 
 /** Screens that are "main tabs"; the bottom bar never shows inside a game or a friend-link flow. */
@@ -32,7 +33,7 @@ export function BottomNav() {
           data-testid={`nav-${item.key}`}
         >
           <span className="icon" aria-hidden="true">
-            {item.icon}
+            <item.Icon size={22} strokeWidth={2.2} />
           </span>
           <span>{t(item.key)}</span>
         </Link>

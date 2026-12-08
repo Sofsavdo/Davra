@@ -1,6 +1,7 @@
 'use client';
 
 import { type ShareSource, TIERS } from '@davra/shared';
+import { Camera, Share2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { meApi } from '@/lib/api';
@@ -140,7 +141,7 @@ export function ShareView({ publicId, progress }: { publicId: string; progress: 
         <p>{t('tierTop', { tier: tiers(progress.tier) })}</p>
       )}
       <button type="button" className="primary" onClick={shareStory}>
-        {t('story')}
+        <Camera size={18} aria-hidden="true" /> {t('story')}
       </button>
       {isMiniApp && (
         <button type="button" className="secondary" onClick={shareTelegramStory}>
@@ -148,7 +149,7 @@ export function ShareView({ publicId, progress }: { publicId: string; progress: 
         </button>
       )}
       <button type="button" className="secondary" onClick={shareElsewhere}>
-        {isMiniApp ? t('telegram') : t('other')}
+        <Share2 size={18} aria-hidden="true" /> {isMiniApp ? t('telegram') : t('other')}
       </button>
       {notice && (
         <p role="status" className="notice">

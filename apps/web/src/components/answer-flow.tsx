@@ -10,6 +10,7 @@ import { AuthorQuizView } from './author-quiz-view';
 import { ErrorText } from './error-text';
 import { NameStep } from './name-step';
 import { QuestionCard } from './question-card';
+import { QuestionProgress } from './question-progress';
 import { ResultView } from './result-view';
 import { useSession } from './session-provider';
 
@@ -115,7 +116,11 @@ export function AnswerFlow({ initial }: { initial: PublicQuiz }) {
             {quiz.skin.elements.join(' ')}
           </p>
         )}
-        <p className="hint">{`${index + 1} / ${quiz.questions.length}`}</p>
+        <QuestionProgress
+          label={`${index + 1} / ${quiz.questions.length}`}
+          current={index + 1}
+          total={quiz.questions.length}
+        />
         <QuestionCard
           key={index}
           question={quiz.questions[index]!}

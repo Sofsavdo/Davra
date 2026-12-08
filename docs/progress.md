@@ -534,3 +534,7 @@ Whole `docs/tz.md` re-read against the code and the plan.
 ## M12.2 (part 1) — design spec v1.0 applied (2026-12-08)
 
 Tokens switched to the owner's spec (violet #5B4BE7, mint, amber, 52 px buttons/inputs, 16/12/20 radii, H1–H3 scale, 8 px pill progress, chips, sheet, hero card, game grid). Admin uses the dark theme (`.theme-dark`), sponsor stays light. New bottom navigation (Home, Rating, Create, Messages, Profile) on main tabs for signed-in users; home screen = hero + 2-column game grid. Strings added in uz/ru/en. Verify + 38 Playwright tests green. Remaining: BIZ question/result/letters screens, BLITZ/rooms visuals, admin sidebar layout, desktop breakpoints, illustrations.
+
+## M12.2 (part 2) — Inter, Lucide, BIZ screens (2026-12-08)
+
+Owner approved Inter (`@fontsource-variable/inter`) and Lucide icons (`lucide-react`) and emoji placeholders for art (Q101 resolved). BIZ create/answer: progress bar + counter, large 2×2 option cards, selected state, refresh icon on "another question"; result: trophy, plus icon on "create yours"; share: Camera/Share2 icons; bottom nav uses Lucide. verify + build + 38 Playwright green. Next: letters, BLITZ/SO'Z TOP, rooms, admin sidebar/KPI, sponsor dashboard, desktop breakpoints.
