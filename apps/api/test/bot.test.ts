@@ -307,7 +307,7 @@ describe('Telegram bot and notifications (TZ 3.3, 9.2)', () => {
       const sent = lastCall('sendMessage')!;
       expect(sent.payload).toMatchObject({
         chat_id: 5030,
-        text: 'Dost0 testingga javob berdi: 10/10.',
+        text: '🏔 Dost0 tog‘ingga chiqdi: 10/10. Kim tepada? 👀',
       });
       expect(JSON.stringify(sent.payload.reply_markup)).toContain(
         `https://davra.test/q/${publicId}`,

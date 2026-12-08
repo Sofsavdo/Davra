@@ -666,3 +666,12 @@ Tablets now use the same shell as desktop in compact form: a 76 px icon rail (ho
   list under the result: the author's real pick per question, ✓ "Nailed it!" or the friend's own miss.
   Reading of the TZ "no correct answers to the client" is recorded as Q105 for the owner to confirm.
 - e2e covers the recap and verdict.
+
+## M13.9 — Bigger question bank, mountain notifications
+
+- BIZ bank: +24 third-person questions ({name}) across habits, character, food, friends, what-if and
+  school/work (68 total with the seasonal ones), all in uz/ru/en. BLITZ still has 10 questions per
+  category/language — content, not code (Q103).
+- Author notification (already built: per-answer, 5/day cap, digest overflow, TZ 4.1) now reads
+  "🏔 Dilnoza climbed your mountain: 6/10. Who is on top? 👀" in uz/ru/en; bot tests updated.
+- Test hygiene: `analytics` partition test no longer collides with partitions left in a long-lived DB.

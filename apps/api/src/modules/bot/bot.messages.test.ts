@@ -19,7 +19,7 @@ describe('bot messages', () => {
     expect(botLocale('de')).toBe('uz');
     expect(botLocale(undefined)).toBe('uz');
     expect(botText('en', 'quizAnswer', { friend: '<b>x</b>', score: 3, total: 10 })).toBe(
-      '<b>x</b> answered your test: 3/10.',
+      '🏔 <b>x</b> climbed your mountain: 3/10. Who is on top? 👀',
     );
   });
 });

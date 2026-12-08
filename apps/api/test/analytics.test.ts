@@ -135,9 +135,14 @@ describe('analytics (TZ 11)', () => {
   });
 
   it('creates future partitions without touching existing ones', async () => {
-    const far = new Date(Date.UTC(2040 + Math.floor(Math.random() * 50), 0, 15));
-    const first = await analytics.ensurePartitions(far);
+    // A random far year may already exist in a long-lived local database: walk to a free one.
+    let year = 2040 + Math.floor(Math.random() * 50);
+    let first = await analytics.ensurePartitions(new Date(Date.UTC(year, 0, 15)));
+    for (let i = 0; i < 50 && first.created === 0; i++) {
+      year = 2040 + ((year - 2040 + 1) % 50);
+      first = await analytics.ensurePartitions(new Date(Date.UTC(year, 0, 15)));
+    }
     expect(first.created).toBeGreaterThan(0);
-    expect((await analytics.ensurePartitions(far)).created).toBe(0);
+    expect((await analytics.ensurePartitions(new Date(Date.UTC(year, 0, 15)))).created).toBe(0);
   });
 });
