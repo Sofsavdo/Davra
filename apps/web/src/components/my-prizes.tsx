@@ -1,11 +1,14 @@
 'use client';
 
 import { useLocale, useTranslations } from 'next-intl';
-import { useCallback, useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Link } from '@/i18n/navigation';
 import { api } from '@/lib/api';
 import { formatDate } from '@/lib/dates';
+import { KEYS, useViewerReady } from '@/lib/queries';
+import { fetchQuery, useQuery } from '@/lib/query';
 import { ErrorText } from './error-text';
+import { PageSkeleton } from './page-skeleton';
 import { useSession } from './session-provider';
 
 interface PrizeItem {
@@ -22,18 +25,23 @@ export function MyPrizes() {
   const t = useTranslations('prizes');
   const locale = useLocale();
   const { status } = useSession();
-  const [items, setItems] = useState<PrizeItem[] | null>(null);
+  const { data, error: loadError } = useQuery<PrizeItem[]>(
+    KEYS.prizes,
+    () => api<{ items: PrizeItem[] }>('GET', '/me/prizes').then((r) => r.items),
+    // the list holds no codes, but prizes stay out of localStorage all the same
+    { enabled: useViewerReady() && status === 'signed-in', persist: false },
+  );
+  const items = data ?? null;
   const [codes, setCodes] = useState<Record<string, { code: string; url: string | null }>>({});
   const [error, setError] = useState<unknown>(null);
   const [copied, setCopied] = useState<string | null>(null);
 
-  const load = useCallback(
-    () => api<{ items: PrizeItem[] }>('GET', '/me/prizes').then((r) => setItems(r.items), setError),
-    [],
-  );
-  useEffect(() => {
-    if (status === 'signed-in') void load();
-  }, [status, load]);
+  const load = () =>
+    fetchQuery(
+      KEYS.prizes,
+      () => api<{ items: PrizeItem[] }>('GET', '/me/prizes').then((r) => r.items),
+      false,
+    );
 
   const date = (iso: string) => formatDate(new Date(iso), locale);
 
@@ -51,73 +59,82 @@ export function MyPrizes() {
     }
   };
 
-  if (status === 'loading')
-    return (
-      <p aria-busy="true" className="loading-block">
-        {t('loading')}
-      </p>
-    );
+  if (status === 'loading') return <PageSkeleton />;
   if (status !== 'signed-in') {
     return (
-      <div className="stack">
+      <div className="empty-state stack" data-testid="prizes-signin">
+        <h1>{t('title')}</h1>
         <p>{t('signIn')}</p>
-        <Link href="/start">{t('back')}</Link>
+        <Link className="button primary" href="/start">
+          {t('signInCta')}
+        </Link>
       </div>
     );
   }
+  if (!items) return loadError ? <ErrorText error={loadError} /> : <PageSkeleton />;
 
   return (
-    <div className="stack">
+    <div className="stack" data-testid="prizes">
       <h1>{t('title')}</h1>
       <p className="hint">{t('verifyHint')}</p>
       <ErrorText error={error} />
-      {items?.length === 0 && <p>{t('empty')}</p>}
-      <ul className="stack">
-        {(items ?? []).map((p) => (
-          <li key={p.id} className="card stack">
-            <strong>{p.prize}</strong>
-            <span>
-              {p.sponsor} · {t(`status.${p.status}`)}
-            </span>
+      {items.length === 0 && (
+        <div className="empty-state stack" data-testid="prizes-empty">
+          <p>{t('empty')}</p>
+          <Link className="button primary" href="/play">
+            {t('emptyCta')}
+          </Link>
+        </div>
+      )}
+      <ul className="prize-list">
+        {items.map((p) => (
+          <li key={p.id} className={`prize-ticket card status-${p.status}`}>
+            <div className="pt-head">
+              <strong>{p.prize}</strong>
+              <span className="pt-status">{t(`status.${p.status}`)}</span>
+            </div>
+            <span className="hint">{p.sponsor}</span>
             {p.status === 'assigned' && p.claimBy && (
-              <span>{t('claimBy', { date: date(p.claimBy) })}</span>
+              <span className="pt-when">{t('claimBy', { date: date(p.claimBy) })}</span>
             )}
             {p.expiresAt && p.status !== 'expired' && (
-              <span>{t('expires', { date: date(p.expiresAt) })}</span>
+              <span className="pt-when">{t('expires', { date: date(p.expiresAt) })}</span>
             )}
             {(p.status === 'assigned' || p.status === 'delivered') && !codes[p.id] && (
-              <button type="button" onClick={() => claim(p.id)}>
+              <button type="button" className="button primary" onClick={() => claim(p.id)}>
                 {t('claim')}
               </button>
             )}
             {codes[p.id] && (
-              <div className="stack">
-                <span>{t('code')}</span>
+              <div className="pt-code stack-tight">
+                <span className="hint">{t('code')}</span>
                 <code>{codes[p.id]?.code}</code>
-                {codes[p.id]?.url && (
-                  <a
-                    className="button primary"
-                    href={codes[p.id]?.url ?? ''}
-                    rel="noopener noreferrer"
+                <div className="pt-actions">
+                  <button
+                    type="button"
+                    className="button secondary"
+                    onClick={async () => {
+                      await navigator.clipboard?.writeText(codes[p.id]?.code ?? '');
+                      setCopied(p.id);
+                    }}
                   >
-                    {t('activate')}
-                  </a>
-                )}
-                <button
-                  type="button"
-                  onClick={async () => {
-                    await navigator.clipboard?.writeText(codes[p.id]?.code ?? '');
-                    setCopied(p.id);
-                  }}
-                >
-                  {copied === p.id ? t('copied') : t('copy')}
-                </button>
+                    {copied === p.id ? t('copied') : t('copy')}
+                  </button>
+                  {codes[p.id]?.url && (
+                    <a
+                      className="button primary"
+                      href={codes[p.id]?.url ?? ''}
+                      rel="noopener noreferrer"
+                    >
+                      {t('activate')}
+                    </a>
+                  )}
+                </div>
               </div>
             )}
           </li>
         ))}
       </ul>
-      <Link href="/">{t('back')}</Link>
     </div>
   );
 }

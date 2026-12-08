@@ -27,7 +27,6 @@
     "regions": "Regions contest",
     "cards": "Make a card",
     "rooms": "DAVRA room",
-    "reaction": "Play REACTION",
     "memory": "Play MEMORY",
     "predictions": "TAXMIN",
     "externalGames": "Partner games",
@@ -322,7 +321,7 @@
     "rejected": "Try writing it differently: the text isn’t allowed (profanity, link, phone or spam).",
     "nameTitle": "What’s your name?",
     "sentTitle": "Letter sent!",
-    "sentHint": "The owner will open it once their condition is met.",
+    "sentHint": "The letter opens on Letter Day. Until then its owner sees one new word every day.",
     "createYours": "Now make your own test",
     "ownBox": "This is the link to your own letter box.",
     "openInbox": "Open the box",
@@ -336,26 +335,28 @@
     "fromAnonymous": "Anonymous",
     "fromName": "From {name}",
     "opensAt": "Opens: {date}",
-    "friendsProgress": "Opens when {done} / {needed} friends play the test",
     "locked": "Still locked. One word opens every day.",
     "remove": "Delete letter",
     "settings": "Settings",
-    "ruleTitle": "When should letters open?",
-    "rules": {
-      "weekly": "Every Sunday at 09:00",
-      "date": "On a chosen date",
-      "friends": "When 3 friends play my test",
-      "birthday": "On my birthday"
-    },
-    "month": "Month",
-    "day": "Day",
     "signedOnly": "Signed letters only",
     "telegramOnly": "Only people with Telegram can write",
-    "save": "Save",
     "saved": "Saved",
     "heroCount": "{open} open · {locked} locked",
     "tipTitle": "Tip of the day",
-    "tip": "Put the link in your story — friends will write anonymous letters."
+    "tip": "Put the link in your story — friends will write anonymous letters.",
+    "dayTitle": "Letter Day",
+    "dayText": "All letters open together — {date}",
+    "waiting": "{count, plural, =0 {No letters yet} one {# letter waiting} other {# letters waiting}}",
+    "units": {
+      "d": "days",
+      "h": "hrs",
+      "m": "min",
+      "s": "sec"
+    },
+    "openNow": "Letters are open!",
+    "wordsOpen": "{open} / {total} words revealed",
+    "guessHint": "One word opens every day. Guess who wrote it!",
+    "whoMayWrite": "Who can write?"
   },
   "moderation": {
     "open": "Report / block",
@@ -861,7 +862,9 @@
     },
     "back": "Home",
     "open": "My prizes",
-    "activate": "Activate the gift"
+    "activate": "Activate the gift",
+    "emptyCta": "Go to games",
+    "signInCta": "Create a profile"
   },
   "daily": {
     "title": "Daily challenge",
@@ -916,7 +919,14 @@
       "8": "Pearl",
       "9": "Obsidian",
       "10": "Diamond"
-    }
+    },
+    "telegramVerified": "Verified with Telegram",
+    "telegramNot": "Telegram not linked: link it for prizes",
+    "settings": "Settings",
+    "settingsRegion": "My region",
+    "settingsLetters": "Letters: who may write",
+    "settingsPrizes": "My prizes",
+    "settingsCards": "My cards"
   },
   "regions": {
     "title": "Regions contest",
@@ -984,7 +994,6 @@
     "games": {
       "blitz": "BLITZ",
       "word_top": "SO‘Z TOP",
-      "reaction": "REACTION",
       "memory": "MEMORY"
     },
     "resultScore": "{score} points",
@@ -1093,27 +1102,6 @@
     "closed": "This room is closed.",
     "finished": "The game is over!",
     "leave": "Leave the room"
-  },
-  "reaction": {
-    "loading": "Loading…",
-    "needName": "Enter your name first.",
-    "signIn": "Start",
-    "notCounted": "This play is not counted in the ranking.",
-    "xp": "+{xp} XP",
-    "again": "Play again",
-    "makeCard": "Make a result card",
-    "resultTitle": "Result",
-    "score": "Score: {score}",
-    "start": "Start",
-    "title": "REACTION",
-    "intro": "Press as fast as you can when the signal appears. 5 tries; the average time in milliseconds counts.",
-    "trial": "Try {n} / {total}",
-    "wait": "Wait…",
-    "press": "PRESS!",
-    "falseStart": "Too early",
-    "lastTime": "{ms} ms",
-    "average": "Average: {ms} ms",
-    "best": "Best: {ms} ms"
   },
   "memory": {
     "loading": "Loading…",
@@ -1233,7 +1221,6 @@
       "daily": "Daily challenge",
       "blitz": "BLITZ",
       "wordTop": "SO‘Z TOP",
-      "reaction": "Reaction",
       "memory": "Memory",
       "predictions": "Predictions",
       "rooms": "DAVRA room",
@@ -1248,7 +1235,6 @@
       "daily": "Same questions for everyone today",
       "blitz": "60 seconds, as many as you can",
       "wordTop": "Make words from letters",
-      "reaction": "Who taps faster?",
       "memory": "Find every pair",
       "predictions": "Call the result early",
       "rooms": "Live play with friends",
@@ -1258,7 +1244,8 @@
       "progress": "Level, streak and league",
       "prizes": "Prizes you have won",
       "externalGames": "Games from our partners"
-    }
+    },
+    "exit": "Leave the game"
   },
   "myTest": {
     "loading": "Loading…",

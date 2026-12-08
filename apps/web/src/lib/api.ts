@@ -58,8 +58,26 @@ async function send<T>(method: string, path: string, body?: unknown, auth = true
   return json as T;
 }
 
+// A returning person is shown from the cached profile before the server confirms the session;
+// authenticated calls made meanwhile wait here instead of failing with 401 (released by the session).
+let releaseGate: (() => void) | null = null;
+let authGate: Promise<void> | null =
+  typeof window !== 'undefined' && readStorage('davra.me')
+    ? new Promise<void>((resolve) => {
+        releaseGate = resolve;
+        window.setTimeout(resolve, 8000);
+      })
+    : null;
+
+export function releaseAuthGate(): void {
+  releaseGate?.();
+  releaseGate = null;
+  authGate = null;
+}
+
 /** Calls the API; on an expired access token refreshes once (serialized) and retries. */
 export async function api<T>(method: string, path: string, body?: unknown): Promise<T> {
+  if (authGate) await authGate;
   try {
     return await send<T>(method, path, body);
   } catch (error) {

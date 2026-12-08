@@ -24,6 +24,15 @@ export interface TelegramWebApp {
   setBottomBarColor?(color: string): void;
   /** Bot API 6.9+: asks the user to let the bot write to them. */
   requestWriteAccess?(callback?: (granted: boolean) => void): void;
+  /** Bot API 6.1+: native taptic feedback. */
+  HapticFeedback?: {
+    impactOccurred(style: 'light' | 'medium' | 'heavy' | 'rigid' | 'soft'): void;
+    notificationOccurred(type: 'error' | 'success' | 'warning'): void;
+    selectionChanged(): void;
+  };
+  /** Bot API 7.7+: stop a swipe-down from closing the Mini App mid-round. */
+  disableVerticalSwipes?(): void;
+  enableVerticalSwipes?(): void;
 }
 
 declare global {
@@ -78,4 +87,30 @@ export function loadTelegramWebApp(): Promise<TelegramWebApp | null> {
 /** The already-loaded WebApp object, if any (call after loadTelegramWebApp). */
 export function currentTelegramWebApp(): TelegramWebApp | null {
   return typeof window === 'undefined' ? null : (window.Telegram?.WebApp ?? null);
+}
+
+export type HapticKind = 'tap' | 'select' | 'success' | 'error' | 'warning';
+
+/** Native haptics inside Telegram; a no-op on the web and on old clients. */
+export function haptic(kind: HapticKind): void {
+  const feedback = currentTelegramWebApp()?.HapticFeedback;
+  if (!feedback) return;
+  try {
+    if (kind === 'tap') feedback.impactOccurred('light');
+    else if (kind === 'select') feedback.selectionChanged();
+    else feedback.notificationOccurred(kind);
+  } catch {
+    // old clients without haptics
+  }
+}
+
+/** While a round runs, a swipe down must not close the Mini App (Bot API 7.7+). */
+export function setRoundSwipeLock(locked: boolean): void {
+  const webApp = currentTelegramWebApp();
+  try {
+    if (locked) webApp?.disableVerticalSwipes?.();
+    else webApp?.enableVerticalSwipes?.();
+  } catch {
+    // old clients: swipes stay as they are
+  }
 }

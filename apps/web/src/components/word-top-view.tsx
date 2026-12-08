@@ -10,6 +10,7 @@ import { ErrorText } from './error-text';
 import { LettersRound } from './letters-round';
 import { QuizRound, type RoundAnswer, type RoundQuestion } from './quiz-round';
 import { useSession } from './session-provider';
+import { PageSkeleton } from './page-skeleton';
 
 const LETTER_LANGS = ['en', 'ru', 'uz'] as const;
 
@@ -84,12 +85,7 @@ export function WordTopView() {
     }
   };
 
-  if (status === 'loading')
-    return (
-      <p aria-busy="true" className="loading-block">
-        {t('loading')}
-      </p>
-    );
+  if (status === 'loading') return <PageSkeleton />;
   if (status === 'anonymous') {
     return (
       <div className="stack">

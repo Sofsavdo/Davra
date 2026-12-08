@@ -123,3 +123,11 @@ The owner wants guessing to feel rewarding. TZ 4.1 says correct answers are neve
 ## Q106 — Questions in third person with the author's name
 
 Seed texts now carry `{name}`; the server fills it for author and friends. Uzbek/Russian suffixes on a name are avoided on purpose (no declension library), so some sentences are slightly stiff. A native-speaker pass over uz/ru texts is advised.
+
+## Q107 — Letter day set by the app, not by the owner of the box (TZ 4.2)
+
+TZ 4.2 lets the box owner pick when letters open (birthday, a date, N friends). The project owner asked for the opposite: the app sets one shared "letter day" and the wait itself is the fun. Built: every letter opens on the app-wide letter day — Sunday 21:00 Tashkent every N weeks, N from the setting `letters.open_every_weeks` (1–4, default 1, anchored to 2026-01-04). The inbox shows a live countdown and a sealed preview where one word is revealed per day. The old rule fields of `PATCH /letters/box` are accepted and ignored; letters stored with an old `opensAt` keep it. Owner: confirm the weekly default (or 2 weeks / monthly ≈ 4 weeks) and whether the TZ text should be updated.
+
+## Q108 — REAKSIYA removed (TZ 4.7)
+
+The owner asked to remove the REAKSIYA game. Its web page, API module, game definition and result card are gone; MEMORY stays. Old `reaction` rows in game sessions/journals are left untouched (append-only). TZ 4.7 still lists REAKSIYA: owner to update the TZ.

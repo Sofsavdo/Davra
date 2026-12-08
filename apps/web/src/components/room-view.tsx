@@ -9,6 +9,7 @@ import { LettersRound } from './letters-round';
 import { NameStep } from './name-step';
 import { QuizRound, type RoundAnswer, type RoundQuestion } from './quiz-round';
 import { useSession } from './session-provider';
+import { PageSkeleton } from './page-skeleton';
 
 type Room = {
   code: string;
@@ -154,12 +155,7 @@ export function RoomView({ code }: { code: string }) {
   };
 
   if (missing) return <p className="card">{t('notFound')}</p>;
-  if (!room)
-    return (
-      <p aria-busy="true" className="loading-block">
-        {t('loading')}
-      </p>
-    );
+  if (!room) return <PageSkeleton />;
 
   if (round?.state.questions) {
     return (

@@ -1528,7 +1528,6 @@ body:has(.admin) .route-art {
 :is(
   [data-testid='blitz-result'],
   [data-testid='memory-result'],
-  [data-testid='reaction-result'],
   [data-testid='wordtop-result'],
   [data-testid='duel-result']
 ) {
@@ -1542,30 +1541,22 @@ body:has(.admin) .route-art {
 :is(
   [data-testid='blitz-result'],
   [data-testid='memory-result'],
-  [data-testid='reaction-result'],
   [data-testid='wordtop-result']
 )::before {
-  content: '🏆';
+  content: '';
   display: block;
-  font-size: 3.2rem;
-  line-height: 1;
+  width: 96px;
+  height: 96px;
+  margin: 0 auto;
+  background: url('/art/milestone.webp') center / contain no-repeat;
+  filter: drop-shadow(0 12px 24px rgba(255, 200, 97, 0.35));
 }
-:is(
-    [data-testid='blitz-result'],
-    [data-testid='memory-result'],
-    [data-testid='reaction-result'],
-    [data-testid='wordtop-result']
-  )
+:is([data-testid='blitz-result'], [data-testid='memory-result'], [data-testid='wordtop-result'])
   > h1 {
   font-size: 1.1rem;
   color: var(--muted);
 }
-:is(
-    [data-testid='blitz-result'],
-    [data-testid='memory-result'],
-    [data-testid='reaction-result'],
-    [data-testid='wordtop-result']
-  )
+:is([data-testid='blitz-result'], [data-testid='memory-result'], [data-testid='wordtop-result'])
   > h1
   + p {
   margin: 0;

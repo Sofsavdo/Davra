@@ -14,6 +14,8 @@ import { QuestionCard } from './question-card';
 import { QuestionProgress } from './question-progress';
 import { ResultView } from './result-view';
 import { useSession } from './session-provider';
+import { PlayStage } from './play-stage';
+import { haptic } from '@/lib/telegram';
 
 type Phase = 'intro' | 'questions' | 'name' | 'sending' | 'result';
 
@@ -88,6 +90,7 @@ export function AnswerFlow({ initial }: { initial: PublicQuiz }) {
         ...linkParams(),
       });
       setResult(res);
+      haptic('success');
       setPhase('result');
     } catch (e) {
       setError(e);
@@ -96,6 +99,7 @@ export function AnswerFlow({ initial }: { initial: PublicQuiz }) {
   }
 
   function pick(choice: number) {
+    haptic('tap');
     const next = [...choices, choice];
     setChoices(next);
     if (next.length < quiz.questions.length) return;
@@ -123,15 +127,17 @@ export function AnswerFlow({ initial }: { initial: PublicQuiz }) {
   if (phase === 'questions' || phase === 'sending') {
     const index = Math.min(choices.length, quiz.questions.length - 1);
     return (
-      <div className="stack">
+      <PlayStage exitHref="/">
+        <div className="play-head">
+          <QuestionProgress
+            label={`${index + 1} / ${quiz.questions.length}`}
+            current={index + 1}
+            total={quiz.questions.length}
+          />
+        </div>
         <MountainScene
           owner={quiz.authorName}
           placed={choices.length}
-          total={quiz.questions.length}
-        />
-        <QuestionProgress
-          label={`${index + 1} / ${quiz.questions.length}`}
-          current={index + 1}
           total={quiz.questions.length}
         />
         <QuestionCard
@@ -143,7 +149,7 @@ export function AnswerFlow({ initial }: { initial: PublicQuiz }) {
         />
         {phase === 'sending' && <p aria-busy="true">{t('sending')}</p>}
         <ErrorText error={error} />
-      </div>
+      </PlayStage>
     );
   }
 

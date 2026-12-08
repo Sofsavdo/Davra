@@ -8,6 +8,7 @@ import { lettersApi, type PublicLetterBox } from '@/lib/letters';
 import { ErrorText } from './error-text';
 import { NameStep } from './name-step';
 import { useSession } from './session-provider';
+import { PageSkeleton } from './page-skeleton';
 
 const MAX = 500;
 
@@ -77,12 +78,7 @@ export function LetterWrite({ publicId }: { publicId: string }) {
   }
 
   if (missing) return <p className="card">{t('notFound')}</p>;
-  if (!box)
-    return (
-      <p aria-busy="true" className="loading-block">
-        {t('loading')}
-      </p>
-    );
+  if (!box) return <PageSkeleton />;
   if (box.isOwner) {
     return (
       <section className="card stack">

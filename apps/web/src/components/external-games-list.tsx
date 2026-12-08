@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { Link } from '@/i18n/navigation';
 import { api } from '@/lib/api';
 import { ErrorText } from './error-text';
+import { PageSkeleton } from './page-skeleton';
 
 interface GameRow {
   code: string;
@@ -29,12 +30,7 @@ export function ExternalGamesList() {
     };
   }, [locale]);
 
-  if (!games && !error)
-    return (
-      <p aria-busy="true" className="loading-block">
-        {t('loading')}
-      </p>
-    );
+  if (!games && !error) return <PageSkeleton />;
   return (
     <div className="stack" data-testid="external-games">
       <h1>{t('title')}</h1>

@@ -1,4 +1,5 @@
 import { encodeStartParam, type ShareSource } from '@davra/shared';
+import { invalidate } from './query';
 import { api } from './api';
 
 export interface QuestionOption {
@@ -96,21 +97,28 @@ const q = (publicId: string) => `/quizzes/${encodeURIComponent(publicId)}`;
 
 export const bizApi = {
   create: (questionCount: number, lang?: string) =>
-    api<AuthorQuiz>('POST', '/quizzes', { questionCount, lang }),
+    api<AuthorQuiz>('POST', '/quizzes', { questionCount, lang }).finally(() =>
+      invalidate('biz.mine'),
+    ),
   edit: (publicId: string) => api<AuthorQuiz>('GET', `${q(publicId)}/edit`),
   replace: (publicId: string, position: number) =>
     api<AuthorQuiz>('POST', `${q(publicId)}/questions/${position}/replace`),
   choose: (publicId: string, position: number, choice: number) =>
     api<AuthorQuiz>('PUT', `${q(publicId)}/questions/${position}/choice`, { choice }),
-  publish: (publicId: string) => api<AuthorQuiz>('POST', `${q(publicId)}/publish`),
-  remove: (publicId: string) => api<void>('DELETE', q(publicId)),
+  publish: (publicId: string) =>
+    api<AuthorQuiz>('POST', `${q(publicId)}/publish`).finally(() => invalidate('biz.mine')),
+  remove: (publicId: string) =>
+    api<void>('DELETE', q(publicId)).finally(() => invalidate('biz.mine')),
   mine: () => api<QuizSummary[]>('GET', '/me/quizzes'),
   answered: () => api<AnsweredQuiz[]>('GET', '/me/quizzes/answered'),
   get: (publicId: string) => api<PublicQuiz>('GET', q(publicId)),
   answer: (
     publicId: string,
     body: { choices: number[]; deviceId?: string; ref?: string; src?: string },
-  ) => api<AnswerResult>('POST', `${q(publicId)}/answers`, body),
+  ) =>
+    api<AnswerResult>('POST', `${q(publicId)}/answers`, body).finally(() =>
+      invalidate('biz.answered', 'progress'),
+    ),
   myRecap: (publicId: string) => api<RecapItem[]>('GET', `${q(publicId)}/my-recap`),
   leaderboard: (publicId: string) => api<Leaderboard>('GET', `${q(publicId)}/leaderboard`),
   shareEvent: (body: {

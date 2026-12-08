@@ -4,7 +4,7 @@ import { GameEngineService } from '../src/modules/game-engine/game-engine.servic
 import { PrismaService } from '../src/prisma/prisma.service';
 import { createTestApp, resetState } from './helpers/app';
 
-describe('REAKSIYA and MEMORY (TZ 4.7)', () => {
+describe('MEMORY (TZ 4.7)', () => {
   let app: INestApplication;
   let prisma: PrismaService;
   let engine: GameEngineService;
@@ -30,36 +30,6 @@ describe('REAKSIYA and MEMORY (TZ 4.7)', () => {
       string,
       unknown
     >;
-
-  it('REAKSIYA scores on the server and flags a sub-80 ms press', async () => {
-    const user = await person();
-    const s = await engine.start(user.id, 'reaction', {});
-    const delays = (await privateOf(s.sessionId)).delays as number[];
-    const wait = delays.reduce((a, b) => a + b, 0);
-    expect((s.state as { delays: number[] }).delays).toEqual(delays);
-    const done = await engine.complete(
-      user.id,
-      s.sessionId,
-      s.token,
-      { times: [300, 300, 300, 300, 300], score: 99999 },
-      later(wait + 1500 + 300),
-    );
-    expect(done.score).toBe(700);
-    expect(done.suspicious).toBe(false);
-
-    const u2 = await person();
-    const s2 = await engine.start(u2.id, 'reaction', {});
-    const d2 = (await privateOf(s2.sessionId)).delays as number[];
-    const fast = await engine.complete(
-      u2.id,
-      s2.sessionId,
-      s2.token,
-      { times: [40, 300, 300, 300, 300] },
-      later(d2.reduce((a, b) => a + b, 0) + 1300),
-    );
-    expect(fast.suspicious).toBe(true);
-    expect(fast.xpGranted).toBe(0);
-  });
 
   it('MEMORY replays the flips against the secret deck', async () => {
     const user = await person();

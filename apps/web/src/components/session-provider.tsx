@@ -6,11 +6,18 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useState,
 } from 'react';
-import { api, type AuthResponse, applyAuth, authApi, type Me } from '@/lib/api';
+import { api, type AuthResponse, applyAuth, authApi, type Me, releaseAuthGate } from '@/lib/api';
+import { clearQueryCache, setQueryScope } from '@/lib/query';
+import { readStorage, writeStorage } from '@/lib/storage';
 import { loadTelegramWebApp } from '@/lib/telegram';
+
+const ME_KEY = 'davra.me';
+// useLayoutEffect warns on the server; this runs it only in the browser.
+const useBrowserLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
 type Status = 'loading' | 'anonymous' | 'signed-in';
 
@@ -18,6 +25,11 @@ interface SessionValue {
   status: Status;
   me: Me | null;
   isMiniApp: boolean;
+  /**
+   * False while a returning person is shown from the cached profile and the server has not yet
+   * confirmed the session: requests that need auth wait for it.
+   */
+  authReady: boolean;
   /** Stores a successful auth response (sign-in, link, recovery). */
   accept(result: AuthResponse): void;
 }
@@ -33,10 +45,32 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const [status, setStatus] = useState<Status>('loading');
   const [me, setMe] = useState<Me | null>(null);
   const [isMiniApp, setIsMiniApp] = useState(false);
+  const [authReady, setAuthReady] = useState(false);
 
   const accept = useCallback((result: AuthResponse) => {
-    setMe(applyAuth(result));
+    const user = applyAuth(result);
+    setQueryScope(user.id);
+    writeStorage(ME_KEY, JSON.stringify(user));
+    setMe(user);
     setStatus('signed-in');
+    setAuthReady(true);
+    releaseAuthGate();
+  }, []);
+
+  // A returning person sees their screen at once from the cached profile (before the first paint
+  // after hydration), while the server confirms the session in the background.
+  useBrowserLayoutEffect(() => {
+    const raw = readStorage(ME_KEY);
+    if (!raw) return;
+    try {
+      const cached = JSON.parse(raw) as Me;
+      if (!cached?.id) return;
+      setQueryScope(cached.id);
+      setMe(cached);
+      setStatus('signed-in');
+    } catch {
+      writeStorage(ME_KEY, null);
+    }
   }, []);
 
   useEffect(() => {
@@ -56,7 +90,15 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       try {
         accept(await authApi.resumeGuest());
       } catch {
-        if (!cancelled) setStatus('anonymous');
+        if (cancelled) return;
+        if (readStorage(ME_KEY)) {
+          writeStorage(ME_KEY, null);
+          clearQueryCache();
+        }
+        setMe(null);
+        setStatus('anonymous');
+        setAuthReady(true);
+        releaseAuthGate();
       }
     })();
     return () => {
@@ -86,7 +128,10 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     }).catch(() => undefined);
   }, [status, isMiniApp]);
 
-  const value = useMemo(() => ({ status, me, isMiniApp, accept }), [status, me, isMiniApp, accept]);
+  const value = useMemo(
+    () => ({ status, me, isMiniApp, authReady, accept }),
+    [status, me, isMiniApp, authReady, accept],
+  );
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;
 }
 

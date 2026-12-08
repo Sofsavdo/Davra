@@ -1,84 +1,124 @@
 'use client';
 
-import { Lock, Mail, MailOpen } from 'lucide-react';
+import { Lock, MailOpen, Share2 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
-import { type FormEvent, useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from '@/i18n/navigation';
-import { formatDateTime } from '@/lib/dates';
 import { quizWebLink } from '@/lib/biz';
-import { type Inbox, type LetterBox, lettersApi, type UnlockRule } from '@/lib/letters';
+import { formatDateTime } from '@/lib/dates';
+import { type Inbox, type InboxLetter, type LetterBox, lettersApi } from '@/lib/letters';
+import { fetchQuery, invalidate, useQuery, useScreenReady } from '@/lib/query';
 import { ErrorText } from './error-text';
 import { ReportMenu } from './report-menu';
 import { useSession } from './session-provider';
+import { PageSkeleton } from './page-skeleton';
 
-const RULES: UnlockRule[] = ['weekly', 'date', 'friends', 'birthday'];
+const BOX_KEY = 'letters.box';
+const INBOX_KEY = 'letters.inbox';
 
-function toLocalInput(iso: string | null): string {
-  if (!iso) return '';
-  const d = new Date(iso);
-  const pad = (n: number) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+/** Days, hours, minutes, seconds until `target`; ticks every second with fixed-width digits. */
+function useCountdown(target: string | undefined) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const id = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(id);
+  }, []);
+  const left = Math.max(0, (target ? new Date(target).getTime() : now) - now);
+  const s = Math.floor(left / 1000);
+  return {
+    left,
+    d: Math.floor(s / 86400),
+    h: Math.floor(s / 3600) % 24,
+    m: Math.floor(s / 60) % 60,
+    s: s % 60,
+  };
 }
 
-/** Letter box owner screen (TZ 4.2): unlock rule, who may write, the inbox with locked words. */
-export function LettersInbox() {
+/** The app-wide letter day: one countdown for everyone, so the wait itself is the event. */
+function LetterDay({ inbox }: { inbox: Inbox }) {
   const t = useTranslations('letters');
   const locale = useLocale();
-  const { status, me } = useSession();
-  const [box, setBox] = useState<LetterBox | null>(null);
-  const [inbox, setInbox] = useState<Inbox | null>(null);
+  const c = useCountdown(inbox.nextOpenAt);
+  const waiting = inbox.letters.filter((l) => l.state !== 'open').length;
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return (
+    <section className="letter-day" data-testid="letters-hero">
+      <div className="ld-seal" aria-hidden="true">
+        <img src="/art/letters.webp" alt="" width={132} height={132} />
+      </div>
+      <h1>{t('dayTitle')}</h1>
+      <p className="ld-date">
+        {t('dayText', { date: formatDateTime(new Date(inbox.nextOpenAt), locale) })}
+      </p>
+      <div className="ld-count" role="timer" aria-live="off" data-testid="letter-day-countdown">
+        {(
+          [
+            ['d', c.d],
+            ['h', c.h],
+            ['m', c.m],
+            ['s', c.s],
+          ] as const
+        ).map(([unit, value]) => (
+          <span key={unit}>
+            <b>{unit === 'd' ? value : pad(value)}</b>
+            <small>{t(`units.${unit}`)}</small>
+          </span>
+        ))}
+      </div>
+      <p className="ld-waiting">{t('waiting', { count: waiting })}</p>
+    </section>
+  );
+}
+
+/** A locked letter: revealed words in clear, the rest as sealed tiles. */
+function LockedWords({ letter }: { letter: InboxLetter }) {
+  const t = useTranslations('letters');
+  const words = letter.words ?? [];
+  const open = words.filter((w) => w !== null).length;
+  return (
+    <>
+      <p className="sealed-words" data-testid="letter-words">
+        {words.map((w, i) =>
+          w === null ? (
+            <span key={i} className="sealed" aria-hidden="true" />
+          ) : (
+            <span key={i} className="revealed">
+              {w}
+            </span>
+          ),
+        )}
+      </p>
+      <p className="hint">
+        <Lock size={13} aria-hidden="true" /> {t('wordsOpen', { open, total: words.length })} ·{' '}
+        {t('guessHint')}
+      </p>
+    </>
+  );
+}
+
+/** Letter box owner screen (TZ 4.2): the letter day, who may write, the inbox with locked words. */
+export function LettersInbox() {
+  const t = useTranslations('letters');
+  const { status, me, authReady } = useSession();
+  const enabled = status === 'signed-in' && authReady;
+  const box = useQuery<LetterBox>(BOX_KEY, () => lettersApi.mine(), { enabled }).data;
+  const inbox = useQuery<Inbox>(INBOX_KEY, () => lettersApi.inbox(), { enabled }).data;
+  const ready = useScreenReady([BOX_KEY, INBOX_KEY]);
   const [error, setError] = useState<unknown>(null);
   const [saved, setSaved] = useState(false);
-  const [rule, setRule] = useState<UnlockRule>('weekly');
-  const [unlockAt, setUnlockAt] = useState('');
-  const [month, setMonth] = useState(1);
-  const [day, setDay] = useState(1);
-  const [signedOnly, setSignedOnly] = useState(false);
-  const [telegramOnly, setTelegramOnly] = useState(false);
   const [copied, setCopied] = useState(false);
 
-  const apply = useCallback(([b, i]: [LetterBox, Inbox]) => {
-    setBox(b);
-    setInbox(i);
-    setRule(b.unlockRule);
-    setUnlockAt(toLocalInput(b.unlockAt));
-    setMonth(b.birthdayMonth ?? 1);
-    setDay(b.birthdayDay ?? 1);
-    setSignedOnly(b.signedOnly);
-    setTelegramOnly(b.telegramOnly);
-  }, []);
+  const reload = () => {
+    invalidate(INBOX_KEY);
+    return fetchQuery(INBOX_KEY, () => lettersApi.inbox()).catch(setError);
+  };
 
-  const load = useCallback(
-    () => Promise.all([lettersApi.mine(), lettersApi.inbox()]).then(apply, setError),
-    [apply],
-  );
-
-  useEffect(() => {
-    if (status !== 'signed-in') return;
-    let cancelled = false;
-    Promise.all([lettersApi.mine(), lettersApi.inbox()]).then(
-      (data) => !cancelled && apply(data),
-      (e) => !cancelled && setError(e),
-    );
-    return () => {
-      cancelled = true;
-    };
-  }, [status, apply]);
-
-  async function save(event: FormEvent) {
-    event.preventDefault();
+  async function saveSetting(next: { signedOnly: boolean; telegramOnly: boolean }) {
     setError(null);
     setSaved(false);
     try {
-      await lettersApi.update({
-        unlockRule: rule,
-        ...(rule === 'date' && unlockAt ? { unlockAt: new Date(unlockAt).toISOString() } : {}),
-        ...(rule === 'birthday' ? { birthdayMonth: month, birthdayDay: day } : {}),
-        signedOnly,
-        telegramOnly,
-      });
+      await fetchQuery(BOX_KEY, () => lettersApi.update(next));
       setSaved(true);
-      await load();
     } catch (e) {
       setError(e);
     }
@@ -95,13 +135,7 @@ export function LettersInbox() {
     setCopied(true);
   }
 
-  if (status === 'loading')
-    return (
-      <p aria-busy="true" className="loading-block">
-        {t('loading')}
-      </p>
-    );
-  if (status !== 'signed-in') {
+  if (status === 'anonymous') {
     return (
       <section className="card stack">
         <p>{t('needProfile')}</p>
@@ -111,56 +145,33 @@ export function LettersInbox() {
       </section>
     );
   }
+  if (status === 'loading' || !ready || !inbox) {
+    return <PageSkeleton />;
+  }
 
   return (
     <div className="stack" data-testid="letters-inbox">
-      <section className="envelope-hero" data-testid="letters-hero">
-        <span className="envelope" aria-hidden="true">
-          <Mail size={44} />
-        </span>
-        <h1>{t('inboxTitle')}</h1>
-        {inbox && (
-          <p>
-            {t('heroCount', {
-              open: inbox.letters.filter((l) => l.state === 'open').length,
-              locked: inbox.letters.filter((l) => l.state !== 'open').length,
-            })}
-          </p>
-        )}
-      </section>
-      <p className="tip-card">
-        <strong>{t('tipTitle')}</strong> {t('tip')}
-      </p>
+      <LetterDay inbox={inbox} />
       {box && (
         <button type="button" className="primary" onClick={() => void copyLink()}>
-          {copied ? t('linkCopied') : t('copyLink')}
+          <Share2 size={18} aria-hidden="true" /> {copied ? t('linkCopied') : t('copyLink')}
         </button>
       )}
       {box?.filteredMode && <p className="hint">{t('filteredMode')}</p>}
 
       <section className="stack">
-        {inbox?.letters.length === 0 && (
+        {inbox.letters.length === 0 && (
           <div className="empty-state" data-testid="letters-empty">
             <MailOpen size={36} aria-hidden="true" />
             <p className="hint">{t('empty')}</p>
           </div>
         )}
-        {inbox?.letters.map((letter) => (
+        {inbox.letters.map((letter) => (
           <article
             key={letter.id}
-            className={`card stack letter-card ${letter.state === 'open' ? 'open' : 'locked'}`}
+            className={`letter-card ${letter.state === 'open' ? 'open' : 'locked'}`}
             data-testid="letter"
           >
-            <span className="letter-icon" aria-hidden="true">
-              {letter.state === 'open' ? (
-                <MailOpen size={28} />
-              ) : (
-                <>
-                  <Mail size={28} />
-                  <Lock size={14} className="lock" />
-                </>
-              )}
-            </span>
             {letter.state === 'open' ? (
               <>
                 <p data-testid="letter-text">{letter.body}</p>
@@ -171,100 +182,60 @@ export function LettersInbox() {
                 </p>
               </>
             ) : (
-              <>
-                <p className="words" data-testid="letter-words">
-                  {letter.words?.map((w) => w ?? '▒▒▒').join(' ')}
-                </p>
-                <p className="hint">
-                  {letter.opensAt
-                    ? t('opensAt', { date: formatDateTime(new Date(letter.opensAt), locale) })
-                    : inbox.unlockRule === 'friends'
-                      ? t('friendsProgress', {
-                          done: inbox.friendsPlayed,
-                          needed: inbox.friendsNeeded,
-                        })
-                      : t('locked')}
-                </p>
-              </>
+              <LockedWords letter={letter} />
             )}
-            <ReportMenu
-              onReport={(reason) => lettersApi.report(letter.id, reason)}
-              onBlock={async () => {
-                await lettersApi.blockAuthor(letter.id);
-                await load();
-              }}
-            />
-            <button
-              type="button"
-              className="link"
-              onClick={() => void lettersApi.remove(letter.id).then(load)}
-            >
-              {t('remove')}
-            </button>
+            <div className="letter-actions">
+              <ReportMenu
+                onReport={(reason) => lettersApi.report(letter.id, reason)}
+                onBlock={async () => {
+                  await lettersApi.blockAuthor(letter.id);
+                  await reload();
+                }}
+              />
+              <button
+                type="button"
+                className="link"
+                onClick={() => void lettersApi.remove(letter.id).then(reload)}
+              >
+                {t('remove')}
+              </button>
+            </div>
           </article>
         ))}
       </section>
 
-      <form className="card stack" onSubmit={save}>
-        <h2>{t('settings')}</h2>
-        <fieldset className="stack">
-          <legend>{t('ruleTitle')}</legend>
-          {RULES.map((r) => (
-            <label key={r} className="row">
-              <input type="radio" name="rule" checked={rule === r} onChange={() => setRule(r)} />
-              <span>{t(`rules.${r}`)}</span>
-            </label>
-          ))}
-        </fieldset>
-        {rule === 'date' && (
-          <input
-            type="datetime-local"
-            required
-            value={unlockAt}
-            onChange={(e) => setUnlockAt(e.target.value)}
-          />
-        )}
-        {rule === 'birthday' && (
-          <div className="row">
+      {box && (
+        <section className="card stack settings-card">
+          <h2>{t('whoMayWrite')}</h2>
+          <label className="switch-row">
+            <span>{t('signedOnly')}</span>
             <input
-              type="number"
-              min={1}
-              max={12}
-              value={month}
-              aria-label={t('month')}
-              onChange={(e) => setMonth(Number(e.target.value))}
+              type="checkbox"
+              role="switch"
+              checked={box.signedOnly}
+              onChange={(e) =>
+                void saveSetting({ signedOnly: e.target.checked, telegramOnly: box.telegramOnly })
+              }
             />
+          </label>
+          <label className="switch-row">
+            <span>{t('telegramOnly')}</span>
             <input
-              type="number"
-              min={1}
-              max={31}
-              value={day}
-              aria-label={t('day')}
-              onChange={(e) => setDay(Number(e.target.value))}
+              type="checkbox"
+              role="switch"
+              checked={box.telegramOnly}
+              onChange={(e) =>
+                void saveSetting({ signedOnly: box.signedOnly, telegramOnly: e.target.checked })
+              }
             />
-          </div>
-        )}
-        <label className="row">
-          <input
-            type="checkbox"
-            checked={signedOnly}
-            onChange={(e) => setSignedOnly(e.target.checked)}
-          />
-          <span>{t('signedOnly')}</span>
-        </label>
-        <label className="row">
-          <input
-            type="checkbox"
-            checked={telegramOnly}
-            onChange={(e) => setTelegramOnly(e.target.checked)}
-          />
-          <span>{t('telegramOnly')}</span>
-        </label>
-        <button type="submit" className="primary">
-          {t('save')}
-        </button>
-        {saved && <p className="hint">{t('saved')}</p>}
-      </form>
+          </label>
+          {saved && (
+            <p className="hint" role="status">
+              {t('saved')}
+            </p>
+          )}
+        </section>
+      )}
       <ErrorText error={error} />
     </div>
   );

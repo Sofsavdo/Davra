@@ -19,6 +19,7 @@ import { RefreshCw } from 'lucide-react';
 import { RecoveryCodeCard } from './recovery-code-card';
 import { useSession } from './session-provider';
 import { ShareView } from './share-view';
+import { PlayStage } from './play-stage';
 
 type Step =
   'instagram' | 'count' | 'age' | 'consent' | 'gate' | 'questions' | 'publishing' | 'share';
@@ -193,15 +194,17 @@ export function CreateFlow() {
   if ((step === 'questions' || step === 'publishing') && quiz) {
     const question = quiz.questions[current]!;
     return (
-      <div className="stack">
+      <PlayStage exitHref="/">
+        <div className="play-head">
+          <QuestionProgress
+            label={t('progress', { current: current + 1, total: quiz.questions.length })}
+            current={current + 1}
+            total={quiz.questions.length}
+          />
+        </div>
         <MountainScene
           owner={me?.displayName ?? ''}
           placed={quiz.questions.filter((q) => q.authorChoice !== null).length}
-          total={quiz.questions.length}
-        />
-        <QuestionProgress
-          label={t('progress', { current: current + 1, total: quiz.questions.length })}
-          current={current + 1}
           total={quiz.questions.length}
         />
         <QuestionCard
@@ -219,7 +222,7 @@ export function CreateFlow() {
           </button>
         )}
         <ErrorText error={error} />
-      </div>
+      </PlayStage>
     );
   }
 

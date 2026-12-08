@@ -10,7 +10,6 @@ export function CardPublicView({ card }: { card: PublicCard }) {
   return (
     <section className="card stack" data-testid="card-public">
       {/* The picture is drawn by the server (Satori); a plain <img> is enough for a share preview. */}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={`/card/card/${card.publicId}/preview`}
         alt={

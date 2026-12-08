@@ -17,25 +17,28 @@ export const UNLOCK_RULES = ['date', 'weekly', 'friends', 'birthday'] as const;
 export const REPORT_REASONS = ['abuse', 'threat', 'sexual', 'self_harm', 'spam', 'other'] as const;
 
 export class UpdateLetterBoxDto {
-  @ApiProperty({ enum: UNLOCK_RULES })
-  @IsIn(UNLOCK_RULES)
-  unlockRule!: (typeof UNLOCK_RULES)[number];
-
   @ApiPropertyOptional({
-    description: 'Required for `date`; an instant in the future (Tashkent midnight, etc.)',
+    enum: UNLOCK_RULES,
+    deprecated: true,
+    description: 'Ignored: letters open on the app-wide letter day (letters.open_every_weeks)',
   })
+  @IsOptional()
+  @IsIn(UNLOCK_RULES)
+  unlockRule?: (typeof UNLOCK_RULES)[number];
+
+  @ApiPropertyOptional({ deprecated: true, description: 'Ignored' })
   @IsOptional()
   @IsDateString()
   unlockAt?: string;
 
-  @ApiPropertyOptional({ minimum: 1, maximum: 12, description: 'Required for `birthday`' })
+  @ApiPropertyOptional({ deprecated: true, description: 'Ignored' })
   @IsOptional()
   @IsInt()
   @Min(1)
   @Max(12)
   birthdayMonth?: number;
 
-  @ApiPropertyOptional({ minimum: 1, maximum: 31, description: 'Required for `birthday`' })
+  @ApiPropertyOptional({ deprecated: true, description: 'Ignored' })
   @IsOptional()
   @IsInt()
   @Min(1)
@@ -57,6 +60,8 @@ export class LetterBoxDto {
   @ApiPropertyOptional({ type: String, nullable: true }) unlockAt!: string | null;
   @ApiPropertyOptional({ type: Number, nullable: true }) birthdayMonth!: number | null;
   @ApiPropertyOptional({ type: Number, nullable: true }) birthdayDay!: number | null;
+  @ApiProperty({ description: 'Next letter day: every waiting letter opens at this moment' })
+  nextOpenAt!: string;
   @ApiProperty() signedOnly!: boolean;
   @ApiProperty() telegramOnly!: boolean;
   @ApiProperty({ description: 'Under-18 owners always get the filtered mode (TZ 4.2)' })
@@ -123,6 +128,8 @@ export class InboxLetterDto {
 
 export class InboxDto {
   @ApiProperty({ enum: UNLOCK_RULES }) unlockRule!: string;
+  @ApiProperty({ description: 'Next letter day: every waiting letter opens at this moment' })
+  nextOpenAt!: string;
   @ApiProperty() friendsPlayed!: number;
   @ApiProperty() friendsNeeded!: number;
   @ApiProperty({ type: [InboxLetterDto] }) letters!: InboxLetterDto[];

@@ -1,7 +1,9 @@
 'use client';
 
+import type React from 'react';
+
 import { pickName } from '@/lib/names';
-import { ChevronRight, Flame } from 'lucide-react';
+import { ChevronRight, Flame, PenLine } from 'lucide-react';
 import { AdSlot } from './ad-slot';
 import { useLocale, useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
@@ -11,8 +13,18 @@ import { AnsweredTests } from './answered-tests';
 import { MyTest } from './my-test';
 import { useSeason } from './season-banner';
 import { HERO_ROUTES } from '@/lib/seasons';
-import { useEffect, useState } from 'react';
 import { bizApi, type QuizSummary } from '@/lib/biz';
+import {
+  boardQueryKey,
+  KEYS,
+  useAnsweredQuizzes,
+  useMilestones,
+  useMyQuizzes,
+  useProgressQuery,
+  usePublicStats,
+  useSeasonQuery,
+} from '@/lib/queries';
+import { useQuery, useScreenReady } from '@/lib/query';
 import { useSession } from './session-provider';
 import { SocialProof } from './social-proof';
 import { BrandMark } from './brand-mark';
@@ -32,14 +44,25 @@ function HeroCard({ compact = false, cta = true }: { compact?: boolean; cta?: bo
       data-season={season?.code}
       style={
         season?.skin
-          ? {
-              background: `linear-gradient(rgb(0 0 0 / 28%), rgb(0 0 0 / 28%)), linear-gradient(135deg, ${season.skin.from}, ${season.skin.to})`,
-            }
+          ? ({
+              ['--skin-from' as string]: season.skin.from,
+              ['--skin-to' as string]: season.skin.to,
+            } as React.CSSProperties)
           : undefined
       }
     >
+      <img
+        className="hero-art"
+        src="/art/hero-summit.webp"
+        srcSet="/art/hero-summit-sm.webp 768w, /art/hero-summit.webp 1280w"
+        sizes="(min-width: 1024px) 860px, 100vw"
+        alt=""
+        width={1280}
+        height={720}
+        fetchPriority="high"
+      />
       <h2>{season ? ts('banner', { name: pickName(season.names, locale) }) : t('heroTitle')}</h2>
-      <p>{season?.skin ? season.skin.elements.join(' ') : t('heroText')}</p>
+      <p>{t('heroText')}</p>
       {!compact && cta && (
         <Link className="button primary" href="/create">
           {t('create')}
@@ -59,7 +82,6 @@ function HeroCard({ compact = false, cta = true }: { compact?: boolean; cta?: bo
           {ts('recapLink')}
         </Link>
       )}
-      <HeroMountains />
     </section>
   );
 }
@@ -68,22 +90,8 @@ const QUICK: { key: GameLook; href: string }[] = [
   { key: 'daily', href: '/daily' },
   { key: 'blitz', href: '/blitz' },
   { key: 'wordTop', href: '/word-top' },
-  { key: 'reaction', href: '/reaction' },
   { key: 'memory', href: '/memory' },
 ];
-
-/** Layered ridges with a rising sun: the brand's mountain motif inside the hero card. */
-function HeroMountains() {
-  return (
-    <svg className="hero-mountains" viewBox="0 0 320 160" aria-hidden="true">
-      <circle cx="226" cy="70" r="34" className="hm-sun" />
-      <path className="hm-far" d="M0 160V96l46-30 38 22 52-46 44 34 36-24 56 38 48-30v100z" />
-      <path className="hm-mid" d="M0 160v-42l58-34 40 26 54-40 50 40 40-22 78 50v22z" />
-      <path className="hm-snow" d="M152 70l-14 12 10-2 8 8 6-10 10 4z" />
-      <path className="hm-near" d="M0 160v-22l70-26 60 22 70-30 120 40v16z" />
-    </svg>
-  );
-}
 
 /** Quick games: a swipeable strip on phones, a grid on desktop. */
 function QuickGames() {
@@ -145,38 +153,73 @@ function ClimbCard() {
   );
 }
 
-function Skeleton({ label }: { label: string }) {
+/** The home screen's shape while its data is unknown: same blocks, same sizes. */
+function HomeSkeleton() {
   return (
-    <div className="skeleton" aria-busy="true" aria-label={label} data-testid="home-skeleton" />
+    <div className="home-skeleton" data-testid="home-skeleton">
+      <span className="sk sk-title" />
+      <div className="home-grid">
+        <div className="home-main stack">
+          <span className="sk sk-hero" />
+          <span className="sk sk-line short" />
+          <div className="sk-row">
+            <span className="sk sk-tile" />
+            <span className="sk sk-tile" />
+            <span className="sk sk-tile" />
+          </div>
+        </div>
+        <div className="home-side stack">
+          <span className="sk sk-tile" />
+        </div>
+      </div>
+    </div>
   );
 }
 
 export function HomeView() {
   const t = useTranslations('home');
-  const { status, me, isMiniApp } = useSession();
+  const { status, me, isMiniApp, authReady } = useSession();
+  const mine = useMyQuizzes();
+  const list = mine.data ?? [];
+  const published = list.filter((q) => q.status === 'published');
   // undefined = still loading, null = no published test yet
-  const [quiz, setQuiz] = useState<QuizSummary | null | undefined>(undefined);
-  const [others, setOthers] = useState<QuizSummary[]>([]);
-  const [draft, setDraft] = useState<QuizSummary | null>(null);
-  useEffect(() => {
-    if (status !== 'signed-in') return;
-    let cancelled = false;
-    bizApi.mine().then(
-      (list) => {
-        if (cancelled) return;
-        const published = list.filter((q) => q.status === 'published');
-        setQuiz(published[0] ?? null);
-        setOthers(published.slice(1));
-        setDraft(list.find((q) => q.status === 'draft') ?? null);
-      },
-      () => !cancelled && setQuiz(null),
-    );
-    return () => {
-      cancelled = true;
-    };
-  }, [status]);
+  const quiz: QuizSummary | null | undefined = mine.settled ? (published[0] ?? null) : undefined;
+  const others = published.slice(1);
+  const draft = list.find((q) => q.status === 'draft') ?? null;
 
   const signedIn = status === 'signed-in' && me;
+  // The whole screen appears in one frame once its data is known (or after a short cap).
+  const ready = useScreenReady(
+    signedIn
+      ? [
+          KEYS.season,
+          KEYS.stats,
+          KEYS.mine,
+          KEYS.progress,
+          KEYS.answered,
+          KEYS.milestones,
+          // the "my test" ranking, once we know there is a test
+          mine.settled ? (published[0] ? boardQueryKey(published[0].publicId) : null) : KEYS.mine,
+        ]
+      : [KEYS.season, KEYS.stats],
+  );
+  // Every widget's request starts here, while the gate waits; the widgets then read the cache.
+  useSeasonQuery();
+  usePublicStats();
+  useProgressQuery();
+  useAnsweredQuizzes();
+  useMilestones();
+  const firstId = published[0]?.publicId;
+  useQuery(firstId ? boardQueryKey(firstId) : null, () => bizApi.leaderboard(firstId!), {
+    enabled: authReady,
+  });
+  if (status === 'loading' || !ready) {
+    return (
+      <main className="page wide home" aria-busy="true">
+        <HomeSkeleton />
+      </main>
+    );
+  }
   return (
     <main className="page wide home">
       <header className="app-header">
@@ -191,7 +234,6 @@ export function HomeView() {
         )}
       </header>
       <MilestoneNotice />
-      {status === 'loading' && <Skeleton label={t('loading')} />}
       {status === 'anonymous' && (
         <>
           <p className="tagline">{t('tagline')}</p>
@@ -224,7 +266,6 @@ export function HomeView() {
           </p>
           <div className="home-grid">
             <div className="home-main stack">
-              {quiz === undefined && <Skeleton label={t('loading')} />}
               {quiz ? <MyTest quiz={quiz} /> : quiz === null && <HeroCard />}
               {draft && (
                 <Link
@@ -241,7 +282,9 @@ export function HomeView() {
                   {others.map((o) => (
                     <li key={o.publicId}>
                       <Link className="answered-row" href={`/q/${o.publicId}`}>
-                        <span className="rank-badge">📝</span>
+                        <span className="rank-badge">
+                          <PenLine size={16} aria-hidden="true" />
+                        </span>
                         <span className="answered-name">
                           {t('friendsCount', { count: o.progress.friendsAnswered })}
                         </span>
