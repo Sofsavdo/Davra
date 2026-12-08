@@ -2,6 +2,9 @@
 
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
+import { QuestionProgress } from './question-progress';
+
+const RING = 2 * Math.PI * 19;
 
 export interface RoundQuestion {
   id: string;
@@ -77,18 +80,36 @@ export function QuizRound({
   const question = questions[index];
   return (
     <div className="stack" data-testid="blitz-play">
-      <p aria-live="polite" data-testid="blitz-time">
-        {t('timeLeft', { seconds: left })}
-      </p>
+      <div className="timer">
+        <svg viewBox="0 0 44 44" width="64" height="64" aria-hidden="true">
+          <circle cx="22" cy="22" r="19" className="timer-track" />
+          <circle
+            cx="22"
+            cy="22"
+            r="19"
+            className="timer-arc"
+            strokeDasharray={RING}
+            strokeDashoffset={RING * (1 - left / durationSec)}
+          />
+        </svg>
+        <p aria-live="off" data-testid="blitz-time">
+          {t('timeLeft', { seconds: left })}
+        </p>
+        <QuestionProgress
+          label={`${Math.min(index + 1, questions.length)} / ${questions.length}`}
+          current={index + 1}
+          total={questions.length}
+        />
+      </div>
       {question && (
         <>
           <h2>{question.text}</h2>
-          <div className="options">
+          <div className="answers">
             {question.options.map((option, i) => (
               <button
                 key={`${question.id}-${i}`}
                 type="button"
-                className="option"
+                className={`answer a${i % 4}`}
                 onClick={() => choose(i)}
               >
                 {option}

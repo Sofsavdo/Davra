@@ -542,3 +542,7 @@ Owner approved Inter (`@fontsource-variable/inter`) and Lucide icons (`lucide-re
 ## M12.2 (part 3) — visual polish from real screenshots (2026-12-08)
 
 Screenshots of the real app showed: underlined card links, vertically centred pages with big gaps, ugly season banner, native radios/selects, plain lists. Fixed: pages start at top with full width; app header (logo + avatar); pill language switcher; season banner softened over the card colour; proof chips; styled select/textarea/checkbox/radio/fieldset; lists as rows; no underline on card links. Next: Sirli maktublar envelope design, BLITZ timer ring, rooms, admin sidebar/KPI, sponsor dashboard, desktop.
+
+## M12.2 (part 4) — BLITZ and letters visuals (2026-12-08)
+
+BLITZ/SO'Z TOP round: ring timer, progress bar, four coloured answer rows. Letters: envelope/lock icons, dashed locked letters. verify + 38 e2e green.

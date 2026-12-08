@@ -1,5 +1,6 @@
 'use client';
 
+import { Lock, Mail, MailOpen } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { type FormEvent, useCallback, useEffect, useState } from 'react';
 import { Link } from '@/i18n/navigation';
@@ -119,7 +120,21 @@ export function LettersInbox() {
       <section className="stack">
         {inbox?.letters.length === 0 && <p className="hint">{t('empty')}</p>}
         {inbox?.letters.map((letter) => (
-          <article key={letter.id} className="card stack" data-testid="letter">
+          <article
+            key={letter.id}
+            className={`card stack letter-card ${letter.state === 'open' ? 'open' : 'locked'}`}
+            data-testid="letter"
+          >
+            <span className="letter-icon" aria-hidden="true">
+              {letter.state === 'open' ? (
+                <MailOpen size={28} />
+              ) : (
+                <>
+                  <Mail size={28} />
+                  <Lock size={14} className="lock" />
+                </>
+              )}
+            </span>
             {letter.state === 'open' ? (
               <>
                 <p data-testid="letter-text">{letter.body}</p>

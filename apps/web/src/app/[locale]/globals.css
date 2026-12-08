@@ -1011,3 +1011,84 @@ label:has(input[type='radio']) {
   justify-content: flex-start;
   width: 100%;
 }
+
+/* ---- BLITZ and letters (M12.2 part 4) ---- */
+.timer {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  position: relative;
+}
+.timer svg {
+  transform: rotate(-90deg);
+}
+.timer-track {
+  fill: none;
+  stroke: var(--accent-soft);
+  stroke-width: 4;
+}
+.timer-arc {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 4;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.25s linear;
+}
+.timer > p[data-testid='blitz-time'] {
+  margin: 0;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.timer .q-progress {
+  width: 100%;
+}
+.answers {
+  display: grid;
+  gap: 10px;
+}
+.answer {
+  color: #fff;
+  min-height: 56px;
+  box-shadow: var(--shadow);
+  overflow-wrap: anywhere;
+}
+.answer.a0 {
+  background: #2f6fe4;
+}
+.answer.a1 {
+  background: #129a7a;
+}
+.answer.a2 {
+  background: #d9770a;
+}
+.answer.a3 {
+  background: #d03a52;
+}
+
+.letter-card {
+  position: relative;
+  text-align: left;
+  padding-left: 64px;
+}
+.letter-icon {
+  position: absolute;
+  left: 18px;
+  top: 20px;
+  color: var(--accent);
+}
+.letter-icon .lock {
+  position: absolute;
+  right: -6px;
+  bottom: -4px;
+  padding: 2px;
+  border-radius: 50%;
+  background: var(--card);
+}
+.letter-card.locked {
+  border-style: dashed;
+  background: var(--accent-soft);
+}
+.letter-card.locked .words {
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
