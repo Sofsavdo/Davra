@@ -119,6 +119,13 @@ export const SETTING_DEFS = {
     max: 1000,
     description: 'Region points for each quiz a person creates (TZ 2.1)',
   },
+  'milestones.thresholds': {
+    type: 'string',
+    default: '1000000,3000000',
+    max: 120,
+    description:
+      'Player counts that earn the player crossing them a Story card, comma separated (TZ 2.2)',
+  },
   'channel_posts.max_active_per_user': {
     type: 'int',
     default: 3,

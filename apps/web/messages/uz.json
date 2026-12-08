@@ -185,7 +185,8 @@
     "ALREADY_POSTED": "Bu test shu kanalga allaqachon joylangan.",
     "POST_FAILED": "Telegram postni qabul qilmadi.",
     "POST_NOT_FOUND": "Post topilmadi.",
-    "SEASON_NOT_FOUND": "Bunday mavsum yo‘q."
+    "SEASON_NOT_FOUND": "Bunday mavsum yo‘q.",
+    "MILESTONE_NOT_FOUND": "Karta topilmadi."
   },
   "create": {
     "nameTitle": "Isming nima?",
@@ -904,5 +905,18 @@
       "stopped": "to‘xtatilgan",
       "broken": "xato (bot olib tashlangan yoki post o‘chirilgan)"
     }
+  },
+  "milestone": {
+    "player": "Davra o‘yinchisi №",
+    "thanks": "Davra sizsiz bunday katta bo‘lmasdi. Rahmat!",
+    "linkHere": "Havola shu yerda",
+    "cta": "Davra’da o‘ynang",
+    "metaTitle": "{name} — Davra’ning bosqichli o‘yinchisi",
+    "notFound": "Karta topilmadi.",
+    "alt": "Bosqich kartasi",
+    "storyTelegram": "Telegram Story’ga joylash",
+    "download": "Story rasmini yuklab olish",
+    "home": "Bosh sahifa",
+    "noticeLink": "Siz Davra’ning {number}-o‘yinchisisiz — kartangizni oching"
   }
 }

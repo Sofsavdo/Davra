@@ -59,6 +59,7 @@ const KNOWN = new Set([
   'POST_FAILED',
   'POST_NOT_FOUND',
   'SEASON_NOT_FOUND',
+  'MILESTONE_NOT_FOUND',
 ]);
 
 /** Translates an API error code; unknown codes get the generic message. */

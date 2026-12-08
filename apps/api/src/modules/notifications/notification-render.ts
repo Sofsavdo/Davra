@@ -74,6 +74,14 @@ export function renderNotification(
         text: botText(locale, 'leaguePromoted', { tier: str('tier') }),
         button: progressButton(locale, links),
       };
+    case 'milestone_reached':
+      return {
+        text: botText(locale, 'milestoneReached', { number: str('playerNumber') }),
+        button: {
+          text: botText(locale, 'openMilestone'),
+          url: webAppUrl(links, localizedPath(locale, `/milestone/${str('publicId')}`)),
+        },
+      };
     case 'prize_won':
       return {
         text: botText(locale, 'prizeWon', { prize: str('prizeName'), days: str('claimDays') }),

@@ -185,7 +185,8 @@
     "ALREADY_POSTED": "Этот тест уже опубликован в этом канале.",
     "POST_FAILED": "Telegram не принял пост.",
     "POST_NOT_FOUND": "Пост не найден.",
-    "SEASON_NOT_FOUND": "Такого сезона нет."
+    "SEASON_NOT_FOUND": "Такого сезона нет.",
+    "MILESTONE_NOT_FOUND": "Карточка не найдена."
   },
   "create": {
     "nameTitle": "Как тебя зовут?",
@@ -904,5 +905,18 @@
       "stopped": "остановлен",
       "broken": "ошибка (бот удалён или пост удалён)"
     }
+  },
+  "milestone": {
+    "player": "Игрок Davra №",
+    "thanks": "Без вас Davra не стала бы такой большой. Спасибо!",
+    "linkHere": "Ссылка здесь",
+    "cta": "Играйте в Davra",
+    "metaTitle": "{name} — юбилейный игрок Davra",
+    "notFound": "Карточка не найдена.",
+    "alt": "Юбилейная карточка",
+    "storyTelegram": "Опубликовать в Telegram Story",
+    "download": "Скачать картинку для Story",
+    "home": "На главную",
+    "noticeLink": "Вы — {number}-й игрок Davra — откройте свою карточку"
   }
 }

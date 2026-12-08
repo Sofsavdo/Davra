@@ -2,6 +2,16 @@
 
 Newest first. Each entry: what was done, what is left, which TZ §13 criteria were closed.
 
+## M8.11 — Milestone Story card (2026-12-08) ✅
+
+- Done: `milestone_awards` (migration `20261208170000_milestones`, one award per milestone); worker job `milestones` (every 10 min)
+  finds the Nth active account by sign-up time for each reached threshold (setting `milestones.thresholds`, default `1000000,3000000`),
+  records it once and sends the `milestone_reached` bot message with a button. `GET /milestones/mine`, public `GET /milestones/:id`
+  (public name only). Satori image `/card/milestone/:id/(story|preview)`, public page `/milestone/:id`, a home notice for the winner,
+  Telegram Story button in the Mini App and a download link elsewhere. Guest → Telegram merge moves the award. uz/ru/en strings.
+- Left: the owner must decide the exact counting rule if "player" should mean something other than an active account (Q93).
+- TZ §13 criteria closed: none new (2.2 milestone card built; `test/milestones.test.ts`, `e2e/milestone.spec.ts`).
+
 ## M8.10 — Post to my channel (2026-12-08) ✅
 
 - Done: `channel_posts` (migration `20261208160000_channel_posts`, status CHECK active/stopped/broken); `POST /channel-posts`

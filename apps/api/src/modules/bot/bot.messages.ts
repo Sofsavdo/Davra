@@ -43,6 +43,8 @@ const uz = {
   channelPostCount: '{count} ta do‘st javob berdi',
   channelPostTop: '🏆 Eng yaxshi bilganlar:',
   channelPostButton: 'Testni boshlash',
+  milestoneReached: '🎉 Sen Davra’ning {number}-o‘yinchisisan! Senga maxsus Story kartasi tayyor.',
+  openMilestone: 'Kartani ochish',
   adsOptedOut: 'Tushunarli, endi reklama xabarlari yuborilmaydi.',
 } as const;
 
@@ -84,6 +86,8 @@ const ru: Record<BotMessageKey, string> = {
   channelPostCount: 'Друзей ответило: {count}',
   channelPostTop: '🏆 Знают лучше всех:',
   channelPostButton: 'Начать тест',
+  milestoneReached: '🎉 Ты — {number}-й игрок Davra! Для тебя готова особая карточка для Story.',
+  openMilestone: 'Открыть карточку',
   adsOptedOut: 'Готово, рекламные сообщения больше не придут.',
 };
 
@@ -123,6 +127,9 @@ const en: Record<BotMessageKey, string> = {
   channelPostCount: 'Friends who answered: {count}',
   channelPostTop: '🏆 Know them best:',
   channelPostButton: 'Start the quiz',
+  milestoneReached:
+    '🎉 You are Davra player number {number}! A special Story card is ready for you.',
+  openMilestone: 'Open the card',
   adsOptedOut: 'Done — you will not get ad messages any more.',
 };
 

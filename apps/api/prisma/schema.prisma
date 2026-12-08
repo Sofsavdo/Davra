@@ -69,6 +69,7 @@ model User {
   regionPoints         RegionPoint[]
   cards                UserCard[]
   channelPosts         ChannelPost[]
+  milestones           MilestoneAward[]
   cardUnlocks          CardUnlock[]
   streakRewards        StreakReward[]
   league               UserLeague?
@@ -1700,4 +1701,19 @@ model ChannelPost {
   @@index([status, lastCheckedAt])
   @@index([userId, status])
   @@map("channel_posts")
+}
+
+/// The player who crossed a platform milestone (TZ 2.2: 1 mln, 3 mln players) and gets a Story card.
+model MilestoneAward {
+  id           String   @id @default(uuid()) @db.Uuid
+  publicId     String   @unique @map("public_id") @db.VarChar(10)
+  milestone    Int      @unique
+  userId       String   @map("user_id") @db.Uuid
+  playerNumber Int      @map("player_number")
+  awardedAt    DateTime @default(now()) @map("awarded_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@map("milestone_awards")
 }

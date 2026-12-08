@@ -4,6 +4,7 @@ import { AdSlot } from './ad-slot';
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { ConnectTelegram } from './connect-telegram';
+import { MilestoneNotice } from './milestone-notice';
 import { MyQuizzes } from './my-quizzes';
 import { SeasonBanner } from './season-banner';
 import { useSession } from './session-provider';
@@ -18,6 +19,7 @@ export function HomeView() {
       <h1>{t('title')}</h1>
       <p className="tagline">{t('tagline')}</p>
       <SeasonBanner />
+      <MilestoneNotice />
       {status === 'loading' && <p aria-busy="true">{t('loading')}</p>}
       {status === 'anonymous' && (
         <div className="stack">

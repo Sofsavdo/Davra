@@ -29,3 +29,23 @@ export async function fetchPublicCard(publicId: string): Promise<PublicCard | nu
     return null;
   }
 }
+
+export interface PublicMilestone {
+  publicId: string;
+  milestone: number;
+  playerNumber: number;
+  displayName: string;
+  lang: string;
+  awardedAt: string;
+}
+
+/** Public milestone card data for server rendering and images; null when missing. */
+export async function fetchMilestone(publicId: string): Promise<PublicMilestone | null> {
+  if (!/^[0-9A-Za-z]{10}$/.test(publicId)) return null;
+  try {
+    const res = await fetch(`${apiOrigin()}/api/v1/milestones/${publicId}`, { cache: 'no-store' });
+    return res.ok ? ((await res.json()) as PublicMilestone) : null;
+  } catch {
+    return null;
+  }
+}

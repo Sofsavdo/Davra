@@ -185,7 +185,8 @@
     "ALREADY_POSTED": "This quiz is already posted in that channel.",
     "POST_FAILED": "Telegram did not accept the post.",
     "POST_NOT_FOUND": "Post not found.",
-    "SEASON_NOT_FOUND": "No such season."
+    "SEASON_NOT_FOUND": "No such season.",
+    "MILESTONE_NOT_FOUND": "Card not found."
   },
   "create": {
     "nameTitle": "What’s your name?",
@@ -904,5 +905,18 @@
       "stopped": "stopped",
       "broken": "error (bot removed or post deleted)"
     }
+  },
+  "milestone": {
+    "player": "Davra player №",
+    "thanks": "Davra would not be this big without you. Thank you!",
+    "linkHere": "Link goes here",
+    "cta": "Play on Davra",
+    "metaTitle": "{name} — a Davra milestone player",
+    "notFound": "Card not found.",
+    "alt": "Milestone card",
+    "storyTelegram": "Share to Telegram Story",
+    "download": "Download the Story image",
+    "home": "Home",
+    "noticeLink": "You are Davra player number {number} — open your card"
   }
 }
