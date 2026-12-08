@@ -27,15 +27,21 @@ export function SocialProof() {
 
   if (!stats || stats.players === 0) return null;
   return (
-    <section className="stack" data-testid="social-proof">
-      <p>{t('proofPlayers', { count: stats.players })}</p>
-      {stats.fromInstagram > 0 && <p>{t('proofInstagram', { count: stats.fromInstagram })}</p>}
+    <section className="proof" data-testid="social-proof">
+      <ul className="proof-chips">
+        <li className="chip">{t('proofPlayers', { count: stats.players })}</li>
+        {stats.fromInstagram > 0 && (
+          <li className="chip warning">{t('proofInstagram', { count: stats.fromInstagram })}</li>
+        )}
+      </ul>
       {stats.recent.length > 0 && (
         <>
           <h2>{t('proofRecent')}</h2>
-          <ul className="list">
+          <ul className="proof-chips">
             {stats.recent.map((r) => (
-              <li key={`${r.name}-${r.at}`}>{r.name}</li>
+              <li key={`${r.name}-${r.at}`} className="chip muted">
+                {r.name}
+              </li>
             ))}
           </ul>
         </>

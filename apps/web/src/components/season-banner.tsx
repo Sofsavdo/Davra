@@ -37,7 +37,10 @@ export function SeasonBanner() {
       data-season={season.code}
       style={
         skin
-          ? { background: `linear-gradient(135deg, ${skin.from}, ${skin.to})`, color: skin.accent }
+          ? {
+              background: `linear-gradient(color-mix(in srgb, var(--card) 84%, transparent), color-mix(in srgb, var(--card) 84%, transparent)), linear-gradient(135deg, ${skin.from}, ${skin.to})`,
+              color: 'var(--fg)',
+            }
           : undefined
       }
     >

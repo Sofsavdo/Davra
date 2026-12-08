@@ -538,3 +538,7 @@ Tokens switched to the owner's spec (violet #5B4BE7, mint, amber, 52 px buttons/
 ## M12.2 (part 2) — Inter, Lucide, BIZ screens (2026-12-08)
 
 Owner approved Inter (`@fontsource-variable/inter`) and Lucide icons (`lucide-react`) and emoji placeholders for art (Q101 resolved). BIZ create/answer: progress bar + counter, large 2×2 option cards, selected state, refresh icon on "another question"; result: trophy, plus icon on "create yours"; share: Camera/Share2 icons; bottom nav uses Lucide. verify + build + 38 Playwright green. Next: letters, BLITZ/SO'Z TOP, rooms, admin sidebar/KPI, sponsor dashboard, desktop breakpoints.
+
+## M12.2 (part 3) — visual polish from real screenshots (2026-12-08)
+
+Screenshots of the real app showed: underlined card links, vertically centred pages with big gaps, ugly season banner, native radios/selects, plain lists. Fixed: pages start at top with full width; app header (logo + avatar); pill language switcher; season banner softened over the card colour; proof chips; styled select/textarea/checkbox/radio/fieldset; lists as rows; no underline on card links. Next: Sirli maktublar envelope design, BLITZ timer ring, rooms, admin sidebar/KPI, sponsor dashboard, desktop.

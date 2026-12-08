@@ -1,5 +1,6 @@
 'use client';
 
+import { Sparkles } from 'lucide-react';
 import { AdSlot } from './ad-slot';
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
@@ -42,8 +43,18 @@ export function HomeView() {
 
   return (
     <main className="page">
-      <h1>{t('title')}</h1>
-      <p className="tagline">{t('tagline')}</p>
+      <header className="app-header">
+        <h1>
+          <Sparkles size={24} aria-hidden="true" />
+          {t('title')}
+        </h1>
+        {status === 'signed-in' && me && (
+          <span className="avatar" aria-hidden="true">
+            {me.displayName.trim().charAt(0).toUpperCase()}
+          </span>
+        )}
+      </header>
+      {status !== 'signed-in' && <p className="tagline">{t('tagline')}</p>}
       <SeasonBanner />
       <MilestoneNotice />
       {status === 'loading' && <p aria-busy="true">{t('loading')}</p>}
@@ -62,7 +73,9 @@ export function HomeView() {
       )}
       {status === 'signed-in' && me && (
         <div className="stack">
-          <p data-testid="greeting">{t('greeting', { name: me.displayName })}</p>
+          <p className="greeting" data-testid="greeting">
+            {t('greeting', { name: me.displayName })}
+          </p>
           <section className="hero-card">
             <h2>{t('heroTitle')}</h2>
             <p>{t('heroText')}</p>

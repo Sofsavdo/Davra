@@ -217,7 +217,7 @@ export function CreateFlow() {
           {i === 0 ? t('countFast') : t('countN', { count: n })}
         </button>
       ))}
-      <form className="inline" onSubmit={submitCustom}>
+      <form className="stack" onSubmit={submitCustom}>
         <input
           type="number"
           inputMode="numeric"

@@ -83,13 +83,15 @@ body {
 }
 
 .page {
-  min-height: 100dvh;
+  min-height: calc(100dvh - 96px);
+  width: 100%;
   max-width: 480px;
   margin: 0 auto;
   display: grid;
-  place-content: center;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
   gap: 16px;
-  padding: 24px;
+  padding: 8px 16px 24px;
   text-align: center;
 }
 
@@ -801,4 +803,211 @@ button.secondary {
   align-items: center;
   justify-content: center;
   gap: 8px;
+}
+
+/* ---- Polish pass (M12.2 part 3) ---- */
+a {
+  color: var(--accent);
+}
+a.button,
+a.game-card,
+a.link,
+.bottom-nav a,
+.lang-switcher a,
+.legal-links a {
+  text-decoration: none;
+}
+
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  text-align: left;
+}
+.app-header h1 {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1.5rem;
+  color: var(--accent);
+}
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 700;
+}
+.greeting {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+  text-align: left;
+}
+
+.lang-switcher {
+  gap: 4px;
+  padding: 10px 16px 0;
+  max-width: 480px;
+  margin: 0 auto;
+}
+.lang-switcher .lang {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+.lang-switcher .lang.on {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+[data-testid='season-banner'] {
+  text-align: left;
+  border-radius: var(--radius-hero);
+  padding: 16px 18px;
+  gap: 8px;
+  border: 0;
+}
+[data-testid='season-banner'] h2 {
+  font-size: 1.125rem;
+}
+[data-testid='season-banner'] p {
+  margin: 0;
+}
+[data-testid='season-banner'] .button {
+  display: inline-flex;
+  min-height: 44px;
+  justify-self: start;
+}
+[data-testid='season-banner'] a.link {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.proof {
+  display: grid;
+  gap: 10px;
+}
+.proof-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.proof h2 {
+  font-size: 1rem;
+  color: var(--muted);
+}
+
+.list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 8px;
+}
+.list a {
+  text-decoration: none;
+  font-weight: 600;
+}
+.list li {
+  text-align: left;
+}
+
+/* ---- Form controls and lists (M12.2 part 3) ---- */
+ul.stack,
+ol.stack,
+main ul:not([class]),
+main ol:not([class]) {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+[data-testid='regions-board'],
+main ol[data-testid],
+main section > ol:not([class]),
+main section > ul:not([class]) {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 8px;
+  text-align: left;
+}
+[data-testid='regions-board'] li,
+main section > ol:not([class]) li,
+main section > ul:not([class]) li {
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+}
+
+select,
+textarea {
+  font: inherit;
+  width: 100%;
+  min-height: 52px;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--fg);
+}
+textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+select:focus-visible,
+textarea:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: var(--ring);
+}
+
+input[type='checkbox'],
+input[type='radio'] {
+  width: 22px;
+  height: 22px;
+  min-height: 0;
+  padding: 0;
+  accent-color: var(--accent);
+  flex: none;
+}
+label:has(input[type='checkbox']),
+label:has(input[type='radio']) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  text-align: left;
+}
+
+fieldset {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  text-align: left;
+}
+legend {
+  padding: 0 6px;
+  font-weight: 600;
+}
+label:has(input[type='checkbox']),
+label:has(input[type='radio']) {
+  justify-content: flex-start;
+  width: 100%;
 }
