@@ -760,3 +760,13 @@ Tablets now use the same shell as desktop in compact form: a 76 px icon rail (ho
 - Staff page: add a staff member (temporary password, roles), change a person's roles, create a role, edit or delete a role's permissions. Permissions are shown as plain sentences grouped by area (uz/ru/en); Super Admin stays locked; sponsor cabinet roles are hidden from the staff picker. All changes need the 2FA code and are audited (API existed already).
 - Paging (20 per page) added to the staff, roles, prizes, vouchers, moderation queue and word list, broadcasts, debtors and invoices tables. Question list is capped server-side at 25 (no paging yet).
 - Test: `permission-labels.test.ts` fails if a new permission has no label in any language.
+
+## Admin: alerts centre, winner review, more reports, Sellzen reconcile (2026-12-08)
+
+- Alerts centre: one live alert per key (partial unique index), acknowledge hides it, a worse count re-opens it, one-off alerts auto-resolve after 3 days. Covers held letters, reports, low stock, overdue invoices, failed or mismatched Sellzen orders, pending reviews, failed jobs, gate abandonment. Section "Ogohlantirishlar" with a badge in the nav; optional `ALERTS_WEBHOOK_URL`. Tests `test/alerts.test.ts`.
+- Winner review queue (Q71): see `docs/open-questions.md`. Tests `test/prize-review.test.ts`.
+- Reports added: moderation, question quality, levels, regions, growth sources (new players by source and next-day return). Ad-network impact on groups is NOT measurable: group behaviour is not stored (Q13), so growth shows acquisition and return rate only.
+- Question list: server paging (25 per page).
+- Sellzen reconcile: Sellzen `GET /api/partner/davra/reconcile` (issued, used, paid afterwards per batch). The `prize-lifecycle` job compares with Davra vouchers, fills `connector_batches.reconcile_*`, a difference raises the `sellzenMismatch` alert. The prize page shows sync state, used at Sellzen and paid afterwards.
+- Owner decision needed (not built): PDF invoices and VAT/refunds (Q62, accountant), Sentry/PostHog (libraries and network), k6 load tests, creative file upload (Q61), Instagram offer, ad-network impact measurement (Q13).
+- Owner to-do: set `DAVRA_PARTNER_KEY` (Sellzen) and `SELLZEN_API_URL`, `SELLZEN_PARTNER_KEY`, `API_PUBLIC_URL` (Davra); create and connect the Starter/Premium/VIP prizes; re-run the admin seed; set `prizes.new_account_tg_id_above`; fix GitHub billing so CI runs.

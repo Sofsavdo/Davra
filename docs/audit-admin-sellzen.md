@@ -122,3 +122,5 @@ Bor va yaxshi: audit, 2FA, rollar/permission, CSV import/eksport, broadcast hiso
 **Bajarildi (Sellzen.ai, draft PR #316):** partner API, tarif kodlari, imzolangan webhook, `?promo=` havolasi, kunlik qopqoq. Tafsilot: Sellzen repo `docs/DAVRA_PARTNER.md`.
 
 **Qoldi (Davra tomoni, S2/S3):** `SponsorConnector` + Sellzen adapteri (partiya olish, avto-to'ldirish), `deepLinkTemplate` = `https://sellzen.uz/?promo={code}&utm_source=davra#/pricing`, webhook sirini sovringa o'rnatish, reconcile kartasi, **sovrin berish siyosati** (kim va qachon kod oladi — mini-o'yin yutug'idan alohida qoidalar).
+
+**Yangilanish (2026-12-08, oxiri):** adapter, avto-to'ldirish, webhook sirini o'rnatish, reconcile kartasi, ogohlantirishlar markazi, g'olib tasdig'i navbati va qo'shimcha hisobotlar bajarildi. Egasining qaroriga qolganlar: PDF hisob-faktura va QQS/qaytarish (Q62), Sentry/PostHog, k6, fayl yuklash (Q61), Instagram taklifi, reklama tarmog'i ta'siri (Q13).
