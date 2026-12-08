@@ -1,9 +1,9 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { useCallback } from 'react';
+import { useCallback, useState } from 'react';
 import { can } from '@/lib/admin';
-import { Table, useAction, useLoad } from '../admin-hooks';
+import { Pager, Table, useAction, useLoad } from '../admin-hooks';
 import { useAdmin } from '../admin-context';
 import { AdminError } from '../admin-error';
 import { ExternalGames } from './external-games';
@@ -40,7 +40,11 @@ export function Content() {
   const { me } = useAdmin();
   const games = useLoad<GameRow[]>('/games');
   const seasons = useLoad<SeasonRow[]>('/seasons');
-  const questions = useLoad<{ total: number; items: QuestionRow[] }>('/questions?limit=25');
+  const [qPage, setQPage] = useState(0);
+  const Q_SIZE = 25;
+  const questions = useLoad<{ total: number; items: QuestionRow[] }>(
+    `/questions?limit=${Q_SIZE}&offset=${qPage * Q_SIZE}`,
+  );
   const reloadAll = useCallback(() => {
     games.reload();
     seasons.reload();
@@ -108,6 +112,11 @@ export function Content() {
           </tr>
         ))}
       </Table>
+      <Pager
+        page={qPage}
+        pages={Math.max(1, Math.ceil((questions.data?.total ?? 0) / Q_SIZE))}
+        setPage={setQPage}
+      />
     </section>
   );
 }
