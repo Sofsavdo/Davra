@@ -68,7 +68,10 @@
     "LETTER_NOT_FOUND": "Letter not found.",
     "USER_NOT_FOUND": "User not found.",
     "CANNOT_BLOCK_SELF": "You can’t block yourself.",
-    "GATE_REQUIRED": "Please subscribe to the sponsor channel first."
+    "GATE_REQUIRED": "Please subscribe to the sponsor channel first.",
+    "CLAIM_WINDOW_CLOSED": "The claim window has closed.",
+    "VOUCHER_EXPIRED": "This prize has expired.",
+    "VOUCHER_NOT_FOUND": "Prize not found."
   },
   "create": {
     "nameTitle": "What’s your name?",
@@ -555,7 +558,10 @@
       "import": "Import",
       "importResult": "Added: {imported}, duplicates: {duplicates}, invalid: {invalid}",
       "create": "Create prize",
-      "code": "Code"
+      "code": "Code",
+      "webhookHint": "The sponsor reports \"used\" with a signed webhook (POST /api/v1/webhooks/prizes/:prizeId/redeemed, X-Davra-Signature = HMAC-SHA256(code)).",
+      "webhookSecret": "Issue webhook secret",
+      "webhookShown": "The secret is shown only once:"
     }
   },
   "gate": {
@@ -569,5 +575,27 @@
   "ads": {
     "label": "Advertisement",
     "open": "Learn more"
+  },
+  "prizes": {
+    "title": "My prizes",
+    "loading": "Loading…",
+    "signIn": "Sign in to see your prizes.",
+    "empty": "No prizes yet. Keep playing!",
+    "claim": "Claim",
+    "claimBy": "Claim by {date}",
+    "expires": "Valid until: {date}",
+    "code": "Code",
+    "copy": "Copy",
+    "copied": "Copied",
+    "verifyHint": "Prizes go only to profiles verified through Telegram.",
+    "status": {
+      "assigned": "Not claimed",
+      "delivered": "Claimed",
+      "redeemed": "Used",
+      "expired": "Expired"
+    },
+    "back": "Home",
+    "open": "My prizes",
+    "activate": "Activate the gift"
   }
 }

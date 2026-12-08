@@ -10,6 +10,7 @@ import { ConfigService } from '@nestjs/config';
 import { type Redis } from 'ioredis';
 import { type EnvVars } from '../../config/env';
 import { Prisma, type Voucher } from '../../generated/prisma/client';
+import { buildActivationUrl } from './deep-link';
 import { PrismaService } from '../../prisma/prisma.service';
 import { REDIS } from '../../redis/redis.module';
 import { decryptSecret } from '../admin/totp';
@@ -33,6 +34,9 @@ export interface Assigned {
  * Gives a voucher to a verified user (TZ 6.3, 6.6). One transaction: stock counter, voucher lock
  * (`FOR UPDATE SKIP LOCKED`), voucher update and the journal row either all happen or none does.
  */
+/** A winner has this many days to press "claim" before the voucher returns to stock (TZ 6.7). */
+export const CLAIM_DAYS = 7;
+
 @Injectable()
 export class VoucherAssignmentService {
   private readonly logger = new Logger(VoucherAssignmentService.name);
@@ -119,6 +123,7 @@ export class VoucherAssignmentService {
               source: input.source,
               assignedAt: now,
               expiresAt,
+              claimBy: new Date(now.getTime() + CLAIM_DAYS * 86_400_000),
             },
           });
           await tx.voucherEvent.create({
@@ -158,14 +163,23 @@ export class VoucherAssignmentService {
   async reveal(
     voucherId: string,
     userId: string,
-  ): Promise<{ code: string; expiresAt: Date | null }> {
-    const voucher = await this.prisma.voucher.findUnique({ where: { id: voucherId } });
+  ): Promise<{ code: string; expiresAt: Date | null; activationUrl: string | null }> {
+    const voucher = await this.prisma.voucher.findUnique({
+      where: { id: voucherId },
+      include: { prize: { select: { deepLinkTemplate: true } } },
+    });
     if (
       !voucher ||
       voucher.userId !== userId ||
       !['assigned', 'delivered'].includes(voucher.status)
     ) {
       throw new NotFoundException({ code: 'VOUCHER_NOT_FOUND', message: 'Voucher not found' });
+    }
+    if (voucher.status === 'assigned' && voucher.claimBy && voucher.claimBy < new Date()) {
+      throw new ConflictException({
+        code: 'CLAIM_WINDOW_CLOSED',
+        message: 'The claim window has closed',
+      });
     }
     if (voucher.expiresAt && voucher.expiresAt < new Date()) {
       throw new ConflictException({ code: 'VOUCHER_EXPIRED', message: 'Voucher has expired' });
@@ -189,7 +203,11 @@ export class VoucherAssignmentService {
         }),
       ]);
     }
-    return { code, expiresAt: voucher.expiresAt };
+    return {
+      code,
+      expiresAt: voucher.expiresAt,
+      activationUrl: buildActivationUrl(voucher.prize.deepLinkTemplate, code),
+    };
   }
 
   private same(voucher: Voucher, input: { prizeId: string; userId: string }): Assigned {

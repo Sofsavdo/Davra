@@ -68,7 +68,10 @@
     "LETTER_NOT_FOUND": "Письмо не найдено.",
     "USER_NOT_FOUND": "Пользователь не найден.",
     "CANNOT_BLOCK_SELF": "Нельзя заблокировать себя.",
-    "GATE_REQUIRED": "Сначала подпишись на канал спонсора."
+    "GATE_REQUIRED": "Сначала подпишись на канал спонсора.",
+    "CLAIM_WINDOW_CLOSED": "Срок получения истёк.",
+    "VOUCHER_EXPIRED": "Срок действия приза истёк.",
+    "VOUCHER_NOT_FOUND": "Приз не найден."
   },
   "create": {
     "nameTitle": "Как тебя зовут?",
@@ -555,7 +558,10 @@
       "import": "Импортировать",
       "importResult": "Добавлено: {imported}, дубликатов: {duplicates}, некорректных: {invalid}",
       "create": "Создать приз",
-      "code": "Код"
+      "code": "Код",
+      "webhookHint": "Спонсор сообщает «использован» подписанным webhook (POST /api/v1/webhooks/prizes/:prizeId/redeemed, X-Davra-Signature = HMAC-SHA256(код)).",
+      "webhookSecret": "Выдать секрет webhook",
+      "webhookShown": "Секрет показывается один раз:"
     }
   },
   "gate": {
@@ -569,5 +575,27 @@
   "ads": {
     "label": "Реклама",
     "open": "Подробнее"
+  },
+  "prizes": {
+    "title": "Мои призы",
+    "loading": "Загрузка…",
+    "signIn": "Войди, чтобы увидеть призы.",
+    "empty": "Призов пока нет. Продолжай играть!",
+    "claim": "Получить",
+    "claimBy": "Получить до {date}",
+    "expires": "Действует до: {date}",
+    "code": "Код",
+    "copy": "Копировать",
+    "copied": "Скопировано",
+    "verifyHint": "Призы выдаются только профилям, подтверждённым через Telegram.",
+    "status": {
+      "assigned": "Не получен",
+      "delivered": "Получен",
+      "redeemed": "Использован",
+      "expired": "Истёк"
+    },
+    "back": "На главную",
+    "open": "Мои призы",
+    "activate": "Активировать подарок"
   }
 }

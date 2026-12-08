@@ -68,7 +68,10 @@
     "LETTER_NOT_FOUND": "Maktub topilmadi.",
     "USER_NOT_FOUND": "Foydalanuvchi topilmadi.",
     "CANNOT_BLOCK_SELF": "O‘zingni bloklab bo‘lmaydi.",
-    "GATE_REQUIRED": "Avval homiy kanaliga obuna bo‘l."
+    "GATE_REQUIRED": "Avval homiy kanaliga obuna bo‘l.",
+    "CLAIM_WINDOW_CLOSED": "Olish muddati tugagan.",
+    "VOUCHER_EXPIRED": "Sovrin muddati tugagan.",
+    "VOUCHER_NOT_FOUND": "Sovrin topilmadi."
   },
   "create": {
     "nameTitle": "Isming nima?",
@@ -555,7 +558,10 @@
       "import": "Import qilish",
       "importResult": "Qo‘shildi: {imported}, takror: {duplicates}, yaroqsiz: {invalid}",
       "create": "Sovrin yaratish",
-      "code": "Kod"
+      "code": "Kod",
+      "webhookHint": "Homiy «ishlatildi» xabarini imzolangan webhook bilan yuboradi (POST /api/v1/webhooks/prizes/:prizeId/redeemed, X-Davra-Signature = HMAC-SHA256(kod)).",
+      "webhookSecret": "Webhook sirini berish",
+      "webhookShown": "Sir faqat bir marta ko‘rsatiladi:"
     }
   },
   "gate": {
@@ -569,5 +575,27 @@
   "ads": {
     "label": "Reklama",
     "open": "Batafsil"
+  },
+  "prizes": {
+    "title": "Sovrinlarim",
+    "loading": "Yuklanmoqda…",
+    "signIn": "Sovrinlarni ko‘rish uchun kiring.",
+    "empty": "Hozircha sovrin yo‘q. O‘ynashda davom et!",
+    "claim": "Olish",
+    "claimBy": "{date} gacha ol",
+    "expires": "Amal qilish muddati: {date}",
+    "code": "Kod",
+    "copy": "Nusxalash",
+    "copied": "Nusxalandi",
+    "verifyHint": "Sovrinlar faqat Telegram bilan tasdiqlangan profilga beriladi.",
+    "status": {
+      "assigned": "Olinmagan",
+      "delivered": "Olingan",
+      "redeemed": "Ishlatilgan",
+      "expired": "Muddati tugagan"
+    },
+    "back": "Bosh sahifa",
+    "open": "Sovrinlarim",
+    "activate": "Sovg‘ani faollashtirish"
   }
 }

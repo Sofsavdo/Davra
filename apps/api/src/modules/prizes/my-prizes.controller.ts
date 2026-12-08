@@ -36,6 +36,7 @@ export class MyPrizesController {
         status: v.status,
         assignedAt: v.assignedAt,
         expiresAt: v.expiresAt,
+        claimBy: v.status === 'assigned' ? v.claimBy : null,
       })),
     };
   }

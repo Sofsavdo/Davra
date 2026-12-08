@@ -2,6 +2,19 @@
 
 Newest first. Each entry: what was done, what is left, which TZ §13 criteria were closed.
 
+## M7c — Winner flow, claim window, expiry, redemption (2026-12-08) ✅
+
+- Done (M7.5, M7.6, M7.7, TZ 6.2, 6.3, 6.7):
+  - `PrizeAwardService.award`: anti-fraud first line (merged profile or live restriction -> `PRIZE_NOT_ELIGIBLE`), assignment, bot message `prize_won` (priority "prize", no daily cap), idempotent.
+  - 7-day claim window (`claim_by`): "Claim" = reveal; after the window the code is refused (`CLAIM_WINDOW_CLOSED`) and a 10-minute job returns the voucher to stock (journal event, same idempotency key can win again).
+  - Expiry job: assigned/claimed vouchers past validity become `expired` (not returned to stock); one reminder 3 days before the end (`prize_expiring`).
+  - Redemption: sponsor webhook `POST /webhooks/prizes/:prizeId/redeemed` (HMAC-SHA256 of the code with a per-prize secret issued by admin with 2FA, stored encrypted) and admin manual mark; only a claimed voucher can be redeemed; idempotent.
+  - Activation link: prize `deepLinkTemplate` (`https://…{code}…`, validated) -> "Activate the gift" button next to the code; Sellzen is one config row.
+  - Web: `/prizes` page (list, claim, code, copy, activate); admin: webhook secret button; uz/ru/en strings; migration `20261208050000_claims`.
+- Tests: API 251 (winner flow 6 integration + deep-link 2 unit), web 8, e2e 17.
+- Left: M7.8 referral qualification and device/IP/new-account anti-fraud; sponsor-facing redemption list (aggregates only) comes with M10; admin buttons for edit/revoke/redeem in the UI (API exists).
+- TZ section 13: 13.3.6 (validity per prize type) and 13.3.7 closed at backend level.
+
 ## M7b — Prizes admin panel (2026-12-08) ✅
 
 - Done (TZ 8.2.9): "Prizes" section (permission `prizes.read`): list with stock, create prize, confirm today's daily limit, CSV import with the 2FA code; uz/ru/en strings.

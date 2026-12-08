@@ -12,7 +12,11 @@ import {
   Req,
   UseGuards,
 } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { ApiTags } from '@nestjs/swagger';
+import { randomToken } from '../../common/crypto';
+import { type EnvVars } from '../../config/env';
+import { encryptSecret } from '../admin/totp';
 import {
   IsBoolean,
   IsDateString,
@@ -33,6 +37,8 @@ import { PrismaService } from '../../prisma/prisma.service';
 import { AdminGuard, CurrentAdmin, Permissions, RequireReauth } from '../admin/admin.guard';
 import { type AdminPrincipal, type AdminRequest } from '../admin/admin.types';
 import { AuditService } from '../admin/audit.service';
+import { DEEP_LINK_PATTERN } from './deep-link';
+import { PrizeLifecycleService } from './prize-lifecycle.service';
 import { PrizesService } from './prizes.service';
 import { VoucherAssignmentService } from './voucher-assignment.service';
 
@@ -51,7 +57,7 @@ class PrizeDto {
   @IsString() @MinLength(2) @MaxLength(120) name!: string;
   @IsOptional() @IsIn(KINDS) kind?: (typeof KINDS)[number];
   @IsInt() @Min(1) @Max(3650) validityDays!: number;
-  @IsOptional() @IsString() @MaxLength(300) deepLinkTemplate?: string;
+  @IsOptional() @IsString() @MaxLength(300) @Matches(DEEP_LINK_PATTERN) deepLinkTemplate?: string;
   @IsOptional() @IsBoolean() active?: boolean;
   @IsOptional() @IsIn(['auto', 'manual']) limitMode?: 'auto' | 'manual';
   @IsOptional() @IsNumber() @Min(0) @Max(10) kCoef?: number;
@@ -83,6 +89,8 @@ export class PrizesController {
     private readonly prizes: PrizesService,
     private readonly assignment: VoucherAssignmentService,
     private readonly audit: AuditService,
+    private readonly lifecycle: PrizeLifecycleService,
+    private readonly config: ConfigService<EnvVars, true>,
   ) {}
 
   @Get('prizes')
@@ -237,5 +245,43 @@ export class PrizesController {
       after: { reason: dto.reason },
     });
     return { ok: true };
+  }
+
+  /** Manual "this code was used" mark when the sponsor has no webhook (TZ 6.7 step 5). */
+  @Post('vouchers/:id/redeem')
+  @HttpCode(200)
+  @Permissions('prizes.write')
+  async redeem(
+    @Param('id', ParseUUIDPipe) id: string,
+    @CurrentAdmin() admin: AdminPrincipal,
+    @Req() req: AdminRequest,
+  ) {
+    const result = await this.lifecycle.redeem(id, { type: 'admin', id: admin.id });
+    await this.audit.record(req, { action: 'voucher.redeem', targetType: 'voucher', targetId: id });
+    return result;
+  }
+
+  /** Issues a new webhook secret; it is shown once and stored encrypted (rotating replaces it). */
+  @Post('prizes/:id/webhook-secret')
+  @HttpCode(200)
+  @Permissions('prizes.write')
+  @RequireReauth()
+  async webhookSecret(@Param('id', ParseUUIDPipe) id: string, @Req() req: AdminRequest) {
+    const secret = randomToken(32);
+    const res = await this.prisma.prize.updateMany({
+      where: { id },
+      data: {
+        webhookSecretEnc: encryptSecret(secret, this.config.get('TOKEN_PEPPER', { infer: true })),
+      },
+    });
+    if (res.count === 0) {
+      throw new NotFoundException({ code: 'PRIZE_NOT_FOUND', message: 'Prize not found' });
+    }
+    await this.audit.record(req, {
+      action: 'prize.webhook_secret',
+      targetType: 'prize',
+      targetId: id,
+    });
+    return { secret };
   }
 }

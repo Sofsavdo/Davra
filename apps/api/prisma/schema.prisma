@@ -1151,6 +1151,8 @@ model Prize {
   validityDays     Int       @default(7) @map("validity_days")
   /// Generic deep link, e.g. `https://sellzen.uz/activate?code={code}` (TZ 6.2 adapter).
   deepLinkTemplate String?   @map("deep_link_template") @db.VarChar(300)
+  /// AES-256-GCM secret the sponsor signs its "redeemed" webhook with (TZ 6.2, 6.7).
+  webhookSecretEnc String?   @map("webhook_secret_enc")
   active           Boolean   @default(true)
   /// Daily limit settings (TZ 6.6): min(active players × k, remaining / days left, max).
   limitMode        LimitMode @default(auto) @map("limit_mode")
@@ -1216,6 +1218,10 @@ model Voucher {
   source         String?       @db.VarChar(32)
   assignedAt     DateTime?     @map("assigned_at") @db.Timestamptz(3)
   expiresAt      DateTime?     @map("expires_at") @db.Timestamptz(3)
+  /// The winner must claim by this time or the voucher returns to stock (TZ 6.7).
+  claimBy        DateTime?     @map("claim_by") @db.Timestamptz(3)
+  /// Set when the 3-day expiry reminder was sent (TZ 6.3).
+  remindedAt     DateTime?     @map("reminded_at") @db.Timestamptz(3)
   createdAt      DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt      DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
 

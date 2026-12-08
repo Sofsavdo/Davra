@@ -28,6 +28,9 @@ export const DEFAULT_SERVICE_CAP = 2;
 export const KIND_POLICIES: Record<string, KindPolicy> = {
   quiz_answer: { priority: 'service', dailyCap: 5, overflow: 'digest' },
   quiz_digest: { priority: 'service', dailyCap: null, overflow: 'skip' },
+  // Prize messages outrank service ones and are never capped (TZ 9.2).
+  prize_won: { priority: 'prize', dailyCap: null, overflow: 'skip' },
+  prize_expiring: { priority: 'prize', dailyCap: null, overflow: 'skip' },
 };
 
 export function policyFor(kind: string): KindPolicy {

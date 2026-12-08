@@ -32,6 +32,9 @@ const KNOWN = new Set([
   'USER_NOT_FOUND',
   'CANNOT_BLOCK_SELF',
   'GATE_REQUIRED',
+  'CLAIM_WINDOW_CLOSED',
+  'VOUCHER_EXPIRED',
+  'VOUCHER_NOT_FOUND',
 ]);
 
 /** Translates an API error code; unknown codes get the generic message. */

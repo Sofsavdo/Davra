@@ -43,6 +43,22 @@ export function renderNotification(
           url: webAppUrl(links, localizedPath(locale, '/letters')),
         },
       };
+    case 'prize_won':
+      return {
+        text: botText(locale, 'prizeWon', { prize: str('prizeName'), days: str('claimDays') }),
+        button: {
+          text: botText(locale, 'openPrizes'),
+          url: webAppUrl(links, localizedPath(locale, '/prizes')),
+        },
+      };
+    case 'prize_expiring':
+      return {
+        text: botText(locale, 'prizeExpiring', { prize: str('prizeName'), days: str('days') }),
+        button: {
+          text: botText(locale, 'openPrizes'),
+          url: webAppUrl(links, localizedPath(locale, '/prizes')),
+        },
+      };
     default:
       return null;
   }

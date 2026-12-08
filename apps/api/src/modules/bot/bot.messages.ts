@@ -23,6 +23,11 @@ const uz = {
   groupHello: 'Salom! Men guruh xabarlarini o‘qimayman — faqat o‘yin kartalarini yuboraman.',
   letterWord: 'Maktubingdan yana bir so‘z ochildi — kim yozganini top!',
   openLetters: 'Maktublarni ochish',
+  prizeWon:
+    '🎁 Tabriklaymiz! Sen «{prize}» sovrinini yutding. {days} kun ichida «Olish» tugmasini bos, aks holda sovrin boshqaga o‘tadi.',
+  prizeExpiring:
+    '⏰ «{prize}» sovrinining muddati {days} kundan keyin tugaydi. Foydalanishni unutma!',
+  openPrizes: 'Sovrinlarim',
   chooseLanguage: 'Tilni tanla:',
   languageChanged: 'Til o‘zgartirildi: o‘zbekcha.',
   adsTag: '📢 Reklama',
@@ -49,6 +54,10 @@ const ru: Record<BotMessageKey, string> = {
   groupHello: 'Привет! Я не читаю сообщения группы — только отправляю игровые карточки.',
   letterWord: 'В твоём письме открылось ещё одно слово — угадай, кто написал!',
   openLetters: 'Открыть письма',
+  prizeWon:
+    '🎁 Поздравляем! Ты выиграл приз «{prize}». Нажми «Получить» в течение {days} дн., иначе приз уйдёт другому.',
+  prizeExpiring: '⏰ Срок приза «{prize}» истекает через {days} дн. Не забудь им воспользоваться!',
+  openPrizes: 'Мои призы',
   chooseLanguage: 'Выбери язык:',
   languageChanged: 'Язык изменён: русский.',
   adsTag: '📢 Реклама',
@@ -73,6 +82,10 @@ const en: Record<BotMessageKey, string> = {
   groupHello: 'Hi! I don’t read group messages — I only post game cards.',
   letterWord: 'Another word opened in your letter — guess who wrote it!',
   openLetters: 'Open letters',
+  prizeWon:
+    '🎁 Congratulations! You won the prize “{prize}”. Press “Claim” within {days} days or it goes to someone else.',
+  prizeExpiring: '⏰ Your prize “{prize}” expires in {days} days. Do not forget to use it!',
+  openPrizes: 'My prizes',
   chooseLanguage: 'Choose your language:',
   languageChanged: 'Language changed: English.',
   adsTag: '📢 Advertisement',

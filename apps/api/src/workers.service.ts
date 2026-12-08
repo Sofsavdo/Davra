@@ -11,6 +11,7 @@ import { type EnvVars } from './config/env';
 import { QuestionQualityService } from './modules/biz/question-quality.service';
 import { LettersDailyService } from './modules/letters/letters-daily.service';
 import { BroadcastEngineService } from './modules/broadcast/broadcast-engine.service';
+import { PrizeLifecycleService } from './modules/prizes/prize-lifecycle.service';
 import { GateRecheckService } from './modules/gate/gate-recheck.service';
 import { CampaignsService } from './modules/sponsors/campaigns.service';
 import {
@@ -31,6 +32,8 @@ const QUALITY_CRON = '10 3 * * *';
 const LETTERS_DAILY_CRON = '0 10 * * *';
 const CAMPAIGN_LIFECYCLE_CRON = '*/5 * * * *';
 const GATE_RECHECK_CRON = '*/15 * * * *';
+/** Unclaimed prizes return to stock, old ones expire, reminders go out (TZ 6.3, 6.7). */
+const PRIZE_LIFECYCLE_CRON = '*/10 * * * *';
 
 /**
  * BullMQ consumers (TZ 9.2). The notification worker is limited to TELEGRAM_SEND_RATE_PER_SEC
@@ -49,6 +52,7 @@ export class WorkersService implements OnApplicationBootstrap, OnApplicationShut
     private readonly campaigns: CampaignsService,
     private readonly gateRecheck: GateRecheckService,
     private readonly broadcasts: BroadcastEngineService,
+    private readonly prizeLifecycle: PrizeLifecycleService,
     @Inject(MAINTENANCE) private readonly maintenance: Queue,
     @Inject(BROADCAST) private readonly broadcastQueue: Queue,
   ) {}
@@ -79,6 +83,7 @@ export class WorkersService implements OnApplicationBootstrap, OnApplicationShut
         if (job.name === 'letters-daily') return this.lettersDaily.run();
         if (job.name === 'campaign-lifecycle') return this.campaigns.tick();
         if (job.name === 'gate-recheck') return this.gateRecheck.run();
+        if (job.name === 'prize-lifecycle') return this.prizeLifecycle.tick();
         this.logger.warn(`unknown maintenance job ${job.name}`);
         return null;
       },
@@ -100,6 +105,12 @@ export class WorkersService implements OnApplicationBootstrap, OnApplicationShut
       'campaign-lifecycle',
       { pattern: CAMPAIGN_LIFECYCLE_CRON, tz: 'Asia/Tashkent' },
       { name: 'campaign-lifecycle' },
+    );
+
+    await this.maintenance.upsertJobScheduler(
+      'prize-lifecycle',
+      { pattern: PRIZE_LIFECYCLE_CRON, tz: 'Asia/Tashkent' },
+      { name: 'prize-lifecycle' },
     );
 
     await this.maintenance.upsertJobScheduler(

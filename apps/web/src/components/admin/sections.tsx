@@ -1165,6 +1165,7 @@ function Prizes() {
   const [csv, setCsv] = useState('');
   const [filename, setFilename] = useState('');
   const [importResult, setImportResult] = useState<string | null>(null);
+  const [secret, setSecret] = useState<string | null>(null);
   const [form, setForm] = useState({ sponsorId: '', code: '', name: '', validityDays: '30' });
 
   const doImport = async () => {
@@ -1246,6 +1247,38 @@ function Prizes() {
               </label>
               <button type="submit">{t('confirmLimit')}</button>
             </form>
+          )}
+          {canWrite && (
+            <div className="stack">
+              <p className="hint">{t('webhookHint')}</p>
+              <p className="hint">{t('needsCode')}</p>
+              <button
+                type="button"
+                onClick={async () => {
+                  setSecret(null);
+                  try {
+                    const res = await adminApi<{ secret: string }>(
+                      'POST',
+                      `/prizes/${selected}/webhook-secret`,
+                      undefined,
+                      totp,
+                    );
+                    takeTotp();
+                    setSecret(res.secret);
+                  } catch (e) {
+                    takeTotp();
+                    setImportError(e);
+                  }
+                }}
+              >
+                {t('webhookSecret')}
+              </button>
+              {secret && (
+                <p role="status">
+                  {t('webhookShown')} <code>{secret}</code>
+                </p>
+              )}
+            </div>
           )}
           {canImport && (
             <div className="stack">
