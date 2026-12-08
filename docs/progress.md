@@ -2,6 +2,12 @@
 
 Newest first. Each entry: what was done, what is left, which TZ §13 criteria were closed.
 
+## M7b — Prizes admin panel (2026-12-08) ✅
+
+- Done (TZ 8.2.9): "Prizes" section (permission `prizes.read`): list with stock, create prize, confirm today's daily limit, CSV import with the 2FA code; uz/ru/en strings.
+- Tests: lint, typecheck, API 243, web 8, e2e 17 pass.
+- Left: M7.5 winner flow and 7-day claim, M7.6 deep-link adapter, M7.7 expiry reminders, M7.8 referral qualification.
+
 ## M7a — Prizes and vouchers backend (2026-12-08) ✅
 
 - Done (M7.1–M7.4, TZ 6):

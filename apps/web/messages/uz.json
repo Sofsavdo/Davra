@@ -220,7 +220,8 @@
       "orders": "Buyurtmalar",
       "newOrder": "Yangi buyurtma",
       "finance": "Moliya",
-      "invoices": "Hisob-fakturalar"
+      "invoices": "Hisob-fakturalar",
+      "prizes": "Sovrinlar"
     },
     "reauth": {
       "label": "Muhim amallar uchun 2FA kodi"
@@ -530,6 +531,31 @@
       "issue": "Hisob-faktura chiqarish",
       "exportInvoices": "Hisob-fakturalar (CSV)",
       "exportPayments": "To‘lovlar (CSV)"
+    },
+    "prizes": {
+      "name": "Nomi",
+      "sponsor": "Homiy",
+      "stock": "Zaxira",
+      "validity": "Amal qilish",
+      "days": "{count} kun",
+      "limitMode": "Limit rejimi",
+      "modes": {
+        "auto": "Avto",
+        "manual": "Qo‘lda"
+      },
+      "status": "Holat",
+      "active": "Faol",
+      "inactive": "Nofaol",
+      "manage": "Boshqarish",
+      "todayLimit": "Bugungi limit",
+      "confirmLimit": "Limitni tasdiqlash",
+      "importHint": "CSV fayl: birinchi ustun — kod (yoki «code» sarlavhasi). Excel emas, CSV.",
+      "needsCode": "Yuqoridagi 2FA kodi maydoniga joriy kodni kiriting.",
+      "csvFile": "CSV fayl",
+      "import": "Import qilish",
+      "importResult": "Qo‘shildi: {imported}, takror: {duplicates}, yaroqsiz: {invalid}",
+      "create": "Sovrin yaratish",
+      "code": "Kod"
     }
   },
   "gate": {

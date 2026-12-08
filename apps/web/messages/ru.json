@@ -220,7 +220,8 @@
       "orders": "Заказы",
       "newOrder": "Новый заказ",
       "finance": "Финансы",
-      "invoices": "Счета"
+      "invoices": "Счета",
+      "prizes": "Призы"
     },
     "reauth": {
       "label": "Код 2FA для критичных действий"
@@ -530,6 +531,31 @@
       "issue": "Выставить счёт",
       "exportInvoices": "Счета (CSV)",
       "exportPayments": "Платежи (CSV)"
+    },
+    "prizes": {
+      "name": "Название",
+      "sponsor": "Спонсор",
+      "stock": "Остаток",
+      "validity": "Срок действия",
+      "days": "{count} дн.",
+      "limitMode": "Режим лимита",
+      "modes": {
+        "auto": "Авто",
+        "manual": "Вручную"
+      },
+      "status": "Статус",
+      "active": "Активен",
+      "inactive": "Выключен",
+      "manage": "Управление",
+      "todayLimit": "Лимит на сегодня",
+      "confirmLimit": "Подтвердить лимит",
+      "importHint": "CSV-файл: первый столбец — код (или заголовок «code»). Не Excel, а CSV.",
+      "needsCode": "Введите текущий код в поле 2FA выше.",
+      "csvFile": "CSV-файл",
+      "import": "Импортировать",
+      "importResult": "Добавлено: {imported}, дубликатов: {duplicates}, некорректных: {invalid}",
+      "create": "Создать приз",
+      "code": "Код"
     }
   },
   "gate": {

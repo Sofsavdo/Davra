@@ -220,7 +220,8 @@
       "orders": "Orders",
       "newOrder": "New order",
       "finance": "Finance",
-      "invoices": "Invoices"
+      "invoices": "Invoices",
+      "prizes": "Prizes"
     },
     "reauth": {
       "label": "2FA code for critical actions"
@@ -530,6 +531,31 @@
       "issue": "Issue invoice",
       "exportInvoices": "Invoices (CSV)",
       "exportPayments": "Payments (CSV)"
+    },
+    "prizes": {
+      "name": "Name",
+      "sponsor": "Sponsor",
+      "stock": "Stock",
+      "validity": "Validity",
+      "days": "{count} days",
+      "limitMode": "Limit mode",
+      "modes": {
+        "auto": "Auto",
+        "manual": "Manual"
+      },
+      "status": "Status",
+      "active": "Active",
+      "inactive": "Inactive",
+      "manage": "Manage",
+      "todayLimit": "Today's limit",
+      "confirmLimit": "Confirm limit",
+      "importHint": "CSV file: first column is the code (or a \"code\" header). CSV, not Excel.",
+      "needsCode": "Enter the current code in the 2FA field above.",
+      "csvFile": "CSV file",
+      "import": "Import",
+      "importResult": "Added: {imported}, duplicates: {duplicates}, invalid: {invalid}",
+      "create": "Create prize",
+      "code": "Code"
     }
   },
   "gate": {
