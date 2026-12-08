@@ -400,7 +400,8 @@
       "health": "System health",
       "reports": "Reports",
       "alerts": "Alerts",
-      "reviews": "Winner approval"
+      "reviews": "Winner approval",
+      "sponsors": "Sponsors and ads"
     },
     "reauth": {
       "label": "2FA code for critical actions"
@@ -821,7 +822,8 @@
       "prizeExpired": "Expired",
       "outOfStock": "Out of stock",
       "prizeActive": "Active",
-      "prizeInactive": "Inactive"
+      "prizeInactive": "Inactive",
+      "creativeImage": "Ad image (PNG, JPEG or WebP, up to 2 MB, optional)"
     },
     "finance": {
       "summary": "Totals",
@@ -1288,6 +1290,78 @@
       "notePlaceholder": "Note (optional)",
       "approve": "Approve",
       "reject": "Refuse"
+    },
+    "sponsors": {
+      "title": "Sponsors and ads",
+      "hint": "Sponsor applications, ad order approval, contracts and prices.",
+      "tabs": {
+        "campaigns": "Orders",
+        "sponsors": "Sponsors",
+        "prices": "Prices"
+      },
+      "statusFilter": "Status",
+      "noCampaigns": "No orders in this status.",
+      "noSponsors": "No sponsors in this status.",
+      "confirmNote": "To approve or reject, enter the current 2FA code in the field at the top.",
+      "campaign": "Order",
+      "creative": "Ad text",
+      "period": "Period",
+      "amount": "Amount and price",
+      "som": "UZS",
+      "notePlaceholder": "Note (required when returning or rejecting)",
+      "approve": "Approve",
+      "return": "Return",
+      "reject": "Reject",
+      "pause": "Pause",
+      "resume": "Resume",
+      "suspend": "Suspend",
+      "reinstate": "Reinstate",
+      "sponsor": "Sponsor",
+      "contact": "Contact",
+      "contract": "Contract",
+      "downloadContract": "Download contract",
+      "noContract": "No contract uploaded",
+      "uploadContract": "Upload PDF contract (up to 5 MB)",
+      "pricesHint": "Prices of ad formats. A change affects new orders only.",
+      "format": "Format",
+      "unit": "Unit",
+      "unitPrice": "Price, UZS",
+      "minQuantity": "Minimum quantity",
+      "save": "Save",
+      "sponsorStatuses": {
+        "pending": "Pending",
+        "approved": "Approved",
+        "rejected": "Rejected",
+        "suspended": "Suspended"
+      },
+      "formats": {
+        "channel_gate": "Channel subscription",
+        "broadcast": "Bot message",
+        "sponsor_unlock": "Sponsor unlock",
+        "ad_slot": "Ad slot",
+        "branded_test": "Branded test",
+        "branded_skin": "Branded skin",
+        "result_card": "Result card",
+        "region_sponsorship": "Region sponsorship",
+        "prize_campaign": "Prize campaign",
+        "web_network": "Web ad network"
+      },
+      "units": {
+        "per_1000": "1,000",
+        "per_action": "action",
+        "per_day": "day",
+        "fixed": "fixed"
+      },
+      "campaignStatuses": {
+        "draft": "Draft",
+        "submitted": "In review",
+        "returned": "Returned",
+        "approved": "Approved",
+        "rejected": "Rejected",
+        "active": "Active",
+        "paused": "Paused",
+        "finished": "Finished"
+      }
     }
   },
   "gate": {

@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { type FormEvent, useEffect, useState } from 'react';
-import { cabinetApi, can } from '@/lib/admin';
+import { cabinetApi, can, uploadFile } from '@/lib/admin';
 import { useAdmin } from './admin-context';
 import { AdminError } from './admin-error';
 import { Table, useAction, useLoad } from './admin-hooks';
@@ -242,6 +242,7 @@ export function SponsorNewOrder() {
   const [title, setTitle] = useState('');
   const [text, setText] = useState('');
   const [linkUrl, setLinkUrl] = useState('');
+  const [imageUrl, setImageUrl] = useState('');
   const [channel, setChannel] = useState('');
   const [quote, setQuote] = useState<{ priceUzs: number } | null>(null);
   const [quoteError, setQuoteError] = useState<unknown>(null);
@@ -284,6 +285,17 @@ export function SponsorNewOrder() {
     };
   }, [format, qty, startsAt, endsAt]);
 
+  async function pickImage(file: File | undefined) {
+    if (!file) return;
+    setError(null);
+    try {
+      const res = await uploadFile<{ url: string }>('/api/v1/cabinet/uploads/creative', file);
+      setImageUrl(res.url);
+    } catch (e) {
+      setError(e);
+    }
+  }
+
   async function submit(event: FormEvent) {
     event.preventDefault();
     setError(null);
@@ -300,6 +312,7 @@ export function SponsorNewOrder() {
           title,
           text,
           ...(linkUrl ? { linkUrl } : {}),
+          ...(imageUrl ? { imageUrl } : {}),
           ...(format === 'channel_gate' && channel ? { channel } : {}),
         },
       });
@@ -307,6 +320,7 @@ export function SponsorNewOrder() {
       setName('');
       setTitle('');
       setText('');
+      setImageUrl('');
     } catch (e) {
       setError(e);
     }
@@ -402,6 +416,17 @@ export function SponsorNewOrder() {
           maxLength={400}
           rows={3}
         />
+      </label>
+      <label>
+        {t('creativeImage')}
+        <input
+          type="file"
+          accept="image/png,image/jpeg,image/webp"
+          onChange={(e) => pickImage(e.target.files?.[0])}
+        />
+        {imageUrl && (
+          <img src={imageUrl} alt="" style={{ display: 'block', maxWidth: 160, marginTop: 6 }} />
+        )}
       </label>
       <label>
         {t('linkUrl')}

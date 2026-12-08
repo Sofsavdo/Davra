@@ -400,7 +400,8 @@
       "health": "Состояние системы",
       "reports": "Отчёты",
       "alerts": "Оповещения",
-      "reviews": "Подтверждение победителей"
+      "reviews": "Подтверждение победителей",
+      "sponsors": "Спонсоры и реклама"
     },
     "reauth": {
       "label": "Код 2FA для критичных действий"
@@ -821,7 +822,8 @@
       "prizeExpired": "Истекло",
       "outOfStock": "Остаток исчерпан",
       "prizeActive": "Активен",
-      "prizeInactive": "Выключен"
+      "prizeInactive": "Выключен",
+      "creativeImage": "Изображение (PNG, JPEG или WebP, до 2 МБ, необязательно)"
     },
     "finance": {
       "summary": "Итого",
@@ -1288,6 +1290,78 @@
       "notePlaceholder": "Заметка (необязательно)",
       "approve": "Подтвердить",
       "reject": "Отклонить"
+    },
+    "sponsors": {
+      "title": "Спонсоры и реклама",
+      "hint": "Заявки спонсоров, одобрение рекламных заказов, договоры и цены.",
+      "tabs": {
+        "campaigns": "Заказы",
+        "sponsors": "Спонсоры",
+        "prices": "Цены"
+      },
+      "statusFilter": "Статус",
+      "noCampaigns": "Нет заказов с таким статусом.",
+      "noSponsors": "Нет спонсоров с таким статусом.",
+      "confirmNote": "Чтобы одобрить или отклонить, введите текущий код 2FA в поле вверху.",
+      "campaign": "Заказ",
+      "creative": "Рекламный текст",
+      "period": "Период",
+      "amount": "Объём и цена",
+      "som": "сум",
+      "notePlaceholder": "Комментарий (обязателен при возврате и отказе)",
+      "approve": "Одобрить",
+      "return": "Вернуть",
+      "reject": "Отклонить",
+      "pause": "Приостановить",
+      "resume": "Возобновить",
+      "suspend": "Приостановить",
+      "reinstate": "Включить снова",
+      "sponsor": "Спонсор",
+      "contact": "Контакт",
+      "contract": "Договор",
+      "downloadContract": "Скачать договор",
+      "noContract": "Договор не загружен",
+      "uploadContract": "Загрузить договор в PDF (до 5 МБ)",
+      "pricesHint": "Цены рекламных форматов. Изменение влияет на новые заказы.",
+      "format": "Формат",
+      "unit": "Единица",
+      "unitPrice": "Цена, сум",
+      "minQuantity": "Мин. количество",
+      "save": "Сохранить",
+      "sponsorStatuses": {
+        "pending": "Ожидает",
+        "approved": "Одобрен",
+        "rejected": "Отклонён",
+        "suspended": "Приостановлен"
+      },
+      "formats": {
+        "channel_gate": "Подписка на канал",
+        "broadcast": "Сообщение в боте",
+        "sponsor_unlock": "Разблокировка от спонсора",
+        "ad_slot": "Рекламное место",
+        "branded_test": "Брендированный тест",
+        "branded_skin": "Брендированный скин",
+        "result_card": "Карточка результата",
+        "region_sponsorship": "Спонсорство региона",
+        "prize_campaign": "Призовая кампания",
+        "web_network": "Веб-рекламная сеть"
+      },
+      "units": {
+        "per_1000": "1 000",
+        "per_action": "действие",
+        "per_day": "день",
+        "fixed": "фикс."
+      },
+      "campaignStatuses": {
+        "draft": "Черновик",
+        "submitted": "На проверке",
+        "returned": "Возвращён",
+        "approved": "Одобрен",
+        "rejected": "Отклонён",
+        "active": "Активна",
+        "paused": "На паузе",
+        "finished": "Завершена"
+      }
     }
   },
   "gate": {

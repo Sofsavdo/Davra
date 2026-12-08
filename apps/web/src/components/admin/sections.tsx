@@ -23,6 +23,7 @@ import { Recommend } from './views/recommend';
 import { Health } from './views/health';
 import { Alerts } from './views/alerts';
 import { Reviews } from './views/reviews';
+import { Sponsors } from './views/sponsors';
 import { Reports } from './views/reports';
 
 export function SectionView({ section }: { section: SectionId }) {
@@ -41,6 +42,8 @@ export function SectionView({ section }: { section: SectionId }) {
       return <Alerts />;
     case 'reviews':
       return <Reviews />;
+    case 'sponsors':
+      return <Sponsors />;
     case 'health':
       return <Health />;
     case 'analytics':

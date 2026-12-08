@@ -23,6 +23,7 @@ import {
   FileSpreadsheet,
   Bell,
   BadgeCheck,
+  Handshake,
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { type FormEvent, useCallback, useEffect, useState } from 'react';
@@ -45,6 +46,7 @@ const SECTION_ICONS: Record<SectionId, LucideIcon> = {
   health: HeartPulse,
   alerts: Bell,
   reviews: BadgeCheck,
+  sponsors: Handshake,
   analytics: BarChart3,
   reports: FileSpreadsheet,
   users: Users,

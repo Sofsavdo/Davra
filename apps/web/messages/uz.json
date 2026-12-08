@@ -400,7 +400,8 @@
       "health": "Tizim salomatligi",
       "reports": "Hisobotlar",
       "alerts": "Ogohlantirishlar",
-      "reviews": "G‘oliblarni tasdiqlash"
+      "reviews": "G‘oliblarni tasdiqlash",
+      "sponsors": "Homiylar va reklama"
     },
     "reauth": {
       "label": "Muhim amallar uchun 2FA kodi"
@@ -821,7 +822,8 @@
       "prizeExpired": "Muddati tugagan",
       "outOfStock": "Zaxira tugadi",
       "prizeActive": "Faol",
-      "prizeInactive": "Nofaol"
+      "prizeInactive": "Nofaol",
+      "creativeImage": "Reklama rasmi (PNG, JPEG yoki WebP, 2 MB gacha, ixtiyoriy)"
     },
     "finance": {
       "summary": "Umumiy",
@@ -1288,6 +1290,78 @@
       "notePlaceholder": "Izoh (ixtiyoriy)",
       "approve": "Tasdiqlash",
       "reject": "Rad etish"
+    },
+    "sponsors": {
+      "title": "Homiylar va reklama",
+      "hint": "Homiylar arizalari, reklama buyurtmalarini tasdiqlash, shartnomalar va narxlar shu yerda.",
+      "tabs": {
+        "campaigns": "Buyurtmalar",
+        "sponsors": "Homiylar",
+        "prices": "Narxlar"
+      },
+      "statusFilter": "Holat",
+      "noCampaigns": "Bu holatda buyurtma yo‘q.",
+      "noSponsors": "Bu holatda homiy yo‘q.",
+      "confirmNote": "Tasdiqlash yoki rad etish uchun yuqoridagi 2FA kodi maydoniga joriy kodni kiriting.",
+      "campaign": "Buyurtma",
+      "creative": "Reklama matni",
+      "period": "Davr",
+      "amount": "Miqdor va narx",
+      "som": "so‘m",
+      "notePlaceholder": "Izoh (qaytarish va rad etishda majburiy)",
+      "approve": "Tasdiqlash",
+      "return": "Qaytarish",
+      "reject": "Rad etish",
+      "pause": "To‘xtatish",
+      "resume": "Davom ettirish",
+      "suspend": "To‘xtatib turish",
+      "reinstate": "Qayta yoqish",
+      "sponsor": "Homiy",
+      "contact": "Aloqa",
+      "contract": "Shartnoma",
+      "downloadContract": "Shartnomani yuklab olish",
+      "noContract": "Shartnoma yuklanmagan",
+      "uploadContract": "PDF shartnoma yuklash (5 MB gacha)",
+      "pricesHint": "Reklama formatlari narxi. O‘zgarish yangi buyurtmalarga ta’sir qiladi.",
+      "format": "Format",
+      "unit": "Birlik",
+      "unitPrice": "Narxi, so‘m",
+      "minQuantity": "Eng kam miqdor",
+      "save": "Saqlash",
+      "sponsorStatuses": {
+        "pending": "Kutilmoqda",
+        "approved": "Tasdiqlangan",
+        "rejected": "Rad etilgan",
+        "suspended": "To‘xtatilgan"
+      },
+      "formats": {
+        "channel_gate": "Kanalga obuna",
+        "broadcast": "Bot xabari",
+        "sponsor_unlock": "Homiy orqali qulf ochish",
+        "ad_slot": "Reklama joyi",
+        "branded_test": "Brendli test",
+        "branded_skin": "Brendli skin",
+        "result_card": "Natija kartasi",
+        "region_sponsorship": "Viloyat homiyligi",
+        "prize_campaign": "Sovrinli kampaniya",
+        "web_network": "Web reklama tarmog‘i"
+      },
+      "units": {
+        "per_1000": "1 000 ta",
+        "per_action": "harakat",
+        "per_day": "kun",
+        "fixed": "qat’iy"
+      },
+      "campaignStatuses": {
+        "draft": "Qoralama",
+        "submitted": "Ko‘rib chiqilmoqda",
+        "returned": "Qaytarilgan",
+        "approved": "Tasdiqlangan",
+        "rejected": "Rad etilgan",
+        "active": "Faol",
+        "paused": "To‘xtatilgan",
+        "finished": "Tugagan"
+      }
     }
   },
   "gate": {
