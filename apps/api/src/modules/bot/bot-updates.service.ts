@@ -7,6 +7,7 @@ import { BroadcastEngineService } from '../broadcast/broadcast-engine.service';
 import { GateService } from '../gate/gate.service';
 import { AuthService } from '../auth/auth.service';
 import { type TelegramUserData } from '../auth/telegram-auth';
+import { GroupChallengesService } from '../group-challenges/group-challenges.service';
 import { miniAppLink, webAppUrl } from './bot-links';
 import {
   type BotLocale,
@@ -46,12 +47,14 @@ export class BotUpdatesService implements OnModuleInit {
     private readonly auth: AuthService,
     private readonly gate: GateService,
     private readonly broadcasts: BroadcastEngineService,
+    private readonly challenges: GroupChallengesService,
   ) {}
 
   onModuleInit(): void {
     const bot = this.bots.bot;
     bot.command('start', (ctx) => this.onStart(ctx));
     bot.command('lang', (ctx) => this.onLangMenu(ctx));
+    bot.command('challenge', (ctx) => this.onChallenge(ctx));
     bot.callbackQuery(/^lang:(uz|ru|en)$/, (ctx) => this.onLangChosen(ctx));
     bot.callbackQuery(/^ads:off:([0-9a-f-]{36})$/, (ctx) => this.onAdsOff(ctx));
     bot.on('inline_query', (ctx) => this.onInlineQuery(ctx));
@@ -128,6 +131,15 @@ export class BotUpdatesService implements OnModuleInit {
         reply_markup: new InlineKeyboard().webApp(botText(locale, 'openDuel'), url),
       });
       return;
+    } else if (share?.kind === 'group_challenge') {
+      const url = webAppUrl(links, localizedPath(locale, `/g/${share.objectId}`), {
+        ref: share.refUserId,
+        src: share.src ?? 'group',
+      });
+      await ctx.reply(botText(locale, 'openGroupChallenge'), {
+        reply_markup: new InlineKeyboard().webApp(botText(locale, 'openGroupChallenge'), url),
+      });
+      return;
     } else if (share?.kind === 'letter_box') {
       // A web_app button opens the box with ref/src, like a quiz link (no Mini App short name needed).
       const url = webAppUrl(links, localizedPath(locale, `/l/${share.objectId}`), {
@@ -179,6 +191,41 @@ export class BotUpdatesService implements OnModuleInit {
     const lang = await this.broadcasts.optOut(id, ctx.from.id);
     await ctx.answerCallbackQuery();
     if (lang) await ctx.reply(botText(botLocale(lang), 'adsOptedOut'));
+  }
+
+  /** `/challenge [blitz|words] [hours]` in a group (TZ 4.5): the bot posts one challenge card. */
+  async onChallenge(ctx: Context): Promise<void> {
+    const chat = ctx.chat;
+    if (!chat || !ctx.from) return;
+    const locale = await this.localeFor(ctx.from.id, ctx.from.language_code);
+    if (chat.type !== 'group' && chat.type !== 'supergroup') {
+      await ctx.reply(botText(locale, 'groupChallengeOnlyGroups'));
+      return;
+    }
+    const outcome = await this.challenges.startFromChat({
+      chatId: chat.id,
+      chatTitle: chat.title ?? null,
+      telegramId: ctx.from.id,
+      languageCode: ctx.from.language_code,
+      args: typeof ctx.match === 'string' ? ctx.match : '',
+    });
+    if (outcome.ok) return; // the card itself is the answer
+    const key = {
+      usage: 'groupChallengeUsage',
+      need_app: 'groupChallengeNeedApp',
+      busy: 'groupChallengeBusy',
+      failed: 'groupChallengeFailed',
+    } as const;
+    await ctx.reply(botText(locale, key[outcome.reason]), {
+      ...(outcome.reason === 'need_app'
+        ? {
+            reply_markup: new InlineKeyboard().url(
+              botText(locale, 'openApp'),
+              miniAppLink(this.bots.links),
+            ),
+          }
+        : {}),
+    });
   }
 
   async onLangMenu(ctx: Context): Promise<void> {

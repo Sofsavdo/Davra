@@ -2,6 +2,20 @@
 
 Newest first. Each entry: what was done, what is left, which TZ §13 criteria were closed.
 
+## M9.1 — Group challenge (2026-12-08) ✅
+
+- Done: `group_challenges` + `group_challenge_members` (migration `20261208190000_group_challenges`: status/period CHECKs and a partial
+  unique index, one running challenge per chat). `/challenge [blitz|words] [hours]` in a group (privacy mode stays on: only the
+  command is read): the bot posts one card (game, deadline in Tashkent time, players, top 10) with a "Play" link that goes through
+  the bot to a Mini App button. Everybody plays the same pinned questions once (`POST /group-challenges/:id/play`); the top 10 skips
+  flagged plays and ranks ties by who finished first. Worker job `group-challenges` (every minute) edits a card only when the top
+  changed and 30 s passed, a 429 ends the run, a removed bot cancels the challenge; at the deadline the card is closed, one final
+  message with the next-challenge hint is sent (once), and a new challenge can start. Web `/g/:id` (look without login, name step
+  for guests), uz/ru/en strings, bot texts, game switch `group_challenge` is live.
+- Left: daily ranking refresh in groups beyond the card (the card is the ranking); XP for plays comes from the engine as for any game.
+  Challenge game choice is BLITZ general/SO'Z TOP letters in the sender's language (Q95).
+- TZ §13 criteria closed: 13.2.3 card edit rate (covered by `test/group-challenges.test.ts`).
+
 ## M6.9 — Optional Instagram follow offer (2026-12-08) ✅
 
 - Done: `instagram_offers` (migration `20261208180000_instagram_offer`), setting `instagram.follow_url` (empty = off; only plain

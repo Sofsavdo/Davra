@@ -167,7 +167,7 @@ export const GAME_DEFS = {
   blitz: { live: true },
   word_top: { live: true },
   duel: { live: true },
-  group_challenge: { live: false },
+  group_challenge: { live: true },
   live_room: { live: false },
 } as const;
 

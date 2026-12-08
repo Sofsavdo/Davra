@@ -186,7 +186,9 @@
     "POST_FAILED": "Telegram did not accept the post.",
     "POST_NOT_FOUND": "Post not found.",
     "SEASON_NOT_FOUND": "No such season.",
-    "MILESTONE_NOT_FOUND": "Card not found."
+    "MILESTONE_NOT_FOUND": "Card not found.",
+    "CHALLENGE_NOT_FOUND": "Challenge not found.",
+    "CHALLENGE_ENDED": "This challenge is over."
   },
   "create": {
     "nameTitle": "What’s your name?",
@@ -924,5 +926,23 @@
     "hint": "Optional: to hear about new games and gifts. It is not required and is not tied to any reward.",
     "follow": "Open Instagram",
     "continue": "Continue"
+  },
+  "groupChallenge": {
+    "loading": "Loading…",
+    "notFound": "Challenge not found.",
+    "title": "Group challenge — {game}",
+    "games": {
+      "blitz": "BLITZ",
+      "word_top": "SO‘Z TOP"
+    },
+    "over": "This challenge is over.",
+    "ends": "Ends: {when}",
+    "players": "Players: {count}",
+    "noScores": "No scores yet — be the first!",
+    "mine": "Your score: {score}",
+    "inProgress": "Your game is in progress.",
+    "nameTitle": "Enter your name",
+    "nameSubmit": "Continue",
+    "play": "Play"
   }
 }

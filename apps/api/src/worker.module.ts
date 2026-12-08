@@ -3,6 +3,7 @@ import { ConfigModule } from '@nestjs/config';
 import { validateEnv } from './config/env';
 import { ChannelPostsModule } from './modules/channel-posts/channel-posts.module';
 import { MilestonesModule } from './modules/milestones/milestones.module';
+import { GroupChallengesModule } from './modules/group-challenges/group-challenges.module';
 import { BizModule } from './modules/biz/biz.module';
 import { RegionsModule } from './modules/regions/regions.module';
 import { ProgressModule } from './modules/progress/progress.module';
@@ -39,6 +40,7 @@ import { WorkersService } from './workers.service';
     CampaignsModule,
     ChannelPostsModule,
     MilestonesModule,
+    GroupChallengesModule,
   ],
   providers: [WorkersService],
 })

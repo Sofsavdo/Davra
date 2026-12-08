@@ -71,6 +71,8 @@ model User {
   channelPosts         ChannelPost[]
   milestones           MilestoneAward[]
   instagramOffer       InstagramOffer?
+  groupChallenges      GroupChallenge[]
+  groupChallengeMembers GroupChallengeMember[]
   cardUnlocks          CardUnlock[]
   streakRewards        StreakReward[]
   league               UserLeague?
@@ -1341,6 +1343,7 @@ model GameSession {
   @@index([game, status, expiresAt])
   @@map("game_sessions")
   duelPlay DuelPlay?
+  groupChallengeMember GroupChallengeMember?
   dailyPlay DailyPlay?
 }
 
@@ -1728,4 +1731,50 @@ model InstagramOffer {
   user User @relation(fields: [userId], references: [id])
 
   @@map("instagram_offers")
+}
+
+/// A group challenge (TZ 4.5): the bot posts one card in a group, members play the same pinned
+/// questions inside the period, and the card's top 10 is edited at most once per 30 s.
+model GroupChallenge {
+  id            String    @id @default(uuid()) @db.Uuid
+  publicId      String    @unique @map("public_id") @db.VarChar(10)
+  chatId        BigInt    @map("chat_id")
+  chatTitle     String?   @map("chat_title") @db.VarChar(256)
+  creatorId     String    @map("creator_id") @db.Uuid
+  game          String    @db.VarChar(32)
+  params        Json
+  spec          Json
+  lang          String    @db.VarChar(8)
+  messageId     Int?      @map("message_id")
+  status        String    @default("active") @db.VarChar(12)
+  startsAt      DateTime  @map("starts_at") @db.Timestamptz(3)
+  endsAt        DateTime  @map("ends_at") @db.Timestamptz(3)
+  contentHash   String    @default("") @map("content_hash") @db.VarChar(64)
+  lastEditedAt  DateTime? @map("last_edited_at") @db.Timestamptz(3)
+  lastCheckedAt DateTime? @map("last_checked_at") @db.Timestamptz(3)
+  finishedAt    DateTime? @map("finished_at") @db.Timestamptz(3)
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  creator User                    @relation(fields: [creatorId], references: [id])
+  members GroupChallengeMember[]
+
+  @@index([status, endsAt])
+  @@index([chatId, createdAt])
+  @@map("group_challenges")
+}
+
+/// One play per person per challenge.
+model GroupChallengeMember {
+  id          String   @id @default(uuid()) @db.Uuid
+  challengeId String   @map("challenge_id") @db.Uuid
+  userId      String   @map("user_id") @db.Uuid
+  sessionId   String?  @unique @map("session_id") @db.Uuid
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  challenge GroupChallenge @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+  user      User           @relation(fields: [userId], references: [id])
+  session   GameSession?   @relation(fields: [sessionId], references: [id])
+
+  @@unique([challengeId, userId])
+  @@map("group_challenge_members")
 }

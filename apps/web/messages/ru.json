@@ -186,7 +186,9 @@
     "POST_FAILED": "Telegram не принял пост.",
     "POST_NOT_FOUND": "Пост не найден.",
     "SEASON_NOT_FOUND": "Такого сезона нет.",
-    "MILESTONE_NOT_FOUND": "Карточка не найдена."
+    "MILESTONE_NOT_FOUND": "Карточка не найдена.",
+    "CHALLENGE_NOT_FOUND": "Челлендж не найден.",
+    "CHALLENGE_ENDED": "Этот челлендж завершён."
   },
   "create": {
     "nameTitle": "Как тебя зовут?",
@@ -924,5 +926,23 @@
     "hint": "По желанию: чтобы узнавать о новых играх и подарках. Это необязательно и не связано с наградами.",
     "follow": "Открыть Instagram",
     "continue": "Продолжить"
+  },
+  "groupChallenge": {
+    "loading": "Загрузка…",
+    "notFound": "Челлендж не найден.",
+    "title": "Групповой челлендж — {game}",
+    "games": {
+      "blitz": "BLITZ",
+      "word_top": "SO‘Z TOP"
+    },
+    "over": "Челлендж завершён.",
+    "ends": "До: {when}",
+    "players": "Участников: {count}",
+    "noScores": "Результатов пока нет — будьте первым!",
+    "mine": "Ваш результат: {score}",
+    "inProgress": "Ваша игра идёт.",
+    "nameTitle": "Введите своё имя",
+    "nameSubmit": "Продолжить",
+    "play": "Играть"
   }
 }

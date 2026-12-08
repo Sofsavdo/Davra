@@ -186,7 +186,9 @@
     "POST_FAILED": "Telegram postni qabul qilmadi.",
     "POST_NOT_FOUND": "Post topilmadi.",
     "SEASON_NOT_FOUND": "Bunday mavsum yo‘q.",
-    "MILESTONE_NOT_FOUND": "Karta topilmadi."
+    "MILESTONE_NOT_FOUND": "Karta topilmadi.",
+    "CHALLENGE_NOT_FOUND": "Chellenj topilmadi.",
+    "CHALLENGE_ENDED": "Bu chellenj tugagan."
   },
   "create": {
     "nameTitle": "Isming nima?",
@@ -924,5 +926,23 @@
     "hint": "Ixtiyoriy: yangi o‘yinlar va sovg‘alardan xabardor bo‘lish uchun. Bu majburiy emas va hech qanday mukofot bilan bog‘liq emas.",
     "follow": "Instagram’ni ochish",
     "continue": "Davom etish"
+  },
+  "groupChallenge": {
+    "loading": "Yuklanmoqda…",
+    "notFound": "Chellenj topilmadi.",
+    "title": "Guruh chellenji — {game}",
+    "games": {
+      "blitz": "BLITZ",
+      "word_top": "SO‘Z TOP"
+    },
+    "over": "Chellenj yakunlangan.",
+    "ends": "Tugash vaqti: {when}",
+    "players": "Ishtirokchilar: {count}",
+    "noScores": "Hali natija yo‘q — birinchi bo‘ling!",
+    "mine": "Sizning natijangiz: {score}",
+    "inProgress": "O‘yiningiz davom etmoqda.",
+    "nameTitle": "Ismingizni yozing",
+    "nameSubmit": "Davom etish",
+    "play": "O‘ynash"
   }
 }
