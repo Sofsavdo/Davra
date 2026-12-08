@@ -1726,3 +1726,17 @@ body:has(.admin) .route-art {
     animation: none;
   }
 }
+
+.offline-banner {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: #3a3f5c;
+  color: #fff;
+  font-size: 0.875rem;
+}

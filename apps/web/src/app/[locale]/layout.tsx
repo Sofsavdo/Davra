@@ -3,6 +3,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { type ReactNode } from 'react';
 import { BottomNav } from '@/components/bottom-nav';
+import { OfflineBanner } from '@/components/offline-banner';
 import { LegalLinks } from '@/components/legal-links';
 import { RouteArt } from '@/components/route-art';
 import { TopBar } from '@/components/top-bar';
@@ -43,6 +44,7 @@ export default async function LocaleLayout({
         <NextIntlClientProvider>
           <SessionProvider>
             <StartParamRouter />
+            <OfflineBanner />
             <TopBar />
             <RouteArt />
             {children}

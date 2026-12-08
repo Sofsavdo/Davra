@@ -562,3 +562,7 @@ Letters inbox: gradient envelope hero with open/locked counts, "tip of the day" 
 ## M12.2 (part 8) — error, 404 and loading states (2026-12-08)
 
 Route error page with retry, 404 page, shimmer skeleton for every `aria-busy` loading block (reduced-motion aware); new `states.*` strings in uz/ru/en. verify + build + 39 e2e green. Still open: offline banner (string `states.offline` added, not wired), BIZ preview step, admin charts/pagination, 360/430/tablet checks.
+
+## M12.2 (part 9) — offline banner, responsive review (2026-12-08)
+
+Offline banner wired into the locale layout (`states.offline`). Screens reviewed at 360, 430, 820 (tablet) and 1280 px: home, letters, BLITZ pick, regions — no overflow, floating bottom nav on desktop. Letters empty state de-duplicated. BIZ "preview before publish" step deliberately NOT added: TZ 4.1 publishes right after the last author answer and a new step would change the flow and acceptance tests (kept as open design question). verify + build + e2e green.

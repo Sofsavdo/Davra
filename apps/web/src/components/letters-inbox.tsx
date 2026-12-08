@@ -137,7 +137,6 @@ export function LettersInbox() {
         {inbox?.letters.length === 0 && (
           <div className="empty-state" data-testid="letters-empty">
             <MailOpen size={36} aria-hidden="true" />
-            <strong>{t('emptyTitle')}</strong>
             <p className="hint">{t('empty')}</p>
           </div>
         )}

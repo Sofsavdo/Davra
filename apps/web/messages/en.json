@@ -337,8 +337,7 @@
     "saved": "Saved",
     "heroCount": "{open} open · {locked} locked",
     "tipTitle": "Tip of the day",
-    "tip": "Put the link in your story — friends will write anonymous letters.",
-    "emptyTitle": "No letters yet"
+    "tip": "Put the link in your story — friends will write anonymous letters."
   },
   "moderation": {
     "open": "Report / block",

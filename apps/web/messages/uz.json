@@ -337,8 +337,7 @@
     "saved": "Saqlandi",
     "heroCount": "{open} ochiq · {locked} qulflangan",
     "tipTitle": "Bugungi maslahat",
-    "tip": "Havolani hikoyangizga joylang — do‘stlar anonim maktub yozadi.",
-    "emptyTitle": "Hozircha maktub yo‘q"
+    "tip": "Havolani hikoyangizga joylang — do‘stlar anonim maktub yozadi."
   },
   "moderation": {
     "open": "Shikoyat / bloklash",
