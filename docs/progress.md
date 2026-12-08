@@ -530,3 +530,7 @@ Whole `docs/tz.md` re-read against the code and the plan.
 - Legacy code archived in branch `legacy-archive` (commit `b74bcd7`); tag `legacy-20261207` exists locally only
   (the session could not push tags — the owner creates it on GitHub).
 - Legacy files removed in `chore: remove legacy code (archived in legacy-archive)`.
+
+## M12.2 (part 1) — design spec v1.0 applied (2026-12-08)
+
+Tokens switched to the owner's spec (violet #5B4BE7, mint, amber, 52 px buttons/inputs, 16/12/20 radii, H1–H3 scale, 8 px pill progress, chips, sheet, hero card, game grid). Admin uses the dark theme (`.theme-dark`), sponsor stays light. New bottom navigation (Home, Rating, Create, Messages, Profile) on main tabs for signed-in users; home screen = hero + 2-column game grid. Strings added in uz/ru/en. Verify + 38 Playwright tests green. Remaining: BIZ question/result/letters screens, BLITZ/rooms visuals, admin sidebar layout, desktop breakpoints, illustrations.

@@ -30,7 +30,9 @@
     "reaction": "REAKSIYA o‘ynash",
     "memory": "MEMORY o‘ynash",
     "predictions": "TAXMIN",
-    "externalGames": "Hamkor o‘yinlar"
+    "externalGames": "Hamkor o‘yinlar",
+    "heroTitle": "Do‘stlaringni qanchalik bilasan?",
+    "heroText": "BIZ testi bilan bilib ol!"
   },
   "start": {
     "title": "Isming nima?",
@@ -1159,5 +1161,13 @@
         "Qoidabuzarlik takrorlansa, hisob cheklanadi."
       ]
     }
+  },
+  "nav": {
+    "label": "Asosiy menyu",
+    "home": "Bosh sahifa",
+    "rating": "Reyting",
+    "create": "Yaratish",
+    "inbox": "Xabarlar",
+    "profile": "Profil"
   }
 }

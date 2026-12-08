@@ -10,6 +10,32 @@ import { SeasonBanner } from './season-banner';
 import { useSession } from './session-provider';
 import { SocialProof } from './social-proof';
 
+interface GameTile {
+  key: string;
+  href: string;
+  icon: string;
+  testid: string;
+  featured?: boolean;
+  verified?: boolean;
+}
+
+/** Second row of the home screen (spec 3.1): games and features as a 2-column grid. */
+const GAMES: GameTile[] = [
+  { key: 'letters', href: '/letters', icon: '💌', testid: 'letters-link' },
+  { key: 'daily', href: '/daily', icon: '⚡', testid: 'daily-link', featured: true },
+  { key: 'blitz', href: '/blitz', icon: '⏱️', testid: 'blitz-link' },
+  { key: 'wordTop', href: '/word-top', icon: '🔤', testid: 'wordtop-link' },
+  { key: 'rooms', href: '/room', icon: '🎥', testid: 'room-link' },
+  { key: 'reaction', href: '/reaction', icon: '🎯', testid: 'reaction-link' },
+  { key: 'memory', href: '/memory', icon: '🃏', testid: 'memory-link' },
+  { key: 'predictions', href: '/predictions', icon: '🔮', testid: 'predictions-link' },
+  { key: 'regions', href: '/regions', icon: '🗺️', testid: 'regions-link' },
+  { key: 'cards', href: '/cards', icon: '🖼️', testid: 'cards-link' },
+  { key: 'progress', href: '/progress', icon: '🏅', testid: 'progress-link' },
+  { key: 'externalGames', href: '/games', icon: '🎮', testid: 'games-link' },
+  { key: 'prizes', href: '/prizes', icon: '🎁', testid: 'prizes-link', verified: true },
+];
+
 export function HomeView() {
   const t = useTranslations('home');
   const { status, me, isMiniApp } = useSession();
@@ -37,50 +63,32 @@ export function HomeView() {
       {status === 'signed-in' && me && (
         <div className="stack">
           <p data-testid="greeting">{t('greeting', { name: me.displayName })}</p>
-          <Link className="button primary" href="/create">
-            {t('create')}
-          </Link>
-          <Link className="button secondary" href="/letters" data-testid="letters-link">
-            {t('letters')}
-          </Link>
-          {me.isTelegramVerified && (
-            <Link className="button secondary" href="/prizes" data-testid="prizes-link">
-              {t('prizes')}
+          <section className="hero-card">
+            <h2>{t('heroTitle')}</h2>
+            <p>{t('heroText')}</p>
+            <Link className="button primary" href="/create">
+              {t('create')}
             </Link>
-          )}
-          <Link className="button primary" href="/daily" data-testid="daily-link">
-            {t('daily')}
-          </Link>
-          <Link className="button secondary" href="/progress" data-testid="progress-link">
-            {t('progress')}
-          </Link>
-          <Link className="button secondary" href="/regions" data-testid="regions-link">
-            {t('regions')}
-          </Link>
-          <Link className="button secondary" href="/cards" data-testid="cards-link">
-            {t('cards')}
-          </Link>
-          <Link className="button secondary" href="/room" data-testid="room-link">
-            {t('rooms')}
-          </Link>
-          <Link className="button secondary" href="/blitz" data-testid="blitz-link">
-            {t('blitz')}
-          </Link>
-          <Link className="button secondary" href="/word-top" data-testid="wordtop-link">
-            {t('wordTop')}
-          </Link>
-          <Link className="button secondary" href="/reaction" data-testid="reaction-link">
-            {t('reaction')}
-          </Link>
-          <Link className="button secondary" href="/memory" data-testid="memory-link">
-            {t('memory')}
-          </Link>
-          <Link className="button secondary" href="/predictions" data-testid="predictions-link">
-            {t('predictions')}
-          </Link>
-          <Link className="button secondary" href="/games" data-testid="games-link">
-            {t('externalGames')}
-          </Link>
+            <span className="hero-art" aria-hidden="true">
+              💜
+            </span>
+          </section>
+          <ul className="game-grid">
+            {GAMES.filter((g) => !g.verified || me.isTelegramVerified).map((g) => (
+              <li key={g.key}>
+                <Link
+                  className={`game-card${g.featured ? ' featured' : ''}`}
+                  href={g.href}
+                  data-testid={g.testid}
+                >
+                  <span className="icon" aria-hidden="true">
+                    {g.icon}
+                  </span>
+                  {t(g.key as never)}
+                </Link>
+              </li>
+            ))}
+          </ul>
           <MyQuizzes />
           {me.isTelegramVerified ? (
             <p className="hint">{t('telegramConnected')}</p>

@@ -30,7 +30,9 @@
     "reaction": "Play REACTION",
     "memory": "Play MEMORY",
     "predictions": "TAXMIN",
-    "externalGames": "Partner games"
+    "externalGames": "Partner games",
+    "heroTitle": "How well do you know your friends?",
+    "heroText": "Find out with the BIZ test!"
   },
   "start": {
     "title": "What is your name?",
@@ -1159,5 +1161,13 @@
         "Repeated violations restrict the account."
       ]
     }
+  },
+  "nav": {
+    "label": "Main menu",
+    "home": "Home",
+    "rating": "Rating",
+    "create": "Create",
+    "inbox": "Messages",
+    "profile": "Profile"
   }
 }

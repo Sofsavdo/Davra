@@ -2,6 +2,7 @@ import { hasLocale, NextIntlClientProvider } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { type ReactNode } from 'react';
+import { BottomNav } from '@/components/bottom-nav';
 import { LegalLinks } from '@/components/legal-links';
 import { LanguageSwitcher } from '@/components/language-switcher';
 import { SessionProvider } from '@/components/session-provider';
@@ -43,6 +44,7 @@ export default async function LocaleLayout({
             <LanguageSwitcher />
             {children}
             <LegalLinks />
+            <BottomNav />
           </SessionProvider>
         </NextIntlClientProvider>
       </body>

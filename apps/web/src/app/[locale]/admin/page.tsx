@@ -7,7 +7,7 @@ export default async function AdminPage({ params }: { params: Promise<{ locale: 
   const { locale } = await params;
   setRequestLocale(locale);
   return (
-    <main className="page admin-page">
+    <main className="page admin-page theme-dark">
       <AdminApp />
     </main>
   );

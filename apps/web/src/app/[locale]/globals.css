@@ -1,45 +1,74 @@
+/* Design tokens (M12.2) follow docs "Davra UI/UX Dizayn Spetsifikatsiyasi v1.0": violet brand, mint/amber accents. */
 :root {
-  /* Design tokens (M12.1). Light is warm paper with a deep teal brand; dark keeps the same hues. */
   color-scheme: light dark;
-  --bg: #f6f3ec;
-  --fg: #16201f;
-  --muted: #5b6664;
+  --bg: #f7f8fc;
+  --fg: #171a2b;
+  --muted: #5f667d; /* #747B91 from the spec is 4.1:1 on #F7F8FC; darkened a little for WCAG AA */
   --card: #ffffff;
-  --line: #ddd7ca;
-  --accent: #0f766e;
+  --line: #e8eaf2;
+  --accent: #5b4be7;
   --accent-fg: #ffffff;
-  --accent-soft: #d5ece8;
-  --gold: #b45309;
-  --danger: #b91c1c;
-  --radius: 14px;
-  --radius-sm: 10px;
-  --shadow: 0 1px 2px rgb(22 32 31 / 8%), 0 4px 16px rgb(22 32 31 / 6%);
-  --ring: 0 0 0 3px rgb(15 118 110 / 35%);
+  --accent-soft: #ecebfd;
+  --mint: #22c7a8;
+  --mint-fg: #06352c;
+  --amber: #ffb547;
+  --gold: #a35f00;
+  --success: #16a879;
+  --danger: #d03a52;
+  --radius: 16px;
+  --radius-sm: 12px;
+  --radius-hero: 20px;
+  --shadow: 0 1px 2px rgb(23 26 43 / 6%), 0 8px 24px rgb(91 75 231 / 8%);
+  --ring: 0 0 0 3px rgb(91 75 231 / 35%);
+  --nav-h: 72px;
   font-family:
+    Inter,
     system-ui,
     -apple-system,
     'Segoe UI',
     Roboto,
     'Noto Sans',
+    Arial,
     sans-serif;
   line-height: 1.45;
+  font-size: 16px;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #0e1514;
-    --fg: #eef3f1;
-    --muted: #9fb0ac;
-    --card: #17211f;
-    --line: #2a3835;
-    --accent: #2dd4bf;
-    --accent-fg: #042f2b;
-    --accent-soft: #123b36;
-    --gold: #fbbf24;
-    --danger: #f87171;
-    --shadow: 0 1px 2px rgb(0 0 0 / 40%), 0 4px 16px rgb(0 0 0 / 30%);
-    --ring: 0 0 0 3px rgb(45 212 191 / 40%);
+    --bg: #12131c;
+    --fg: #f4f5fa;
+    --muted: #a3a9bf;
+    --card: #1d2030;
+    --line: #2f3350;
+    --accent: #8a7df5;
+    --accent-fg: #11102a;
+    --accent-soft: #2b2850;
+    --gold: #ffb547;
+    --success: #35d39c;
+    --danger: #ff7a8c;
+    --shadow: 0 1px 2px rgb(0 0 0 / 40%), 0 8px 24px rgb(0 0 0 / 30%);
+    --ring: 0 0 0 3px rgb(138 125 245 / 45%);
   }
+}
+
+/* Admin panel is always dark (spec 5): sidebar #11131D, canvas #191C2A, card #292D40, accent #7A6AF2. */
+.theme-dark {
+  color-scheme: dark;
+  --bg: #191c2a;
+  --fg: #f4f5fa;
+  --muted: #a3a9bf;
+  --card: #292d40;
+  --line: #3a3f5c;
+  --accent: #7a6af2;
+  --accent-fg: #ffffff;
+  --accent-soft: #2f2d5c;
+  --gold: #ffb547;
+  --danger: #ff7a8c;
+  --shadow: none;
+  --ring: 0 0 0 3px rgb(122 106 242 / 50%);
+  background: var(--bg);
+  color: var(--fg);
 }
 
 * {
@@ -87,11 +116,18 @@ h3 {
 }
 
 h1 {
-  font-size: clamp(1.6rem, 6vw, 2.1rem);
+  font-size: clamp(1.6rem, 6vw, 1.875rem); /* 30px / 700 */
+  font-weight: 700;
 }
 
 h2 {
-  font-size: 1.25rem;
+  font-size: 1.5rem; /* 24px / 700 */
+  font-weight: 700;
+}
+
+h3 {
+  font-size: 1.25rem; /* 20px / 600 */
+  font-weight: 600;
 }
 
 .tagline,
@@ -106,6 +142,7 @@ h2 {
 
 input {
   font: inherit;
+  min-height: 52px;
   padding: 14px 16px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--line);
@@ -130,7 +167,8 @@ button,
   font: inherit;
   font-weight: 600;
   padding: 14px 18px;
-  min-height: 48px;
+  min-height: 52px;
+  font-size: 1rem;
   border-radius: var(--radius-sm);
   border: 0;
   cursor: pointer;
@@ -158,7 +196,7 @@ a:focus-visible {
 .primary {
   background: var(--accent);
   color: var(--accent-fg);
-  box-shadow: 0 1px 2px rgb(0 0 0 / 15%);
+  box-shadow: 0 6px 16px rgb(91 75 231 / 28%);
 }
 
 .secondary {
@@ -273,6 +311,26 @@ button:disabled {
 
 progress {
   width: 100%;
+  height: 8px;
+  border: 0;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--accent-soft);
+  accent-color: var(--accent);
+}
+
+progress::-webkit-progress-bar {
+  background: var(--accent-soft);
+}
+
+progress::-webkit-progress-value {
+  background: var(--accent);
+  border-radius: 999px;
+}
+
+progress::-moz-progress-bar {
+  background: var(--accent);
+  border-radius: 999px;
 }
 
 .notice {
@@ -537,4 +595,171 @@ a {
 
 [data-testid='season-banner'] a.link {
   color: inherit;
+}
+
+/* ---- Spec components (M12.2) ---- */
+body:has(.bottom-nav) {
+  padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom));
+}
+
+.hero-card {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+  text-align: left;
+  min-height: 200px;
+  padding: 22px;
+  border-radius: var(--radius-hero);
+  color: #fff;
+  background: linear-gradient(135deg, #5b4be7 0%, #8a5cf0 60%, #b06af5 100%);
+  box-shadow: var(--shadow);
+  position: relative;
+  overflow: hidden;
+}
+.hero-card h2,
+.hero-card p {
+  margin: 0;
+  max-width: 70%;
+}
+.hero-card .hero-art {
+  position: absolute;
+  right: 14px;
+  bottom: 6px;
+  font-size: 5.5rem;
+  line-height: 1;
+  opacity: 0.95;
+}
+.hero-card .button {
+  display: inline-block;
+  background: #fff;
+  color: var(--accent);
+  border: 0;
+}
+.hero-card .button.primary {
+  box-shadow: none;
+}
+
+.game-grid {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.game-card {
+  display: grid;
+  gap: 8px;
+  align-content: center;
+  justify-items: start;
+  min-height: 92px;
+  padding: 14px;
+  background: var(--card);
+  color: var(--fg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  text-align: left;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.game-card .icon {
+  font-size: 1.8rem;
+  line-height: 1;
+}
+.game-card.featured {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+.game-card[aria-disabled='true'] {
+  opacity: 0.55;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 26px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.chip.success {
+  background: color-mix(in srgb, var(--success) 15%, transparent);
+  color: var(--success);
+}
+.chip.warning {
+  background: color-mix(in srgb, var(--amber) 25%, transparent);
+  color: var(--gold);
+}
+.chip.error {
+  background: color-mix(in srgb, var(--danger) 15%, transparent);
+  color: var(--danger);
+}
+.chip.muted {
+  background: var(--line);
+  color: var(--muted);
+}
+
+.sheet {
+  position: fixed;
+  inset: auto 0 0;
+  max-height: 85dvh;
+  overflow-y: auto;
+  padding: 20px 20px calc(20px + env(safe-area-inset-bottom));
+  background: var(--card);
+  border-radius: 20px 20px 0 0;
+  box-shadow: 0 -8px 32px rgb(23 26 43 / 18%);
+}
+
+.bottom-nav {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 20;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  align-items: center;
+  height: calc(var(--nav-h) + env(safe-area-inset-bottom));
+  padding: 6px 4px env(safe-area-inset-bottom);
+  background: var(--card);
+  border-top: 1px solid var(--line);
+}
+.bottom-nav a {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  min-height: 52px;
+  padding: 4px 2px;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-decoration: none;
+  border-radius: 12px;
+}
+.bottom-nav a .icon {
+  font-size: 1.35rem;
+  line-height: 1;
+}
+.bottom-nav a[aria-current='page'] {
+  color: var(--accent);
+}
+.bottom-nav a.create .icon {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  margin-top: -14px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-fg);
+  font-size: 1.6rem;
+  box-shadow: 0 6px 16px rgb(91 75 231 / 35%);
+}
+
+/* Admin dark theme: left nav pills stay readable */
+.theme-dark .tab {
+  border-color: var(--line);
 }
