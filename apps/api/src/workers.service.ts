@@ -13,6 +13,7 @@ import { LettersDailyService } from './modules/letters/letters-daily.service';
 import { BroadcastEngineService } from './modules/broadcast/broadcast-engine.service';
 import { LeaguesService } from './modules/leagues/leagues.service';
 import { ChannelPostsService } from './modules/channel-posts/channel-posts.service';
+import { AnalyticsService } from './modules/analytics/analytics.service';
 import { MilestonesService } from './modules/milestones/milestones.service';
 import { GroupChallengesService } from './modules/group-challenges/group-challenges.service';
 import { RegionsService } from './modules/regions/regions.service';
@@ -71,6 +72,7 @@ export class WorkersService implements OnApplicationBootstrap, OnApplicationShut
     private readonly regions: RegionsService,
     private readonly channelPosts: ChannelPostsService,
     private readonly milestones: MilestonesService,
+    private readonly analytics: AnalyticsService,
     private readonly groupChallenges: GroupChallengesService,
     @Inject(MAINTENANCE) private readonly maintenance: Queue,
     @Inject(BROADCAST) private readonly broadcastQueue: Queue,
@@ -105,6 +107,7 @@ export class WorkersService implements OnApplicationBootstrap, OnApplicationShut
         if (job.name === 'prize-lifecycle') return this.prizeLifecycle.tick();
         if (job.name === 'group-challenges') return this.groupChallenges.refresh();
         if (job.name === 'milestones') return this.milestones.check();
+        if (job.name === 'analytics-partitions') return this.analytics.ensurePartitions();
         if (job.name === 'channel-posts') return this.channelPosts.refresh();
         if (job.name === 'streak-reminder') return this.streaks.remindBurning();
         if (job.name === 'league-close') {
@@ -156,6 +159,12 @@ export class WorkersService implements OnApplicationBootstrap, OnApplicationShut
       'group-challenges',
       { pattern: GROUP_CHALLENGES_CRON, tz: 'Asia/Tashkent' },
       { name: 'group-challenges' },
+    );
+
+    await this.maintenance.upsertJobScheduler(
+      'analytics-partitions',
+      { pattern: '30 3 * * *', tz: 'Asia/Tashkent' },
+      { name: 'analytics-partitions' },
     );
 
     await this.maintenance.upsertJobScheduler(

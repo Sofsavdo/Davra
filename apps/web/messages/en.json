@@ -369,7 +369,8 @@
       "finance": "Finance",
       "invoices": "Invoices",
       "prizes": "Prizes",
-      "myPrizes": "My prizes"
+      "myPrizes": "My prizes",
+      "analytics": "Analytics"
     },
     "reauth": {
       "label": "2FA code for critical actions"
@@ -758,6 +759,30 @@
         "revoked": "Revoked"
       },
       "save": "Save"
+    },
+    "analytics": {
+      "title": "Analytics",
+      "days": "Period (days)",
+      "export": "Download CSV",
+      "northStar": "North Star: active creators (7 days)",
+      "kWeekly": "K-factor (weekly)",
+      "duelAccept": "Duel acceptance",
+      "roomPlayers": "Average players per room",
+      "games": "Games",
+      "game": "Game",
+      "started": "Started",
+      "completed": "Completed",
+      "rate": "Completion rate",
+      "avgSec": "Average time (s)",
+      "flagged": "Flagged",
+      "funnels": "Loop funnels",
+      "object": "Object",
+      "event": "Event",
+      "count": "Count",
+      "kDaily": "K-factor (daily)",
+      "day": "Day",
+      "referred": "Joined by link",
+      "active": "Active users"
     }
   },
   "gate": {

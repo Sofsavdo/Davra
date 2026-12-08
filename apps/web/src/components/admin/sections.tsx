@@ -9,6 +9,7 @@ import {
   SponsorOverview,
 } from './sponsor-sections';
 import { Dashboard } from './views/dashboard';
+import { Analytics } from './views/analytics';
 import { Users } from './views/users';
 import { Moderation } from './views/moderation';
 import { Content } from './views/content';
@@ -29,6 +30,8 @@ export function SectionView({ section }: { section: SectionId }) {
       return <SponsorNewOrder />;
     case 'dashboard':
       return <Dashboard />;
+    case 'analytics':
+      return <Analytics />;
     case 'users':
       return <Users />;
     case 'moderation':

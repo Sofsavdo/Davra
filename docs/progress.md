@@ -2,6 +2,19 @@
 
 Newest first. Each entry: what was done, what is left, which TZ §13 criteria were closed.
 
+## M10 — Analytics (2026-12-08) ✅ (first cut)
+
+- Done: M10.1 event dictionary `docs/events.md` + typed names in `packages/shared`; M10.2 `analytics_events` (migration
+  `20261208230000_analytics`, monthly partitions, worker job `analytics-partitions` creates the next 3 months for it and `share_events`),
+  fire-and-forget `AnalyticsService.emit` (never breaks a request), optional PostHog forwarding by plain HTTP when `POSTHOG_API_KEY` is set
+  (no new library), whitelisted browser endpoint `POST /analytics/events`, events `signup`, `app_open`, `game_started`, `game_completed`;
+  M10.3 admin "Analitika" (`analytics.read`): North Star, K-factor daily/weekly, D1/D7/D30 retention, loop funnels from `share_events`,
+  games, duel acceptance, room players; M10.4 (part) CSV export of the same numbers (`analytics.export`). Tests: `test/analytics.test.ts`.
+- Left: PostHog browser SDK (not needed yet); source/platform split of DAU; ads, prizes, finance, moderation and question-quality reports
+  and Excel export (M10.4 rest); 10% control group without ads (needs the ads placement switch); North Star ignores cards (Q100);
+  streak distribution and league activity reports.
+- TZ §13 criteria closed: 13.1.6 K-factor is on the dashboard (numbers appear as `app_open` data arrives).
+
 ## M9.5 — External games SDK (2026-12-08) ✅
 
 - Done: `external_games` (migration `20261208220000_external_games`: https-only URL, code pattern, limits and licence-window CHECKs).

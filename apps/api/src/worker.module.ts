@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { validateEnv } from './config/env';
 import { ChannelPostsModule } from './modules/channel-posts/channel-posts.module';
+import { AnalyticsCoreModule } from './modules/analytics/analytics.module';
 import { MilestonesModule } from './modules/milestones/milestones.module';
 import { GroupChallengesModule } from './modules/group-challenges/group-challenges.module';
 import { BizModule } from './modules/biz/biz.module';
@@ -40,6 +41,7 @@ import { WorkersService } from './workers.service';
     CampaignsModule,
     ChannelPostsModule,
     MilestonesModule,
+    AnalyticsCoreModule,
     GroupChallengesModule,
   ],
   providers: [WorkersService],

@@ -9,7 +9,7 @@ import {
   useMemo,
   useState,
 } from 'react';
-import { type AuthResponse, applyAuth, authApi, type Me } from '@/lib/api';
+import { api, type AuthResponse, applyAuth, authApi, type Me } from '@/lib/api';
 import { loadTelegramWebApp } from '@/lib/telegram';
 
 type Status = 'loading' | 'anonymous' | 'signed-in';
@@ -63,6 +63,22 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       cancelled = true;
     };
   }, [accept]);
+
+  // One app_open per person per Tashkent-agnostic local day: the base of DAU, retention and K-factor.
+  useEffect(() => {
+    if (status !== 'signed-in') return;
+    try {
+      const today = new Date().toDateString();
+      if (localStorage.getItem('davra.appOpen') === today) return;
+      localStorage.setItem('davra.appOpen', today);
+    } catch {
+      return;
+    }
+    void api('POST', '/analytics/events', {
+      name: 'app_open',
+      platform: isMiniApp ? 'miniapp' : 'web',
+    }).catch(() => undefined);
+  }, [status, isMiniApp]);
 
   const value = useMemo(() => ({ status, me, isMiniApp, accept }), [status, me, isMiniApp, accept]);
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;

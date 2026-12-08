@@ -1901,3 +1901,20 @@ model ExternalGame {
 
   @@map("external_games")
 }
+
+/// Internal product events (TZ 11, docs/events.md); range-partitioned by month like `share_events`.
+/// No personal text ever goes into `props`.
+model AnalyticsEvent {
+  id        String   @default(uuid()) @db.Uuid
+  name      String   @db.VarChar(40)
+  userId    String?  @map("user_id") @db.Uuid
+  src       String?  @db.VarChar(32)
+  platform  String   @default("server") @db.VarChar(12)
+  props     Json     @default("{}")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@id([id, createdAt])
+  @@index([name, createdAt])
+  @@index([userId, createdAt])
+  @@map("analytics_events")
+}

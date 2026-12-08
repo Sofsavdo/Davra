@@ -117,6 +117,15 @@ export class EnvVars {
   @Matches(/^[A-Za-z0-9_-]{16,256}$/)
   TELEGRAM_WEBHOOK_SECRET?: string;
 
+  /** PostHog project key; analytics events are also forwarded there when set (TZ 11). */
+  @IsOptional()
+  @IsString()
+  POSTHOG_API_KEY?: string;
+
+  @IsOptional()
+  @IsString()
+  POSTHOG_HOST?: string;
+
   /** Mini App short name from BotFather: https://t.me/<bot>/<app>. */
   @IsString()
   TELEGRAM_MINI_APP_NAME: string = 'app';

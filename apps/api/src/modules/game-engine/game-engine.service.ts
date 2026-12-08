@@ -10,6 +10,7 @@ import { ConfigService } from '@nestjs/config';
 import { type EnvVars } from '../../config/env';
 import { Prisma } from '../../generated/prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
+import { AnalyticsService } from '../analytics/analytics.service';
 import { localDayStart } from '../notifications/notification-policy';
 import { SettingsService } from '../settings/settings.service';
 import { GameRegistry } from './game-registry';
@@ -54,6 +55,7 @@ export class GameEngineService {
     private readonly settings: SettingsService,
     private readonly xp: XpService,
     private readonly config: ConfigService<EnvVars, true>,
+    private readonly analytics: AnalyticsService,
   ) {}
 
   private get pepper(): string {
@@ -99,6 +101,7 @@ export class GameEngineService {
         privateState: started.privateState as Prisma.InputJsonObject,
       },
     });
+    this.analytics.emit('game_started', { userId, props: { game: def.code } });
     return {
       sessionId: session.id,
       token: signSessionToken(this.pepper, session.id, userId, expiresAt),
@@ -170,6 +173,7 @@ export class GameEngineService {
     now: Date,
     trusted: boolean,
   ): Promise<CompletedSession> {
+    let gameCode = '';
     const outcome = await this.prisma.$transaction(
       async (tx): Promise<CompletedSession | 'expired'> => {
         // One completion at a time per session: a parallel duplicate waits here and then replays.
@@ -191,6 +195,7 @@ export class GameEngineService {
           return 'expired';
         }
 
+        gameCode = session.game;
         const def = this.registry.get(session.game);
         if (!def) {
           throw new NotFoundException({
@@ -260,6 +265,10 @@ export class GameEngineService {
       throw new GoneException({ code: 'SESSION_EXPIRED', message: 'The session has expired' });
     }
     if (!outcome.repeated) {
+      this.analytics.emit('game_completed', {
+        userId,
+        props: { game: gameCode, suspicious: outcome.suspicious },
+      });
       for (const listener of this.listeners) {
         await listener(sessionId, userId).catch(() => undefined);
       }

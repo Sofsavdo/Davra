@@ -1,3 +1,4 @@
+import { AnalyticsService } from '../analytics/analytics.service';
 import {
   BadRequestException,
   ConflictException,
@@ -46,6 +47,7 @@ export class AuthService {
     private readonly sessions: SessionService,
     private readonly users: UsersService,
     private readonly merges: UserMergeService,
+    private readonly analytics: AnalyticsService,
   ) {}
 
   // ---------------------------------------------------------------- guest (TZ 3.1)
@@ -97,6 +99,12 @@ export class AuthService {
           signupSrc: dto.src,
           signupRefUserId: refUserId,
         },
+      });
+      this.analytics.emit('signup', {
+        userId: user.id,
+        src: dto.src ?? null,
+        platform: 'web',
+        props: { referred: refUserId !== undefined },
       });
       await tx.guestIdentity.create({
         data: {
@@ -326,6 +334,12 @@ export class AuthService {
         isTelegramVerified: true,
         signupSrc: 'telegram',
       },
+    });
+    this.analytics.emit('signup', {
+      userId: user.id,
+      src: 'telegram',
+      platform: 'miniapp',
+      props: { referred: false },
     });
     await tx.telegramIdentity.create({ data: { userId: user.id, telegramId, ...identityData } });
     await tx.userSettings.create({ data: { userId: user.id } });

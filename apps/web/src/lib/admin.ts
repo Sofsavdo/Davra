@@ -72,6 +72,7 @@ export const can = (me: AdminMe, permission: string): boolean =>
 /** Sections of the panel and the permission that opens each one (TZ 8.1). */
 export const SECTIONS = [
   { id: 'dashboard', permission: 'dashboard.read' },
+  { id: 'analytics', permission: 'analytics.read' },
   { id: 'users', permission: 'users.read' },
   { id: 'moderation', permission: 'moderation.read' },
   { id: 'content', permission: 'content.read' },

@@ -369,7 +369,8 @@
       "finance": "Moliya",
       "invoices": "Hisob-fakturalar",
       "prizes": "Sovrinlar",
-      "myPrizes": "Sovrinlarim"
+      "myPrizes": "Sovrinlarim",
+      "analytics": "Analitika"
     },
     "reauth": {
       "label": "Muhim amallar uchun 2FA kodi"
@@ -758,6 +759,30 @@
         "revoked": "Bekor qilingan"
       },
       "save": "Saqlash"
+    },
+    "analytics": {
+      "title": "Analitika",
+      "days": "Davr (kun)",
+      "export": "CSV yuklab olish",
+      "northStar": "North Star: faol yaratuvchilar (7 kun)",
+      "kWeekly": "K-faktor (haftalik)",
+      "duelAccept": "Duel qabul qilish",
+      "roomPlayers": "Xonadagi o‘rtacha ishtirokchi",
+      "games": "O‘yinlar",
+      "game": "O‘yin",
+      "started": "Boshlangan",
+      "completed": "Yakunlangan",
+      "rate": "Yakunlash ulushi",
+      "avgSec": "O‘rtacha vaqt (s)",
+      "flagged": "Shubhali",
+      "funnels": "Halqa funnellari",
+      "object": "Obyekt",
+      "event": "Hodisa",
+      "count": "Soni",
+      "kDaily": "K-faktor (kunlik)",
+      "day": "Kun",
+      "referred": "Referal orqali kelgan",
+      "active": "Faol foydalanuvchi"
     }
   },
   "gate": {
