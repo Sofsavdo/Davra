@@ -21,7 +21,7 @@ export class StatsController {
   constructor(private readonly stats: StatsService) {}
 
   @Get('public')
-  @RateLimit({ name: 'stats.public', limit: 120, windowSec: 60, by: 'ip' })
+  @RateLimit({ name: 'stats.public', limit: 600, windowSec: 60, by: 'ip' })
   @ApiOkResponse({ type: PublicStatsDto, description: 'Home-page social proof counters (TZ 2.2)' })
   publicStats(): Promise<PublicStatsDto> {
     return this.stats.publicStats();

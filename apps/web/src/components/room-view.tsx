@@ -75,7 +75,13 @@ export function RoomView({ code }: { code: string }) {
   // Live feed: join the room's channel on every (re)connect; fall back to polling meanwhile.
   useEffect(() => {
     if (status !== 'signed-in' || !room?.me.isMember) return;
-    const s = io('/rooms', { path: '/api/socket.io', transports: ['websocket', 'polling'] });
+    // WebSocket only: API replicas share rooms through the Redis adapter but not polling sessions
+    // (no sticky routing). No trailing slash: Next.js would redirect `/api/socket.io/`.
+    const s = io('/rooms', {
+      path: '/api/socket.io',
+      addTrailingSlash: false,
+      transports: ['websocket'],
+    });
     socket.current = s;
     const join = () => {
       connected.current = true;

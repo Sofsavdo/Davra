@@ -338,6 +338,29 @@ describe('BIZ friendship test (TZ 4.1, 2.2)', () => {
         .send({ objectType: 'quiz', objectId: quiz.publicId, event: 'answer' })
         .expect(400);
     });
+    it('takes many friends answering one quiz at once without losing a count', async () => {
+      const author = await guest('Viral');
+      const quiz = await publishedQuiz(author);
+      const friends = await Promise.all(Array.from({ length: 12 }, (_, i) => guest(`F${i}`, {})));
+      const results = await Promise.all(
+        friends.map((f, i) =>
+          answer(
+            f,
+            quiz.publicId,
+            Array.from({ length: 10 }, (_, p) => (p + i) % 4),
+          ),
+        ),
+      );
+      expect(results.map((r) => r.status)).toEqual(friends.map(() => 200));
+      expect(Math.max(...results.map((r) => r.body.friendsAnswered as number))).toBe(12);
+      const stored = await prisma.quiz.findUnique({ where: { publicId: quiz.publicId } });
+      expect(stored?.friendsAnswered).toBe(12);
+      const stats = await prisma.bizQuestion.aggregate({
+        where: { quizQuestions: { some: { quiz: { publicId: quiz.publicId } } } },
+        _sum: { friendAnswers: true },
+      });
+      expect(stats._sum.friendAnswers).toBe(12 * 10);
+    });
   });
 
   describe('device answer limit (TZ 7.5)', () => {

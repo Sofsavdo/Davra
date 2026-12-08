@@ -24,6 +24,10 @@ const channel = (code: string) => `room:${code}`;
 @WebSocketGateway({
   namespace: '/rooms',
   path: '/api/socket.io',
+  // The web app proxies /api to this service and Next.js drops a trailing slash with a redirect,
+  // so the default `/api/socket.io/` never arrived. Without it the path is a prefix match and
+  // both forms are served.
+  addTrailingSlash: false,
   cors: { origin: true, credentials: true },
 })
 export class RoomsGateway {

@@ -22,7 +22,7 @@ export class AnalyticsController {
   @Post('events')
   @HttpCode(204)
   @UseGuards(OptionalAuthGuard, RateLimitGuard)
-  @RateLimit({ name: 'analytics.client', limit: 120, windowSec: 60, by: 'ip' })
+  @RateLimit({ name: 'analytics.client', limit: 600, windowSec: 60, by: 'ip' })
   report(@Body() dto: ClientEventDto, @ViewerUser() viewer?: AuthUser): void {
     this.analytics.emit(dto.name, {
       userId: viewer?.id ?? null,
