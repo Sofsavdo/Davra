@@ -175,6 +175,7 @@ export const GAME_DEFS = {
   word_top: { live: true },
   reaction: { live: true },
   memory: { live: true },
+  taxmin: { live: true },
   duel: { live: true },
   group_challenge: { live: true },
   live_room: { live: true },

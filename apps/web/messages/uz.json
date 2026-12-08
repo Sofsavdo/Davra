@@ -28,7 +28,8 @@
     "cards": "Karta yasash",
     "rooms": "DAVRA xonasi",
     "reaction": "REAKSIYA o‘ynash",
-    "memory": "MEMORY o‘ynash"
+    "memory": "MEMORY o‘ynash",
+    "predictions": "TAXMIN"
   },
   "start": {
     "title": "Isming nima?",
@@ -200,7 +201,11 @@
     "ROOM_NOT_OWNER": "Faqat xona egasi boshlay oladi.",
     "ROOM_NOT_RUNNING": "O‘yin hali boshlanmagan.",
     "ROOM_COUNTDOWN": "Sanoq tugashini kuting.",
-    "ROOM_GAME": "Bu o‘yin uchun xona yo‘q."
+    "ROOM_GAME": "Bu o‘yin uchun xona yo‘q.",
+    "PREDICTION_NOT_FOUND": "Taxmin topilmadi.",
+    "PREDICTION_CLOSED": "Bu taxminga javob berish yopilgan.",
+    "PREDICTION_PICKED": "Siz allaqachon tanlagansiz.",
+    "PREDICTION_OPTION": "Bunday variant yo‘q."
   },
   "create": {
     "nameTitle": "Isming nima?",
@@ -469,7 +474,19 @@
       "lang": "Til",
       "section": "Bo‘lim",
       "text": "Matn",
-      "status": "Holat"
+      "status": "Holat",
+      "predictions": "TAXMIN voqealari",
+      "pTitle": "Sarlavha (uz)",
+      "pTitleRu": "Sarlavha (ru)",
+      "pTitleEn": "Sarlavha (en)",
+      "pOptions": "Variantlar (har qatorda bittadan, uz | ru | en)",
+      "pCloses": "Muddat",
+      "pXp": "XP",
+      "pCreate": "Voqea yaratish",
+      "pPicks": "Tanlovlar",
+      "pResolve": "G‘olib variant",
+      "pCancel": "Bekor qilish",
+      "pPhase": "Holat"
     },
     "settings": {
       "title": "Sozlamalar",
@@ -1028,5 +1045,25 @@
     "progress": "Topildi: {done} / {total}",
     "hidden": "Yopiq karta",
     "errors": "Xato urinishlar: {count}"
+  },
+  "predictions": {
+    "loading": "Yuklanmoqda…",
+    "title": "TAXMIN",
+    "intro": "Voqea natijasini taxmin qiling. To‘g‘ri taxmin XP beradi; pul va stavka yo‘q. Tanlovni keyin o‘zgartirib bo‘lmaydi.",
+    "empty": "Hozircha faol taxmin yo‘q.",
+    "reward": "to‘g‘ri taxmin: +{xp} XP",
+    "closes": "muddat: {at}",
+    "correct": "to‘g‘ri",
+    "yourPick": "sizning tanlovingiz",
+    "won": "Tabriklaymiz! +{xp} XP oldingiz.",
+    "nameTitle": "Taxmin qilish uchun ismingizni yozing",
+    "nameSubmit": "Davom etish",
+    "home": "Bosh sahifa",
+    "phase": {
+      "open": "ochiq",
+      "closed": "natija kutilmoqda",
+      "resolved": "natija e’lon qilindi",
+      "cancelled": "bekor qilindi"
+    }
   }
 }

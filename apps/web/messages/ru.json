@@ -28,7 +28,8 @@
     "cards": "Создать открытку",
     "rooms": "Комната DAVRA",
     "reaction": "Играть в РЕАКЦИЮ",
-    "memory": "Играть в MEMORY"
+    "memory": "Играть в MEMORY",
+    "predictions": "TAXMIN"
   },
   "start": {
     "title": "Как тебя зовут?",
@@ -200,7 +201,11 @@
     "ROOM_NOT_OWNER": "Начать может только хозяин.",
     "ROOM_NOT_RUNNING": "Игра ещё не началась.",
     "ROOM_COUNTDOWN": "Дождитесь конца отсчёта.",
-    "ROOM_GAME": "Для этой игры нет комнат."
+    "ROOM_GAME": "Для этой игры нет комнат.",
+    "PREDICTION_NOT_FOUND": "Прогноз не найден.",
+    "PREDICTION_CLOSED": "Приём прогнозов закрыт.",
+    "PREDICTION_PICKED": "Вы уже сделали выбор.",
+    "PREDICTION_OPTION": "Такого варианта нет."
   },
   "create": {
     "nameTitle": "Как тебя зовут?",
@@ -469,7 +474,19 @@
       "lang": "Язык",
       "section": "Раздел",
       "text": "Текст",
-      "status": "Статус"
+      "status": "Статус",
+      "predictions": "События TAXMIN",
+      "pTitle": "Заголовок (uz)",
+      "pTitleRu": "Заголовок (ru)",
+      "pTitleEn": "Заголовок (en)",
+      "pOptions": "Варианты (по одному в строке, uz | ru | en)",
+      "pCloses": "Срок",
+      "pXp": "XP",
+      "pCreate": "Создать событие",
+      "pPicks": "Выборы",
+      "pResolve": "Победивший вариант",
+      "pCancel": "Отменить",
+      "pPhase": "Статус"
     },
     "settings": {
       "title": "Настройки",
@@ -1028,5 +1045,25 @@
     "progress": "Найдено: {done} / {total}",
     "hidden": "Закрытая карта",
     "errors": "Неверных попыток: {count}"
+  },
+  "predictions": {
+    "loading": "Загрузка…",
+    "title": "TAXMIN",
+    "intro": "Угадайте исход события. Верный прогноз даёт XP; денег и ставок нет. Выбор потом нельзя изменить.",
+    "empty": "Пока нет активных прогнозов.",
+    "reward": "верный прогноз: +{xp} XP",
+    "closes": "до: {at}",
+    "correct": "верно",
+    "yourPick": "ваш выбор",
+    "won": "Поздравляем! Вы получили +{xp} XP.",
+    "nameTitle": "Введите имя, чтобы делать прогнозы",
+    "nameSubmit": "Продолжить",
+    "home": "На главную",
+    "phase": {
+      "open": "открыто",
+      "closed": "ждём результат",
+      "resolved": "результат объявлен",
+      "cancelled": "отменено"
+    }
   }
 }

@@ -2,6 +2,18 @@
 
 Newest first. Each entry: what was done, what is left, which TZ §13 criteria were closed.
 
+## M9.4 — TAXMIN (2026-12-08) ✅
+
+- Done: `prediction_events`, `prediction_options`, `prediction_picks` (migration `20261208210000_predictions`: status and XP CHECKs,
+  a resolved event must name its winner, one pick per person and event). Admin (content permissions, audited): create an event
+  with uz/ru/en titles, 2–6 options, a deadline and an XP reward; name the winning option; cancel. Resolving pays XP through the XP
+  journal with one idempotency key per event and person, in batches, and a repeat of the same call finishes any grants a crash
+  left undone. Public `GET /predictions` (viewer language, no login), `POST /predictions/:id/pick` (one unchangeable pick before
+  the deadline); pick counts are hidden until the deadline so nobody just follows the crowd. Guest → Telegram merge keeps one pick per
+  event. Web `/predictions`, an admin block in "Kontent", uz/ru/en strings, game switch `taxmin`.
+- Left: no push notice when a result is announced (could reuse notifications, Q98); no sponsor-branded events.
+- TZ §13 criteria closed: none new (no money, no stake, result set by an admin).
+
 ## M9.3 — REAKSIYA and MEMORY (2026-12-08) ✅
 
 - Done: two engine games, no new tables. REAKSIYA: the server deals 5 random delays (1.2–4 s); the client measures each press with the

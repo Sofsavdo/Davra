@@ -28,7 +28,8 @@
     "cards": "Make a card",
     "rooms": "DAVRA room",
     "reaction": "Play REACTION",
-    "memory": "Play MEMORY"
+    "memory": "Play MEMORY",
+    "predictions": "TAXMIN"
   },
   "start": {
     "title": "What is your name?",
@@ -200,7 +201,11 @@
     "ROOM_NOT_OWNER": "Only the owner can start.",
     "ROOM_NOT_RUNNING": "The game has not started.",
     "ROOM_COUNTDOWN": "Wait for the countdown.",
-    "ROOM_GAME": "This game has no rooms."
+    "ROOM_GAME": "This game has no rooms.",
+    "PREDICTION_NOT_FOUND": "Prediction not found.",
+    "PREDICTION_CLOSED": "Predictions are closed.",
+    "PREDICTION_PICKED": "You already picked.",
+    "PREDICTION_OPTION": "No such option."
   },
   "create": {
     "nameTitle": "What’s your name?",
@@ -469,7 +474,19 @@
       "lang": "Language",
       "section": "Section",
       "text": "Text",
-      "status": "Status"
+      "status": "Status",
+      "predictions": "TAXMIN events",
+      "pTitle": "Title (uz)",
+      "pTitleRu": "Title (ru)",
+      "pTitleEn": "Title (en)",
+      "pOptions": "Options (one per line, uz | ru | en)",
+      "pCloses": "Deadline",
+      "pXp": "XP",
+      "pCreate": "Create event",
+      "pPicks": "Picks",
+      "pResolve": "Winning option",
+      "pCancel": "Cancel",
+      "pPhase": "Status"
     },
     "settings": {
       "title": "Settings",
@@ -1028,5 +1045,25 @@
     "progress": "Found: {done} / {total}",
     "hidden": "Face-down card",
     "errors": "Wrong tries: {count}"
+  },
+  "predictions": {
+    "loading": "Loading…",
+    "title": "TAXMIN",
+    "intro": "Predict the outcome of an event. A right pick earns XP; there is no money and no stake. A pick cannot be changed later.",
+    "empty": "No active predictions right now.",
+    "reward": "right pick: +{xp} XP",
+    "closes": "closes: {at}",
+    "correct": "correct",
+    "yourPick": "your pick",
+    "won": "Well done! You earned +{xp} XP.",
+    "nameTitle": "Enter your name to make predictions",
+    "nameSubmit": "Continue",
+    "home": "Home",
+    "phase": {
+      "open": "open",
+      "closed": "waiting for the result",
+      "resolved": "result announced",
+      "cancelled": "cancelled"
+    }
   }
 }
