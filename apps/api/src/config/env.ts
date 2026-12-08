@@ -118,6 +118,19 @@ export class EnvVars {
   @Matches(/^[A-Za-z0-9_-]{16,256}$/)
   TELEGRAM_WEBHOOK_SECRET?: string;
 
+  /** Connections per process in the PostgreSQL pool. Keep (API instances x this) below the database limit. */
+  @IsInt()
+  @Min(2)
+  @Max(200)
+  @Type(() => Number)
+  DATABASE_POOL_MAX: number = 20;
+
+  /** Staging only: lets k6 (header `x-load-test`) skip per-IP rate limits. Leave empty in production. */
+  @IsOptional()
+  @IsString()
+  @MinLength(24)
+  LOAD_TEST_TOKEN?: string;
+
   /** Sentry DSN for error monitoring. Off while empty. */
   @IsOptional()
   @IsUrl({ require_tld: false })
