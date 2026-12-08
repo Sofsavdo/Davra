@@ -41,6 +41,10 @@ test.describe('BIZ friendship test (TZ 4.1, 2.2)', () => {
     const publicId = await createQuiz(page, author);
     await expect(page.getByText('3 do‘st o‘ynasa — Kumush daraja')).toBeVisible();
 
+    // The author looks at the empty mountain once (the "seen" count is kept on the device).
+    await page.goto('/');
+    await expect(page.getByTestId('my-test-empty')).toBeVisible();
+
     // Instagram in-app browser: a fresh device, no profile, arrives by the shared link.
     const context = await browser.newContext({
       locale: 'uz-UZ',
@@ -86,6 +90,7 @@ test.describe('BIZ friendship test (TZ 4.1, 2.2)', () => {
     // The home screen shows the live ranking of the friends who know the author best.
     await page.goto('/');
     await expect(page.getByTestId('my-test-board')).toContainText(friendName);
+    await expect(page.getByTestId('fresh-friends')).toContainText('1 yangi do‘st');
   });
 
   test('share cards render as PNG within 300 ms (13.1.5)', async ({ page, request }) => {

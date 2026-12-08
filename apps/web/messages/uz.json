@@ -1220,7 +1220,11 @@
     "share": "Ulashish",
     "copied": "Havola nusxalandi",
     "empty": "Hali hech kim javob bermadi. Havolani do‘stlaringga yubor!",
-    "open": "Testimni ochish"
+    "open": "Testimni ochish",
+    "newFriends": "{count} yangi do‘st tog‘ingga chiqdi!",
+    "streak": "🔥 {days} kun ketma-ket",
+    "streakPlay": "Bugun bitta o‘yin o‘yna — seriya uzilmasin",
+    "tip": "Do‘stlaringni chaqir: tog‘ingda ular qancha balandga chiqishini ko‘r."
   },
   "answeredTests": {
     "title": "Do‘stlar testlarida o‘rnim",

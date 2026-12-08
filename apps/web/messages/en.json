@@ -1220,7 +1220,11 @@
     "share": "Share",
     "copied": "Link copied",
     "empty": "Nobody has answered yet. Send the link to your friends!",
-    "open": "Open my test"
+    "open": "Open my test",
+    "newFriends": "{count} new friends climbed your mountain!",
+    "streak": "🔥 {days}-day streak",
+    "streakPlay": "Play one game today to keep the streak alive",
+    "tip": "Invite friends and see how high they climb your mountain."
   },
   "answeredTests": {
     "title": "My place in friends’ tests",

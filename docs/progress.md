@@ -623,3 +623,12 @@ Tablets now use the same shell as desktop in compact form: a 76 px icon rail (ho
 - Mountain: the owner's name is a banner high over the peak ("G'ayratjonning tog'i").
 - Phones no longer show the legal footer under every page; the three links live at the bottom of the
   profile tab (desktop/tablet keep the footer). `legal.spec` runs the footer check at desktop size.
+
+## M13.3 — Return loop on the mountain card (TZ 2.3, 4.1)
+
+- "N new friends climbed your mountain!" banner on the home card: new answers since the last visit
+  (the last seen count is kept in localStorage per test; the first visit shows nothing).
+- Streak chip (🔥 N days) with a nudge to play one game today when the streak is not yet counted.
+- Empty-state hint now invites friends to climb the mountain. e2e covers the banner.
+- Not yet: push/bot reminder when a friend climbs (needs the notification template, TZ 5.x), sound,
+  shareable mountain picture.

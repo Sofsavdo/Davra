@@ -3,6 +3,7 @@
 import { Crown, Share2 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useCallback, useEffect, useState } from 'react';
+import { api } from '@/lib/api';
 import { Link } from '@/i18n/navigation';
 import { bizApi, type Leaderboard, quizWebLink, type QuizSummary } from '@/lib/biz';
 import { MountainScene } from './mountain-scene';
@@ -51,6 +52,25 @@ export function MyTest({ quiz }: { quiz: QuizSummary }) {
     setNotice(t('copied'));
   }
 
+  // Retention: the streak, and how many friends climbed since the last visit (kept on this device).
+  const [streak, setStreak] = useState<{ current: number; playedToday: boolean } | null>(null);
+  const [fresh, setFresh] = useState(0);
+  useEffect(() => {
+    api<{ streak: { current: number; playedToday: boolean } }>('GET', '/progress').then(
+      (p) => setStreak(p.streak),
+      () => undefined,
+    );
+  }, []);
+  const total = board?.total;
+  useEffect(() => {
+    if (total === undefined) return;
+    const key = `davra.seen.${publicId}`;
+    const seen = Number(localStorage.getItem(key) ?? total);
+    localStorage.setItem(key, String(total));
+    const timer = setTimeout(() => setFresh(Math.max(0, total - seen)), 0);
+    return () => clearTimeout(timer);
+  }, [publicId, total]);
+
   const entries = board?.entries.filter((e) => e.rank <= TOP) ?? [];
   return (
     <section className="card stack my-test" data-testid="my-test">
@@ -65,6 +85,17 @@ export function MyTest({ quiz }: { quiz: QuizSummary }) {
           <Share2 size={16} aria-hidden="true" /> {t('share')}
         </button>
       </div>
+      {fresh > 0 && (
+        <p className="fresh-friends" role="status" data-testid="fresh-friends">
+          🎉 {t('newFriends', { count: fresh })}
+        </p>
+      )}
+      {streak && streak.current > 0 && (
+        <p className="hint" data-testid="home-streak">
+          {t('streak', { days: streak.current })}
+          {!streak.playedToday && ` · ${t('streakPlay')}`}
+        </p>
+      )}
       {notice && (
         <p className="hint" role="status">
           {notice}
@@ -82,7 +113,7 @@ export function MyTest({ quiz }: { quiz: QuizSummary }) {
       />
       {entries.length === 0 ? (
         <p className="empty-state" data-testid="my-test-empty">
-          {t('empty')}
+          {t('empty')} {t('tip')}
         </p>
       ) : (
         <ol className="leaderboard" data-testid="my-test-board">

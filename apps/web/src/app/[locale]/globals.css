@@ -2254,3 +2254,13 @@ section.stack > h2,
   font-size: 0.7rem;
   opacity: 0.9;
 }
+
+.fresh-friends {
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: #fff4d6;
+  color: #6b4a00;
+  font-weight: 600;
+  animation: mt-pop 0.5s ease;
+}
