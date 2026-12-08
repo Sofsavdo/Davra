@@ -15,12 +15,12 @@ Tekshirilmagan: ilova brauzerda ishga tushirilmadi, Railway holati ko‘rilmadi,
 
 ### 2.1. Hozir nima bor
 
-| Davra tomoni | Sellzen tomoni |
-| --- | --- |
+| Davra tomoni                                                                                                                        | Sellzen tomoni                                                                                                                                                                                                |
+| ----------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Prize (Starter/Premium/VIP), CSV import, `deepLinkTemplate`, `POST /webhooks/prizes/:id/redeemed` (HMAC-SHA256 kod), `redeemByCode` | `promo_codes` jadvali: `days`, `voice_min`, `max_uses`, `expires_at`, `percent`; foydalanuvchi **Tariflar** sahifasida kiritadi (`POST /api/promo/redeem`); kodni faqat admin sessiyasi bilan yaratish mumkin |
-| Kod bazada shifrlangan, faqat g‘olibga ochiladi | Kod 4–20 ta lotin harf/raqam, **bosh harfga o‘tkaziladi, probel va "-" olib tashlanadi** |
-| Webhook qabul qiladi | **Webhook yuborish yo‘q**, mashina-mashina (API kalit) kirish yo‘q |
-| — | Manba kuzatuvi bor: `/start src-<manba>-<kampaniya>` va `utm_source` → `acquisition` jadvali (Davra uchun tayyor!) |
+| Kod bazada shifrlangan, faqat g‘olibga ochiladi                                                                                     | Kod 4–20 ta lotin harf/raqam, **bosh harfga o‘tkaziladi, probel va "-" olib tashlanadi**                                                                                                                      |
+| Webhook qabul qiladi                                                                                                                | **Webhook yuborish yo‘q**, mashina-mashina (API kalit) kirish yo‘q                                                                                                                                            |
+| —                                                                                                                                   | Manba kuzatuvi bor: `/start src-<manba>-<kampaniya>` va `utm_source` → `acquisition` jadvali (Davra uchun tayyor!)                                                                                            |
 
 ### 2.2. Uzilishlar (bo‘shliqlar)
 
@@ -41,6 +41,7 @@ Prinsip: Davra o‘zgarmasdir — **sponsor-agnostik** qoladi (CLAUDE.md: "faqat
 Just-in-time (har g‘olibga alohida so‘rov) emas: u voucher zaxirasi/`SKIP LOCKED`/zaxira tugashi qoidalarini (TZ 6.3–6.4) chetlab o‘tadi va Sellzen o‘chiq bo‘lsa g‘olib kutib qoladi.
 
 Oqim:
+
 1. **Sellzen**: `POST /api/partner/davra/codes` (yangi, **API kalit** bilan, idempotent `batchId`): `{prize: "starter", count: 500, batchId}` → Sellzen o‘zi `promo_codes` ga `source='davra'`, `plan/days/voiceMin`, `max_uses=1`, `expires_at` bilan yozadi va kodlar ro‘yxatini qaytaradi.
 2. **Davra**: Prize'ga "Sellzen'dan to‘ldirish" tugmasi + zaxira `< chegara` bo‘lsa avtomatik so‘rov (worker, BullMQ). Kodlar mavjud `VoucherBatch` importi orqali kiradi (dublikat rad etiladi, 2FA/audit saqlanadi).
 3. **G‘olib** kodni ochadi → "Sovg‘ani faollashtirish" → `https://sellzen.uz/#/tariflar?promo={code}&src=davra` (yoki `@Sellzenbot?start=promo_{code}`; `src-davra-starter` Sellzen'ning mavjud `acquisition` mexanizmiga tushadi).
@@ -54,49 +55,56 @@ Davra tomonida: `SponsorConnector` interfeysi (`issueBatch`, `verifyWebhook`, `d
 
 ### 2.4. Integratsiya bosqichlari
 
-| # | Ish | Kimda | Natija |
-| --- | --- | --- | --- |
-| S0 | Qarorlar: tarif xaritasi, muddat ma’nosi, kod normalizatsiyasi, kunlik limit | Egasi + ikki repo | 1 sahifalik shartnoma |
-| S1 | Sellzen: partner API + `source/plan` + deep-link `?promo=` + webhook | Sellzen.ai | Staging'da kod yaratiladi va tan olinadi |
-| S2 | Davra: connector interfeysi + Sellzen adapteri + avto-to‘ldirish | Davra | Admin "to‘ldirish" tugmasi |
-| S3 | Webhook hodisalari → hisobotlar, kabinet, reconcile kartasi | Davra | Homiy natijani ko‘radi |
-| S4 | E2E: g‘olib → kod → Sellzen → webhook → "Ishlatildi" | Ikkalasi | Qabul mezoni TZ 13.3 |
+| #   | Ish                                                                          | Kimda             | Natija                                   |
+| --- | ---------------------------------------------------------------------------- | ----------------- | ---------------------------------------- |
+| S0  | Qarorlar: tarif xaritasi, muddat ma’nosi, kod normalizatsiyasi, kunlik limit | Egasi + ikki repo | 1 sahifalik shartnoma                    |
+| S1  | Sellzen: partner API + `source/plan` + deep-link `?promo=` + webhook         | Sellzen.ai        | Staging'da kod yaratiladi va tan olinadi |
+| S2  | Davra: connector interfeysi + Sellzen adapteri + avto-to‘ldirish             | Davra             | Admin "to‘ldirish" tugmasi               |
+| S3  | Webhook hodisalari → hisobotlar, kabinet, reconcile kartasi                  | Davra             | Homiy natijani ko‘radi                   |
+| S4  | E2E: g‘olib → kod → Sellzen → webhook → "Ishlatildi"                         | Ikkalasi          | Qabul mezoni TZ 13.3                     |
 
 ## 3. Admin panel auditi
 
 ### 3.1. Tushunarlilik (atamalar) — **eng muhim kamchilik**
+
 Foydalanuvchi ko‘radigan matnlarda texnik so‘zlar: "North Star", "K-faktor", "Halqa funnellari", "Obyekt/Hodisa" (xom event nomlari: `quiz_created`), "DAU/WAU/MAU", "k koeffitsiyent", "Webhook/HMAC-SHA256", "2FA kod maydoni". Jadvalda `objectType`/`event` qiymatlari tarjimasiz chiqadi.
 Tuzatish: har bir ko‘rsatkichga oddiy nom + "Bu nima?" izohi + yaxshi/yomon diapazon (TZ 11.1 maqsadlari bilan, masalan "K-faktor 0,8 dan yuqori bo‘lsa — o‘sish reklamasiz davom etadi"); event nomlari lug‘ati (`docs/events.md` asosida) uz/ru/en; sovrin sozlamalarida "k koeffitsiyent" o‘rniga "Bugungi limit formulasi" va misol ("500 faol o‘yinchi × 2% = 10 ta").
 
 ### 3.2. Boshqaruv paneli (Dashboard)
+
 Bor: 11 ta raqam + manbalar bari. Yo‘q (TZ 8.2.1 talab qiladi): sana/o‘yin/homiy/kampaniya/til/hudud **filtrlari**; oldingi davr bilan taqqoslash (↑↓%); chiziqli grafik; K-faktor, halqa konversiyasi, faol kampaniyalar, bugungi daromad, sovrin zaxirasi (faqat shikoyatlar bor). "Diqqat talab qiladigan ishlar" bloki yo‘q (ochiq shikoyat, zaxira tugayapti, muddati o‘tgan hisob, ishlamayotgan webhook).
 
 ### 3.3. Hisobotlar (TZ 11.2)
+
 Bor: auditoriya/viral/o‘yin/retention (bitta sahifa, bitta CSV). Yo‘q: **Reklama, Sovrinlar, Moliya, Moderatsiya, Savol sifati, Reklamaning o‘sishga ta’siri, Daraja/viloyat** hisobotlari; Excel eksport (kutubxona tasdiqlanmagan, Q65); sana oralig‘i faqat 7/14/30/90 tugma; jadvallarda sahifalash yo‘q (`status-audit.md`).
 
 ### 3.4. Sovrin va moliya
+
 - Sovrin: tahrirlash/bekor qilish/"ishlatildi" tugmalari UI'da yo‘q (API bor); g‘olib tasdiqlash navbati yo‘q (Q71); yangi Telegram akkaunt tekshiruvi yo‘q (TZ 7.5).
 - Moliya: qaytarish, QQS, PDF hisob-faktura yo‘q (Q62); kampaniya bo‘yicha sof hissa va pullik broadcast xarajati hisobotda yo‘q; daromad grafigi yo‘q.
 - Homiy kabineti: hujjat/kreativ yuklash yo‘q (Q61), Sovrinlar bo‘limida "berildi/ishlatildi/muddati o‘tdi" voronkasi yo‘q.
 
 ### 3.5. Chuqur boshqaruv va kuzatuv
+
 Yo‘q: **tizim salomatligi sahifasi** (navbatlar, worker kechikishi, bot xatolari, 429/`retry_after`, webhook muvaffaqiyatsizliklari), backup holati (TZ 8.2.13), **ogohlantirishlar markazi** (hozir faqat audit qatori, Q55), rol tahrirlash UI, kunlik/haftalik avtomatik hisobot (Telegram/email), Sentry va PostHog brauzer SDK, yuk testlari (k6).
 Bor va yaxshi: audit, 2FA, rollar/permission, CSV import/eksport, broadcast hisoboti.
 
 ### 3.6. Ustuvorlik
 
-| Daraja | Ish |
-| --- | --- |
+| Daraja                        | Ish                                                                                                                                                                                               |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | P0 (ishga tushirishdan oldin) | Sellzen S0–S4; atamalarni soddalashtirish + izohlar; Dashboard "Diqqat talab qiladi" bloki va filtrlari; sovrin tahrirlash/bekor/g‘olib tasdiqlash tugmalari; webhook/navbat salomatligi sahifasi |
-| P1 | Sovrinlar, Moliya, Reklama hisobotlari (grafik bilan); Excel eksport (kutubxona so‘raladi); sahifalash; rol tahrirlash; ogohlantirishlar markazi |
-| P2 | Savol sifati, o‘sishga ta’sir, daraja/viloyat hisobotlari; avto-digest; Sentry/PostHog; qaytarish/QQS/PDF hisob-faktura |
+| P1                            | Sovrinlar, Moliya, Reklama hisobotlari (grafik bilan); Excel eksport (kutubxona so‘raladi); sahifalash; rol tahrirlash; ogohlantirishlar markazi                                                  |
+| P2                            | Savol sifati, o‘sishga ta’sir, daraja/viloyat hisobotlari; avto-digest; Sentry/PostHog; qaytarish/QQS/PDF hisob-faktura                                                                           |
 
 ## 4. Asboblar (skill/plagin/konnektor) — halol holat
+
 - Foydalanishga yaroqli: `dataviz` (grafik palitra va qoidalari — admin grafiklari uchun), `xlsx` (Excel hisobot namunalari), `finance`, `small-business:report-builder`, `marketing:performance-report`, `design:*`/Figma (admin dizayn maketi), Railway MCP (joriy deploy holatini tekshirish — hujjatda "qayta tekshirilmagan").
 - Ulanmadi: bio-research, Ahrefs, Amplitude/Pendo, Supermetrics va boshqa ~40 konnektor proksi tomonidan bloklangan (403); `finance:bigquery` avtorizatsiya xatosi. Bular Davra uchun zarur emas; PostHog/Amplitude kerak bo‘lsa, ulash uchun tarmoq ruxsati kerak.
 - **Excel**: loyiha qoidasi bo‘yicha yangi kutubxonani egasi tasdiqlashi shart. Tavsiya: `exceljs` (faqat server eksport uchun). Tasdiq so‘raladi.
 
 ## 5. Egasidan kerakli qarorlar
+
 1. Sellzen tarif xaritasi (Starter/Premium/VIP → qaysi Sellzen reja/kun/ovoz daqiqasi)?
 2. Sellzen.ai repo'ga o‘zgartirish kiritishga ruxsat (partner API, webhook, deep-link)? Hozir u repo men uchun faqat o‘qish rejimida.
 3. `exceljs` kutubxonasini tasdiqlaysizmi?
