@@ -582,3 +582,7 @@ Owner feedback: the home screen was crowded (13 game tiles of different sizes) a
 ## M12.4 — full user walk-through and fixes (2026-12-08)
 
 A scripted user journey (guest A creates a test, friend B answers from an Instagram link, B creates their own, A answers B's, every game screen, 3 languages at 360 px) found: no overflow, no raw translation keys, no Cyrillic in EN, no unexpected 4xx (the NAME_REQUIRED / AGE_GROUP_REQUIRED 4xx are the designed negotiation steps). Fixed: unknown URLs showed Next's English 404 (now a translated 404 for every path, tested), the guest landing had two competing CTAs (one primary "Boshlash" now). verify + build + 39 e2e green.
+
+## M12.5 — drafts and several tests on home (TZ 4.1) (2026-12-08)
+
+Home now lists the other published tests (friends count), offers "continue your unfinished test" for a draft (`/create?resume=<id>` reopens it at the first unanswered question; e2e added), and keeps the tagline visible for guests (the flaky ru/en home test was a real race: the tagline only existed during session loading). verify + build + 40 e2e green twice in a row.

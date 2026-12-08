@@ -137,3 +137,19 @@ test.describe('BIZ friendship test (TZ 4.1, 2.2)', () => {
     await expect(page.getByText('Test topilmadi yoki o‘chirilgan.')).toBeVisible();
   });
 });
+
+test('an unfinished draft can be resumed from the home screen', async ({ page }) => {
+  await page.goto('/create');
+  await page.getByPlaceholder('Ismingni yoz').fill(uniqueName('Qoralama'));
+  await page.getByRole('button', { name: 'Boshlash' }).click();
+  await page.getByRole('button', { name: '10 ta — tez, 1 daqiqa' }).click();
+  await page.getByRole('button', { name: '18+' }).click();
+  await expect(page.getByTestId('question-text')).toBeVisible();
+  await page.locator('.option').first().click(); // answer one question, then leave
+  await page.waitForTimeout(500);
+  await page.goto('/');
+  await page.getByTestId('resume-draft').click();
+  await expect(page.getByTestId('question-text')).toBeVisible();
+  await expect(page.getByText('2 / 10')).toBeVisible();
+  await answerAll(page, 'share');
+});

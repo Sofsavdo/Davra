@@ -71,11 +71,19 @@ export function HomeView() {
   const { status, me, isMiniApp } = useSession();
   // undefined = still loading, null = no published test yet
   const [quiz, setQuiz] = useState<QuizSummary | null | undefined>(undefined);
+  const [others, setOthers] = useState<QuizSummary[]>([]);
+  const [draft, setDraft] = useState<QuizSummary | null>(null);
   useEffect(() => {
     if (status !== 'signed-in') return;
     let cancelled = false;
     bizApi.mine().then(
-      (list) => !cancelled && setQuiz(list.find((q) => q.status === 'published') ?? null),
+      (list) => {
+        if (cancelled) return;
+        const published = list.filter((q) => q.status === 'published');
+        setQuiz(published[0] ?? null);
+        setOthers(published.slice(1));
+        setDraft(list.find((q) => q.status === 'draft') ?? null);
+      },
       () => !cancelled && setQuiz(null),
     );
     return () => {
@@ -96,7 +104,7 @@ export function HomeView() {
           </span>
         )}
       </header>
-      {status === 'loading' && <p className="tagline">{t('tagline')}</p>}
+      {status !== 'signed-in' && <p className="tagline">{t('tagline')}</p>}
       <MilestoneNotice />
       {status === 'loading' && <p aria-busy="true">{t('loading')}</p>}
       {status === 'anonymous' && (
@@ -118,6 +126,21 @@ export function HomeView() {
           {quiz ? (
             <>
               <MyTest quiz={quiz} />
+              {others.length > 0 && (
+                <ul className="list" data-testid="other-tests">
+                  {others.map((o) => (
+                    <li key={o.publicId}>
+                      <Link className="answered-row" href={`/q/${o.publicId}`}>
+                        <span className="rank-badge">📝</span>
+                        <span className="answered-name">
+                          {t('friendsCount', { count: o.progress.friendsAnswered })}
+                        </span>
+                        <span className="answered-score">{o.questionCount}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
               <AnsweredTests />
               <HeroCard compact />
             </>
@@ -128,6 +151,15 @@ export function HomeView() {
                 <AnsweredTests />
               </>
             )
+          )}
+          {draft && (
+            <Link
+              className="button secondary"
+              href={`/create?resume=${draft.publicId}`}
+              data-testid="resume-draft"
+            >
+              {t('resumeDraft')}
+            </Link>
           )}
           {quiz === undefined && <p aria-busy="true">{t('loading')}</p>}
           <Link className="button secondary" href="/play" data-testid="play-link">

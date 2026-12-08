@@ -60,6 +60,31 @@ export function CreateFlow() {
     };
   }, [status, isMiniApp]);
 
+  // Resume an unfinished draft from the home screen (/create?resume=<publicId>).
+  useEffect(() => {
+    if (status !== 'signed-in') return;
+    const id = new URLSearchParams(window.location.search).get('resume');
+    if (!id) return;
+    let alive = true;
+    bizApi.edit(id).then(
+      (draft) => {
+        if (!alive || draft.status !== 'draft') return;
+        setQuiz(draft);
+        setCurrent(
+          Math.max(
+            0,
+            draft.questions.findIndex((q) => q.authorChoice === null),
+          ),
+        );
+        setStep('questions');
+      },
+      () => undefined,
+    );
+    return () => {
+      alive = false;
+    };
+  }, [status]);
+
   async function create(questionCount = count) {
     setPending(true);
     setError(null);

@@ -33,7 +33,8 @@
     "externalGames": "Hamkor o‘yinlar",
     "heroTitle": "Do‘stlaringni qanchalik bilasan?",
     "heroText": "BIZ testi bilan bilib ol!",
-    "moreGames": "Barcha o‘yinlar"
+    "moreGames": "Barcha o‘yinlar",
+    "resumeDraft": "Tugatilmagan testni davom ettirish"
   },
   "start": {
     "title": "Isming nima?",
