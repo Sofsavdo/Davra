@@ -37,6 +37,8 @@ model User {
   isTelegramVerified Boolean    @default(false) @map("is_telegram_verified")
   mergedIntoId       String?    @map("merged_into_id") @db.Uuid
   signupSrc          String?    @map("signup_src") @db.VarChar(32)
+  /// Web ad network test group at sign-up: `network` or `control` (Q13). Null = the network was off.
+  adGroup            String?    @map("ad_group") @db.VarChar(8)
   signupRefUserId    String?    @map("signup_ref_user_id") @db.Uuid
   lastActiveAt       DateTime?  @map("last_active_at") @db.Timestamptz(3)
   createdAt          DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)

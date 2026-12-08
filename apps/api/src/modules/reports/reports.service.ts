@@ -4,7 +4,15 @@ import { PrismaService } from '../../prisma/prisma.service';
 import { FinanceService } from '../finance/finance.service';
 
 export type ReportKind =
-  'prizes' | 'ads' | 'finance' | 'moderation' | 'quality' | 'levels' | 'regions' | 'growth';
+  | 'prizes'
+  | 'ads'
+  | 'finance'
+  | 'moderation'
+  | 'quality'
+  | 'levels'
+  | 'regions'
+  | 'growth'
+  | 'adimpact';
 export type ColType = 'text' | 'int' | 'uzs' | 'pct';
 
 export interface Report {
@@ -37,6 +45,7 @@ export class ReportsService {
     if (kind === 'levels') return this.levels(days);
     if (kind === 'regions') return this.regions(days);
     if (kind === 'growth') return this.growth(days);
+    if (kind === 'adimpact') return this.adImpact(days);
     return this.financeReport(days);
   }
 
@@ -446,6 +455,65 @@ export class ReportsService {
         returnRate: users === 0 ? 0 : round1((returned / users) * 100),
       },
       chart: { labels, series: [{ key: 'newUsers', values: this.series(labels, perDay) }] },
+    };
+  }
+
+  /**
+   * Does the web ad network change how people behave (Q13)? Players who signed up while the network
+   * was on are split by the stored test group (about 10 % are `control` and never see the ad). Only
+   * players at least a day old are counted so "came back" has had time to happen. Two groups are
+   * comparable only when both are large; `enough` says so.
+   */
+  private async adImpact(days: number): Promise<Report> {
+    const since = new Date(Date.now() - days * 86_400_000);
+    const matured = new Date(Date.now() - 86_400_000);
+    const week = new Date(Date.now() - 7 * 86_400_000);
+    const raw = await this.prisma.$queryRaw<
+      { grp: string; users: number; returned: number; active: number; plays: number }[]
+    >(Prisma.sql`
+      SELECT u.ad_group AS grp, count(*)::int AS users,
+             count(*) FILTER (WHERE u.last_active_at >= u.created_at + interval '1 day')::int AS returned,
+             count(*) FILTER (WHERE u.last_active_at >= ${week})::int AS active,
+             coalesce(sum((SELECT count(*) FROM game_sessions g
+                           WHERE g.user_id = u.id AND g.status = 'completed')), 0)::int AS plays
+      FROM users u
+      WHERE u.merged_into_id IS NULL AND u.ad_group IS NOT NULL
+        AND u.created_at >= ${since} AND u.created_at <= ${matured}
+      GROUP BY 1`);
+    const by = new Map(raw.map((r) => [r.grp, r]));
+    const row = (grp: 'network' | 'control') => {
+      const r = by.get(grp) ?? { users: 0, returned: 0, active: 0, plays: 0 };
+      return {
+        group: grp,
+        users: r.users,
+        returned: r.returned,
+        returnRate: r.users === 0 ? 0 : round1((r.returned / r.users) * 100),
+        activeWeek: r.active,
+        activeRate: r.users === 0 ? 0 : round1((r.active / r.users) * 100),
+        plays: r.plays,
+      };
+    };
+    const rows = [row('network'), row('control')];
+    const MIN_GROUP = 200;
+    return {
+      kind: 'adimpact',
+      days,
+      columns: [
+        { key: 'group', type: 'text' },
+        { key: 'users', type: 'int' },
+        { key: 'returned', type: 'int' },
+        { key: 'returnRate', type: 'pct' },
+        { key: 'activeWeek', type: 'int' },
+        { key: 'activeRate', type: 'pct' },
+        { key: 'plays', type: 'int' },
+      ],
+      rows,
+      totals: {
+        users: rows[0]!.users + rows[1]!.users,
+        returnRateGap: round1(rows[0]!.returnRate - rows[1]!.returnRate),
+        enough: rows.every((r) => r.users >= MIN_GROUP) ? 1 : 0,
+      },
+      chart: null,
     };
   }
 }

@@ -32,6 +32,7 @@ const KINDS: ReportKind[] = [
   'levels',
   'regions',
   'growth',
+  'adimpact',
 ];
 /** Who may read each report (it is the same data the matching section already shows). */
 const NEEDS: Record<ReportKind, string> = {
@@ -43,6 +44,7 @@ const NEEDS: Record<ReportKind, string> = {
   levels: 'analytics.read',
   regions: 'analytics.read',
   growth: 'analytics.read',
+  adimpact: 'analytics.read',
 };
 
 /** Prize, advertising and finance reports with Excel and CSV export (TZ 11.2). */

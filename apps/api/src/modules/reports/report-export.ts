@@ -12,6 +12,11 @@ const TITLES: Record<Report['kind'], Record<Lang, string>> = {
   levels: { uz: 'Darajalar hisoboti', ru: 'Отчёт по уровням', en: 'Levels report' },
   regions: { uz: 'Viloyatlar hisoboti', ru: 'Отчёт по регионам', en: 'Regions report' },
   growth: { uz: 'O‘sish hisoboti', ru: 'Отчёт по росту', en: 'Growth report' },
+  adimpact: {
+    uz: 'Reklama tarmog‘i ta’siri',
+    ru: 'Влияние рекламной сети',
+    en: 'Ad network impact',
+  },
 };
 
 /** Column headers in plain words, one dictionary per language (the panel uses its own i18n files). */
@@ -56,6 +61,9 @@ const HEAD: Record<string, Record<Lang, string>> = {
   activeWeek: { uz: 'Haftada faol', ru: 'Активны за неделю', en: 'Active this week' },
   source: { uz: 'Manba', ru: 'Источник', en: 'Source' },
   returned: { uz: 'Qaytganlar', ru: 'Вернулись', en: 'Came back' },
+  group: { uz: 'Guruh', ru: 'Группа', en: 'Group' },
+  activeRate: { uz: 'Faol ulushi, %', ru: 'Доля активных, %', en: 'Active share, %' },
+  plays: { uz: 'O‘yinlar', ru: 'Игры', en: 'Plays' },
   returnRate: { uz: 'Qaytish ulushi, %', ru: 'Доля вернувшихся, %', en: 'Came-back share, %' },
 };
 

@@ -1128,7 +1128,8 @@
         "quality": "Savol sifati",
         "levels": "Darajalar",
         "regions": "Viloyatlar",
-        "growth": "O‘sish manbalari"
+        "growth": "O‘sish manbalari",
+        "adimpact": "Reklama tarmog‘i ta’siri"
       },
       "about": {
         "prizes": "Har bir sovrin nechta omborda, nechta berilgan, nechtasi ishlatilgan yoki muddati o‘tgan. Grafikda kunlik berilgan va ishlatilgan kodlar.",
@@ -1138,7 +1139,8 @@
         "quality": "Eng ko‘p javob olgan BIZ savollari va do‘stlar necha foizi to‘g‘ri topgani. Juda oson yoki juda qiyin savollar belgilanadi.",
         "levels": "Har bir darajada nechta o‘yinchi bor.",
         "regions": "Viloyatlar bo‘yicha o‘yinchilar: jami, davrda yangi va so‘nggi 7 kunda faol.",
-        "growth": "Yangi o‘yinchilar qaysi manbadan kelgani va ulardan qanchasi ertasi kuni qaytgani. Reklama tarmog‘ining guruhdagi ta’siri bu yerda o‘lchanmaydi."
+        "growth": "Yangi o‘yinchilar qaysi manbadan kelgani va ulardan qanchasi ertasi kuni qaytgani. Reklama tarmog‘ining guruhdagi ta’siri bu yerda o‘lchanmaydi.",
+        "adimpact": "Reklama tarmog‘i yoqilgandan keyin ro‘yxatdan o‘tgan o‘yinchilar ikki guruhga bo‘linadi: reklama ko‘rganlar va ko‘rmaydigan nazorat guruhi (~10%). Ertasi kuni qaytish va faollik solishtiriladi. Faqat kamida 1 kun oldin kelganlar hisoblanadi."
       },
       "chartTitle": {
         "prizes": "Kunlik sovrinlar",
@@ -1194,7 +1196,10 @@
         "activeWeek": "7 kunda faol",
         "source": "Manba",
         "returned": "Qaytgan",
-        "returnRate": "Qaytish ulushi"
+        "returnRate": "Qaytish ulushi",
+        "group": "Guruh",
+        "activeRate": "Faol ulushi",
+        "plays": "O‘yinlar"
       },
       "values": {
         "format": {
@@ -1235,8 +1240,14 @@
         },
         "source": {
           "direct": "To‘g‘ridan-to‘g‘ri"
+        },
+        "group": {
+          "network": "Reklama ko‘radi",
+          "control": "Nazorat (reklamasiz)"
         }
-      }
+      },
+      "adimpactGap": "Reklama ko‘rganlarning qaytish ulushi nazoratdan {gap} punkt farq qiladi (manfiy — reklama qaytishni kamaytiradi).",
+      "adimpactTooFew": "Hali ishonchli xulosa uchun yetarli emas: har ikki guruhda kamida 200 o‘yinchi kerak."
     },
     "alerts": {
       "title": "Ogohlantirishlar",

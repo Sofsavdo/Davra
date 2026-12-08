@@ -8,7 +8,15 @@ import { AdminError } from '../admin-error';
 import { useLoad } from '../admin-hooks';
 
 type Kind =
-  'prizes' | 'ads' | 'finance' | 'moderation' | 'quality' | 'levels' | 'regions' | 'growth';
+  | 'prizes'
+  | 'ads'
+  | 'finance'
+  | 'moderation'
+  | 'quality'
+  | 'levels'
+  | 'regions'
+  | 'growth'
+  | 'adimpact';
 const KINDS: { id: Kind; permission: string }[] = [
   { id: 'prizes', permission: 'prizes.read' },
   { id: 'ads', permission: 'analytics.read' },
@@ -18,6 +26,7 @@ const KINDS: { id: Kind; permission: string }[] = [
   { id: 'levels', permission: 'analytics.read' },
   { id: 'regions', permission: 'analytics.read' },
   { id: 'growth', permission: 'analytics.read' },
+  { id: 'adimpact', permission: 'analytics.read' },
 ];
 const DAY_OPTIONS = [7, 30, 90];
 const COLORS = ['#2563eb', '#16a34a'];
@@ -113,7 +122,7 @@ export function Reports() {
   const cell = (type: string, v: string | number | undefined, col: string) => {
     if (v === undefined || v === '') return '';
     if (typeof v === 'string') {
-      const translated = ['format', 'status', 'reason', 'flag', 'source'];
+      const translated = ['format', 'status', 'reason', 'flag', 'source', 'group'];
       return translated.includes(col) && t.has(`values.${col}.${v}`) ? t(`values.${col}.${v}`) : v;
     }
     if (type === 'pct') return `${v}%`;
@@ -155,6 +164,13 @@ export function Reports() {
       <AdminError error={error} />
       {data && (
         <>
+          {kind === 'adimpact' && data.totals && (
+            <p className="hint" data-testid="adimpact-verdict">
+              {data.totals.enough
+                ? t('adimpactGap', { gap: data.totals.returnRateGap ?? 0 })
+                : t('adimpactTooFew')}
+            </p>
+          )}
           {data.chart && (
             <section className="card stack">
               <h3>{t(`chartTitle.${kind}`)}</h3>

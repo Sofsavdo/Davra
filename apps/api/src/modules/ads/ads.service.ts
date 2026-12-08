@@ -115,6 +115,17 @@ export class AdsService {
     return control ? null : { url: url.replace('{placement}', encodeURIComponent(placement)) };
   }
 
+  /**
+   * The test group a new player is recorded in, so the network's effect on behaviour can be compared
+   * later (Q13). Null while the network is off, so nobody is counted before it ran.
+   */
+  async groupFor(visitor: string): Promise<'network' | 'control' | null> {
+    const url = await this.settings.get('adnet.slot_url');
+    if (!/^https:\/\/[^\s]+$/i.test(url)) return null;
+    const percent = await this.settings.get('adnet.control_percent');
+    return this.inControlGroup(visitor, percent) ? 'control' : 'network';
+  }
+
   /** Stable per visitor: the same person is always in the same group. */
   inControlGroup(visitor: string, percent: number): boolean {
     const bucket = parseInt(pepperedHash('adnet-control', visitor).slice(0, 8), 16) % 100;

@@ -259,6 +259,37 @@ describe('Prize, ad and finance reports (TZ 11.2)', () => {
     expect((await get('quality')).body.chart).toBeNull();
   });
 
+  it('ad network impact compares the two test groups of players old enough to have come back', async () => {
+    const old = new Date(Date.now() - 3 * 86_400_000);
+    const mk = (id: string, grp: string | null, back: boolean) =>
+      prisma.user.create({
+        data: {
+          publicId: id,
+          displayName: id,
+          adGroup: grp,
+          createdAt: old,
+          lastActiveAt: back ? new Date() : old,
+        },
+      });
+    await mk('ad000001', 'network', true);
+    await mk('ad000002', 'network', false);
+    await mk('ad000003', 'control', true);
+    await mk('ad000004', null, true);
+    await prisma.user.create({
+      data: { publicId: 'ad000005', displayName: 'new', adGroup: 'control' },
+    });
+    const cookie = await signIn('super_admin');
+    const out = (
+      await http().get('/api/v1/admin/reports/adimpact?days=30').set('Cookie', cookie).expect(200)
+    ).body;
+    expect(out.rows).toEqual([
+      expect.objectContaining({ group: 'network', users: 2, returned: 1, returnRate: 50 }),
+      expect.objectContaining({ group: 'control', users: 1, returned: 1, returnRate: 100 }),
+    ]);
+    expect(out.totals).toMatchObject({ users: 3, returnRateGap: -50, enough: 0 });
+    expect(out.chart).toBeNull();
+  });
+
   it('refuses a report the person has no permission for, and strangers', async () => {
     const cookie = await signIn('analyst');
     await http().get('/api/v1/admin/reports/prizes').set('Cookie', cookie).expect(403);

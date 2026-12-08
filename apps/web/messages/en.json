@@ -1128,7 +1128,8 @@
         "quality": "Question quality",
         "levels": "Levels",
         "regions": "Regions",
-        "growth": "Growth sources"
+        "growth": "Growth sources",
+        "adimpact": "Ad network impact"
       },
       "about": {
         "prizes": "How many of each prize are in stock, given, used or expired. The chart shows codes given and used per day.",
@@ -1138,7 +1139,8 @@
         "quality": "BIZ questions with the most answers and how often friends guess right. Too easy or too hard ones are flagged.",
         "levels": "How many players are on each level.",
         "regions": "Players by region: all, new in the period and active in the last 7 days.",
-        "growth": "Where new players came from and how many came back the next day. The ad network's effect on groups is not measured here."
+        "growth": "Where new players came from and how many came back the next day. The ad network's effect on groups is not measured here.",
+        "adimpact": "Players who signed up after the ad network was switched on are split into two groups: those who see ads and a control group (~10 %) who never do. Next-day return and activity are compared. Only players at least one day old are counted."
       },
       "chartTitle": {
         "prizes": "Prizes per day",
@@ -1194,7 +1196,10 @@
         "activeWeek": "Active in 7 days",
         "source": "Source",
         "returned": "Came back",
-        "returnRate": "Return rate"
+        "returnRate": "Return rate",
+        "group": "Group",
+        "activeRate": "Active share",
+        "plays": "Plays"
       },
       "values": {
         "format": {
@@ -1235,8 +1240,14 @@
         },
         "source": {
           "direct": "Direct"
+        },
+        "group": {
+          "network": "Sees ads",
+          "control": "Control (no ads)"
         }
-      }
+      },
+      "adimpactGap": "The came-back share of players who see ads differs from control by {gap} points (negative = ads reduce return).",
+      "adimpactTooFew": "Not enough data for a conclusion yet: each group needs at least 200 players."
     },
     "alerts": {
       "title": "Alerts",
