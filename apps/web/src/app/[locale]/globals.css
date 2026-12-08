@@ -2051,3 +2051,76 @@ section.stack > h2,
     grid-template-columns: repeat(3, 1fr);
   }
 }
+
+/* Tablet (768-1023 px): the same shell as a slim icon rail; the language switch stays in the top bar */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .desk-side {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 30;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    width: 76px;
+    padding: 20px 8px;
+    background: var(--card);
+    border-right: 1px solid var(--line);
+  }
+  .desk-side .lbl {
+    display: none;
+  }
+  .desk-brand {
+    color: var(--accent);
+  }
+  .desk-nav {
+    display: grid;
+    gap: 6px;
+  }
+  .desk-nav a {
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    border-radius: var(--radius-sm);
+    color: var(--fg);
+  }
+  .desk-nav a[aria-current='page'] {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  .desk-create {
+    display: grid;
+    place-items: center;
+    width: 52px;
+    min-height: 52px;
+    padding: 0;
+    border-radius: 50%;
+  }
+  .desk-foot {
+    display: none;
+  }
+  .desk-side + .app-main {
+    padding-left: 76px;
+  }
+  .desk-side ~ .bottom-nav {
+    display: none;
+  }
+  .desk-side + .app-main .page,
+  .desk-side + .app-main .route-art {
+    max-width: 640px;
+  }
+  .desk-side + .app-main .page.wide {
+    max-width: 900px;
+  }
+  .desk-side + .app-main .route-art {
+    width: min(576px, calc(100% - 64px));
+  }
+  .desk-side + .app-main .page {
+    padding-left: 32px;
+    padding-right: 32px;
+  }
+  .page.wide .game-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

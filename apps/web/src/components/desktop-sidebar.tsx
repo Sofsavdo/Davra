@@ -28,7 +28,7 @@ export function DesktopSidebar() {
     <aside className="desk-side" data-testid="desktop-sidebar">
       <Link href="/" className="desk-brand">
         <Sparkles size={26} aria-hidden="true" />
-        {th('title')}
+        <span className="lbl">{th('title')}</span>
       </Link>
       <nav className="desk-nav" aria-label={t('label')}>
         {ITEMS.filter((i) => signedIn || i.key === 'home' || i.key === 'play').map((item) => (
@@ -38,13 +38,17 @@ export function DesktopSidebar() {
             aria-current={pathname === item.href ? 'page' : undefined}
           >
             <item.Icon size={20} aria-hidden="true" />
-            {t(item.key)}
+            <span className="lbl">{t(item.key)}</span>
           </Link>
         ))}
       </nav>
-      <Link className="button primary desk-create" href={signedIn ? '/create' : '/start'}>
+      <Link
+        className="button primary desk-create"
+        href={signedIn ? '/create' : '/start'}
+        aria-label={signedIn ? t('create') : th('start')}
+      >
         <Plus size={18} aria-hidden="true" />
-        {signedIn ? t('create') : th('start')}
+        <span className="lbl">{signedIn ? t('create') : th('start')}</span>
       </Link>
       <div className="desk-foot">
         <LanguageSwitcher />

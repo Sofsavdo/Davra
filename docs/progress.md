@@ -594,3 +594,7 @@ Owner feedback: on a PC the phone screen was just centred/stretched. Now ≥1024
 ## M12.7 — card maker compact (2026-12-08)
 
 Card maker: segmented switch (greeting / result) and a 2-column (3 on desktop) template grid with selected outline and locked hints, instead of a long stacked list. verify + build + 42 e2e green.
+
+## M12.8 — tablet layout (768–1023 px) (2026-12-08)
+
+Tablets now use the same shell as desktop in compact form: a 76 px icon rail (home, games, messages, profile, round create button), the language switch stays in the top bar, 3-column games grid, content column up to 640/900 px. Phones (<768) keep the bottom bar, desktop (≥1024) the full sidebar. verify + build + 42 e2e green.
