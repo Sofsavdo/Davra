@@ -2,6 +2,15 @@
 
 Newest first. Each entry: what was done, what is left, which TZ §13 criteria were closed.
 
+## M6.9 — Optional Instagram follow offer (2026-12-08) ✅
+
+- Done: `instagram_offers` (migration `20261208180000_instagram_offer`), setting `instagram.follow_url` (empty = off; only plain
+  `https://instagram.com/...` links are accepted), `GET /instagram-offer`, `POST /instagram-offer/click`. Web only (not the Mini App):
+  one step before the author's own content; "Continue" appears after the link is opened; nothing is rewarded; any failure skips
+  it. Guest → Telegram merge keeps the "seen" mark. uz/ru/en strings. Tests: `test/instagram.test.ts`.
+- Left: the owner sets the platform account link in the admin settings (Q94); sponsor-owned Instagram tasks are not built.
+- TZ §13 criteria closed: none new (5.1 optional offer built).
+
 ## M8.11 — Milestone Story card (2026-12-08) ✅
 
 - Done: `milestone_awards` (migration `20261208170000_milestones`, one award per milestone); worker job `milestones` (every 10 min)

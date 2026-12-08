@@ -2,8 +2,8 @@
 
 import { QUIZ_MAX_QUESTIONS, QUIZ_MIN_QUESTIONS, QUIZ_QUESTION_COUNTS } from '@davra/shared';
 import { useTranslations } from 'next-intl';
-import { type FormEvent, useState } from 'react';
-import { ApiError } from '@/lib/api';
+import { type FormEvent, useEffect, useState } from 'react';
+import { api, ApiError } from '@/lib/api';
 import { type AuthorQuiz, bizApi, skinElements } from '@/lib/biz';
 import { useSeason } from './season-banner';
 import { type GateChannel, gateApi } from '@/lib/gate';
@@ -11,13 +11,15 @@ import { AgeStep, ConsentStep } from './age-consent-step';
 import { ConnectTelegram } from './connect-telegram';
 import { ErrorText } from './error-text';
 import { GateStep } from './gate-step';
+import { InstagramStep } from './instagram-step';
 import { NameStep } from './name-step';
 import { QuestionCard } from './question-card';
 import { RecoveryCodeCard } from './recovery-code-card';
 import { useSession } from './session-provider';
 import { ShareView } from './share-view';
 
-type Step = 'count' | 'age' | 'consent' | 'gate' | 'questions' | 'publishing' | 'share';
+type Step =
+  'instagram' | 'count' | 'age' | 'consent' | 'gate' | 'questions' | 'publishing' | 'share';
 
 /**
  * Create flow (TZ 4.1): name → number of questions → one tap per question → share. The age group
@@ -36,6 +38,25 @@ export function CreateFlow() {
   const [error, setError] = useState<unknown>(null);
   const [recoveryCode, setRecoveryCode] = useState<string | null>(null);
   const [gateChannels, setGateChannels] = useState<GateChannel[]>([]);
+  const [instagramUrl, setInstagramUrl] = useState<string | null>(null);
+
+  // Web only (the Mini App has the channel gate instead): one optional Instagram offer before
+  // the author's own content. Any failure skips it.
+  useEffect(() => {
+    if (status !== 'signed-in' || isMiniApp) return;
+    let alive = true;
+    api<{ url: string | null; done: boolean }>('GET', '/instagram-offer').then(
+      (offer) => {
+        if (!alive || !offer.url || offer.done) return;
+        setInstagramUrl(offer.url);
+        setStep((now) => (now === 'count' ? 'instagram' : now));
+      },
+      () => undefined,
+    );
+    return () => {
+      alive = false;
+    };
+  }, [status, isMiniApp]);
 
   async function create(questionCount = count) {
     setPending(true);
@@ -123,6 +144,9 @@ export function CreateFlow() {
     );
   }
 
+  if (step === 'instagram' && instagramUrl) {
+    return <InstagramStep url={instagramUrl} onDone={() => setStep('count')} />;
+  }
   if (step === 'age') return <AgeStep onDone={() => void create()} />;
   if (step === 'consent') return <ConsentStep onDone={() => void create()} />;
   if (step === 'gate') return <GateStep channels={gateChannels} onDone={() => void create()} />;

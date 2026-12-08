@@ -70,6 +70,7 @@ model User {
   cards                UserCard[]
   channelPosts         ChannelPost[]
   milestones           MilestoneAward[]
+  instagramOffer       InstagramOffer?
   cardUnlocks          CardUnlock[]
   streakRewards        StreakReward[]
   league               UserLeague?
@@ -1716,4 +1717,15 @@ model MilestoneAward {
 
   @@index([userId])
   @@map("milestone_awards")
+}
+
+/// The optional, one-time "follow us on Instagram" offer on Web (TZ 5.1). A click cannot be verified,
+/// so it only lets the person continue and never earns anything.
+model InstagramOffer {
+  userId    String   @id @map("user_id") @db.Uuid
+  clickedAt DateTime @default(now()) @map("clicked_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@map("instagram_offers")
 }

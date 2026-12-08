@@ -918,5 +918,11 @@
     "download": "Download the Story image",
     "home": "Home",
     "noticeLink": "You are Davra player number {number} — open your card"
+  },
+  "instagram": {
+    "title": "Follow us on Instagram",
+    "hint": "Optional: to hear about new games and gifts. It is not required and is not tied to any reward.",
+    "follow": "Open Instagram",
+    "continue": "Continue"
   }
 }

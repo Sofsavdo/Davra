@@ -918,5 +918,11 @@
     "download": "Story rasmini yuklab olish",
     "home": "Bosh sahifa",
     "noticeLink": "Siz Davra’ning {number}-o‘yinchisisiz — kartangizni oching"
+  },
+  "instagram": {
+    "title": "Bizni Instagram’da kuzating",
+    "hint": "Ixtiyoriy: yangi o‘yinlar va sovg‘alardan xabardor bo‘lish uchun. Bu majburiy emas va hech qanday mukofot bilan bog‘liq emas.",
+    "follow": "Instagram’ni ochish",
+    "continue": "Davom etish"
   }
 }

@@ -119,6 +119,13 @@ export const SETTING_DEFS = {
     max: 1000,
     description: 'Region points for each quiz a person creates (TZ 2.1)',
   },
+  'instagram.follow_url': {
+    type: 'string',
+    default: '',
+    max: 200,
+    description:
+      'Instagram account link for the optional one-time follow offer on Web (TZ 5.1); empty turns the offer off',
+  },
   'milestones.thresholds': {
     type: 'string',
     default: '1000000,3000000',

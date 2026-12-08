@@ -21,6 +21,7 @@ import { BlitzModule } from './modules/blitz/blitz.module';
 import { WordTopModule } from './modules/word-top/word-top.module';
 import { DailyModule } from './modules/daily/daily.module';
 import { ChannelPostsModule } from './modules/channel-posts/channel-posts.module';
+import { InstagramModule } from './modules/instagram/instagram.module';
 import { MilestonesModule } from './modules/milestones/milestones.module';
 import { SeasonsModule } from './modules/seasons/seasons.module';
 import { CardsModule } from './modules/cards/cards.module';
@@ -56,6 +57,7 @@ import { RedisModule } from './redis/redis.module';
     SeasonsModule,
     ChannelPostsModule,
     MilestonesModule,
+    InstagramModule,
     SettingsModule,
     ModerationModule,
     BizModule,
