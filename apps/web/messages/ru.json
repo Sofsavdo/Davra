@@ -14,6 +14,9 @@
     "create": "Создать тест",
     "myQuizzes": "Мои тесты",
     "friendsCount": "Ответили друзей: {count}",
+    "proofPlayers": "Сыграли: {count}",
+    "proofInstagram": "Пришли из Instagram: {count}",
+    "proofRecent": "Недавно играли",
     "draft": "Черновик",
     "letters": "Мой ящик писем",
     "prizes": "Мои призы"

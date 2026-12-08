@@ -2,6 +2,15 @@
 
 Newest first. Each entry: what was done, what is left, which TZ §13 criteria were closed.
 
+## TZ audit pass (2026-12-08) ✅
+
+Whole `docs/tz.md` re-read against the code and the plan.
+
+- **Matches the TZ:** guest-first with no gate before the first answer; server-only scoring and XP; HMAC `initData`; Telegram-only prizes; voucher assignment (`SKIP LOCKED`, idempotency, CHECK >= 0); append-only journals; moderation on all user text; sponsor aggregates only; 25 msg/s and 30 s card edits; 3-language strings; multi-sponsor modules.
+- **Fixed now:** TZ 7.5 per-device answer limit (a non-Telegram device may answer one quiz `fraud.device_answers_per_quiz` times, default 3, then `TELEGRAM_REQUIRED`; the first answers are never gated). TZ 2.2 home social proof (`GET /api/v1/stats/public`, cached 60 s, names only, plus a home-page block in uz/ru/en).
+- **Logged, not built (no TZ conflict, planned or decided):** milestone cards and the Instagram-follow offer (Q76), voucher state naming (Q77), new Telegram account check and winner approval (Q71), Excel import (Q65). Everything else missing (sponsor tasks, streak, leagues, duels, rooms, group challenge, templates, skins) is in M8-M9 of the plan.
+- Tests: API 279, web 9, shared 12.
+
 ## Closing pass: leftovers of M6/M7 (2026-12-08) ✅
 
 - M6.7 web ad network (provider-agnostic): admin settings `adnet.slot_url` (https iframe page, empty = off) and `adnet.control_percent` (10); the slot fills only the three allowed moments (page open, friend's result, author back on their quiz), only on the Web (never inside Telegram), only when no sponsor ad was served; stable per-visitor control group; `ad_network_stats` counts network vs control views; admin API `GET /admin/ad-network/stats`; the iframe is sandboxed without `allow-same-origin`. Migration `20261208070000_ad_network`.

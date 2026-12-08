@@ -4,6 +4,7 @@ import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { QuestionQualityService } from '../src/modules/biz/question-quality.service';
 import { UserMergeService } from '../src/modules/users/user-merge.service';
+import { StatsService } from '../src/modules/stats/stats.service';
 import { PrismaService } from '../src/prisma/prisma.service';
 import { seedBiz } from '../src/seed/seed-biz';
 import { createTestApp, resetState } from './helpers/app';
@@ -336,6 +337,50 @@ describe('BIZ friendship test (TZ 4.1, 2.2)', () => {
         .post('/api/v1/share-events')
         .send({ objectType: 'quiz', objectId: quiz.publicId, event: 'answer' })
         .expect(400);
+    });
+  });
+
+  describe('device answer limit (TZ 7.5)', () => {
+    it('requires Telegram after the limit from one device, never before', async () => {
+      const author = await guest('Zuhra');
+      const quiz = await publishedQuiz(author);
+      const choices = Array.from({ length: 10 }, (_, p) => p % 4);
+      const device = 'shared-device-0001';
+      for (let i = 0; i < 3; i += 1) {
+        await answer(await guest(`Mehmon${i}`, {}), quiz.publicId, choices, {
+          deviceId: device,
+        }).expect(200);
+      }
+      const blocked = await answer(await guest('Mehmon3', {}), quiz.publicId, choices, {
+        deviceId: device,
+      }).expect(403);
+      expect(blocked.body.error.code).toBe('TELEGRAM_REQUIRED');
+      // Another device is not affected.
+      await answer(await guest('Boshqa', {}), quiz.publicId, choices, {
+        deviceId: 'other-device-0002',
+      }).expect(200);
+      // A Telegram-verified person passes from the same device.
+      const verified = await guest('Tasdiqlangan', {});
+      await prisma.user.update({ where: { id: verified.id }, data: { isTelegramVerified: true } });
+      await answer(verified, quiz.publicId, choices, { deviceId: device }).expect(200);
+    });
+  });
+
+  describe('public social proof (TZ 2.2)', () => {
+    it('exposes counters and the latest players without any private data', async () => {
+      const author = await guest('Sevara');
+      const quiz = await publishedQuiz(author);
+      const friend = await guest('Timur', { src: 'instagram' });
+      await answer(
+        friend,
+        quiz.publicId,
+        Array.from({ length: 10 }, (_, p) => p % 4),
+      ).expect(200);
+      app.get(StatsService).invalidate();
+      const res = await http().get('/api/v1/stats/public').expect(200);
+      expect(res.body.players).toBeGreaterThanOrEqual(2);
+      expect(res.body.recent[0].name).toBe('Timur');
+      expect(Object.keys(res.body.recent[0]).sort()).toEqual(['at', 'name']);
     });
   });
 

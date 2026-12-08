@@ -18,6 +18,7 @@ import { ModerationModule } from './modules/moderation/moderation.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
 import { SettingsModule } from './modules/settings/settings.module';
 import { ShareModule } from './modules/share/share.module';
+import { StatsModule } from './modules/stats/stats.module';
 import { UsersModule } from './modules/users/users.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { QueuesModule } from './queues/queues.module';
@@ -34,6 +35,7 @@ import { RedisModule } from './redis/redis.module';
     AuthModule,
     AdminModule,
     ShareModule,
+    StatsModule,
     SettingsModule,
     ModerationModule,
     BizModule,

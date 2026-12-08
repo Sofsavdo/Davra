@@ -96,6 +96,7 @@ Legend for acceptance: `13.x.y` = TZ §13.x, n-th checkbox (1-based). "DoD" = th
 | M6.6 | 5        | Ad slots (CPM, ≤ 2/session), sponsor unlocks (CPA) with free friend alternative, branded skin/test/result card, region sponsorship                                  | M6.2      | DoD                                  |
 | M6.7 | 5, 11.2  | Web ad network slot (3 moments) + 10% control group (Q13)                                                                                                           | M6.6      | DoD                                  |
 | M6.8 | 8.3      | Sponsor cabinet UI: dashboard (aggregates), new order with auto price, documents                                                                                    | M6.1–M6.6 | e2e                                  |
+| M6.9 | 5.1      | Optional one-time Instagram-follow offer on Web; "Continue" appears after the click; never tied to rewards                                                          | M2.9      | DoD                                  |
 | M6.9 | 8.2.10   | Finance: invoices, manual payments, debt, export                                                                                                                    | M6.2      | DoD                                  |
 
 ## M7 — Prizes and vouchers (TZ 6)
@@ -125,6 +126,7 @@ Legend for acceptance: `13.x.y` = TZ §13.x, n-th checkbox (1-based). "DoD" = th
 | M8.8  | 4.3      | Card constructor: templates, free/locked, unlock by friend/level/sponsor                                 | M2.8       | DoD        |
 | M8.9  | 2.3      | Seasonal skins + calendar auto-activation, season-end film data                                          | M5.6       | DoD        |
 | M8.10 | 2.1      | "Post to my channel" loop (bot as channel admin, auto-updating post)                                     | M3         | DoD        |
+| M8.11 | 2.2      | Milestone Story card (1 mln, 3 mln players) for the player who crosses it, via the M2.8 renderer         | M2.8, M8.1 | DoD        |
 
 ## M9 — Groups and real-time (TZ 4.5–4.8)
 

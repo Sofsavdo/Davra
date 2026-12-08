@@ -370,6 +370,7 @@ export class QuizService implements OnModuleInit {
           message: 'Only one attempt is allowed',
         });
       }
+      await this.assertDeviceAllowed(tx, quiz.id, userId, dto.deviceId);
       const answer = await tx.quizAnswer.create({
         data: { quizId: quiz.id, userId, choices: dto.choices, score, deviceId: dto.deviceId },
       });
@@ -453,6 +454,32 @@ export class QuizService implements OnModuleInit {
   // ------------------------------------------------------------------ internals
 
   /** Age group and terms consent are asked before creating own content (Q31, Q32), never before answering. */
+  /**
+   * TZ 7.5: many answers to one quiz from one device require Telegram sign-in.
+   * The first answers are never blocked; only the (limit+1)-th and later ones.
+   */
+  private async assertDeviceAllowed(
+    tx: Tx,
+    quizId: string,
+    userId: string,
+    deviceId: string | undefined,
+  ): Promise<void> {
+    if (!deviceId) return;
+    const user = await tx.user.findUniqueOrThrow({
+      where: { id: userId },
+      select: { isTelegramVerified: true },
+    });
+    if (user.isTelegramVerified) return;
+    const limit = await this.settings.get('fraud.device_answers_per_quiz');
+    const used = await tx.quizAnswer.count({ where: { quizId, deviceId } });
+    if (used >= limit) {
+      throw new ForbiddenException({
+        code: 'TELEGRAM_REQUIRED',
+        message: 'Connect Telegram to answer again from this device',
+      });
+    }
+  }
+
   private async assertCanCreate(userId: string, ageGroup: string | null): Promise<void> {
     if (!ageGroup) {
       throw new ConflictException({

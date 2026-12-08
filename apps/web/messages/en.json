@@ -14,6 +14,9 @@
     "create": "Create a test",
     "myQuizzes": "My tests",
     "friendsCount": "{count} friends answered",
+    "proofPlayers": "{count} people played",
+    "proofInstagram": "{count} came from Instagram",
+    "proofRecent": "Recently played",
     "draft": "Draft",
     "letters": "My letter box",
     "prizes": "My prizes"

@@ -89,6 +89,14 @@ export const SETTING_DEFS = {
     description:
       'Different days an invited user must have played before the invite counts (TZ 7.5)',
   },
+  'fraud.device_answers_per_quiz': {
+    type: 'int',
+    default: 3,
+    min: 1,
+    max: 50,
+    description:
+      'Answers one device may give to one quiz before Telegram sign-in is required (TZ 7.5)',
+  },
   'adnet.slot_url': {
     type: 'string',
     default: '',

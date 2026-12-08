@@ -14,6 +14,9 @@
     "create": "Test yaratish",
     "myQuizzes": "Mening testlarim",
     "friendsCount": "{count} do‘st javob berdi",
+    "proofPlayers": "{count} kishi o‘ynadi",
+    "proofInstagram": "{count} kishi Instagram’dan keldi",
+    "proofRecent": "Oxirgi o‘ynaganlar",
     "draft": "Qoralama",
     "letters": "Maktub qutim",
     "prizes": "Sovrinlarim"

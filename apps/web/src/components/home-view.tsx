@@ -6,6 +6,7 @@ import { Link } from '@/i18n/navigation';
 import { ConnectTelegram } from './connect-telegram';
 import { MyQuizzes } from './my-quizzes';
 import { useSession } from './session-provider';
+import { SocialProof } from './social-proof';
 
 export function HomeView() {
   const t = useTranslations('home');
@@ -51,6 +52,7 @@ export function HomeView() {
           )}
         </div>
       )}
+      <SocialProof />
       <AdSlot placement="home" />
     </main>
   );
