@@ -22,7 +22,8 @@
     "draft": "Draft",
     "letters": "My letter box",
     "prizes": "My prizes",
-    "daily": "Daily challenge"
+    "daily": "Daily challenge",
+    "progress": "My progress"
   },
   "start": {
     "title": "What is your name?",
@@ -747,6 +748,42 @@
     "games": {
       "blitz": "BLITZ",
       "word_top": "SO‘Z TOP"
+    }
+  },
+  "progress": {
+    "title": "My progress",
+    "loading": "Loading…",
+    "needName": "Enter your name first to see your progress.",
+    "signIn": "Start",
+    "level": "Level {level}",
+    "levelProgress": "To the next level",
+    "xp": "{xp} XP · next level at {next} XP",
+    "streak": "Streak",
+    "streakDays": "{days} days in a row",
+    "streakBest": "Best: {days} days",
+    "streakPlayToday": "Play one game today to keep the streak going.",
+    "streakNext": "{days} more days to the {goal}-day reward.",
+    "freezeReady": "Your free weekly freeze is ready: one missed day is forgiven.",
+    "freezeUsed": "This week's freeze is used.",
+    "reward": "{days}-day streak reward",
+    "league": "{tier} league",
+    "leagueEnds": "{days} days left this week.",
+    "leagueJoinHint": "Play one game to join the league: earn XP and climb your group.",
+    "leagueUp": "Place {rank} · {xp} XP — you are in the promotion zone!",
+    "leagueSafe": "Place {rank} · {xp} XP — the top {slots} move up.",
+    "lastPromoted": "Last week: place {rank}, you moved up!",
+    "lastStayed": "Last week: place {rank}.",
+    "tiers": {
+      "1": "Bronze",
+      "2": "Silver",
+      "3": "Gold",
+      "4": "Sapphire",
+      "5": "Ruby",
+      "6": "Emerald",
+      "7": "Amethyst",
+      "8": "Pearl",
+      "9": "Obsidian",
+      "10": "Diamond"
     }
   }
 }

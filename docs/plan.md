@@ -157,6 +157,17 @@ Legend for acceptance: `13.x.y` = TZ §13.x, n-th checkbox (1-based). "DoD" = th
 | M11.4 | 9.5 | Performance: first screen ≤ 2 s on 3G, initial JS < 200 KB, Instagram/Telegram in-app browser checks | M2.9 | 13.1.1         |
 | M11.5 | 10  | Legal pages + consent flow (texts from the lawyer)                                                   | M1.8 | 13.4.5         |
 
+## M12 — Visual design pass (after the features are complete)
+
+The UI is intentionally plain (default background, system fonts, unstyled text): every screen carries
+`data-testid` hooks and translation keys, so a design pass changes only markup and CSS, never behaviour.
+
+| ID    | TZ  | Task                                                                                                                                     | Deps  | Acceptance |
+| ----- | --- | ---------------------------------------------------------------------------------------------------------------------------------------- | ----- | ---------- |
+| M12.1 | 9.5 | Design system: tokens (colors, type, spacing), light/dark, mobile-first components, done with a design agent/skill/plugin and the owner  | M8    | review     |
+| M12.2 | 4.3 | Apply it to every screen (home, quiz, BLITZ, SO'Z TOP, duel, daily, progress, letters, prizes, cards, admin, sponsor), motion and sounds | M12.1 | e2e green  |
+| M12.3 | 9.5 | Re-run the performance budget (first screen ≤ 2 s on 3G, JS < 200 KB) and the in-app browser checks after styling                        | M12.2 | 13.1.1     |
+
 ## Biggest risks
 
 1. **Scope vs. team.** The TZ assumes ~14 people for 12 weeks. With one developer the scope stays but dates move (TZ 12.1).

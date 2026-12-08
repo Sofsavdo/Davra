@@ -22,7 +22,8 @@
     "draft": "Qoralama",
     "letters": "Maktub qutim",
     "prizes": "Sovrinlarim",
-    "daily": "Kunlik chellenj"
+    "daily": "Kunlik chellenj",
+    "progress": "Yutuqlarim"
   },
   "start": {
     "title": "Isming nima?",
@@ -747,6 +748,42 @@
     "games": {
       "blitz": "BLITZ",
       "word_top": "SO‘Z TOP"
+    }
+  },
+  "progress": {
+    "title": "Yutuqlarim",
+    "loading": "Yuklanmoqda…",
+    "needName": "Yutuqlarni ko‘rish uchun avval ismingizni kiriting.",
+    "signIn": "Boshlash",
+    "level": "{level}-daraja",
+    "levelProgress": "Keyingi darajagacha",
+    "xp": "{xp} XP · keyingi daraja {next} XP da",
+    "streak": "Seriya",
+    "streakDays": "{days} kun ketma-ket",
+    "streakBest": "Eng yaxshi: {days} kun",
+    "streakPlayToday": "Seriyani davom ettirish uchun bugun bitta o‘yin o‘ynang.",
+    "streakNext": "{goal} kunlik mukofotga {days} kun qoldi.",
+    "freezeReady": "Haftalik bepul muzlatish tayyor: bitta o‘tkazib yuborilgan kun kechiriladi.",
+    "freezeUsed": "Bu haftaning muzlatishi ishlatilgan.",
+    "reward": "{days} kunlik seriya mukofoti",
+    "league": "{tier} ligasi",
+    "leagueEnds": "Hafta tugashiga {days} kun qoldi.",
+    "leagueJoinHint": "Ligaga kirish uchun bitta o‘yin o‘ynang: XP yig‘ib, guruhingizda yuqoriga chiqing.",
+    "leagueUp": "{rank}-o‘rin · {xp} XP — keyingi ligaga ko‘tarilish zonasida!",
+    "leagueSafe": "{rank}-o‘rin · {xp} XP — yuqori {slots} o‘rin keyingi ligaga o‘tadi.",
+    "lastPromoted": "O‘tgan hafta: {rank}-o‘rin, ligaga ko‘tarildingiz!",
+    "lastStayed": "O‘tgan hafta: {rank}-o‘rin.",
+    "tiers": {
+      "1": "Bronza",
+      "2": "Kumush",
+      "3": "Oltin",
+      "4": "Safir",
+      "5": "Yoqut",
+      "6": "Zumrad",
+      "7": "Ametist",
+      "8": "Marvarid",
+      "9": "Obsidian",
+      "10": "Olmos"
     }
   }
 }

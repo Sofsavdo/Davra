@@ -11,6 +11,8 @@ import { type EnvVars } from './config/env';
 import { QuestionQualityService } from './modules/biz/question-quality.service';
 import { LettersDailyService } from './modules/letters/letters-daily.service';
 import { BroadcastEngineService } from './modules/broadcast/broadcast-engine.service';
+import { LeaguesService } from './modules/leagues/leagues.service';
+import { StreaksService } from './modules/streaks/streaks.service';
 import { PrizeLifecycleService } from './modules/prizes/prize-lifecycle.service';
 import { GateRecheckService } from './modules/gate/gate-recheck.service';
 import { CampaignsService } from './modules/sponsors/campaigns.service';
@@ -31,6 +33,10 @@ const QUALITY_CRON = '10 3 * * *';
 /** Daily "a new word is open" reminder at 10:00 Tashkent time (TZ 4.2). */
 const LETTERS_DAILY_CRON = '0 10 * * *';
 const CAMPAIGN_LIFECYCLE_CRON = '*/5 * * * *';
+/** Evening nudge for runs that are still alive today (TZ 2.3). */
+const STREAK_REMINDER_CRON = '0 19 * * *';
+/** Finished league weeks are closed shortly after Monday 00:00 Tashkent; hourly is a cheap safety net. */
+const LEAGUE_CLOSE_CRON = '10 * * * *';
 const GATE_RECHECK_CRON = '*/15 * * * *';
 /** Unclaimed prizes return to stock, old ones expire, reminders go out (TZ 6.3, 6.7). */
 const PRIZE_LIFECYCLE_CRON = '*/10 * * * *';
@@ -53,6 +59,8 @@ export class WorkersService implements OnApplicationBootstrap, OnApplicationShut
     private readonly gateRecheck: GateRecheckService,
     private readonly broadcasts: BroadcastEngineService,
     private readonly prizeLifecycle: PrizeLifecycleService,
+    private readonly streaks: StreaksService,
+    private readonly leagues: LeaguesService,
     @Inject(MAINTENANCE) private readonly maintenance: Queue,
     @Inject(BROADCAST) private readonly broadcastQueue: Queue,
   ) {}
@@ -84,6 +92,8 @@ export class WorkersService implements OnApplicationBootstrap, OnApplicationShut
         if (job.name === 'campaign-lifecycle') return this.campaigns.tick();
         if (job.name === 'gate-recheck') return this.gateRecheck.run();
         if (job.name === 'prize-lifecycle') return this.prizeLifecycle.tick();
+        if (job.name === 'streak-reminder') return this.streaks.remindBurning();
+        if (job.name === 'league-close') return this.leagues.closeFinishedWeeks();
         this.logger.warn(`unknown maintenance job ${job.name}`);
         return null;
       },
@@ -111,6 +121,18 @@ export class WorkersService implements OnApplicationBootstrap, OnApplicationShut
       'prize-lifecycle',
       { pattern: PRIZE_LIFECYCLE_CRON, tz: 'Asia/Tashkent' },
       { name: 'prize-lifecycle' },
+    );
+
+    await this.maintenance.upsertJobScheduler(
+      'streak-reminder',
+      { pattern: STREAK_REMINDER_CRON, tz: 'Asia/Tashkent' },
+      { name: 'streak-reminder' },
+    );
+
+    await this.maintenance.upsertJobScheduler(
+      'league-close',
+      { pattern: LEAGUE_CLOSE_CRON, tz: 'Asia/Tashkent' },
+      { name: 'league-close' },
     );
 
     await this.maintenance.upsertJobScheduler(

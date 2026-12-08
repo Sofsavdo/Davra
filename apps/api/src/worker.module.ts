@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { validateEnv } from './config/env';
 import { BizModule } from './modules/biz/biz.module';
+import { ProgressModule } from './modules/progress/progress.module';
 import { PrizeLifecycleModule } from './modules/prizes/prize-lifecycle.module';
 import { BroadcastEngineModule } from './modules/broadcast/broadcast-engine.module';
 import { GateModule } from './modules/gate/gate.module';
@@ -23,6 +24,7 @@ import { WorkersService } from './workers.service';
     RedisModule,
     QueuesModule,
     NotificationsModule,
+    ProgressModule,
     SettingsModule,
     ModerationModule,
     BizModule,

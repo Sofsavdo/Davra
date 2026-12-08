@@ -59,6 +59,21 @@ export function renderNotification(
           url: webAppUrl(links, localizedPath(locale, `/d/${str('duelId')}`)),
         },
       };
+    case 'streak_reward':
+      return {
+        text: botText(locale, 'streakReward', { days: str('milestone') }),
+        button: progressButton(locale, links),
+      };
+    case 'streak_burning':
+      return {
+        text: botText(locale, 'streakBurning', { days: str('streak') }),
+        button: progressButton(locale, links),
+      };
+    case 'league_promoted':
+      return {
+        text: botText(locale, 'leaguePromoted', { tier: str('tier') }),
+        button: progressButton(locale, links),
+      };
     case 'prize_won':
       return {
         text: botText(locale, 'prizeWon', { prize: str('prizeName'), days: str('claimDays') }),
@@ -78,4 +93,11 @@ export function renderNotification(
     default:
       return null;
   }
+}
+
+function progressButton(locale: BotLocale, links: BotLinkConfig) {
+  return {
+    text: botText(locale, 'openProgress'),
+    url: webAppUrl(links, localizedPath(locale, '/progress')),
+  };
 }

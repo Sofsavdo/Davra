@@ -2,6 +2,18 @@
 
 Newest first. Each entry: what was done, what is left, which TZ §13 criteria were closed.
 
+## M8.6 — Streak, weekly leagues, progress screen (2026-12-08) ✅
+
+- Done: `streaks`, `streak_rewards`, `user_leagues`, `league_members`, `league_results` (migration
+  `20261208120000_streaks_leagues`, CHECKs on tier and streak); streak rules (3/7/30 rewards, one free freeze per ISO week);
+  leagues (groups of 30 by tier, joined on the first XP of the week, closed lazily and by an hourly worker job, top 5 move up);
+  `GET /progress` (level + XP, streak, league); web `/progress` + home button; bot messages `streak_reward`,
+  `streak_burning` (19:00 Tashkent job), `league_promoted` in uz/ru/en; guest -> Telegram merge handlers for both.
+- Tests: `streak-rules`, `league-rules` units, `progress.test.ts` (5: streak, flagged play, freeze, groups of 30 + closing, reminders), e2e `progress.spec.ts`.
+- Decisions: Q83 (what counts as an active day), Q84 (promotion in small groups, prizes for places), Q85 (sponsor-branded leagues).
+- Left: prizes for league places (needs the campaign setup, reads `league_results`), sponsor branding of a league.
+- Plan: new M12 "visual design pass" (design agent/skill/plugin) added after M11; the UI stays plain until then.
+
 ## M8.5 — Daily challenge (2026-12-08) ✅
 
 - Done: `daily_challenges` / `daily_plays` (migration `20261208110000_daily_challenge`), `GET /daily`, `POST /daily/:game/play`,
