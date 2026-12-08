@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { ConnectTelegram } from './connect-telegram';
 import { MyQuizzes } from './my-quizzes';
+import { SeasonBanner } from './season-banner';
 import { useSession } from './session-provider';
 import { SocialProof } from './social-proof';
 
@@ -16,6 +17,7 @@ export function HomeView() {
     <main className="page">
       <h1>{t('title')}</h1>
       <p className="tagline">{t('tagline')}</p>
+      <SeasonBanner />
       {status === 'loading' && <p aria-busy="true">{t('loading')}</p>}
       {status === 'anonymous' && (
         <div className="stack">

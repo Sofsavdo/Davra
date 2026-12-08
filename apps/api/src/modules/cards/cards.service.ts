@@ -10,6 +10,7 @@ import { type Prisma } from '../../generated/prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
 import { WordFilterService } from '../moderation/word-filter.service';
 import { ReferralService } from '../prizes/referral.service';
+import { SeasonsService } from '../seasons/seasons.service';
 import { ShareEventsService } from '../share/share-events.service';
 import {
   CARD_NAME_MAX,
@@ -24,7 +25,7 @@ import {
 
 export interface TemplateView {
   code: string;
-  kind: 'greeting' | 'result';
+  kind: 'greeting' | 'result' | 'recap';
   names: Record<string, string>;
   style: CardStyle;
   /** `open` is usable now; `locked` shows what to do (never a price). */
@@ -35,13 +36,15 @@ export interface TemplateView {
 
 export interface PublicCard {
   publicId: string;
-  kind: 'greeting' | 'result';
+  kind: 'greeting' | 'result' | 'recap';
   lang: string;
   authorName: string;
   name: string | null;
   wish: string | null;
   game: string | null;
   score: number | null;
+  /** Recap cards: the season's numbers. */
+  stats: Record<string, unknown> | null;
   style: CardStyle;
 }
 
@@ -51,6 +54,8 @@ export interface CreateCardInput {
   wish?: string;
   /** Result cards: the finished game play the score is read from. */
   sessionId?: string;
+  /** Recap cards: the season the numbers are read for. */
+  seasonCode?: string;
 }
 
 const RESULT_GAMES = ['blitz', 'word_top'];
@@ -63,6 +68,7 @@ export class CardsService {
     private readonly words: WordFilterService,
     private readonly referrals: ReferralService,
     private readonly shareEvents: ShareEventsService,
+    private readonly seasons: SeasonsService,
   ) {}
 
   private unlockOf(row: { unlock: Prisma.JsonValue }): Unlock {
@@ -96,8 +102,14 @@ export class CardsService {
   }
 
   async templates(userId: string, kind?: string): Promise<TemplateView[]> {
+    // Seasonal templates show only while their season runs; the rest are always on (TZ 4.3).
+    const season = await this.seasons.current();
     const rows = await this.prisma.cardTemplate.findMany({
-      where: { active: true, ...(kind ? { kind } : {}) },
+      where: {
+        active: true,
+        ...(kind ? { kind } : {}),
+        OR: [{ seasonCode: null }, ...(season ? [{ seasonCode: season.code }] : [])],
+      },
       orderBy: [{ kind: 'asc' }, { sort: 'asc' }, { code: 'asc' }],
     });
     const unlocks = rows.map((r) => this.unlockOf(r));
@@ -120,7 +132,7 @@ export class CardsService {
       return [
         {
           code: row.code,
-          kind: row.kind as 'greeting' | 'result',
+          kind: row.kind as 'greeting' | 'result' | 'recap',
           names: row.names as Record<string, string>,
           style,
           state: open ? 'open' : 'locked',
@@ -184,8 +196,22 @@ export class CardsService {
     let wish: string | null = null;
     let game: string | null = null;
     let score: number | null = null;
+    let stats: Prisma.InputJsonObject | undefined;
 
-    if (row.kind === 'greeting') {
+    if (row.kind === 'recap') {
+      if (!input.seasonCode) {
+        throw new BadRequestException({ code: 'CARD_SEASON_REQUIRED', message: 'Pick a season' });
+      }
+      const recap = await this.seasons.recap(userId, input.seasonCode);
+      stats = {
+        season: recap.season.names[user.lang] ?? recap.season.code,
+        friends: recap.friendsAnswered,
+        bestFriend: recap.bestFriend,
+        letters: recap.lettersReceived,
+        plays: recap.plays,
+        xp: recap.xp,
+      };
+    } else if (row.kind === 'greeting') {
       name = await this.clean(input.name, CARD_NAME_MAX, 'name');
       wish = await this.clean(input.wish, CARD_WISH_MAX, 'wish');
     } else {
@@ -221,6 +247,7 @@ export class CardsService {
         wish,
         game,
         score,
+        ...(stats ? { stats } : {}),
       },
     });
     await this.shareEvents.record({
@@ -286,19 +313,21 @@ export class CardsService {
       wish: string | null;
       game: string | null;
       score: number | null;
+      stats: Prisma.JsonValue | null;
     },
     style: CardStyle,
     authorName: string,
   ): PublicCard {
     return {
       publicId: card.publicId,
-      kind: card.kind as 'greeting' | 'result',
+      kind: card.kind as 'greeting' | 'result' | 'recap',
       lang: card.lang,
       authorName,
       name: card.name,
       wish: card.wish,
       game: card.game,
       score: card.score,
+      stats: (card.stats as Record<string, unknown> | null) ?? null,
       style,
     };
   }

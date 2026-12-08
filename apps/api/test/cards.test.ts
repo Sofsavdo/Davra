@@ -57,7 +57,7 @@ describe('Card constructor (TZ 4.3)', () => {
   it('shows free templates open and the rest locked with what to do, never a price', async () => {
     const a = await guest('Anvar');
     const list = await templates(a, 'greeting');
-    expect(list.filter((t) => t.state === 'open')).toHaveLength(4);
+    expect(list.filter((t) => t.state === 'open')).toHaveLength(5); // 4 plain + the always-on birthday one
     const silver = list.find((t) => t.code === 'g_silver')!;
     expect(silver).toMatchObject({
       state: 'locked',

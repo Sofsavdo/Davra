@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { type FormEvent, useState } from 'react';
 import { ApiError } from '@/lib/api';
 import { type AuthorQuiz, bizApi, skinElements } from '@/lib/biz';
+import { useSeason } from './season-banner';
 import { type GateChannel, gateApi } from '@/lib/gate';
 import { AgeStep, ConsentStep } from './age-consent-step';
 import { ConnectTelegram } from './connect-telegram';
@@ -25,6 +26,7 @@ type Step = 'count' | 'age' | 'consent' | 'gate' | 'questions' | 'publishing' | 
 export function CreateFlow() {
   const t = useTranslations('create');
   const { status, me, isMiniApp } = useSession();
+  const season = useSeason();
   const [step, setStep] = useState<Step>('count');
   const [count, setCount] = useState(QUIZ_QUESTION_COUNTS[0] as number);
   const [custom, setCustom] = useState('');
@@ -145,6 +147,7 @@ export function CreateFlow() {
           {skinElements(
             quiz.seasonCode,
             quiz.questions.filter((q) => q.authorChoice !== null).length,
+            season?.skin?.elements,
           ).join(' ')}
         </p>
         <p className="hint">

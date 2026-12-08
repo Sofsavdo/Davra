@@ -2,6 +2,19 @@
 
 Newest first. Each entry: what was done, what is left, which TZ §13 criteria were closed.
 
+## M8.9 — Seasons: calendar, skins, recap (2026-12-08) ✅
+
+- Done: seasons carry `names` (uz/ru/en), a `skin` (colours + elements), a `heroGame` and an `enabled` flag; user cards get `stats`
+  (migration `20261208150000_seasons`, `recap` card kind). `GET /seasons/current` and `/seasons/calendar` are public and pick the
+  running season by date (no deploy needed); `GET /seasons/:code/recap` reads friends answered, best friend, letters, plays and XP
+  from the journals. Public quiz returns the season skin with one element per friend answer. Seasonal card templates show only
+  while their season runs (`g_new_year*`, `g_navruz*`, always-on `g_birthday`, free `recap_default`). Seed: New Year, Navruz,
+  exams, 1 September, Teachers' Day (the two BIZ-seeded rows get their presentation once, admin edits are never overwritten).
+  Admin season DTO accepts names/skin/heroGame/enabled. Web: home season banner with the hero mechanic, skin strip in the friend's
+  answer flow and the author flow, `/recap/[code]`, recap card image, uz/ru/en strings.
+- Left: Ramadan and Hayit dates are added yearly by an admin (Q90); recap is data + card only, no video (Q91); the visual pass is M12.
+- TZ §13 criteria closed: none new (2.3 calendar behaviour covered by `test/seasons.test.ts`, `e2e/seasons.spec.ts`).
+
 ## M8.8 — Card constructor (2026-12-08) ✅
 
 - Done: `card_templates`, `user_cards`, `card_unlocks` (migration `20261208140000_cards`); 15 seeded templates (4 free greetings,

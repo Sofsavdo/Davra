@@ -9,7 +9,7 @@ export interface CardStyle {
 
 export interface CardTemplate {
   code: string;
-  kind: 'greeting' | 'result';
+  kind: 'greeting' | 'result' | 'recap';
   names: Record<string, string>;
   style: CardStyle;
   state: 'open' | 'locked';
@@ -18,7 +18,7 @@ export interface CardTemplate {
 
 export interface PublicCard {
   publicId: string;
-  kind: 'greeting' | 'result';
+  kind: 'greeting' | 'result' | 'recap';
   lang: string;
   authorName: string;
   name: string | null;
@@ -26,12 +26,25 @@ export interface PublicCard {
   game: string | null;
   score: number | null;
   style: CardStyle;
+  stats?: {
+    season: string;
+    friends: number;
+    bestFriend: string | null;
+    letters: number;
+    plays: number;
+    xp: number;
+  } | null;
 }
 
 export const cardsApi = {
   templates: (kind: string) => api<CardTemplate[]>('GET', `/cards/templates?kind=${kind}`),
-  create: (body: { templateCode: string; name?: string; wish?: string; sessionId?: string }) =>
-    api<PublicCard>('POST', '/cards', body),
+  create: (body: {
+    templateCode: string;
+    name?: string;
+    wish?: string;
+    sessionId?: string;
+    seasonCode?: string;
+  }) => api<PublicCard>('POST', '/cards', body),
   visit: (code: string) => api<{ url: string }>('POST', `/cards/templates/${code}/visit`),
 };
 

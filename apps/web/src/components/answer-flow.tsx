@@ -110,6 +110,11 @@ export function AnswerFlow({ initial }: { initial: PublicQuiz }) {
     const index = Math.min(choices.length, quiz.questions.length - 1);
     return (
       <div className="stack">
+        {quiz.skin && quiz.skin.elements.length > 0 && (
+          <p aria-hidden="true" data-testid="skin-strip">
+            {quiz.skin.elements.join(' ')}
+          </p>
+        )}
         <p className="hint">{`${index + 1} / ${quiz.questions.length}`}</p>
         <QuestionCard
           key={index}

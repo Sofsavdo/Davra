@@ -28,7 +28,7 @@ import { type Prisma } from '../../generated/prisma/client';
 import { parseStyle, parseUnlock } from './card-rules';
 
 class TemplateDto {
-  @IsIn(['greeting', 'result']) kind!: string;
+  @IsIn(['greeting', 'result', 'recap']) kind!: string;
   @IsObject() names!: Record<string, string>;
   @IsObject() style!: Record<string, unknown>;
   @IsObject() unlock!: Record<string, unknown>;

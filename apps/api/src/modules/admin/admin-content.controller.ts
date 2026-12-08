@@ -27,6 +27,7 @@ import {
   IsDateString,
   IsIn,
   IsInt,
+  IsObject,
   IsOptional,
   IsString,
   Matches,
@@ -36,7 +37,8 @@ import {
   MinLength,
   ValidateNested,
 } from 'class-validator';
-import { type Prisma } from '../../generated/prisma/client';
+import { Prisma } from '../../generated/prisma/client';
+import { HERO_GAMES, parseNames, parseSkin } from '../seasons/season-rules';
 import { PrismaService } from '../../prisma/prisma.service';
 import { GAME_CODES, type GameCode } from '../settings/settings.registry';
 import { SettingsService } from '../settings/settings.service';
@@ -104,6 +106,30 @@ class SeasonDto {
   @Matches(/^[a-z0-9_]{3,64}$/) code!: string;
   @IsDateString() startsAt!: string;
   @IsDateString() endsAt!: string;
+  /** `{ uz, ru, en }` */
+  @IsOptional() @IsObject() names?: Record<string, string>;
+  /** `{ from, to, accent, elements[] }` */
+  @IsOptional() @IsObject() skin?: Record<string, unknown>;
+  @IsOptional() @IsIn(HERO_GAMES) heroGame?: string;
+  @IsOptional() @IsBoolean() enabled?: boolean;
+}
+
+/** Validated presentation fields of a season; throws when a given one is malformed. */
+function seasonPresentation(dto: SeasonDto) {
+  const names = dto.names === undefined ? {} : parseNames(dto.names);
+  const skin = dto.skin === undefined ? null : parseSkin(dto.skin);
+  if (names === null || (dto.skin !== undefined && skin === null)) {
+    throw new BadRequestException({
+      code: 'SEASON_PRESENTATION',
+      message: 'Names need uz, ru and en; a skin needs 3 colours and 1-12 elements',
+    });
+  }
+  return {
+    names: names as Prisma.InputJsonObject,
+    skin: skin === null ? Prisma.JsonNull : (skin as unknown as Prisma.InputJsonObject),
+    heroGame: dto.heroGame ?? null,
+    enabled: dto.enabled ?? true,
+  };
 }
 
 class GameDto {
@@ -387,7 +413,12 @@ export class AdminContentController {
       throw new ConflictException({ code: 'SEASON_EXISTS', message: 'Season code is taken' });
     }
     const season = await this.prisma.season.create({
-      data: { code: dto.code, startsAt: new Date(dto.startsAt), endsAt: new Date(dto.endsAt) },
+      data: {
+        code: dto.code,
+        startsAt: new Date(dto.startsAt),
+        endsAt: new Date(dto.endsAt),
+        ...seasonPresentation(dto),
+      },
     });
     await this.audit.record(req, {
       action: 'season.create',
@@ -416,7 +447,12 @@ export class AdminContentController {
     }
     await this.prisma.season.update({
       where: { id },
-      data: { code: dto.code, startsAt: new Date(dto.startsAt), endsAt: new Date(dto.endsAt) },
+      data: {
+        code: dto.code,
+        startsAt: new Date(dto.startsAt),
+        endsAt: new Date(dto.endsAt),
+        ...seasonPresentation(dto),
+      },
     });
     await this.audit.record(req, {
       action: 'season.update',

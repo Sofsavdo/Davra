@@ -57,6 +57,7 @@ export interface PublicQuiz {
   questionCount: number;
   friendsAnswered: number;
   seasonCode: string | null;
+  skin?: { from: string; to: string; accent: string; elements: string[] } | null;
   isAuthor: boolean;
   questions: PublicQuestion[];
   myResult: MyResult | null;
@@ -136,7 +137,11 @@ const SKINS: Record<string, string[]> = {
 };
 const DEFAULT_SKIN = ['✨', '💫', '🌟', '⭐'];
 
-export function skinElements(seasonCode: string | null, count: number): string[] {
-  const set = (seasonCode && SKINS[seasonCode]) || DEFAULT_SKIN;
+export function skinElements(
+  seasonCode: string | null,
+  count: number,
+  fromServer?: string[],
+): string[] {
+  const set = fromServer?.length ? fromServer : (seasonCode && SKINS[seasonCode]) || DEFAULT_SKIN;
   return Array.from({ length: count }, (_, i) => set[i % set.length]!);
 }

@@ -26,8 +26,19 @@ export async function GET(
   const t = await getTranslations({ locale: card.lang, namespace: 'cardMaker' });
   const story = variant === 'story';
   const { from, to, accent } = card.style;
-  const headline = card.kind === 'greeting' ? card.name : t(`games.${card.game ?? 'blitz'}`);
-  const body = card.kind === 'greeting' ? card.wish : t('resultScore', { score: card.score ?? 0 });
+  const stats = card.kind === 'recap' ? card.stats : null;
+  const headline =
+    card.kind === 'greeting'
+      ? card.name
+      : card.kind === 'recap'
+        ? (stats?.season ?? t('recapAlt'))
+        : t(`games.${card.game ?? 'blitz'}`);
+  const body =
+    card.kind === 'greeting'
+      ? card.wish
+      : card.kind === 'recap'
+        ? t('recapLine', { friends: stats?.friends ?? 0, xp: stats?.xp ?? 0 })
+        : t('resultScore', { score: card.score ?? 0 });
 
   const image = (
     <div
@@ -71,7 +82,7 @@ export async function GET(
         <div style={{ display: 'flex', fontSize: story ? 56 : 36, opacity: 0.92, maxWidth: 900 }}>
           {body}
         </div>
-        {card.kind === 'result' && (
+        {card.kind !== 'greeting' && (
           <div style={{ display: 'flex', fontSize: story ? 48 : 30, opacity: 0.85 }}>
             {card.authorName}
           </div>

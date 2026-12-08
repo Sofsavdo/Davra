@@ -11,6 +11,7 @@ import { type Prisma } from '../../generated/prisma/client';
 import { SettingsService } from '../settings/settings.service';
 import { PrismaService } from '../../prisma/prisma.service';
 import { NotificationsService } from '../notifications/notifications.service';
+import { elementsFor, parseSkin } from '../seasons/season-rules';
 import { RegionsService } from '../regions/regions.service';
 import { ShareEventsService } from '../share/share-events.service';
 import { UserMergeService } from '../users/user-merge.service';
@@ -287,7 +288,7 @@ export class QuizService implements OnModuleInit {
       where: { publicId },
       include: {
         author: { select: { displayName: true, publicId: true } },
-        season: { select: { code: true } },
+        season: { select: { code: true, skin: true } },
         questions: {
           orderBy: { position: 'asc' },
           select: { position: true, question: { select: { text: true, options: true } } },
@@ -322,6 +323,11 @@ export class QuizService implements OnModuleInit {
       questionCount: quiz.questionCount,
       friendsAnswered: quiz.friendsAnswered,
       seasonCode: quiz.season?.code ?? null,
+      skin: (() => {
+        // Every friend answer adds one piece to the season's picture ("the answer is the game").
+        const skin = quiz.season ? parseSkin(quiz.season.skin) : null;
+        return skin ? { ...skin, elements: elementsFor(skin, quiz.friendsAnswered) } : null;
+      })(),
       isAuthor: quiz.authorId === viewerId,
       questions: quiz.questions.map((q) => ({
         position: q.position,

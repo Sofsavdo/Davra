@@ -13,7 +13,13 @@ export function CardPublicView({ card }: { card: PublicCard }) {
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={`/card/card/${card.publicId}/preview`}
-        alt={card.kind === 'greeting' ? (card.name ?? '') : t(`games.${card.game ?? 'blitz'}`)}
+        alt={
+          card.kind === 'greeting'
+            ? (card.name ?? '')
+            : card.kind === 'recap'
+              ? t('recapAlt')
+              : t(`games.${card.game ?? 'blitz'}`)
+        }
         width={1200}
         height={630}
         style={{ width: '100%', height: 'auto' }}

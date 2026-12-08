@@ -827,7 +827,8 @@
     "intro": "Tabriknoma yoki natija kartasini tanlang. Ba’zi shablonlar do‘st taklif qilish, daraja yoki seriya bilan ochiladi. Pulga sotilmaydi.",
     "kinds": {
       "greeting": "Tabriknoma",
-      "result": "Natija kartasi"
+      "result": "Natija kartasi",
+      "recap": "Mavsum yakuni"
     },
     "needResult": "Natija kartasi uchun avval BLITZ yoki SO‘Z TOP o‘ynang va natija ekranidagi tugmani bosing.",
     "name": "Ism",
@@ -860,6 +861,25 @@
     "greetingTitle": "{name} uchun tabriknoma",
     "resultTitle": "{name}: {score} ball",
     "linkHere": "Havola shu yerda",
-    "cta": "Sen ham o‘zingnikini yasa"
+    "cta": "Sen ham o‘zingnikini yasa",
+    "recapAlt": "Mavsum yakuni",
+    "recapLine": "{friends} do‘st · {xp} XP"
+  },
+  "season": {
+    "banner": "Mavsum: {name}",
+    "hero": "Mavsum o‘yini",
+    "recapLink": "Mavsum yakuni",
+    "loading": "Yuklanmoqda…",
+    "needName": "Mavsum yakunini ko‘rish uchun avval ismingizni kiriting.",
+    "signIn": "Boshlash",
+    "recapTitle": "Mavsum yakuni",
+    "recapHeading": "{name}: sizning yakuningiz",
+    "friends": "Testlaringizga javob bergan do‘stlar: {count}",
+    "bestFriend": "Sizni eng yaxshi biladigan do‘st: {name}",
+    "letters": "Olingan maktublar: {count}",
+    "plays": "O‘ynalgan o‘yinlar: {count}",
+    "xp": "Yig‘ilgan XP: {count}",
+    "makeCard": "Yakun kartasini yasash",
+    "openCard": "Kartani ochish"
   }
 }

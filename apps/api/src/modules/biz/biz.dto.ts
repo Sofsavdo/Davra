@@ -109,6 +109,14 @@ export class MyResultDto {
   @ApiProperty() rank!: number;
 }
 
+export class QuizSkinDto {
+  @ApiProperty() from!: string;
+  @ApiProperty() to!: string;
+  @ApiProperty() accent!: string;
+  @ApiProperty({ type: [String], description: 'One piece per friend answer so far (TZ 4.1)' })
+  elements!: string[];
+}
+
 export class PublicQuizDto {
   @ApiProperty() publicId!: string;
   @ApiProperty() authorName!: string;
@@ -118,6 +126,8 @@ export class PublicQuizDto {
   @ApiProperty() friendsAnswered!: number;
   @ApiPropertyOptional({ type: String, nullable: true, description: 'Seasonal skin' })
   seasonCode!: string | null;
+  @ApiPropertyOptional({ type: QuizSkinDto, nullable: true })
+  skin!: QuizSkinDto | null;
   @ApiProperty() isAuthor!: boolean;
   @ApiProperty({ type: [PublicQuestionDto] }) questions!: PublicQuestionDto[];
   @ApiPropertyOptional({

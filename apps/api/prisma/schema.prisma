@@ -263,6 +263,14 @@ model Season {
   code      String   @unique @db.VarChar(64)
   startsAt  DateTime @map("starts_at") @db.Timestamptz(3)
   endsAt    DateTime @map("ends_at") @db.Timestamptz(3)
+  /// `{ uz, ru, en }`; empty until an admin names it.
+  names     Json     @default("{}")
+  /// `{ from, to, accent, elements: string[] }`: colours and the pieces each answer adds (TZ 4.1).
+  skin      Json?
+  /// The one mechanic shown first on the home screen while the season runs (TZ 2.3).
+  heroGame  String?  @map("hero_game") @db.VarChar(32)
+  /// A disabled season never switches on by date.
+  enabled   Boolean  @default(true)
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 
@@ -1640,6 +1648,8 @@ model UserCard {
   wish         String?  @db.VarChar(200)
   game         String?  @db.VarChar(32)
   score        Int?
+  /// Season recap numbers, read by the server when the card was made (kind `recap`).
+  stats        Json?
   createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
 
   user User @relation(fields: [userId], references: [id])

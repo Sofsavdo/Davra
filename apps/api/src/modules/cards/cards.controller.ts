@@ -8,9 +8,9 @@ import { CARD_NAME_MAX, CARD_WISH_MAX } from './card-rules';
 import { CardsService } from './cards.service';
 
 class KindQuery {
-  @ApiPropertyOptional({ enum: ['greeting', 'result'] })
+  @ApiPropertyOptional({ enum: ['greeting', 'result', 'recap'] })
   @IsOptional()
-  @IsIn(['greeting', 'result'])
+  @IsIn(['greeting', 'result', 'recap'])
   kind?: string;
 }
 
@@ -19,6 +19,7 @@ class CreateCardDto {
   @IsOptional() @IsString() @MaxLength(CARD_NAME_MAX * 2) name?: string;
   @IsOptional() @IsString() @MaxLength(CARD_WISH_MAX * 2) wish?: string;
   @IsOptional() @IsUUID() sessionId?: string;
+  @IsOptional() @Matches(/^[a-z0-9_]{3,64}$/) seasonCode?: string;
 }
 
 class CodeParam {

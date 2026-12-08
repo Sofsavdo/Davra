@@ -827,7 +827,8 @@
     "intro": "Pick a greeting or a result card. Some templates open with invited friends, a level or a streak. They are never sold.",
     "kinds": {
       "greeting": "Greeting",
-      "result": "Result card"
+      "result": "Result card",
+      "recap": "Season recap"
     },
     "needResult": "For a result card, play BLITZ or SO‘Z TOP first and tap the button on the result screen.",
     "name": "Name",
@@ -860,6 +861,25 @@
     "greetingTitle": "A greeting for {name}",
     "resultTitle": "{name}: {score} points",
     "linkHere": "Link here",
-    "cta": "Make yours too"
+    "cta": "Make yours too",
+    "recapAlt": "Season recap",
+    "recapLine": "{friends} friends · {xp} XP"
+  },
+  "season": {
+    "banner": "Season: {name}",
+    "hero": "Season game",
+    "recapLink": "Season recap",
+    "loading": "Loading…",
+    "needName": "Enter your name first to see your season recap.",
+    "signIn": "Start",
+    "recapTitle": "Season recap",
+    "recapHeading": "{name}: your recap",
+    "friends": "Friends who answered your quizzes: {count}",
+    "bestFriend": "The friend who knows you best: {name}",
+    "letters": "Letters received: {count}",
+    "plays": "Games played: {count}",
+    "xp": "XP earned: {count}",
+    "makeCard": "Make a recap card",
+    "openCard": "Open the card"
   }
 }

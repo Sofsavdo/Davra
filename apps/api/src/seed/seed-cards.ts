@@ -2,7 +2,8 @@ import { type PrismaClient } from '../generated/prisma/client';
 
 interface Seed {
   code: string;
-  kind: 'greeting' | 'result';
+  kind: 'greeting' | 'result' | 'recap';
+  seasonCode?: string;
   names: { uz: string; ru: string; en: string };
   style: { from: string; to: string; accent: string; emoji: string };
   unlock: Record<string, unknown>;
@@ -76,6 +77,52 @@ const SEEDS: Seed[] = [
     unlock: { type: 'streak', milestone: 7 },
   },
   {
+    code: 'g_birthday',
+    kind: 'greeting',
+    names: { uz: 'Tug‘ilgan kun', ru: 'День рождения', en: 'Birthday' },
+    style: { from: '#6d28d9', to: '#f472b6', accent: '#fdf4ff', emoji: '🎂' },
+    unlock: free,
+  },
+  {
+    code: 'g_new_year',
+    kind: 'greeting',
+    seasonCode: 'new_year_2027',
+    names: { uz: 'Yangi yil', ru: 'Новый год', en: 'New Year' },
+    style: { from: '#7f1d1d', to: '#166534', accent: '#fef3c7', emoji: '🎄' },
+    unlock: free,
+  },
+  {
+    code: 'g_new_year_star',
+    kind: 'greeting',
+    seasonCode: 'new_year_2027',
+    names: { uz: 'Yangi yil yulduzi', ru: 'Новогодняя звезда', en: 'New Year star' },
+    style: { from: '#1e1b4b', to: '#facc15', accent: '#fffbeb', emoji: '⭐' },
+    unlock: { type: 'level', level: 3 },
+  },
+  {
+    code: 'g_navruz',
+    kind: 'greeting',
+    seasonCode: 'navruz_2027',
+    names: { uz: 'Navro‘z', ru: 'Навруз', en: 'Navruz' },
+    style: { from: '#14532d', to: '#84cc16', accent: '#fefce8', emoji: '🌷' },
+    unlock: free,
+  },
+  {
+    code: 'g_navruz_table',
+    kind: 'greeting',
+    seasonCode: 'navruz_2027',
+    names: { uz: 'Navro‘z dasturxoni', ru: 'Стол Навруза', en: 'Navruz table' },
+    style: { from: '#713f12', to: '#65a30d', accent: '#fffbeb', emoji: '🍲' },
+    unlock: { type: 'friends', count: 3 },
+  },
+  {
+    code: 'recap_default',
+    kind: 'recap',
+    names: { uz: 'Mavsum yakuni', ru: 'Итоги сезона', en: 'Season recap' },
+    style: { from: '#0f172a', to: '#7c3aed', accent: '#f5f3ff', emoji: '🎬' },
+    unlock: free,
+  },
+  {
     code: 'r_blue',
     kind: 'result',
     names: { uz: 'Moviy', ru: 'Синий', en: 'Blue' },
@@ -128,6 +175,7 @@ export async function seedCards(prisma: PrismaClient): Promise<number> {
       names: s.names,
       style: s.style,
       unlock: s.unlock as never,
+      seasonCode: s.seasonCode ?? null,
       sort: i,
     })),
     skipDuplicates: true,
