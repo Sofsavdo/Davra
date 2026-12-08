@@ -770,3 +770,15 @@ Tablets now use the same shell as desktop in compact form: a 76 px icon rail (ho
 - Sellzen reconcile: Sellzen `GET /api/partner/davra/reconcile` (issued, used, paid afterwards per batch). The `prize-lifecycle` job compares with Davra vouchers, fills `connector_batches.reconcile_*`, a difference raises the `sellzenMismatch` alert. The prize page shows sync state, used at Sellzen and paid afterwards.
 - Owner decision needed (not built): PDF invoices and VAT/refunds (Q62, accountant), Sentry/PostHog (libraries and network), k6 load tests, creative file upload (Q61), Instagram offer, ad-network impact measurement (Q13).
 - Owner to-do: set `DAVRA_PARTNER_KEY` (Sellzen) and `SELLZEN_API_URL`, `SELLZEN_PARTNER_KEY`, `API_PUBLIC_URL` (Davra); create and connect the Starter/Premium/VIP prizes; re-run the admin seed; set `prizes.new_account_tg_id_above`; fix GitHub billing so CI runs.
+
+## Production pass (2026-12-08, after the owner approved the remaining libraries)
+
+- Sentry for API, worker and web (`common/monitoring.ts`, `instrumentation*.ts`), scrubbed of personal data, off without a DSN. PostHog forwarding was already built; tests added (`posthog-forward.test.ts`, `monitoring.test.ts`).
+- k6: `smoke.k6.js` added; the existing scripts had never run (bad deviceId, a game that does not exist, shared cookie jar) and are fixed. `LOAD_TEST_TOKEN` lets a single load generator skip the per-IP limits on staging. The first real run found a connection-pool deadlock on game completion (7 % of completions failed after 5 s); fixed by reading settings before the transaction and `DATABASE_POOL_MAX`.
+- Uploads (Q61): table `uploads`, `UploadsModule`, creative image upload in the sponsor order form, PDF contract upload and download for staff. Tests `uploads.test.ts`.
+- New staff section "Homiylar va reklama": sponsor applications (approve, reject, suspend), campaign review (approve, return, reject, pause), contracts, price list. The API existed, the panel did not.
+- Question editor: create in three languages, change status, CSV import with a dry run, export.
+- Instagram offer (Q94): a running sponsor campaign can carry its own Instagram page.
+- Q13: the test group is stored per new player; report "Reklama tarmog‘i ta’siri".
+- CSP: `script-src 'self'` plus Telegram; an e2e test fails on any violation on the main pages.
+- Not built on purpose: PDF invoices (owner said not needed now), refunds and VAT (Q62, accountant), S3 storage (volume is enough for now).
