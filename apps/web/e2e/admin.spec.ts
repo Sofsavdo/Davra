@@ -40,7 +40,7 @@ test.describe('admin panel (TZ 8, 13.4.1)', () => {
     }
 
     await nav.getByRole('button', { name: 'Kontent' }).click();
-    await expect(page.getByRole('heading', { name: 'O‘yinlar' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'O‘yinlar', exact: true })).toBeVisible();
     await expect(page.getByRole('cell', { name: 'letters', exact: true })).toBeVisible();
 
     await nav.getByRole('button', { name: 'Audit' }).click();
