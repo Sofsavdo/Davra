@@ -277,7 +277,8 @@
     "editWarning": "Javoblaringni o‘zgartirsang, do‘stlaringning ballari qayta hisoblanadi. Davom etasanmi?",
     "delete": "Testni o‘chirish",
     "deleteWarning": "Test o‘chiriladi va havola ishlamay qoladi. Ishonchingiz komilmi?",
-    "done": "Tayyor"
+    "done": "Tayyor",
+    "tierLadder": "Darajalar"
   },
   "tiers": {
     "none": "Oddiy",

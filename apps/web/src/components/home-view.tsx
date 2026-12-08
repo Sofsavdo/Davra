@@ -2,12 +2,13 @@
 
 import { Sparkles } from 'lucide-react';
 import { AdSlot } from './ad-slot';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { ConnectTelegram } from './connect-telegram';
 import { MilestoneNotice } from './milestone-notice';
 import { MyQuizzes } from './my-quizzes';
-import { SeasonBanner } from './season-banner';
+import { SeasonBanner, useSeason } from './season-banner';
+import { HERO_ROUTES } from '@/lib/seasons';
 import { useSession } from './session-provider';
 import { SocialProof } from './social-proof';
 
@@ -39,6 +40,9 @@ const GAMES: GameTile[] = [
 
 export function HomeView() {
   const t = useTranslations('home');
+  const ts = useTranslations('season');
+  const locale = useLocale();
+  const season = useSeason();
   const { status, me, isMiniApp } = useSession();
 
   return (
@@ -55,7 +59,7 @@ export function HomeView() {
         )}
       </header>
       {status !== 'signed-in' && <p className="tagline">{t('tagline')}</p>}
-      <SeasonBanner />
+      {status !== 'signed-in' && <SeasonBanner />}
       <MilestoneNotice />
       {status === 'loading' && <p aria-busy="true">{t('loading')}</p>}
       {status === 'anonymous' && (
@@ -76,14 +80,47 @@ export function HomeView() {
           <p className="greeting" data-testid="greeting">
             {t('greeting', { name: me.displayName })}
           </p>
-          <section className="hero-card">
-            <h2>{t('heroTitle')}</h2>
-            <p>{t('heroText')}</p>
+          <section
+            className="hero-card"
+            data-testid={season ? 'season-banner' : undefined}
+            data-season={season?.code}
+            style={
+              season?.skin
+                ? {
+                    background: `linear-gradient(rgb(0 0 0 / 28%), rgb(0 0 0 / 28%)), linear-gradient(135deg, ${season.skin.from}, ${season.skin.to})`,
+                  }
+                : undefined
+            }
+          >
+            <h2>
+              {season
+                ? ts('banner', { name: season.names[locale] ?? season.names.uz ?? season.code })
+                : t('heroTitle')}
+            </h2>
+            <p>{season?.skin ? season.skin.elements.join(' ') : t('heroText')}</p>
             <Link className="button primary" href="/create">
               {t('create')}
             </Link>
+            {season?.heroGame && season.heroGame !== 'biz' && HERO_ROUTES[season.heroGame] && (
+              <Link
+                className="button primary"
+                href={HERO_ROUTES[season.heroGame]!}
+                data-testid="season-hero"
+              >
+                {ts('hero')}
+              </Link>
+            )}
+            {season && (
+              <Link
+                className="hero-link"
+                href={`/recap/${season.code}`}
+                data-testid="season-recap-link"
+              >
+                {ts('recapLink')}
+              </Link>
+            )}
             <span className="hero-art" aria-hidden="true">
-              💜
+              {season ? '🎁' : '💜'}
             </span>
           </section>
           <ul className="game-grid">

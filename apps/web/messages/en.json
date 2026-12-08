@@ -277,7 +277,8 @@
     "editWarning": "If you change your answers, your friends’ scores will be recalculated. Continue?",
     "delete": "Delete test",
     "deleteWarning": "The test will be deleted and the link will stop working. Are you sure?",
-    "done": "Done"
+    "done": "Done",
+    "tierLadder": "Tiers"
   },
   "tiers": {
     "none": "Basic",

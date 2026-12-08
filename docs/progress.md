@@ -546,3 +546,7 @@ Screenshots of the real app showed: underlined card links, vertically centred pa
 ## M12.2 (part 4) — BLITZ and letters visuals (2026-12-08)
 
 BLITZ/SO'Z TOP round: ring timer, progress bar, four coloured answer rows. Letters: envelope/lock icons, dashed locked letters. verify + 38 e2e green.
+
+## M12.2 (part 5) — season hero, podium, tier ladder (2026-12-08)
+
+Home hero now follows the running season (skin gradient, name, hero game and recap links); podium on the leaderboard; Silver/Gold/Diamond chips on the share screen (new `share.tierLadder` string in uz/ru/en); `docs/design-gap.md` added. verify + build + 38 e2e green.

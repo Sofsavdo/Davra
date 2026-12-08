@@ -1,7 +1,7 @@
 'use client';
 
 import { type ShareSource, TIERS } from '@davra/shared';
-import { Camera, Share2 } from 'lucide-react';
+import { Camera, Medal, Share2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { meApi } from '@/lib/api';
@@ -140,6 +140,16 @@ export function ShareView({ publicId, progress }: { publicId: string; progress: 
       ) : (
         <p>{t('tierTop', { tier: tiers(progress.tier) })}</p>
       )}
+      <ol className="tier-row" aria-label={t('tierLadder')}>
+        {TIERS.map((x) => (
+          <li
+            key={x.tier}
+            className={`chip ${progress.friendsAnswered >= x.friends ? 'success' : 'muted'}`}
+          >
+            <Medal size={14} aria-hidden="true" /> {tiers(x.tier)} · {x.friends}
+          </li>
+        ))}
+      </ol>
       <button type="button" className="primary" onClick={shareStory}>
         <Camera size={18} aria-hidden="true" /> {t('story')}
       </button>

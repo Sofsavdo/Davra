@@ -1146,3 +1146,21 @@ label:has(input[type='radio']) {
   height: 52px;
   border: 3px solid var(--amber);
 }
+
+.hero-card .hero-link {
+  color: #fff;
+  font-weight: 600;
+  font-size: 0.875rem;
+  text-decoration: underline;
+  min-height: 32px;
+}
+
+.tier-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
