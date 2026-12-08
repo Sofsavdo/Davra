@@ -1992,3 +1992,62 @@ section.stack > h2,
     text-align: left;
   }
 }
+
+/* Card maker: segmented kind switch and a compact template grid */
+.segmented {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--card);
+  border: 1px solid var(--line);
+}
+.segmented button {
+  min-height: 40px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-weight: 600;
+}
+.segmented button.on {
+  background: var(--accent);
+  color: var(--accent-fg);
+}
+.tpl-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.tpl {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  padding: 10px;
+  border-radius: var(--radius-sm);
+  border: 2px solid transparent;
+}
+.tpl[aria-current='true'] {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+.tpl[data-state='locked'] {
+  opacity: 0.8;
+}
+.tpl > button {
+  min-height: 40px;
+  font-size: 0.875rem;
+}
+.tpl .hint {
+  font-size: 0.75rem;
+  color: inherit;
+}
+@media (min-width: 1024px) {
+  .tpl-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}

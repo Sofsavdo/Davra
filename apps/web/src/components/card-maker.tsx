@@ -212,7 +212,7 @@ export function CardMaker() {
       <p className="hint">{t('intro')}</p>
       <ErrorText error={error} />
 
-      <div role="tablist" className="stack">
+      <div role="tablist" className="segmented">
         {(['greeting', 'result'] as const).map((k) => (
           <button
             key={k}
@@ -220,7 +220,7 @@ export function CardMaker() {
             role="tab"
             aria-selected={kind === k}
             data-testid={`card-kind-${k}`}
-            className={kind === k ? 'button primary' : 'button secondary'}
+            className={kind === k ? 'on' : undefined}
             onClick={() => {
               setKind(k);
               setTemplates(null);
@@ -234,18 +234,17 @@ export function CardMaker() {
 
       {kind === 'result' && !sessionId && <p>{t('needResult')}</p>}
 
-      <ul className="stack" data-testid="card-templates">
+      <ul className="tpl-grid" data-testid="card-templates">
         {templates?.map((tpl) => (
           <li
             key={tpl.code}
             data-testid={`tpl-${tpl.code}`}
             data-state={tpl.state}
             aria-current={picked === tpl.code ? 'true' : undefined}
+            className="tpl"
             style={{
               background: `linear-gradient(135deg, ${tpl.style.from}, ${tpl.style.to})`,
               color: tpl.style.accent,
-              padding: 12,
-              borderRadius: 12,
             }}
           >
             <button

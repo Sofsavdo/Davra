@@ -590,3 +590,7 @@ Home now lists the other published tests (friends count), offers "continue your 
 ## M12.6 — separate desktop design (≥ 1024 px) (2026-12-08)
 
 Owner feedback: on a PC the phone screen was just centred/stretched. Now ≥1024 px is its own layout: fixed left sidebar (brand, Home / Games / Messages / Profile, Create button, language switch; guests get Home / Games / Start), no bottom bar, wide content column, two-column home (my test ranking + side column with my places in friends' tests, season, resume draft, Telegram), 3-column games hub, left-aligned text. Phones (<1024) keep the bottom bar. e2e guards both layouts. verify + build + e2e green. Not done: desktop-specific designs for admin are separate (already sidebar); real art, tablet-specific tuning.
+
+## M12.7 — card maker compact (2026-12-08)
+
+Card maker: segmented switch (greeting / result) and a 2-column (3 on desktop) template grid with selected outline and locked hints, instead of a long stacked list. verify + build + 42 e2e green.
