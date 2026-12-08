@@ -8,6 +8,8 @@ import {
   E2E_REDIS_URL,
   E2E_SPONSOR_EMAIL,
   E2E_SPONSOR_PASSWORD,
+  E2E_STAFF_EMAIL,
+  E2E_STAFF_PASSWORD,
 } from '../playwright.config';
 
 /** FLUSHDB on the e2e Redis database over raw RESP (no Redis client dependency in the web app). */
@@ -65,6 +67,8 @@ export default async function globalSetup(): Promise<void> {
       DATABASE_URL: E2E_DATABASE_URL,
       E2E_SPONSOR_EMAIL,
       E2E_SPONSOR_PASSWORD,
+      E2E_STAFF_EMAIL,
+      E2E_STAFF_PASSWORD,
     },
     stdio: 'inherit',
   });

@@ -28,7 +28,7 @@ export class PrizeAwardService {
       where: { idempotencyKey: input.idempotencyKey },
       select: { id: true },
     });
-    if (!prior) await this.fraud.check(input.userId, input.prizeId);
+    if (!prior) await this.fraud.enforce(input.userId, input.prizeId);
     const result = await this.assignment.assign(input);
     if (!result.repeated) {
       const prize = await this.prisma.prize.findUnique({

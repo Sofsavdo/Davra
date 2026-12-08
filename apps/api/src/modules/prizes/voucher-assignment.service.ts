@@ -13,7 +13,7 @@ import { Prisma, type Voucher } from '../../generated/prisma/client';
 import { buildActivationUrl } from './deep-link';
 import { PrismaService } from '../../prisma/prisma.service';
 import { REDIS } from '../../redis/redis.module';
-import { decryptSecret } from '../admin/totp';
+import { open } from '../../common/secret-box';
 import { localDayStart } from '../notifications/notification-policy';
 import { computeDailyLimit } from './daily-limit';
 
@@ -184,7 +184,12 @@ export class VoucherAssignmentService {
     if (voucher.expiresAt && voucher.expiresAt < new Date()) {
       throw new ConflictException({ code: 'VOUCHER_EXPIRED', message: 'Voucher has expired' });
     }
-    const code = decryptSecret(voucher.codeEnc, this.config.get('TOKEN_PEPPER', { infer: true }));
+    const code = open(
+      voucher.codeEnc,
+      this.config.get('TOKEN_PEPPER', { infer: true }),
+      'voucher-code',
+      'admin-totp-secret',
+    );
     if (voucher.status === 'assigned') {
       await this.prisma.$transaction([
         this.prisma.voucher.updateMany({

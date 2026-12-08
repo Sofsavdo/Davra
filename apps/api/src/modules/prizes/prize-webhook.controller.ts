@@ -14,7 +14,7 @@ import { IsString, MaxLength, MinLength } from 'class-validator';
 import { hmacSha256, safeEqual } from '../../common/crypto';
 import { type EnvVars } from '../../config/env';
 import { PrismaService } from '../../prisma/prisma.service';
-import { decryptSecret } from '../admin/totp';
+import { open } from '../../common/secret-box';
 import { PrizeLifecycleService } from './prize-lifecycle.service';
 
 class RedeemedDto {
@@ -51,9 +51,11 @@ export class PrizeWebhookController {
       message: 'Invalid signature',
     });
     if (!prize?.webhookSecretEnc || !signature) throw denied;
-    const secret = decryptSecret(
+    const secret = open(
       prize.webhookSecretEnc,
       this.config.get('TOKEN_PEPPER', { infer: true }),
+      'prize-webhook-secret',
+      'admin-totp-secret',
     );
     const expected = hmacSha256(secret, dto.code).toString('hex');
     if (!safeEqual(expected, signature.toLowerCase())) throw denied;

@@ -1,5 +1,5 @@
-import { createCipheriv, createDecipheriv, hkdfSync, randomBytes } from 'node:crypto';
 import { generateSecret, generateURI, verifySync } from 'otplib';
+import { open, seal } from '../../common/secret-box';
 
 export const TOTP_ISSUER = 'Davra Admin';
 
@@ -24,22 +24,9 @@ export function verifyTotp(secret: string, code: string): { valid: boolean; time
   }
 }
 
-function key(pepper: string): Buffer {
-  return Buffer.from(hkdfSync('sha256', pepper, 'davra', 'admin-totp-secret', 32));
-}
+/** Admin TOTP secrets: AES-256-GCM, key derived from the pepper (purpose `admin-totp-secret`). */
+export const encryptSecret = (secret: string, pepper: string): string =>
+  seal(secret, pepper, 'admin-totp-secret');
 
-/** AES-256-GCM with a key derived from the server pepper; the secret never sits in the DB in clear. */
-export function encryptSecret(secret: string, pepper: string): string {
-  const iv = randomBytes(12);
-  const cipher = createCipheriv('aes-256-gcm', key(pepper), iv);
-  const data = Buffer.concat([cipher.update(secret, 'utf8'), cipher.final()]);
-  return [iv, cipher.getAuthTag(), data].map((b) => b.toString('base64url')).join('.');
-}
-
-export function decryptSecret(stored: string, pepper: string): string {
-  const [iv, tag, data] = stored.split('.').map((p) => Buffer.from(p, 'base64url'));
-  if (!iv || !tag || !data) throw new Error('Malformed encrypted secret');
-  const decipher = createDecipheriv('aes-256-gcm', key(pepper), iv);
-  decipher.setAuthTag(tag);
-  return Buffer.concat([decipher.update(data), decipher.final()]).toString('utf8');
-}
+export const decryptSecret = (stored: string, pepper: string): string =>
+  open(stored, pepper, 'admin-totp-secret');

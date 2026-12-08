@@ -9,7 +9,7 @@ import { type EnvVars } from '../../config/env';
 import { PrismaService } from '../../prisma/prisma.service';
 import { pepperedHash } from '../../common/crypto';
 import { parseCsv } from '../admin/csv';
-import { encryptSecret } from '../admin/totp';
+import { seal } from '../../common/secret-box';
 import { localDayStart } from '../notifications/notification-policy';
 
 export const MAX_CODE_LENGTH = 128;
@@ -109,7 +109,7 @@ export class PrizesService {
               prizeId,
               batchId: batch.id,
               codeHash: hash,
-              codeEnc: encryptSecret(seen.get(hash)!, this.pepper),
+              codeEnc: seal(seen.get(hash)!, this.pepper, 'voucher-code'),
             })),
             select: { id: true },
           });

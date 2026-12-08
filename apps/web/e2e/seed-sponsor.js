@@ -1,4 +1,4 @@
-// Seeds one approved sponsor with a manager login and an ad_slot price for the cabinet e2e.
+// Seeds one approved sponsor with a manager login, an ad_slot price and a super admin for the e2e specs.
 // Runs from apps/api so it can reuse the compiled password hasher.
 /* eslint-disable @typescript-eslint/no-require-imports */
 const { createRequire } = require('node:module');
@@ -29,6 +29,16 @@ const { hashPassword } = fromApi('./dist/modules/admin/password');
   await c.query(
     "INSERT INTO admin_user_roles (admin_id, role_id, created_at) SELECT $1, id, now() FROM roles WHERE code = 'sponsor_manager'",
     [admin.rows[0].id],
+  );
+  // A second, ready-to-use super admin so specs do not depend on the bootstrap admin's password flow.
+  const staffHash = await hashPassword(process.env.E2E_STAFF_PASSWORD);
+  const staff = await c.query(
+    "INSERT INTO admin_users (id, email, display_name, password_hash, must_change_password, status, created_at, updated_at) VALUES (gen_random_uuid(), $1, 'E2E Staff', $2, false, 'active', now(), now()) RETURNING id",
+    [process.env.E2E_STAFF_EMAIL, staffHash],
+  );
+  await c.query(
+    "INSERT INTO admin_user_roles (admin_id, role_id, created_at) SELECT $1, id, now() FROM roles WHERE code = 'super_admin'",
+    [staff.rows[0].id],
   );
   await c.end();
 })().catch((e) => {

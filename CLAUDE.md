@@ -52,6 +52,7 @@ infra/            docker-compose and ops scripts
 | Lint                   | `pnpm lint`                                        |
 | Typecheck              | `pnpm typecheck`                                   |
 | Unit/integration tests | `pnpm test`                                        |
+| All gates before push  | `pnpm verify` (format, lint, typecheck, tests)     |
 | E2E tests              | `pnpm test:e2e`                                    |
 | DB migrate (dev)       | `pnpm db:migrate`                                  |
 | DB seed                | `pnpm db:seed`                                     |
@@ -99,5 +100,6 @@ infra/            docker-compose and ops scripts
 
 ## Git
 
+- Enable the pre-push gate once per clone: `git config core.hooksPath .githooks` (runs `pnpm verify`).
 - Work branch: `claude/busy-euler-o1maa1`. Never rewrite history or force-push unless the owner asks.
 - The legacy code is archived in the `legacy-archive` branch.

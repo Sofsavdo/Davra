@@ -16,7 +16,7 @@ import { ConfigService } from '@nestjs/config';
 import { ApiTags } from '@nestjs/swagger';
 import { randomToken } from '../../common/crypto';
 import { type EnvVars } from '../../config/env';
-import { encryptSecret } from '../admin/totp';
+import { seal } from '../../common/secret-box';
 import {
   IsBoolean,
   IsDateString,
@@ -271,7 +271,11 @@ export class PrizesController {
     const res = await this.prisma.prize.updateMany({
       where: { id },
       data: {
-        webhookSecretEnc: encryptSecret(secret, this.config.get('TOKEN_PEPPER', { infer: true })),
+        webhookSecretEnc: seal(
+          secret,
+          this.config.get('TOKEN_PEPPER', { infer: true }),
+          'prize-webhook-secret',
+        ),
       },
     });
     if (res.count === 0) {

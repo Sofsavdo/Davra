@@ -2,6 +2,16 @@
 
 Newest first. Each entry: what was done, what is left, which TZ §13 criteria were closed.
 
+## Cleanup pass after M7 (2026-12-08) ✅
+
+- Railway checked: all three services SUCCESS on `a64c3f1`; the API log shows 14 migrations found, none pending.
+- `pnpm verify` + `.githooks/pre-push`: format, lint, typecheck and tests must pass before a push (a lint-failing commit slipped through earlier).
+- Admin `sections.tsx` (1 450 lines) split into `views/<section>.tsx`; `sections.tsx` is now only the router.
+- Prizes e2e (create prize, CSV import with a second 2FA code, duplicate counting) with a seeded e2e staff admin.
+- Secrets: `common/secret-box.ts` derives the key from the pepper AND a purpose (`admin-totp-secret`, `voucher-code`, `prize-webhook-secret`); old values stay readable via a legacy fallback.
+- Prize anti-fraud: `assess` (read-only verdict) separated from `enforce` (records "suspicious"); device and IP clusters are one grouped query each instead of a loop.
+- Tests: API 259, web 8, e2e 18.
+
 ## M7d — Prize and referral anti-fraud (2026-12-08) ✅
 
 - Done (M7.8, TZ 7.5):
