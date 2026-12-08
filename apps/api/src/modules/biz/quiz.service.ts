@@ -1,3 +1,4 @@
+import { personalize } from './personalize';
 import { nextTier, tierFor } from '@davra/shared';
 import {
   ConflictException,
@@ -39,6 +40,7 @@ const LEADERBOARD_LIMIT = 100;
 
 const authorQuizInclude = {
   season: { select: { code: true } },
+  author: { select: { displayName: true } },
   questions: {
     orderBy: { position: 'asc' },
     include: { question: { select: { text: true, options: true, section: true } } },
@@ -364,7 +366,7 @@ export class QuizService implements OnModuleInit {
       isAuthor: quiz.authorId === viewerId,
       questions: quiz.questions.map((q) => ({
         position: q.position,
-        text: q.question.text,
+        text: personalize(q.question.text, quiz.author.displayName),
         options: q.question.options as unknown as QuestionOptionDto[],
       })),
       myResult,
@@ -603,7 +605,7 @@ export class QuizService implements OnModuleInit {
       questions: quiz.questions.map((q) => ({
         position: q.position,
         section: q.question.section,
-        text: q.question.text,
+        text: personalize(q.question.text, quiz.author.displayName),
         options: q.question.options as unknown as QuestionOptionDto[],
         authorChoice: q.authorChoice,
       })),

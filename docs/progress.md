@@ -614,3 +614,12 @@ Tablets now use the same shell as desktop in compact form: a 76 px icon rail (ho
   Not reproduced locally; needs a real-device report and a bigger question pool (content, Q103).
 - Still open: sound, per-answer micro-animations beyond the pop, own-mountain sharing card, retention
   loop (daily streak on the mountain), more landmark sets.
+
+## M13.2 — Personalised questions, mountain banner, phone footer (TZ 4.1)
+
+- Questions are now written as "{name} ...?" for all 44 bank entries in uz/ru/en; the API fills the
+  placeholder with the author's name for the author and for friends (`personalize`, tested). Old
+  first-person rows stay valid (no placeholder → unchanged).
+- Mountain: the owner's name is a banner high over the peak ("G'ayratjonning tog'i").
+- Phones no longer show the legal footer under every page; the three links live at the bottom of the
+  profile tab (desktop/tablet keep the footer). `legal.spec` runs the footer check at desktop size.

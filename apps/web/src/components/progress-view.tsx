@@ -34,6 +34,7 @@ type Progress = {
 /** Level and XP, streak and the weekly league on one screen (TZ 2.3). */
 export function ProgressView() {
   const t = useTranslations('progress');
+  const tl = useTranslations('legal');
   const { status } = useSession();
   const [data, setData] = useState<Progress | null>(null);
   const [error, setError] = useState<unknown>(null);
@@ -135,6 +136,11 @@ export function ProgressView() {
           </ol>
         )}
       </section>
+      <nav className="hint legal-inline" aria-label={tl('terms.title')} data-testid="legal-inline">
+        <Link href="/legal/terms">{tl('terms.title')}</Link> ·{' '}
+        <Link href="/legal/privacy">{tl('privacy.title')}</Link> ·{' '}
+        <Link href="/legal/rules">{tl('rules.title')}</Link>
+      </nav>
     </div>
   );
 }

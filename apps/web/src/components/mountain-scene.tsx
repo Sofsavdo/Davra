@@ -12,9 +12,9 @@ export interface Climber {
   isMe?: boolean;
 }
 
-const TOP_Y = 46;
+const TOP_Y = 84;
 const BASE_Y = 268;
-const SLOPE = 0.78;
+const SLOPE = 0.95;
 
 /** Horizontal position on the slope at height `y`; lane -1..1 spreads items across the width. */
 function slopeX(y: number, lane: number): number {
@@ -67,7 +67,7 @@ export function MountainScene({
           </linearGradient>
         </defs>
         <rect width="360" height="300" fill="url(#mt-sky)" rx="20" />
-        <circle cx="300" cy="52" r="16" fill="#fff6c8" opacity="0.9" />
+        <circle cx="312" cy="48" r="16" fill="#fff6c8" opacity="0.9" />
         <path d="M0 268 L70 170 L125 236 L180 150 L360 268 Z" fill="#8f9be0" opacity="0.45" />
         <path
           d={`M180 ${TOP_Y} L${180 - (BASE_Y - TOP_Y) * SLOPE} ${BASE_Y} L${
@@ -75,7 +75,11 @@ export function MountainScene({
           } ${BASE_Y} Z`}
           fill="url(#mt-rock)"
         />
-        <path d="M180 46 L150 92 L168 84 L180 98 L194 84 L210 92 Z" fill="#fff" opacity="0.95" />
+        <path
+          d={`M180 ${TOP_Y} L152 ${TOP_Y + 30} L168 ${TOP_Y + 24} L180 ${TOP_Y + 38} L192 ${TOP_Y + 24} L208 ${TOP_Y + 30} Z`}
+          fill="#fff"
+          opacity="0.95"
+        />
         <rect y="268" width="360" height="32" fill="var(--mt-ground)" rx="0" />
       </svg>
       {LANDMARKS.slice(0, count).map((emoji, i) => {
@@ -107,7 +111,7 @@ export function MountainScene({
           </span>
         );
       })}
-      <figcaption>
+      <figcaption className="mt-banner">
         <strong>{t('title', { name: owner })}</strong>
         <span>{t('progress', { placed: count, total })}</span>
       </figcaption>

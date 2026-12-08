@@ -2,6 +2,8 @@ import { expect, test } from '@playwright/test';
 
 test.describe('legal pages (TZ 10.2)', () => {
   test('terms, privacy and rules are public and linked from every page', async ({ page }) => {
+    // Phones keep the footer off the screen (the links live in the profile tab).
+    await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/');
     await expect(page.getByTestId('legal-links')).toBeVisible();
     for (const [path, title] of [

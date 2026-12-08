@@ -2146,18 +2146,6 @@ section.stack > h2,
   width: 100%;
   height: 100%;
 }
-.mountain figcaption {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 6px 12px;
-  color: #fff;
-  font-size: 0.8rem;
-}
 .mt-item {
   position: absolute;
   transform: translate(-50%, -50%);
@@ -2220,4 +2208,49 @@ section.stack > h2,
   .mt-climber {
     transition: none;
   }
+}
+
+/* Phones: no legal footer under the content; the links live in the profile tab. */
+.legal-inline {
+  text-align: center;
+  padding: 8px 0;
+}
+@media (max-width: 767px) {
+  .legal-links {
+    display: none;
+  }
+}
+@media (min-width: 768px) {
+  .legal-inline {
+    display: none;
+  }
+}
+
+/* Mountain: the owner's name sits high, as a banner over the peak. */
+.mountain .mt-banner {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: 86%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 18px;
+  border-radius: 14px;
+  background: linear-gradient(#ff6b6b, #d94452);
+  color: #fff;
+  box-shadow: 0 4px 0 #a82e3a;
+  text-align: center;
+  z-index: 2;
+}
+.mountain .mt-banner strong {
+  font-size: 1rem;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+.mountain .mt-banner span {
+  font-size: 0.7rem;
+  opacity: 0.9;
 }
