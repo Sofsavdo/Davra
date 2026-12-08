@@ -35,11 +35,7 @@ function HeroCard({ compact = false, cta = true }: { compact?: boolean; cta?: bo
           : undefined
       }
     >
-      <h2>
-        {season
-          ? ts('banner', { name: pickName(season.names, locale) })
-          : t('heroTitle')}
-      </h2>
+      <h2>{season ? ts('banner', { name: pickName(season.names, locale) }) : t('heroTitle')}</h2>
       <p>{season?.skin ? season.skin.elements.join(' ') : t('heroText')}</p>
       {!compact && cta && (
         <Link className="button primary" href="/create">
@@ -108,7 +104,12 @@ export function HomeView() {
       {status !== 'signed-in' && <p className="tagline">{t('tagline')}</p>}
       <MilestoneNotice />
       {status === 'loading' && (
-        <div className="skeleton" aria-busy="true" aria-label={t('loading')} data-testid="home-skeleton" />
+        <div
+          className="skeleton"
+          aria-busy="true"
+          aria-label={t('loading')}
+          data-testid="home-skeleton"
+        />
       )}
       {status === 'anonymous' && (
         <div className="home-grid">
@@ -134,7 +135,12 @@ export function HomeView() {
             {t('greeting', { name: me.displayName })}
           </p>
           {quiz === undefined && (
-            <div className="skeleton" aria-busy="true" aria-label={t('loading')} data-testid="home-skeleton" />
+            <div
+              className="skeleton"
+              aria-busy="true"
+              aria-label={t('loading')}
+              data-testid="home-skeleton"
+            />
           )}
           <div className="home-grid">
             <div className="home-main stack">

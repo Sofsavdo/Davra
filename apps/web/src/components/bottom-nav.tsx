@@ -29,7 +29,13 @@ export function BottomNav() {
           href={item.href}
           className={'create' in item ? 'create' : undefined}
           aria-current={
-            item.href === '/' ? (pathname === '/' ? 'page' : undefined) : pathname.startsWith(item.href) ? 'page' : undefined
+            item.href === '/'
+              ? pathname === '/'
+                ? 'page'
+                : undefined
+              : pathname.startsWith(item.href)
+                ? 'page'
+                : undefined
           }
           data-testid={`nav-${item.key}`}
         >

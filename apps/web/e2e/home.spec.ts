@@ -90,7 +90,10 @@ test('phone: bottom bar on every screen, equal game tiles, no scroll on a short 
   const cards = page.locator('.game-grid .game-card');
   await expect(cards.first()).toBeVisible();
   const sizes = await cards.evaluateAll((els) =>
-    els.map((e) => `${Math.round(e.getBoundingClientRect().width)}x${Math.round(e.getBoundingClientRect().height)}`),
+    els.map(
+      (e) =>
+        `${Math.round(e.getBoundingClientRect().width)}x${Math.round(e.getBoundingClientRect().height)}`,
+    ),
   );
   // every tile in a row/column shares one width and one height
   expect(new Set(sizes.map((s) => s.split('x')[1])).size).toBeLessThanOrEqual(1);
