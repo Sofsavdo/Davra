@@ -43,6 +43,15 @@ export interface QuizSummary {
   createdAt: string;
 }
 
+export interface AnsweredQuiz {
+  publicId: string;
+  authorName: string;
+  score: number;
+  questionCount: number;
+  total: number;
+  rank: number;
+}
+
 export interface MyResult {
   score: number;
   total: number;
@@ -86,6 +95,7 @@ export const bizApi = {
   publish: (publicId: string) => api<AuthorQuiz>('POST', `${q(publicId)}/publish`),
   remove: (publicId: string) => api<void>('DELETE', q(publicId)),
   mine: () => api<QuizSummary[]>('GET', '/me/quizzes'),
+  answered: () => api<AnsweredQuiz[]>('GET', '/me/quizzes/answered'),
   get: (publicId: string) => api<PublicQuiz>('GET', q(publicId)),
   answer: (
     publicId: string,

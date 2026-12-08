@@ -55,7 +55,8 @@ test.describe('BIZ friendship test (TZ 4.1, 2.2)', () => {
     ).toBeVisible();
     await friend.getByTestId('quiz-start').click();
     await answerAll(friend, 'name');
-    await friend.getByPlaceholder('Ismingni yoz').fill(uniqueName('Dost'));
+    const friendName = uniqueName('Dost');
+    await friend.getByPlaceholder('Ismingni yoz').fill(friendName);
     await friend.getByRole('button', { name: 'Natijani ko‘rish' }).click();
     await expect(friend.getByTestId('result')).toContainText('/ 10');
     await expect(friend.getByTestId('leaderboard')).toBeVisible();
@@ -70,12 +71,21 @@ test.describe('BIZ friendship test (TZ 4.1, 2.2)', () => {
     // A second visit shows the stored result instead of a new attempt (one attempt per friend).
     await friend.goto(`/q/${publicId}`);
     await expect(friend.getByTestId('result')).toBeVisible();
+
+    // The friend sees their own place in the author's ranking on the home screen.
+    await friend.goto('/');
+    await expect(friend.getByTestId('answered-tests')).toContainText(author);
+    await expect(friend.getByTestId('answered-tests')).toContainText('1 kishidan');
     await context.close();
 
     // The author sees the friend on their test page.
     await page.goto(`/q/${publicId}`);
     await expect(page.getByTestId('leaderboard').locator('li')).toHaveCount(1);
     await expect(page.getByText('1 do‘st javob berdi')).toBeVisible();
+
+    // The home screen shows the live ranking of the friends who know the author best.
+    await page.goto('/');
+    await expect(page.getByTestId('my-test-board')).toContainText(friendName);
   });
 
   test('share cards render as PNG within 300 ms (13.1.5)', async ({ page, request }) => {

@@ -12,6 +12,8 @@ test.describe('card constructor (TZ 4.3)', () => {
     await page.getByRole('button', { name: 'Davom etish' }).click();
     await page.getByRole('button', { name: 'Saqlab qo‘ydim' }).click();
 
+    await page.getByTestId('nav-play').click();
+
     await page.getByTestId('cards-link').click();
     // Free templates are open; a template that needs friends shows its goal and cannot be picked.
     await expect(page.getByTestId('tpl-g_blue')).toHaveAttribute('data-state', 'open');

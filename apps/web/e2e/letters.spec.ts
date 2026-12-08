@@ -16,6 +16,7 @@ test.describe('secret letters (TZ 4.2, 7.1)', () => {
     const boxResponse = page.waitForResponse(
       (r) => r.url().includes('/api/v1/letter-boxes/me') && r.request().method() === 'GET',
     );
+    await page.getByTestId('nav-play').click();
     await page.getByTestId('letters-link').click();
     const boxId = ((await (await boxResponse).json()) as { publicId: string }).publicId;
     await expect(page.getByTestId('letters-inbox')).toBeVisible();
@@ -48,6 +49,7 @@ test.describe('secret letters (TZ 4.2, 7.1)', () => {
     const boxResponse = page.waitForResponse(
       (r) => r.url().includes('/api/v1/letter-boxes/me') && r.request().method() === 'GET',
     );
+    await page.getByTestId('nav-play').click();
     await page.getByTestId('letters-link').click();
     const boxId = ((await (await boxResponse).json()) as { publicId: string }).publicId;
 

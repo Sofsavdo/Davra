@@ -14,6 +14,7 @@ test.describe('BLITZ QUIZ (TZ 4.4, 13.2.1)', () => {
     const started = page.waitForResponse(
       (r) => r.url().includes('/api/v1/games/blitz/sessions') && r.request().method() === 'POST',
     );
+    await page.getByTestId('nav-play').click();
     await page.getByTestId('blitz-link').click();
     await page.getByTestId('blitz-cat-general').click();
     const body = await (await started).text();

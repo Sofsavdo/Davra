@@ -9,6 +9,8 @@ test.describe('REAKSIYA and MEMORY (TZ 4.7)', () => {
     await page.getByRole('button', { name: 'Davom etish' }).click();
     await page.getByRole('button', { name: 'Saqlab qo‘ydim' }).click();
 
+    await page.getByTestId('nav-play').click();
+
     await page.getByTestId('reaction-link').click();
     await page.getByTestId('reaction-start').click();
     for (let i = 0; i < 5; i += 1) {
@@ -29,6 +31,7 @@ test.describe('REAKSIYA and MEMORY (TZ 4.7)', () => {
     const started = page.waitForResponse(
       (r) => r.url().includes('/games/memory/sessions') && r.request().method() === 'POST',
     );
+    await page.getByTestId('nav-play').click();
     await page.getByTestId('memory-link').click();
     await page.getByTestId('memory-start').click();
     const { state } = (await (await started).json()) as { state: { symbols: number[] } };

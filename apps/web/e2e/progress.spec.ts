@@ -9,6 +9,8 @@ test.describe('streak, level and league screen (TZ 2.3)', () => {
     await page.getByRole('button', { name: 'Davom etish' }).click();
     await page.getByRole('button', { name: 'Saqlab qo‘ydim' }).click();
 
+    await page.getByTestId('nav-play').click();
+
     await page.getByTestId('progress-link').click();
     await expect(page.getByTestId('progress-level')).toContainText('1-daraja');
     await expect(page.getByTestId('streak-current')).toContainText('0 kun');

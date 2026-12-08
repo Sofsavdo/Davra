@@ -1,0 +1,95 @@
+'use client';
+
+import { Crown, Share2 } from 'lucide-react';
+import { useTranslations } from 'next-intl';
+import { useCallback, useEffect, useState } from 'react';
+import { Link } from '@/i18n/navigation';
+import { bizApi, type Leaderboard, quizWebLink, type QuizSummary } from '@/lib/biz';
+import { useSession } from './session-provider';
+
+const REFRESH_MS = 20_000;
+const TOP = 10;
+
+/**
+ * Home centrepiece (TZ 4.1): my test and the live ranking of the friends who know me best.
+ * The best-informed friend is at the very top.
+ */
+export function MyTest({ quiz }: { quiz: QuizSummary }) {
+  const t = useTranslations('myTest');
+  const tiers = useTranslations('tiers');
+  const { me } = useSession();
+  const [board, setBoard] = useState<Leaderboard | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+
+  const publicId = quiz.publicId;
+  const refresh = useCallback(() => {
+    bizApi.leaderboard(publicId).then(setBoard, () => undefined);
+  }, [publicId]);
+
+  useEffect(() => {
+    const first = setTimeout(refresh, 0);
+    const timer = setInterval(refresh, REFRESH_MS);
+    return () => {
+      clearTimeout(first);
+      clearInterval(timer);
+    };
+  }, [publicId, refresh]);
+
+  async function share() {
+    const link = quizWebLink(window.location.origin, publicId, me?.publicId, 'other');
+    if (navigator.share) {
+      try {
+        await navigator.share({ url: link });
+        return;
+      } catch {
+        // fall through to copying
+      }
+    }
+    await navigator.clipboard?.writeText(link).catch(() => undefined);
+    setNotice(t('copied'));
+  }
+
+  const entries = board?.entries.filter((e) => e.rank <= TOP) ?? [];
+  return (
+    <section className="card stack my-test" data-testid="my-test">
+      <div className="my-test-head">
+        <div>
+          <h2>{t('title')}</h2>
+          <p className="hint">
+            {t('friends', { count: quiz.progress.friendsAnswered })} · {tiers(quiz.progress.tier)}
+          </p>
+        </div>
+        <button type="button" className="secondary" onClick={() => void share()}>
+          <Share2 size={16} aria-hidden="true" /> {t('share')}
+        </button>
+      </div>
+      {notice && (
+        <p className="hint" role="status">
+          {notice}
+        </p>
+      )}
+      {entries.length === 0 ? (
+        <p className="empty-state" data-testid="my-test-empty">
+          {t('empty')}
+        </p>
+      ) : (
+        <ol className="leaderboard" data-testid="my-test-board">
+          {entries.map((e) => (
+            <li key={e.rank} className={e.rank === 1 ? 'podium p1' : undefined}>
+              <span className="rank">
+                {e.rank === 1 ? <Crown size={16} aria-hidden="true" /> : e.rank}
+              </span>
+              <span className="name">{e.displayName}</span>
+              <span className="score">
+                {e.score} / {board?.questionCount}
+              </span>
+            </li>
+          ))}
+        </ol>
+      )}
+      <Link className="link" href={`/q/${quiz.publicId}`}>
+        {t('open')}
+      </Link>
+    </section>
+  );
+}

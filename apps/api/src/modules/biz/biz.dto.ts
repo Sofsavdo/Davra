@@ -103,6 +103,16 @@ export class QuizSummaryDto {
   @ApiProperty() createdAt!: string;
 }
 
+export class AnsweredQuizDto {
+  @ApiProperty() publicId!: string;
+  @ApiProperty() authorName!: string;
+  @ApiProperty() score!: number;
+  @ApiProperty() questionCount!: number;
+  @ApiProperty({ description: 'Everyone who answered this quiz' }) total!: number;
+  @ApiProperty({ description: "The user's place in the author's leaderboard (1 = top)" })
+  rank!: number;
+}
+
 export class MyResultDto {
   @ApiProperty() score!: number;
   @ApiProperty() total!: number;

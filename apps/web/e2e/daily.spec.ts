@@ -11,6 +11,8 @@ test.describe('daily challenge (TZ 2.3)', () => {
     await page.getByRole('button', { name: 'Davom etish' }).click();
     await page.getByRole('button', { name: 'Saqlab qo‘ydim' }).click();
 
+    await page.getByTestId('nav-play').click();
+
     await page.getByTestId('daily-link').click();
     const blitz = page.getByTestId('daily-blitz');
     await expect(blitz).toHaveAttribute('data-status', 'todo');

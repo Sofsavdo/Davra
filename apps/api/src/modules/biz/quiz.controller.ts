@@ -23,6 +23,7 @@ import { RateLimit, RateLimitGuard } from '../../common/rate-limit/rate-limit';
 import { type AuthUser } from '../../common/request';
 import {
   AnswerResultDto,
+  AnsweredQuizDto,
   AuthorQuizDto,
   CreateQuizDto,
   LeaderboardDto,
@@ -191,5 +192,14 @@ export class MyQuizzesController {
   @ApiOkResponse({ type: [QuizSummaryDto] })
   list(@CurrentUser() user: AuthUser): Promise<QuizSummaryDto[]> {
     return this.quizzes.listMine(user.id);
+  }
+
+  @Get('answered')
+  @ApiOkResponse({
+    type: [AnsweredQuizDto],
+    description: "Friends' quizzes I answered, with my rank",
+  })
+  answered(@CurrentUser() user: AuthUser): Promise<AnsweredQuizDto[]> {
+    return this.quizzes.listAnswered(user.id);
   }
 }

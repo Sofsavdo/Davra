@@ -32,7 +32,8 @@
     "predictions": "TAXMIN",
     "externalGames": "Hamkor o‘yinlar",
     "heroTitle": "Do‘stlaringni qanchalik bilasan?",
-    "heroText": "BIZ testi bilan bilib ol!"
+    "heroText": "BIZ testi bilan bilib ol!",
+    "moreGames": "Barcha o‘yinlar"
   },
   "start": {
     "title": "Isming nima?",
@@ -1193,7 +1194,8 @@
     "create": "Yaratish",
     "inbox": "Xabarlar",
     "profile": "Profil",
-    "back": "Orqaga"
+    "back": "Orqaga",
+    "play": "O‘yinlar"
   },
   "states": {
     "errorTitle": "Nimadir xato ketdi",
@@ -1203,5 +1205,25 @@
     "notFoundText": "Bu havola eskirgan yoki noto‘g‘ri.",
     "goHome": "Bosh sahifaga",
     "offline": "Internet yo‘q. Ulanish tiklanganda davom etamiz."
+  },
+  "play": {
+    "title": "O‘yinlar",
+    "quick": "Tezkor o‘yinlar",
+    "friends": "Do‘stlar bilan",
+    "contest": "Musobaqa va yutuqlar"
+  },
+  "myTest": {
+    "loading": "Yuklanmoqda…",
+    "title": "Seni kim yaxshi biladi?",
+    "friends": "{count} do‘st javob berdi",
+    "share": "Ulashish",
+    "copied": "Havola nusxalandi",
+    "empty": "Hali hech kim javob bermadi. Havolani do‘stlaringga yubor!",
+    "open": "Testimni ochish"
+  },
+  "answeredTests": {
+    "title": "Do‘stlar testlarida o‘rnim",
+    "inTest": "{name} testida",
+    "of": "{total} kishidan"
   }
 }

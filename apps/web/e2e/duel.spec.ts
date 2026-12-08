@@ -28,6 +28,7 @@ test.describe('async duel and rematch (TZ 2.1, 4.4)', () => {
     await page.getByRole('button', { name: 'Saqlab qo‘ydim' }).click();
 
     // A round of BLITZ, then "challenge a friend" with the same settings.
+    await page.getByTestId('nav-play').click();
     await page.getByTestId('blitz-link').click();
     await page.getByTestId('blitz-cat-general').click();
     await playRound(page, 'blitz-result');

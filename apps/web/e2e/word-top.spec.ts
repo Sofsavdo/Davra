@@ -9,6 +9,8 @@ test.describe("SO'Z TOP (TZ 4.4, 13.2.1)", () => {
     await page.getByRole('button', { name: 'Davom etish' }).click();
     await page.getByRole('button', { name: 'Saqlab qo‘ydim' }).click();
 
+    await page.getByTestId('nav-play').click();
+
     await page.getByTestId('wordtop-link').click();
     await page.getByTestId('wordtop-letters-en').click();
     await expect(page.getByTestId('wordtop-letters')).toBeVisible();
@@ -25,6 +27,8 @@ test.describe("SO'Z TOP (TZ 4.4, 13.2.1)", () => {
     await page.getByPlaceholder('Ismingni yoz').fill(uniqueName('Tarjima'));
     await page.getByRole('button', { name: 'Davom etish' }).click();
     await page.getByRole('button', { name: 'Saqlab qo‘ydim' }).click();
+
+    await page.getByTestId('nav-play').click();
 
     await page.getByTestId('wordtop-link').click();
     await page.getByTestId('wordtop-translate').click();

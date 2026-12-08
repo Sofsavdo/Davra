@@ -6,47 +6,24 @@ import { useLocale, useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { ConnectTelegram } from './connect-telegram';
 import { MilestoneNotice } from './milestone-notice';
-import { MyQuizzes } from './my-quizzes';
+import { AnsweredTests } from './answered-tests';
+import { MyTest } from './my-test';
 import { useSeason } from './season-banner';
 import { HERO_ROUTES } from '@/lib/seasons';
+import { useEffect, useState } from 'react';
+import { bizApi, type QuizSummary } from '@/lib/biz';
 import { useSession } from './session-provider';
 import { SocialProof } from './social-proof';
 
-interface GameTile {
-  key: string;
-  href: string;
-  icon: string;
-  testid: string;
-  featured?: boolean;
-  verified?: boolean;
-}
-
-/** Second row of the home screen (spec 3.1): games and features as a 2-column grid. */
-const GAMES: GameTile[] = [
-  { key: 'letters', href: '/letters', icon: '💌', testid: 'letters-link' },
-  { key: 'daily', href: '/daily', icon: '⚡', testid: 'daily-link', featured: true },
-  { key: 'blitz', href: '/blitz', icon: '⏱️', testid: 'blitz-link' },
-  { key: 'wordTop', href: '/word-top', icon: '🔤', testid: 'wordtop-link' },
-  { key: 'rooms', href: '/room', icon: '🎥', testid: 'room-link' },
-  { key: 'reaction', href: '/reaction', icon: '🎯', testid: 'reaction-link' },
-  { key: 'memory', href: '/memory', icon: '🃏', testid: 'memory-link' },
-  { key: 'predictions', href: '/predictions', icon: '🔮', testid: 'predictions-link' },
-  { key: 'regions', href: '/regions', icon: '🗺️', testid: 'regions-link' },
-  { key: 'cards', href: '/cards', icon: '🖼️', testid: 'cards-link' },
-  { key: 'progress', href: '/progress', icon: '🏅', testid: 'progress-link' },
-  { key: 'externalGames', href: '/games', icon: '🎮', testid: 'games-link' },
-  { key: 'prizes', href: '/prizes', icon: '🎁', testid: 'prizes-link', verified: true },
-];
-
 /** The home hero: the running season's hero mechanic (TZ 2.3) or the BIZ test when no season runs. */
-function HeroCard() {
+function HeroCard({ compact = false }: { compact?: boolean }) {
   const t = useTranslations('home');
   const ts = useTranslations('season');
   const locale = useLocale();
   const season = useSeason();
   return (
     <section
-      className="hero-card"
+      className={compact ? 'hero-card compact' : 'hero-card'}
       data-testid={season ? 'season-banner' : undefined}
       data-season={season?.code}
       style={
@@ -63,9 +40,11 @@ function HeroCard() {
           : t('heroTitle')}
       </h2>
       <p>{season?.skin ? season.skin.elements.join(' ') : t('heroText')}</p>
-      <Link className="button primary" href="/create">
-        {t('create')}
-      </Link>
+      {!compact && (
+        <Link className="button primary" href="/create">
+          {t('create')}
+        </Link>
+      )}
       {season?.heroGame && season.heroGame !== 'biz' && HERO_ROUTES[season.heroGame] && (
         <Link
           className="button primary"
@@ -90,6 +69,19 @@ function HeroCard() {
 export function HomeView() {
   const t = useTranslations('home');
   const { status, me, isMiniApp } = useSession();
+  // undefined = still loading, null = no published test yet
+  const [quiz, setQuiz] = useState<QuizSummary | null | undefined>(undefined);
+  useEffect(() => {
+    if (status !== 'signed-in') return;
+    let cancelled = false;
+    bizApi.mine().then(
+      (list) => !cancelled && setQuiz(list.find((q) => q.status === 'published') ?? null),
+      () => !cancelled && setQuiz(null),
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [status]);
 
   return (
     <main className="page wide">
@@ -123,24 +115,24 @@ export function HomeView() {
           <p className="greeting" data-testid="greeting">
             {t('greeting', { name: me.displayName })}
           </p>
-          <HeroCard />
-          <ul className="game-grid">
-            {GAMES.filter((g) => !g.verified || me.isTelegramVerified).map((g) => (
-              <li key={g.key}>
-                <Link
-                  className={`game-card${g.featured ? ' featured' : ''}`}
-                  href={g.href}
-                  data-testid={g.testid}
-                >
-                  <span className="icon" aria-hidden="true">
-                    {g.icon}
-                  </span>
-                  {t(g.key as never)}
-                </Link>
-              </li>
-            ))}
-          </ul>
-          <MyQuizzes />
+          {quiz ? (
+            <>
+              <MyTest quiz={quiz} />
+              <AnsweredTests />
+              <HeroCard compact />
+            </>
+          ) : (
+            quiz === null && (
+              <>
+                <HeroCard />
+                <AnsweredTests />
+              </>
+            )
+          )}
+          {quiz === undefined && <p aria-busy="true">{t('loading')}</p>}
+          <Link className="button secondary" href="/play" data-testid="play-link">
+            {t('moreGames')}
+          </Link>
           {me.isTelegramVerified ? (
             <p className="hint">{t('telegramConnected')}</p>
           ) : (
@@ -148,7 +140,7 @@ export function HomeView() {
           )}
         </div>
       )}
-      <SocialProof />
+      {status !== 'signed-in' && <SocialProof />}
       <AdSlot placement="home" />
     </main>
   );

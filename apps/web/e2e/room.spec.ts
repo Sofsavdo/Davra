@@ -9,6 +9,8 @@ test.describe('DAVRA live room (TZ 4.6)', () => {
     await page.getByRole('button', { name: 'Davom etish' }).click();
     await page.getByRole('button', { name: 'Saqlab qo‘ydim' }).click();
 
+    await page.getByTestId('nav-play').click();
+
     await page.getByTestId('room-link').click();
     await page.getByTestId('room-create-blitz').click();
     await expect(page.getByTestId('room')).toHaveAttribute('data-phase', 'lobby');

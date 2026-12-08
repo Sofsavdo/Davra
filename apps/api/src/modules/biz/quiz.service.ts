@@ -17,6 +17,7 @@ import { ShareEventsService } from '../share/share-events.service';
 import { UserMergeService } from '../users/user-merge.service';
 import {
   type AnswerResultDto,
+  type AnsweredQuizDto,
   type AuthorQuizDto,
   type LeaderboardDto,
   type PublicQuizDto,
@@ -278,6 +279,36 @@ export class QuizService implements OnModuleInit {
       progress: progressFor(q.friendsAnswered),
       createdAt: q.createdAt.toISOString(),
     }));
+  }
+
+  /** Friends' quizzes the user has answered, with the user's place among everyone who answered. */
+  async listAnswered(userId: string): Promise<AnsweredQuizDto[]> {
+    const answers = await this.prisma.quizAnswer.findMany({
+      where: { userId, quiz: { status: 'published', authorId: { not: userId } } },
+      orderBy: { createdAt: 'desc' },
+      take: 50,
+      include: {
+        quiz: {
+          select: {
+            id: true,
+            publicId: true,
+            questionCount: true,
+            friendsAnswered: true,
+            author: { select: { displayName: true } },
+          },
+        },
+      },
+    });
+    return Promise.all(
+      answers.map(async (a) => ({
+        publicId: a.quiz.publicId,
+        authorName: a.quiz.author.displayName,
+        score: a.score,
+        questionCount: a.quiz.questionCount,
+        total: a.quiz.friendsAnswered,
+        rank: await this.rankOf(this.prisma, a.quiz.id, a.score, a.createdAt),
+      })),
+    );
   }
 
   // ------------------------------------------------------------------ friend

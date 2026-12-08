@@ -32,7 +32,8 @@
     "predictions": "TAXMIN",
     "externalGames": "Partner games",
     "heroTitle": "How well do you know your friends?",
-    "heroText": "Find out with the BIZ test!"
+    "heroText": "Find out with the BIZ test!",
+    "moreGames": "All games"
   },
   "start": {
     "title": "What is your name?",
@@ -1193,7 +1194,8 @@
     "create": "Create",
     "inbox": "Messages",
     "profile": "Profile",
-    "back": "Back"
+    "back": "Back",
+    "play": "Games"
   },
   "states": {
     "errorTitle": "Something went wrong",
@@ -1203,5 +1205,25 @@
     "notFoundText": "This link is outdated or wrong.",
     "goHome": "Go home",
     "offline": "You are offline. We will continue when the connection is back."
+  },
+  "play": {
+    "title": "Games",
+    "quick": "Quick games",
+    "friends": "With friends",
+    "contest": "Contests and achievements"
+  },
+  "myTest": {
+    "loading": "Loading…",
+    "title": "Who knows you best?",
+    "friends": "{count} friends answered",
+    "share": "Share",
+    "copied": "Link copied",
+    "empty": "Nobody has answered yet. Send the link to your friends!",
+    "open": "Open my test"
+  },
+  "answeredTests": {
+    "title": "My place in friends’ tests",
+    "inTest": "In {name}’s test",
+    "of": "of {total}"
   }
 }

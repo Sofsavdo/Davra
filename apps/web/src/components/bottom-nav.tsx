@@ -1,20 +1,28 @@
 'use client';
 
-import { House, Mail, Plus, Trophy, User } from 'lucide-react';
+import { Gamepad2, House, Mail, Plus, User } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Link, usePathname } from '@/i18n/navigation';
 import { useSession } from './session-provider';
 
 const ITEMS = [
   { key: 'home', href: '/', Icon: House },
-  { key: 'rating', href: '/regions', Icon: Trophy },
+  { key: 'play', href: '/play', Icon: Gamepad2 },
   { key: 'create', href: '/create', Icon: Plus, create: true },
   { key: 'inbox', href: '/letters', Icon: Mail },
   { key: 'profile', href: '/progress', Icon: User },
 ] as const;
 
 /** Screens that are "main tabs"; the bottom bar never shows inside a game or a friend-link flow. */
-const TAB_PATHS = new Set<string>(['/', '/regions', '/letters', '/progress', '/cards', '/prizes']);
+const TAB_PATHS = new Set<string>([
+  '/',
+  '/play',
+  '/regions',
+  '/letters',
+  '/progress',
+  '/cards',
+  '/prizes',
+]);
 
 /** Spec 3.1: Bosh sahifa, Reyting, Yaratish, Xabarlar, Profil. Only for signed-in people on main tabs. */
 export function BottomNav() {

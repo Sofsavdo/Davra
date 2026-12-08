@@ -9,6 +9,8 @@ test.describe('regions contest (TZ 2.1)', () => {
     await page.getByRole('button', { name: 'Davom etish' }).click();
     await page.getByRole('button', { name: 'Saqlab qo‘ydim' }).click();
 
+    await page.getByTestId('nav-play').click();
+
     await page.getByTestId('regions-link').click();
     await expect(page.getByTestId('regions-board').locator('li')).toHaveCount(15);
     await page.getByTestId('region-select').selectOption('SA');
