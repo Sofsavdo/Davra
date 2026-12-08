@@ -63,7 +63,11 @@ export class CreativeDto {
   /** Always shown with the "Advertisement" label (TZ 5.5). */
   @IsString() @MinLength(3) @MaxLength(80) title!: string;
   @IsString() @MinLength(3) @MaxLength(400) text!: string;
-  @IsOptional() @IsUrl({ require_protocol: true }) @MaxLength(512) imageUrl?: string;
+  /** An https link or one of the sponsor's own uploads (`/api/v1/uploads/<id>`). */
+  @IsOptional()
+  @Matches(/^(https?:\/\/\S+|\/api\/v1\/uploads\/[0-9a-f-]{36})$/)
+  @MaxLength(512)
+  imageUrl?: string;
   @IsOptional() @IsUrl({ require_protocol: true }) @MaxLength(512) linkUrl?: string;
   /** Channel username for gates, e.g. `@sellzen_uz`. */
   @IsOptional() @IsString() @Matches(/^@[A-Za-z0-9_]{5,32}$/) channel?: string;

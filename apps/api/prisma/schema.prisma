@@ -2095,3 +2095,26 @@ model AdminAlert {
   @@index([status, createdAt])
   @@map("admin_alerts")
 }
+
+enum UploadKind {
+  creative_image
+  contract
+}
+
+/// A file stored outside the database (TZ 5.4, Q61): a sponsor's creative image or a signed contract.
+/// The bytes live on the storage volume under `storageKey`; only the checked facts are kept here.
+model Upload {
+  id         String     @id @default(uuid()) @db.Uuid
+  kind       UploadKind
+  sponsorId  String?    @map("sponsor_id") @db.Uuid
+  filename   String     @db.VarChar(200)
+  mime       String     @db.VarChar(64)
+  size       Int
+  sha256     String     @db.VarChar(64)
+  storageKey String     @unique @map("storage_key") @db.VarChar(128)
+  createdBy  String?    @map("created_by") @db.Uuid
+  createdAt  DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([sponsorId, kind])
+  @@map("uploads")
+}

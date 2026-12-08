@@ -1,3 +1,4 @@
+import { UploadsService } from '../uploads/uploads.service';
 import {
   BadRequestException,
   ForbiddenException,
@@ -20,6 +21,7 @@ export class CabinetService {
     private readonly prisma: PrismaService,
     private readonly words: WordFilterService,
     private readonly campaigns: CampaignsService,
+    private readonly uploads: UploadsService,
   ) {}
 
   /** The sponsor of a cabinet user; staff without a sponsor never pass. */
@@ -66,7 +68,8 @@ export class CabinetService {
   }
 
   /** Creative text is user-written text: it passes the moderation filter like everything else. */
-  private async checkCreative(creative: CreativeDto): Promise<void> {
+  private async checkCreative(creative: CreativeDto, sponsorId: string): Promise<void> {
+    if (creative.imageUrl) await this.uploads.assertImageOwned(creative.imageUrl, sponsorId);
     for (const text of [creative.title, creative.text]) {
       const checked = await this.words.check(text, {
         maxLength: 400,
@@ -95,7 +98,7 @@ export class CabinetService {
   async create(admin: AdminPrincipal, dto: CampaignDto): Promise<Campaign> {
     const sponsor = await this.activeSponsor(admin);
     const [from, to] = this.parsePeriod(dto.startsAt, dto.endsAt);
-    await this.checkCreative(dto.creative);
+    await this.checkCreative(dto.creative, sponsor.id);
     const priced = await this.quoteFor(dto.format, dto.quantity, from, to);
     return this.prisma.$transaction(async (tx) => {
       const campaign = await tx.campaign.create({
@@ -145,7 +148,7 @@ export class CabinetService {
         message: 'Campaign is under review',
       });
     }
-    if (dto.creative) await this.checkCreative(dto.creative);
+    if (dto.creative) await this.checkCreative(dto.creative, current.sponsorId);
     const from = dto.startsAt ? new Date(dto.startsAt) : current.startsAt;
     const to = dto.endsAt ? new Date(dto.endsAt) : current.endsAt;
     if (!(to > from)) {

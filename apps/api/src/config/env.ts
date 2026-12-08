@@ -118,6 +118,10 @@ export class EnvVars {
   @Matches(/^[A-Za-z0-9_-]{16,256}$/)
   TELEGRAM_WEBHOOK_SECRET?: string;
 
+  /** Directory for uploaded files (creative images, contracts). Mount a persistent volume here. */
+  @IsString()
+  UPLOAD_DIR: string = './uploads';
+
   /** Connections per process in the PostgreSQL pool. Keep (API instances x this) below the database limit. */
   @IsInt()
   @Min(2)

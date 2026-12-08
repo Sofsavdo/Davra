@@ -16,3 +16,4 @@ test-results/
 apps/api/src/generated/
 next-env.d.ts
 dump.rdb
+apps/api/uploads/

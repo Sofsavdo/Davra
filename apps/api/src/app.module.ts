@@ -17,6 +17,7 @@ import { BroadcastsModule } from './modules/broadcast/broadcasts.module';
 import { GateModule } from './modules/gate/gate.module';
 import { LettersModule } from './modules/letters/letters.module';
 import { SponsorsModule } from './modules/sponsors/sponsors.module';
+import { UploadsModule } from './modules/uploads/uploads.module';
 import { ModerationModule } from './modules/moderation/moderation.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
 import { SettingsModule } from './modules/settings/settings.module';
@@ -89,6 +90,7 @@ import { RedisModule } from './redis/redis.module';
     RecommendationsModule,
     GameEngineModule,
     SponsorsModule,
+    UploadsModule,
     NotificationsModule,
     BotUpdatesModule,
   ],
