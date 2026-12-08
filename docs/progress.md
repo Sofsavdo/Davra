@@ -550,3 +550,7 @@ BLITZ/SO'Z TOP round: ring timer, progress bar, four coloured answer rows. Lette
 ## M12.2 (part 5) — season hero, podium, tier ladder (2026-12-08)
 
 Home hero now follows the running season (skin gradient, name, hero game and recap links); podium on the leaderboard; Silver/Gold/Diamond chips on the share screen (new `share.tierLadder` string in uz/ru/en); `docs/design-gap.md` added. verify + build + 38 e2e green.
+
+## M12.2 (part 6) — app shell, route art, admin/sponsor KPI (2026-12-08)
+
+Top bar with back chevron + language switcher; route art band (emoji on gradient) per game route; admin sidebar shell with Lucide icons, header with avatar/2FA/logout; dashboard KPI cards (DAU/WAU/MAU, new users, Telegram share, activity, moderation, sources); sponsor KPI cards summed from ad/gate reports; room member rows with avatars and leaderboard rows; staircase tier ladder. Screenshots reviewed for mobile and desktop (see `docs/status-audit.md` for what is still open: envelope hero for letters, loading/empty/error states, BIZ preview step, admin charts/pagination, 360/430 px + tablet checks, real illustrations).
