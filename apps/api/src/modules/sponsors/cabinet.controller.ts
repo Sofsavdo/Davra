@@ -19,6 +19,7 @@ import { PrismaService } from '../../prisma/prisma.service';
 import { AdminGuard, CurrentAdmin, Permissions } from '../admin/admin.guard';
 import { type AdminPrincipal, type AdminRequest } from '../admin/admin.types';
 import { AuditService } from '../admin/audit.service';
+import { FinanceService } from '../finance/finance.service';
 import { AdsService } from '../ads/ads.service';
 import { GateService } from '../gate/gate.service';
 import { CabinetService } from './cabinet.service';
@@ -42,6 +43,7 @@ export class CabinetController {
     private readonly audit: AuditService,
     private readonly gate: GateService,
     private readonly ads: AdsService,
+    private readonly finance: FinanceService,
   ) {}
 
   @Get('me')
@@ -130,6 +132,14 @@ export class CabinetController {
   }
 
   /** Ad slot report: impressions, clicks, CTR and a daily series — aggregates only. */
+  /** The sponsor's own invoices with balances (TZ 8.3). */
+  @Get('invoices')
+  @Permissions('cabinet.read')
+  async invoices(@CurrentAdmin() admin: AdminPrincipal) {
+    const items = await this.finance.list({ sponsorId: this.cabinet.sponsorIdOf(admin) });
+    return { items };
+  }
+
   @Get('campaigns/:id/ad-report')
   @Permissions('cabinet.read')
   async adReport(@Param('id', ParseUUIDPipe) id: string, @CurrentAdmin() admin: AdminPrincipal) {

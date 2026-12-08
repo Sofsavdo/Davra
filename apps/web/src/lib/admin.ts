@@ -76,6 +76,7 @@ export const SECTIONS = [
   { id: 'moderation', permission: 'moderation.read' },
   { id: 'content', permission: 'content.read' },
   { id: 'broadcasts', permission: 'broadcast.read' },
+  { id: 'finance', permission: 'finance.read' },
   { id: 'settings', permission: 'settings.read' },
   { id: 'staff', permission: 'admins.read' },
   { id: 'audit', permission: 'audit.read' },
@@ -85,6 +86,7 @@ export const SECTIONS = [
 export const SPONSOR_SECTIONS = [
   { id: 'overview', permission: 'cabinet.read' },
   { id: 'orders', permission: 'cabinet.read' },
+  { id: 'invoices', permission: 'cabinet.read' },
   { id: 'newOrder', permission: 'cabinet.orders' },
 ] as const;
 

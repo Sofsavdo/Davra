@@ -371,3 +371,49 @@ export function SponsorNewOrder() {
     </form>
   );
 }
+
+interface OwnInvoice {
+  id: string;
+  number: string;
+  campaignName: string;
+  amountUzs: number;
+  paidUzs: number;
+  balanceUzs: number;
+  status: string;
+  overdue: boolean;
+  dueAt: string;
+}
+
+/** The sponsor's own invoices and what is still owed (TZ 8.3). */
+export function SponsorInvoices() {
+  const t = useTranslations('admin.sponsor');
+  const { data, error } = useLoad<{ items: OwnInvoice[] }>('/invoices', 'cabinet');
+  return (
+    <div className="stack">
+      <AdminError error={error} />
+      <Table
+        head={[
+          t('invoiceNumber'),
+          t('name'),
+          t('amount'),
+          t('paid'),
+          t('balance'),
+          t('dueAt'),
+          t('status'),
+        ]}
+      >
+        {(data?.items ?? []).map((i) => (
+          <tr key={i.id}>
+            <td>{i.number}</td>
+            <td>{i.campaignName}</td>
+            <td>{money(i.amountUzs)}</td>
+            <td>{money(i.paidUzs)}</td>
+            <td>{money(i.balanceUzs)}</td>
+            <td>{new Date(i.dueAt).toLocaleDateString()}</td>
+            <td>{i.overdue ? t('overdue') : t(`invoiceStatuses.${i.status}`)}</td>
+          </tr>
+        ))}
+      </Table>
+    </div>
+  );
+}

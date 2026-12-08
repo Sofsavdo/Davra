@@ -218,7 +218,9 @@
       "broadcasts": "Broadcasts",
       "overview": "Overview",
       "orders": "Orders",
-      "newOrder": "New order"
+      "newOrder": "New order",
+      "finance": "Finance",
+      "invoices": "Invoices"
     },
     "reauth": {
       "label": "2FA code for critical actions"
@@ -269,7 +271,13 @@
       "CAMPAIGN_LOCKED": "This order cannot be changed right now.",
       "SPONSOR_NOT_APPROVED": "The sponsor account is not approved yet.",
       "FORMAT_NOT_ORDERABLE": "This format cannot be ordered from the cabinet.",
-      "SPONSOR_SCOPE_REQUIRED": "This area is for sponsor staff only."
+      "SPONSOR_SCOPE_REQUIRED": "This area is for sponsor staff only.",
+      "INVOICE_EXISTS": "This campaign already has an invoice.",
+      "INVOICE_LOCKED": "This invoice cannot be changed now.",
+      "INVOICE_NOT_FOUND": "Invoice not found.",
+      "OVERPAYMENT": "The payment is larger than the balance.",
+      "CAMPAIGN_STATE": "Approve the campaign first.",
+      "CAMPAIGN_NOT_FOUND": "Campaign not found."
     },
     "dashboard": {
       "title": "Dashboard"
@@ -474,7 +482,54 @@
         "after7d": "Still in after 7 days",
         "netSubscribers": "Net subscribers"
       },
-      "from": "Start"
+      "from": "Start",
+      "invoiceNumber": "Number",
+      "paid": "Paid",
+      "balance": "Balance",
+      "dueAt": "Due",
+      "overdue": "Overdue",
+      "invoiceStatuses": {
+        "issued": "Issued",
+        "paid": "Paid",
+        "cancelled": "Cancelled"
+      }
+    },
+    "finance": {
+      "summary": "Totals",
+      "totals": {
+        "invoicedUzs": "Invoiced",
+        "paidUzs": "Paid",
+        "debtUzs": "Debt",
+        "overdueUzs": "Overdue"
+      },
+      "sponsor": "Sponsor",
+      "number": "Number",
+      "campaign": "Campaign",
+      "amount": "Amount",
+      "balance": "Balance",
+      "dueAt": "Due",
+      "status": "Status",
+      "overdue": "Overdue",
+      "statuses": {
+        "issued": "Issued",
+        "paid": "Paid",
+        "cancelled": "Cancelled"
+      },
+      "recordPayment": "Record payment",
+      "cancel": "Cancel",
+      "needsCode": "Type the current 2FA code in the field at the top.",
+      "paymentAmount": "Amount (UZS)",
+      "method": "Method",
+      "methods": {
+        "bank_transfer": "Bank transfer",
+        "cash": "Cash",
+        "other": "Other"
+      },
+      "reference": "Note / payment number",
+      "save": "Save",
+      "issue": "Issue invoice",
+      "exportInvoices": "Invoices (CSV)",
+      "exportPayments": "Payments (CSV)"
     }
   },
   "gate": {

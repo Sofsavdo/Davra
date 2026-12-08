@@ -825,6 +825,7 @@ model Sponsor {
 
   users     AdminUser[]
   campaigns Campaign[]
+  invoices  Invoice[]
 
   @@index([status])
   @@map("sponsors")
@@ -906,6 +907,7 @@ model Campaign {
   subscriptions ChannelSubscription[]
   broadcasts    Broadcast[]
   adStats       AdStat[]
+  invoices      Invoice[]
 
   @@index([sponsorId, status])
   @@index([status, startsAt])
@@ -1047,4 +1049,63 @@ model AdStat {
 
   @@id([campaignId, day])
   @@map("ad_stats")
+}
+
+// ------------------------------------------------------------------ finance (TZ 8.2.10)
+
+enum InvoiceStatus {
+  issued
+  paid
+  cancelled
+}
+
+enum PaymentMethod {
+  bank_transfer
+  cash
+  other
+}
+
+/// One invoice per campaign (cancelled ones do not count). Amounts are integer UZS.
+model Invoice {
+  id         String        @id @default(uuid()) @db.Uuid
+  /// `INV-2026-000001`, from a database sequence.
+  number     String        @unique @db.VarChar(20)
+  sponsorId  String        @map("sponsor_id") @db.Uuid
+  campaignId String        @map("campaign_id") @db.Uuid
+  amountUzs  Int           @map("amount_uzs")
+  status     InvoiceStatus @default(issued)
+  issuedAt   DateTime      @default(now()) @map("issued_at") @db.Timestamptz(3)
+  dueAt      DateTime      @map("due_at") @db.Timestamptz(3)
+  paidAt     DateTime?     @map("paid_at") @db.Timestamptz(3)
+  createdBy  String?       @map("created_by") @db.Uuid
+  createdAt  DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  sponsor  Sponsor   @relation(fields: [sponsorId], references: [id], onDelete: Restrict)
+  campaign Campaign  @relation(fields: [campaignId], references: [id], onDelete: Restrict)
+  payments Payment[]
+
+  @@index([sponsorId, status])
+  @@index([status, dueAt])
+  @@map("invoices")
+}
+
+/// Append-only journal of money received (trigger forbids UPDATE and DELETE). A balance is the
+/// invoice amount minus the sum of its payments.
+model Payment {
+  id             String        @id @default(uuid()) @db.Uuid
+  invoiceId      String        @map("invoice_id") @db.Uuid
+  amountUzs      Int           @map("amount_uzs")
+  method         PaymentMethod
+  reference      String?       @db.VarChar(120)
+  receivedAt     DateTime      @map("received_at") @db.Timestamptz(3)
+  /// Makes a double submit of the same payment a no-op.
+  idempotencyKey String?       @unique @map("idempotency_key") @db.VarChar(64)
+  recordedBy     String?       @map("recorded_by") @db.Uuid
+  createdAt      DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  invoice Invoice @relation(fields: [invoiceId], references: [id], onDelete: Restrict)
+
+  @@index([invoiceId])
+  @@map("payments")
 }

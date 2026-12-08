@@ -218,7 +218,9 @@
       "broadcasts": "Рассылки",
       "overview": "Обзор",
       "orders": "Заказы",
-      "newOrder": "Новый заказ"
+      "newOrder": "Новый заказ",
+      "finance": "Финансы",
+      "invoices": "Счета"
     },
     "reauth": {
       "label": "Код 2FA для критичных действий"
@@ -269,7 +271,13 @@
       "CAMPAIGN_LOCKED": "Сейчас этот заказ изменить нельзя.",
       "SPONSOR_NOT_APPROVED": "Аккаунт спонсора ещё не подтверждён.",
       "FORMAT_NOT_ORDERABLE": "Этот формат нельзя заказать из кабинета.",
-      "SPONSOR_SCOPE_REQUIRED": "Раздел только для сотрудников спонсора."
+      "SPONSOR_SCOPE_REQUIRED": "Раздел только для сотрудников спонсора.",
+      "INVOICE_EXISTS": "Для этой кампании счёт уже есть.",
+      "INVOICE_LOCKED": "Сейчас счёт изменить нельзя.",
+      "INVOICE_NOT_FOUND": "Счёт не найден.",
+      "OVERPAYMENT": "Платёж больше остатка.",
+      "CAMPAIGN_STATE": "Сначала одобрите кампанию.",
+      "CAMPAIGN_NOT_FOUND": "Кампания не найдена."
     },
     "dashboard": {
       "title": "Дашборд"
@@ -474,7 +482,54 @@
         "after7d": "Остались через 7 дней",
         "netSubscribers": "Чистые подписчики"
       },
-      "from": "Начало"
+      "from": "Начало",
+      "invoiceNumber": "Номер",
+      "paid": "Оплачено",
+      "balance": "Остаток",
+      "dueAt": "Срок",
+      "overdue": "Просрочен",
+      "invoiceStatuses": {
+        "issued": "Выставлен",
+        "paid": "Оплачен",
+        "cancelled": "Отменён"
+      }
+    },
+    "finance": {
+      "summary": "Итого",
+      "totals": {
+        "invoicedUzs": "Выставлено",
+        "paidUzs": "Оплачено",
+        "debtUzs": "Долг",
+        "overdueUzs": "Просрочено"
+      },
+      "sponsor": "Спонсор",
+      "number": "Номер",
+      "campaign": "Кампания",
+      "amount": "Сумма",
+      "balance": "Остаток",
+      "dueAt": "Срок",
+      "status": "Статус",
+      "overdue": "Просрочен",
+      "statuses": {
+        "issued": "Выставлен",
+        "paid": "Оплачен",
+        "cancelled": "Отменён"
+      },
+      "recordPayment": "Отметить оплату",
+      "cancel": "Отменить",
+      "needsCode": "Введите текущий код 2FA в поле вверху.",
+      "paymentAmount": "Сумма (UZS)",
+      "method": "Способ",
+      "methods": {
+        "bank_transfer": "Банковский перевод",
+        "cash": "Наличные",
+        "other": "Другое"
+      },
+      "reference": "Комментарий / номер платежа",
+      "save": "Сохранить",
+      "issue": "Выставить счёт",
+      "exportInvoices": "Счета (CSV)",
+      "exportPayments": "Платежи (CSV)"
     }
   },
   "gate": {

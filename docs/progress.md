@@ -2,6 +2,17 @@
 
 Newest first. Each entry: what was done, what is left, which TZ §13 criteria were closed.
 
+## M6f — Finance (2026-12-08) ✅
+
+- Done (M6.9, TZ 5.3 step 6, 8.2.10):
+  - `invoices` (numbered `INV-<year>-<6 digits>` from a DB sequence, one live invoice per campaign, CHECK amount > 0) and `payments` — an append-only journal (DB trigger) of manual payments; migration `20261208030000_finance`.
+  - Admin API `/admin/finance`: issue / cancel invoice, record payment (2FA, audited, idempotency key, row lock so two payments cannot overpay), partial payments; the last payment marks the invoice paid and the campaign paid (it can then start); debt and overdue per sponsor, revenue per campaign with paid-broadcast Star cost, CSV export of invoices and payments.
+  - Sponsor cabinet: "Invoices" tab (own invoices, balance, overdue), scoped to the sponsor.
+  - Admin panel "Finance" section and cabinet tab in uz/ru/en.
+- Tests: API 229 (finance integration 8: numbering, 2FA, overpayment, idempotency, concurrent payments, append-only trigger, cancel rules, debt/overdue/CSV, sponsor scope and role checks).
+- TZ §13: 13.3.1 (payment → campaign starts) is covered end to end through the API.
+- M6 left: M6.7 web ad network (+ control group), sponsor documents upload (Q61), unlocks/skins/regions (after M7+).
+
 ## M6e — Sponsor cabinet UI (2026-12-08) ✅
 
 - Done (M6.8, TZ 5.3, 8.3):

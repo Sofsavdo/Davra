@@ -218,7 +218,9 @@
       "broadcasts": "Xabarlar",
       "overview": "Umumiy ko‘rinish",
       "orders": "Buyurtmalar",
-      "newOrder": "Yangi buyurtma"
+      "newOrder": "Yangi buyurtma",
+      "finance": "Moliya",
+      "invoices": "Hisob-fakturalar"
     },
     "reauth": {
       "label": "Muhim amallar uchun 2FA kodi"
@@ -269,7 +271,13 @@
       "CAMPAIGN_LOCKED": "Bu buyurtmani hozir o‘zgartirib bo‘lmaydi.",
       "SPONSOR_NOT_APPROVED": "Homiy hisobi hali tasdiqlanmagan.",
       "FORMAT_NOT_ORDERABLE": "Bu formatni kabinetdan buyurtma qilib bo‘lmaydi.",
-      "SPONSOR_SCOPE_REQUIRED": "Bu bo‘lim faqat homiy xodimlari uchun."
+      "SPONSOR_SCOPE_REQUIRED": "Bu bo‘lim faqat homiy xodimlari uchun.",
+      "INVOICE_EXISTS": "Bu kampaniya uchun hisob-faktura allaqachon bor.",
+      "INVOICE_LOCKED": "Hisob-fakturani hozir o‘zgartirib bo‘lmaydi.",
+      "INVOICE_NOT_FOUND": "Hisob-faktura topilmadi.",
+      "OVERPAYMENT": "To‘lov qoldiqdan katta.",
+      "CAMPAIGN_STATE": "Avval kampaniyani tasdiqlang.",
+      "CAMPAIGN_NOT_FOUND": "Kampaniya topilmadi."
     },
     "dashboard": {
       "title": "Boshqaruv paneli"
@@ -474,7 +482,54 @@
         "after7d": "7 kundan keyin qolgan",
         "netSubscribers": "Sof obunachilar"
       },
-      "from": "Boshlanish"
+      "from": "Boshlanish",
+      "invoiceNumber": "Raqam",
+      "paid": "To‘langan",
+      "balance": "Qoldiq",
+      "dueAt": "Muddat",
+      "overdue": "Muddati o‘tgan",
+      "invoiceStatuses": {
+        "issued": "Chiqarilgan",
+        "paid": "To‘langan",
+        "cancelled": "Bekor qilingan"
+      }
+    },
+    "finance": {
+      "summary": "Umumiy",
+      "totals": {
+        "invoicedUzs": "Hisob-faktura",
+        "paidUzs": "To‘langan",
+        "debtUzs": "Qarz",
+        "overdueUzs": "Muddati o‘tgan"
+      },
+      "sponsor": "Homiy",
+      "number": "Raqam",
+      "campaign": "Kampaniya",
+      "amount": "Summa",
+      "balance": "Qoldiq",
+      "dueAt": "Muddat",
+      "status": "Holat",
+      "overdue": "Muddati o‘tgan",
+      "statuses": {
+        "issued": "Chiqarilgan",
+        "paid": "To‘langan",
+        "cancelled": "Bekor qilingan"
+      },
+      "recordPayment": "To‘lovni belgilash",
+      "cancel": "Bekor qilish",
+      "needsCode": "Yuqoridagi 2FA kodi maydoniga joriy kodni kiriting.",
+      "paymentAmount": "Summa (UZS)",
+      "method": "Usul",
+      "methods": {
+        "bank_transfer": "Bank o‘tkazmasi",
+        "cash": "Naqd",
+        "other": "Boshqa"
+      },
+      "reference": "Izoh / to‘lov raqami",
+      "save": "Saqlash",
+      "issue": "Hisob-faktura chiqarish",
+      "exportInvoices": "Hisob-fakturalar (CSV)",
+      "exportPayments": "To‘lovlar (CSV)"
     }
   },
   "gate": {
