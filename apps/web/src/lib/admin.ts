@@ -54,6 +54,7 @@ export const SECTIONS = [
   { id: 'users', permission: 'users.read' },
   { id: 'moderation', permission: 'moderation.read' },
   { id: 'content', permission: 'content.read' },
+  { id: 'broadcasts', permission: 'broadcast.read' },
   { id: 'settings', permission: 'settings.read' },
   { id: 'staff', permission: 'admins.read' },
   { id: 'audit', permission: 'audit.read' },

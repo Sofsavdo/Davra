@@ -2,6 +2,18 @@
 
 Newest first. Each entry: what was done, what is left, which TZ §13 criteria were closed.
 
+## M6c — Broadcast center (2026-12-08) ✅
+
+- Done (M6.5, TZ 5.2):
+  - `broadcasts` / `broadcast_deliveries` (migration `20261208010000_broadcasts`); segments by language, region, age group and activity (7/30 days); audience built with one `INSERT … SELECT`.
+  - Sending: BullMQ `broadcast` queue, one tick per second claims at most 25 rows (`FOR UPDATE SKIP LOCKED`, at-most-once `sending` state), `retry_after` pauses the whole bot, 403 → blocked + bot-unreachable.
+  - Frequency: one ad per user per 7 days (checked when the audience is built and again at send time); every message is labelled "Advertisement" and carries a "Turn off ads" button (saved on `user_settings`, consent journal row); click tracking through `/api/v1/r/:id`.
+  - Paid mode: setting `broadcast.paid_mode` (off by default) + `broadcast.paid_rate_per_sec`; messages above 30/s are counted (0.1 Star each) in the report.
+  - Admin: `/admin/broadcasts` (create/edit draft, audience preview, start with 2FA, pause/resume/cancel, report), all audited; admin panel "Broadcasts" section in uz/ru/en.
+- Tests: API 215 (broadcast integration 12, including a 5 000-user simulation: ≤ 25/s, no duplicates, 201 ticks).
+- TZ §13: 13.3.3 — rate limit, weekly cap, 403/429 handling are tested; the 2 M-row run itself is a k6 load test in M11 (at 25/s it takes ≈ 22 h by design).
+- Left in M6: ad slots/CPA unlocks/skins (M6.6/6.7), cabinet UI (M6.8), finance (M6.9).
+
 ## M6b — Channel gate (2026-12-08) ✅
 
 - Done:

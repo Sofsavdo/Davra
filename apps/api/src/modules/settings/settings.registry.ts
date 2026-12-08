@@ -38,6 +38,21 @@ export const SETTING_DEFS = {
     max: 365,
     description: 'How long a moderator restriction on writing letters lasts (Q40)',
   },
+  'broadcast.paid_mode': {
+    type: 'int',
+    default: 0,
+    min: 0,
+    max: 1,
+    description:
+      'Allow Telegram paid broadcast mode for urgent campaigns: 1 = allowed (0.1 Star per message above 30/s)',
+  },
+  'broadcast.paid_rate_per_sec': {
+    type: 'int',
+    default: 1000,
+    min: 30,
+    max: 1000,
+    description: 'Messages per second used by broadcasts in paid mode (TZ 5.2)',
+  },
 } as const satisfies Record<string, SettingDef>;
 
 export type SettingKey = keyof typeof SETTING_DEFS;

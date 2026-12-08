@@ -59,6 +59,7 @@ model User {
   restrictions         UserRestriction[]
   dataRequests         DataRequest[]
   channelSubscriptions ChannelSubscription[]
+  broadcastDeliveries  BroadcastDelivery[]
 
   @@index([status])
   @@map("users")
@@ -903,6 +904,7 @@ model Campaign {
   sponsor       Sponsor               @relation(fields: [sponsorId], references: [id], onDelete: Restrict)
   events        CampaignEvent[]
   subscriptions ChannelSubscription[]
+  broadcasts    Broadcast[]
 
   @@index([sponsorId, status])
   @@index([status, startsAt])
@@ -959,4 +961,74 @@ model ChannelSubscription {
   @@index([campaignId, state])
   @@index([passedAt])
   @@map("channel_subscriptions")
+}
+
+// ------------------------------------------------------------------ broadcast center (TZ 5.2)
+
+enum BroadcastStatus {
+  draft
+  scheduled
+  sending
+  paused
+  finished
+  cancelled
+}
+
+enum BroadcastDeliveryStatus {
+  queued
+  sending
+  sent
+  blocked
+  failed
+  skipped
+}
+
+/// A bot ad message to a segment (TZ 5.2). Delivery rows are the source of truth for the report and
+/// for the one-ad-per-user-per-week cap.
+model Broadcast {
+  id           String          @id @default(uuid()) @db.Uuid
+  campaignId   String?         @map("campaign_id") @db.Uuid
+  name         String          @db.VarChar(120)
+  /// `{ uz: { text, buttonText?, buttonUrl? }, ru: {...}, en: {...} }`; `uz` is the fallback.
+  content      Json
+  imageUrl     String?         @map("image_url")
+  /// `{ langs?, regionCodes?, ageGroups?, activeDays? }`
+  segment      Json            @default("{}")
+  /// Telegram paid broadcast mode (up to 1 000 msg/s, 0.1 Star above the free rate).
+  paid         Boolean         @default(false)
+  status       BroadcastStatus @default(draft)
+  scheduledAt  DateTime?       @map("scheduled_at") @db.Timestamptz(3)
+  startedAt    DateTime?       @map("started_at") @db.Timestamptz(3)
+  finishedAt   DateTime?       @map("finished_at") @db.Timestamptz(3)
+  /// Messages sent above the free rate in paid mode; the Star cost is this × 0.1.
+  paidOverflow Int             @default(0) @map("paid_overflow")
+  createdById  String?         @map("created_by_id") @db.Uuid
+  createdAt    DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime        @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  campaign   Campaign?           @relation(fields: [campaignId], references: [id])
+  deliveries BroadcastDelivery[]
+
+  @@index([status, scheduledAt])
+  @@map("broadcasts")
+}
+
+model BroadcastDelivery {
+  id          String                  @id @default(uuid()) @db.Uuid
+  broadcastId String                  @map("broadcast_id") @db.Uuid
+  userId      String                  @map("user_id") @db.Uuid
+  status      BroadcastDeliveryStatus @default(queued)
+  reason      String?                 @db.VarChar(32)
+  sentAt      DateTime?               @map("sent_at") @db.Timestamptz(3)
+  clickedAt   DateTime?               @map("clicked_at") @db.Timestamptz(3)
+  optedOutAt  DateTime?               @map("opted_out_at") @db.Timestamptz(3)
+  createdAt   DateTime                @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  broadcast Broadcast @relation(fields: [broadcastId], references: [id], onDelete: Cascade)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([broadcastId, userId])
+  @@index([broadcastId, status])
+  @@index([userId, sentAt])
+  @@map("broadcast_deliveries")
 }

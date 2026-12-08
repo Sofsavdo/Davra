@@ -10,14 +10,20 @@ import { DelayedError, type Job, type Queue, Worker } from 'bullmq';
 import { type EnvVars } from './config/env';
 import { QuestionQualityService } from './modules/biz/question-quality.service';
 import { LettersDailyService } from './modules/letters/letters-daily.service';
+import { BroadcastEngineService } from './modules/broadcast/broadcast-engine.service';
 import { GateRecheckService } from './modules/gate/gate-recheck.service';
 import { CampaignsService } from './modules/sponsors/campaigns.service';
 import {
   NotificationProcessor,
   type Outcome,
 } from './modules/notifications/notification.processor';
-import { MAINTENANCE } from './queues/queues.module';
-import { bullConnection, MAINTENANCE_QUEUE, NOTIFICATIONS_QUEUE } from './queues/queues';
+import { BROADCAST, MAINTENANCE } from './queues/queues.module';
+import {
+  BROADCAST_QUEUE,
+  bullConnection,
+  MAINTENANCE_QUEUE,
+  NOTIFICATIONS_QUEUE,
+} from './queues/queues';
 
 /** Nightly question quality run at 03:10 Tashkent time (TZ 4.1). */
 const QUALITY_CRON = '10 3 * * *';
@@ -42,7 +48,9 @@ export class WorkersService implements OnApplicationBootstrap, OnApplicationShut
     private readonly lettersDaily: LettersDailyService,
     private readonly campaigns: CampaignsService,
     private readonly gateRecheck: GateRecheckService,
+    private readonly broadcasts: BroadcastEngineService,
     @Inject(MAINTENANCE) private readonly maintenance: Queue,
+    @Inject(BROADCAST) private readonly broadcastQueue: Queue,
   ) {}
 
   async onApplicationBootstrap(): Promise<void> {
@@ -100,7 +108,18 @@ export class WorkersService implements OnApplicationBootstrap, OnApplicationShut
       { name: 'gate-recheck' },
     );
 
-    for (const worker of [notifications, maintenance]) {
+    // One tick a second; concurrency 1 keeps ticks from overlapping, so the speed stays within the limit.
+    const broadcast = new Worker(BROADCAST_QUEUE, () => this.broadcasts.pump(), {
+      connection: bullConnection(url),
+      concurrency: 1,
+    });
+    await this.broadcastQueue.upsertJobScheduler(
+      'broadcast-pump',
+      { every: 1000 },
+      { name: 'broadcast-pump' },
+    );
+
+    for (const worker of [notifications, maintenance, broadcast]) {
       worker.on('failed', (job, error) =>
         this.logger.warn(`${worker.name} job ${job?.id} failed: ${error.message}`),
       );

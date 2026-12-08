@@ -214,7 +214,8 @@
       "content": "Kontent",
       "settings": "Sozlamalar",
       "staff": "Xodimlar",
-      "audit": "Audit"
+      "audit": "Audit",
+      "broadcasts": "Xabarlar"
     },
     "reauth": {
       "label": "Muhim amallar uchun 2FA kodi"
@@ -252,7 +253,13 @@
       "REAUTH_REQUIRED": "Avval yuqoridagi maydonga yangi 2FA kodini kiriting.",
       "REAUTH_INVALID": "2FA kodi noto‘g‘ri yoki allaqachon ishlatilgan.",
       "RATE_LIMITED": "Urinishlar ko‘p. Biroz kuting.",
-      "GAME_DISABLED": "Bu o‘yin o‘chirilgan."
+      "GAME_DISABLED": "Bu o‘yin o‘chirilgan.",
+      "BROADCAST_LOCKED": "Bu xabarni hozirgi holatida o‘zgartirib bo‘lmaydi.",
+      "PAID_MODE_DISABLED": "Pullik rejim sozlamalarda o‘chirilgan.",
+      "CREATIVE_REJECTED": "Matn moderatsiyadan o‘tmadi.",
+      "BUTTON_INCOMPLETE": "Tugma uchun matn ham, havola ham kerak.",
+      "URL_INVALID": "Havola https bilan boshlanishi kerak.",
+      "BROADCAST_NOT_FOUND": "Xabar topilmadi."
     },
     "dashboard": {
       "title": "Boshqaruv paneli"
@@ -342,6 +349,51 @@
       "actor": "Kim",
       "action": "Amal",
       "target": "Obyekt"
+    },
+    "broadcasts": {
+      "name": "Nomi",
+      "status": "Holat",
+      "mode": "Rejim",
+      "scheduled": "Jadval",
+      "paid": "Pullik",
+      "free": "Bepul",
+      "start": "Boshlash",
+      "pause": "To‘xtatish",
+      "resume": "Davom ettirish",
+      "cancel": "Bekor qilish",
+      "report": "Hisobot",
+      "new": "Yangi xabar",
+      "text": "Matn ({lang})",
+      "buttonText": "Tugma matni",
+      "buttonUrl": "Tugma havolasi (https)",
+      "segmentLangs": "Til segmenti (bo‘sh = hammasi)",
+      "activeDays": "Faollik",
+      "anyActivity": "Istalgan",
+      "last7": "Oxirgi 7 kun",
+      "last30": "Oxirgi 30 kun",
+      "paidMode": "Pullik rejim (Telegram, soniyasiga 1 000 gacha)",
+      "preview": "Auditoriyani hisoblash",
+      "audience": "Auditoriya: {count}",
+      "save": "Qoralama sifatida saqlash",
+      "statuses": {
+        "draft": "Qoralama",
+        "scheduled": "Rejalashtirilgan",
+        "sending": "Yuborilmoqda",
+        "paused": "To‘xtatilgan",
+        "finished": "Tugagan",
+        "cancelled": "Bekor qilingan"
+      },
+      "reportKeys": {
+        "queued": "Navbatga qo‘yilgan",
+        "pending": "Kutilmoqda",
+        "delivered": "Yetkazilgan",
+        "blocked": "Bloklangan (403)",
+        "failed": "Xato",
+        "skipped": "O‘tkazib yuborilgan",
+        "clicked": "Havolaga bosilgan",
+        "optedOut": "Obunani o‘chirgan",
+        "starsCost": "Pullik rejim xarajati (Star)"
+      }
     }
   },
   "gate": {

@@ -2,10 +2,11 @@ import { Global, Inject, Module, type OnApplicationShutdown } from '@nestjs/comm
 import { ConfigService } from '@nestjs/config';
 import { Queue } from 'bullmq';
 import { type EnvVars } from '../config/env';
-import { bullConnection, MAINTENANCE_QUEUE, NOTIFICATIONS_QUEUE } from './queues';
+import { bullConnection, MAINTENANCE_QUEUE, NOTIFICATIONS_QUEUE, BROADCAST_QUEUE } from './queues';
 
 export const NOTIFICATIONS = Symbol('NOTIFICATIONS_QUEUE');
 export const MAINTENANCE = Symbol('MAINTENANCE_QUEUE');
+export const BROADCAST = Symbol('BROADCAST_QUEUE');
 
 const queueProvider = (token: symbol, name: string) => ({
   provide: token,
@@ -23,16 +24,22 @@ const queueProvider = (token: symbol, name: string) => ({
   providers: [
     queueProvider(NOTIFICATIONS, NOTIFICATIONS_QUEUE),
     queueProvider(MAINTENANCE, MAINTENANCE_QUEUE),
+    queueProvider(BROADCAST, BROADCAST_QUEUE),
   ],
-  exports: [NOTIFICATIONS, MAINTENANCE],
+  exports: [NOTIFICATIONS, MAINTENANCE, BROADCAST],
 })
 export class QueuesModule implements OnApplicationShutdown {
   constructor(
     @Inject(NOTIFICATIONS) private readonly notifications: Queue,
     @Inject(MAINTENANCE) private readonly maintenance: Queue,
+    @Inject(BROADCAST) private readonly broadcast: Queue,
   ) {}
 
   async onApplicationShutdown(): Promise<void> {
-    await Promise.all([this.notifications.close(), this.maintenance.close()]);
+    await Promise.all([
+      this.notifications.close(),
+      this.maintenance.close(),
+      this.broadcast.close(),
+    ]);
   }
 }

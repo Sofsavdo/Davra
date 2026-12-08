@@ -25,6 +25,9 @@ const uz = {
   openLetters: 'Maktublarni ochish',
   chooseLanguage: 'Tilni tanla:',
   languageChanged: 'Til o‘zgartirildi: o‘zbekcha.',
+  adsTag: '📢 Reklama',
+  adsOptOutButton: 'Reklamani o‘chirish',
+  adsOptedOut: 'Tushunarli, endi reklama xabarlari yuborilmaydi.',
 } as const;
 
 export type BotMessageKey = keyof typeof uz;
@@ -48,6 +51,9 @@ const ru: Record<BotMessageKey, string> = {
   openLetters: 'Открыть письма',
   chooseLanguage: 'Выбери язык:',
   languageChanged: 'Язык изменён: русский.',
+  adsTag: '📢 Реклама',
+  adsOptOutButton: 'Отключить рекламу',
+  adsOptedOut: 'Готово, рекламные сообщения больше не придут.',
 };
 
 const en: Record<BotMessageKey, string> = {
@@ -69,6 +75,9 @@ const en: Record<BotMessageKey, string> = {
   openLetters: 'Open letters',
   chooseLanguage: 'Choose your language:',
   languageChanged: 'Language changed: English.',
+  adsTag: '📢 Advertisement',
+  adsOptOutButton: 'Turn off ads',
+  adsOptedOut: 'Done — you will not get ad messages any more.',
 };
 
 export const BOT_MESSAGES: Record<BotLocale, Record<BotMessageKey, string>> = { uz, ru, en };

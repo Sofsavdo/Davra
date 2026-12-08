@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { AuthModule } from '../auth/auth.module';
+import { BroadcastEngineModule } from '../broadcast/broadcast-engine.module';
 import { GateModule } from '../gate/gate.module';
 import { BotSetupService } from './bot-setup.service';
 import { BotUpdatesService } from './bot-updates.service';
@@ -8,7 +9,7 @@ import { TelegramWebhookController } from './telegram-webhook.controller';
 
 /** Update handling (API process only): webhook in production, polling in development. */
 @Module({
-  imports: [BotModule, AuthModule, GateModule],
+  imports: [BotModule, AuthModule, GateModule, BroadcastEngineModule],
   controllers: [TelegramWebhookController],
   providers: [BotUpdatesService, BotSetupService],
 })

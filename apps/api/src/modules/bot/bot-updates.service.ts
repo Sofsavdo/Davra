@@ -3,6 +3,7 @@ import { Injectable, Logger, type OnModuleInit } from '@nestjs/common';
 import { type Context, InlineKeyboard } from 'grammy';
 import type { InlineQueryResultArticle } from 'grammy/types';
 import { PrismaService } from '../../prisma/prisma.service';
+import { BroadcastEngineService } from '../broadcast/broadcast-engine.service';
 import { GateService } from '../gate/gate.service';
 import { AuthService } from '../auth/auth.service';
 import { type TelegramUserData } from '../auth/telegram-auth';
@@ -44,6 +45,7 @@ export class BotUpdatesService implements OnModuleInit {
     private readonly prisma: PrismaService,
     private readonly auth: AuthService,
     private readonly gate: GateService,
+    private readonly broadcasts: BroadcastEngineService,
   ) {}
 
   onModuleInit(): void {
@@ -51,6 +53,7 @@ export class BotUpdatesService implements OnModuleInit {
     bot.command('start', (ctx) => this.onStart(ctx));
     bot.command('lang', (ctx) => this.onLangMenu(ctx));
     bot.callbackQuery(/^lang:(uz|ru|en)$/, (ctx) => this.onLangChosen(ctx));
+    bot.callbackQuery(/^ads:off:([0-9a-f-]{36})$/, (ctx) => this.onAdsOff(ctx));
     bot.on('inline_query', (ctx) => this.onInlineQuery(ctx));
     bot.on('my_chat_member', (ctx) => this.onMyChatMember(ctx));
     bot.on('chat_join_request', (ctx) => this.onJoinRequest(ctx));
@@ -148,6 +151,15 @@ export class BotUpdatesService implements OnModuleInit {
     const username = request?.chat.username;
     if (!request || !username) return;
     await this.gate.recordJoinRequest(username, request.from.id);
+  }
+
+  /** "Turn off ads" under a broadcast message (TZ 5.2): opts the user out and confirms. */
+  async onAdsOff(ctx: Context): Promise<void> {
+    const id = ctx.match?.[1];
+    if (!ctx.from || !id) return;
+    const lang = await this.broadcasts.optOut(id, ctx.from.id);
+    await ctx.answerCallbackQuery();
+    if (lang) await ctx.reply(botText(botLocale(lang), 'adsOptedOut'));
   }
 
   async onLangMenu(ctx: Context): Promise<void> {

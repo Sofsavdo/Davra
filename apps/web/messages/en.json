@@ -214,7 +214,8 @@
       "content": "Content",
       "settings": "Settings",
       "staff": "Staff",
-      "audit": "Audit"
+      "audit": "Audit",
+      "broadcasts": "Broadcasts"
     },
     "reauth": {
       "label": "2FA code for critical actions"
@@ -252,7 +253,13 @@
       "REAUTH_REQUIRED": "Enter a fresh 2FA code in the header first.",
       "REAUTH_INVALID": "The 2FA code is wrong or already used.",
       "RATE_LIMITED": "Too many attempts. Wait a bit.",
-      "GAME_DISABLED": "This game is switched off."
+      "GAME_DISABLED": "This game is switched off.",
+      "BROADCAST_LOCKED": "This broadcast cannot be changed in its current state.",
+      "PAID_MODE_DISABLED": "Paid mode is switched off in settings.",
+      "CREATIVE_REJECTED": "The text did not pass moderation.",
+      "BUTTON_INCOMPLETE": "A button needs both text and a link.",
+      "URL_INVALID": "The link must start with https.",
+      "BROADCAST_NOT_FOUND": "Broadcast not found."
     },
     "dashboard": {
       "title": "Dashboard"
@@ -342,6 +349,51 @@
       "actor": "Actor",
       "action": "Action",
       "target": "Target"
+    },
+    "broadcasts": {
+      "name": "Name",
+      "status": "Status",
+      "mode": "Mode",
+      "scheduled": "Schedule",
+      "paid": "Paid",
+      "free": "Free",
+      "start": "Start",
+      "pause": "Pause",
+      "resume": "Resume",
+      "cancel": "Cancel",
+      "report": "Report",
+      "new": "New broadcast",
+      "text": "Text ({lang})",
+      "buttonText": "Button text",
+      "buttonUrl": "Button link (https)",
+      "segmentLangs": "Language segment (empty = all)",
+      "activeDays": "Activity",
+      "anyActivity": "Any",
+      "last7": "Last 7 days",
+      "last30": "Last 30 days",
+      "paidMode": "Paid mode (Telegram, up to 1,000 per second)",
+      "preview": "Count audience",
+      "audience": "Audience: {count}",
+      "save": "Save as draft",
+      "statuses": {
+        "draft": "Draft",
+        "scheduled": "Scheduled",
+        "sending": "Sending",
+        "paused": "Paused",
+        "finished": "Finished",
+        "cancelled": "Cancelled"
+      },
+      "reportKeys": {
+        "queued": "Queued",
+        "pending": "Waiting",
+        "delivered": "Delivered",
+        "blocked": "Blocked (403)",
+        "failed": "Errors",
+        "skipped": "Skipped",
+        "clicked": "Link clicks",
+        "optedOut": "Turned off ads",
+        "starsCost": "Paid mode cost (Stars)"
+      }
     }
   },
   "gate": {
