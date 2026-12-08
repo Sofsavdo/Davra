@@ -45,3 +45,32 @@ test('an unknown path shows the translated 404 state (design spec 6)', async ({ 
   expect(res?.status()).toBe(404);
   await expect(page.getByTestId('not-found-state')).toContainText('Sahifa topilmadi');
 });
+
+test('desktop has its own layout: sidebar instead of the bottom bar (design spec)', async ({
+  browser,
+}) => {
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const page = await context.newPage();
+  await page.goto('/start');
+  await page.getByPlaceholder('Ismingni yoz').fill('Desktop' + Math.floor(Math.random() * 1e6));
+  await page.getByRole('button', { name: 'Davom etish' }).click();
+  await page.getByRole('button', { name: 'Saqlab qo‘ydim' }).click();
+  await expect(page.getByTestId('desktop-sidebar')).toBeVisible();
+  await expect(page.getByTestId('bottom-nav')).toBeHidden();
+  const box = await page.getByTestId('desktop-sidebar').boundingBox();
+  expect(box?.x).toBe(0);
+  expect(box?.width).toBeGreaterThan(200);
+  // the page content never sits under the sidebar
+  const main = await page.locator('main.page').boundingBox();
+  expect(main!.x).toBeGreaterThanOrEqual(box!.width);
+  await context.close();
+});
+
+test('phone keeps the bottom bar and has no sidebar (design spec)', async ({ page }) => {
+  await page.goto('/start');
+  await page.getByPlaceholder('Ismingni yoz').fill('Phone' + Math.floor(Math.random() * 1e6));
+  await page.getByRole('button', { name: 'Davom etish' }).click();
+  await page.getByRole('button', { name: 'Saqlab qo‘ydim' }).click();
+  await expect(page.getByTestId('bottom-nav')).toBeVisible();
+  await expect(page.getByTestId('desktop-sidebar')).toBeHidden();
+});

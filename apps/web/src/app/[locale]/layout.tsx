@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { type ReactNode } from 'react';
 import { BottomNav } from '@/components/bottom-nav';
 import { OfflineBanner } from '@/components/offline-banner';
+import { DesktopSidebar } from '@/components/desktop-sidebar';
 import { LegalLinks } from '@/components/legal-links';
 import { RouteArt } from '@/components/route-art';
 import { TopBar } from '@/components/top-bar';
@@ -45,10 +46,13 @@ export default async function LocaleLayout({
           <SessionProvider>
             <StartParamRouter />
             <OfflineBanner />
-            <TopBar />
-            <RouteArt />
-            {children}
-            <LegalLinks />
+            <DesktopSidebar />
+            <div className="app-main">
+              <TopBar />
+              <RouteArt />
+              {children}
+              <LegalLinks />
+            </div>
             <BottomNav />
           </SessionProvider>
         </NextIntlClientProvider>

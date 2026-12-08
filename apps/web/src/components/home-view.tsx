@@ -108,14 +108,21 @@ export function HomeView() {
       <MilestoneNotice />
       {status === 'loading' && <p aria-busy="true">{t('loading')}</p>}
       {status === 'anonymous' && (
-        <div className="stack">
-          <HeroCard cta={false} />
-          <Link className="button primary" href="/start">
-            {t('start')}
-          </Link>
-          <Link className="link" href="/recover">
-            {t('haveCode')}
-          </Link>
+        <div className="home-grid">
+          <div className="home-main">
+            <HeroCard cta={false} />
+          </div>
+          <div className="home-side stack">
+            <Link className="button primary" href="/start">
+              {t('start')}
+            </Link>
+            <Link className="link" href="/recover">
+              {t('haveCode')}
+            </Link>
+            <Link className="button secondary" href="/play">
+              {t('moreGames')}
+            </Link>
+          </div>
         </div>
       )}
       {status === 'signed-in' && me && (
@@ -123,10 +130,11 @@ export function HomeView() {
           <p className="greeting" data-testid="greeting">
             {t('greeting', { name: me.displayName })}
           </p>
-          {quiz ? (
-            <>
-              <MyTest quiz={quiz} />
-              {others.length > 0 && (
+          {quiz === undefined && <p aria-busy="true">{t('loading')}</p>}
+          <div className="home-grid">
+            <div className="home-main stack">
+              {quiz ? <MyTest quiz={quiz} /> : quiz === null && <HeroCard />}
+              {quiz && others.length > 0 && (
                 <ul className="list" data-testid="other-tests">
                   {others.map((o) => (
                     <li key={o.publicId}>
@@ -141,35 +149,29 @@ export function HomeView() {
                   ))}
                 </ul>
               )}
+            </div>
+            <div className="home-side stack">
               <AnsweredTests />
-              <HeroCard compact />
-            </>
-          ) : (
-            quiz === null && (
-              <>
-                <HeroCard />
-                <AnsweredTests />
-              </>
-            )
-          )}
-          {draft && (
-            <Link
-              className="button secondary"
-              href={`/create?resume=${draft.publicId}`}
-              data-testid="resume-draft"
-            >
-              {t('resumeDraft')}
-            </Link>
-          )}
-          {quiz === undefined && <p aria-busy="true">{t('loading')}</p>}
-          <Link className="button secondary" href="/play" data-testid="play-link">
-            {t('moreGames')}
-          </Link>
-          {me.isTelegramVerified ? (
-            <p className="hint">{t('telegramConnected')}</p>
-          ) : (
-            !isMiniApp && <ConnectTelegram />
-          )}
+              {quiz && <HeroCard compact />}
+              {draft && (
+                <Link
+                  className="button secondary"
+                  href={`/create?resume=${draft.publicId}`}
+                  data-testid="resume-draft"
+                >
+                  {t('resumeDraft')}
+                </Link>
+              )}
+              <Link className="button secondary" href="/play" data-testid="play-link">
+                {t('moreGames')}
+              </Link>
+              {me.isTelegramVerified ? (
+                <p className="hint">{t('telegramConnected')}</p>
+              ) : (
+                !isMiniApp && <ConnectTelegram />
+              )}
+            </div>
+          </div>
         </div>
       )}
       {status !== 'signed-in' && <SocialProof />}

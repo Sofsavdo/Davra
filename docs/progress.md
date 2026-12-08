@@ -586,3 +586,7 @@ A scripted user journey (guest A creates a test, friend B answers from an Instag
 ## M12.5 — drafts and several tests on home (TZ 4.1) (2026-12-08)
 
 Home now lists the other published tests (friends count), offers "continue your unfinished test" for a draft (`/create?resume=<id>` reopens it at the first unanswered question; e2e added), and keeps the tagline visible for guests (the flaky ru/en home test was a real race: the tagline only existed during session loading). verify + build + 40 e2e green twice in a row.
+
+## M12.6 — separate desktop design (≥ 1024 px) (2026-12-08)
+
+Owner feedback: on a PC the phone screen was just centred/stretched. Now ≥1024 px is its own layout: fixed left sidebar (brand, Home / Games / Messages / Profile, Create button, language switch; guests get Home / Games / Start), no bottom bar, wide content column, two-column home (my test ranking + side column with my places in friends' tests, season, resume draft, Telegram), 3-column games hub, left-aligned text. Phones (<1024) keep the bottom bar. e2e guards both layouts. verify + build + e2e green. Not done: desktop-specific designs for admin are separate (already sidebar); real art, tablet-specific tuning.

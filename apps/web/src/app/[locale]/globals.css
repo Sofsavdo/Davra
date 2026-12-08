@@ -1826,3 +1826,169 @@ section.stack > h2,
 .my-test-head p {
   text-align: left;
 }
+
+/* ======================================================================
+   Desktop (>= 1024 px): a separate layout, not the phone screen stretched.
+   Left sidebar shell, two-column home, wide hub grids, left-aligned text.
+   ====================================================================== */
+.desk-side {
+  display: none;
+}
+@media (min-width: 1024px) {
+  .desk-side {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 30;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    width: 264px;
+    padding: 24px 16px;
+    background: var(--card);
+    border-right: 1px solid var(--line);
+  }
+  .desk-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 10px;
+    font-size: 1.6rem;
+    font-weight: 800;
+    color: var(--accent);
+    text-decoration: none;
+  }
+  .desk-nav {
+    display: grid;
+    gap: 4px;
+  }
+  .desk-nav a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 48px;
+    padding: 0 14px;
+    border-radius: var(--radius-sm);
+    color: var(--fg);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .desk-nav a:hover {
+    background: var(--bg);
+  }
+  .desk-nav a[aria-current='page'] {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  .desk-create {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .desk-foot {
+    margin-top: auto;
+  }
+  .desk-foot .lang-switcher {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    max-width: none;
+    padding: 0;
+  }
+  .desk-side + .app-main {
+    padding-left: 264px;
+  }
+  .desk-side ~ .bottom-nav {
+    display: none;
+  }
+  /* the sidebar carries the language switch and the brand */
+  .desk-side + .app-main .top-bar .lang-switcher,
+  .desk-side + .app-main .app-header {
+    display: none;
+  }
+  .desk-side + .app-main .top-bar {
+    max-width: 1120px;
+    min-height: 56px;
+    padding: 12px 32px 0;
+  }
+  /* content column */
+  .desk-side + .app-main .page,
+  .desk-side + .app-main .route-art {
+    max-width: 720px;
+    width: 100%;
+    padding-left: 32px;
+    padding-right: 32px;
+    text-align: left;
+  }
+  .desk-side + .app-main .page.wide {
+    max-width: 1120px;
+  }
+  .desk-side + .app-main .route-art {
+    width: min(656px, calc(100% - 64px));
+    height: 150px;
+    padding: 0;
+  }
+  .legal-links {
+    padding-bottom: 24px;
+  }
+  /* home: main column + side column */
+  .home-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(300px, 1fr);
+    gap: 24px;
+    align-items: start;
+  }
+  .home-side {
+    position: sticky;
+    top: 16px;
+  }
+  .page.wide .hero-card {
+    min-height: 300px;
+  }
+  .page.wide .hero-card.compact {
+    min-height: 0;
+  }
+  .greeting {
+    font-size: 2rem;
+    text-align: left;
+  }
+  /* games hub: wide tiles */
+  .page.wide .game-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .page.wide .game-card {
+    min-height: 120px;
+    padding: 20px;
+  }
+  .page.wide .game-card .icon {
+    font-size: 2.4rem;
+  }
+  .page > h1 {
+    font-size: 2rem;
+  }
+  .leaderboard li {
+    padding: 12px 16px;
+  }
+}
+@media (max-width: 1023px) {
+  .home-grid {
+    display: grid;
+    gap: 16px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .desk-foot .lang-switcher {
+    display: grid;
+    grid-template-columns: repeat(3, auto);
+    justify-content: start;
+    gap: 4px;
+  }
+  .desk-foot .lang-switcher .lang {
+    white-space: nowrap;
+  }
+  .proof,
+  .social-proof {
+    justify-content: flex-start;
+    text-align: left;
+  }
+}
