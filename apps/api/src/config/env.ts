@@ -118,6 +118,16 @@ export class EnvVars {
   @Matches(/^[A-Za-z0-9_-]{16,256}$/)
   TELEGRAM_WEBHOOK_SECRET?: string;
 
+  /** Sentry DSN for error monitoring. Off while empty. */
+  @IsOptional()
+  @IsUrl({ require_tld: false })
+  SENTRY_DSN?: string;
+
+  /** Release label shown in Sentry (a git SHA or version). */
+  @IsOptional()
+  @IsString()
+  SENTRY_RELEASE?: string;
+
   /** Bearer token for GET /api/v1/metrics (Prometheus). The endpoint is off while this is empty. */
   @IsOptional()
   @IsString()

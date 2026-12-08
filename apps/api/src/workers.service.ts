@@ -5,6 +5,7 @@ import {
   type OnApplicationBootstrap,
   type OnApplicationShutdown,
 } from '@nestjs/common';
+import { reportError } from './common/monitoring';
 import { ConfigService } from '@nestjs/config';
 import { DelayedError, type Job, type Queue, Worker } from 'bullmq';
 import { type EnvVars } from './config/env';
@@ -207,9 +208,10 @@ export class WorkersService implements OnApplicationBootstrap, OnApplicationShut
     );
 
     for (const worker of [notifications, maintenance, broadcast]) {
-      worker.on('failed', (job, error) =>
-        this.logger.warn(`${worker.name} job ${job?.id} failed: ${error.message}`),
-      );
+      worker.on('failed', (job, error) => {
+        this.logger.warn(`${worker.name} job ${job?.id} failed: ${error.message}`);
+        reportError(error);
+      });
       this.workers.push(worker);
     }
     this.logger.log(`workers started (send rate ${rate}/s)`);
