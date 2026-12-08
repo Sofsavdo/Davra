@@ -823,7 +823,9 @@
       "outOfStock": "Zaxira tugadi",
       "prizeActive": "Faol",
       "prizeInactive": "Nofaol",
-      "creativeImage": "Reklama rasmi (PNG, JPEG yoki WebP, 2 MB gacha, ixtiyoriy)"
+      "creativeImage": "Reklama rasmi (PNG, JPEG yoki WebP, 2 MB gacha, ixtiyoriy)",
+      "instagramUrl": "Instagram sahifangiz (ixtiyoriy)",
+      "instagramHint": "Yangi web o‘yinchilarga bir marta «kuzatib boring» deb taklif qilinadi. Mukofot bilan bog‘lanmaydi."
     },
     "finance": {
       "summary": "Umumiy",

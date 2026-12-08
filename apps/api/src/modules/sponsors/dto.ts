@@ -69,6 +69,11 @@ export class CreativeDto {
   @MaxLength(512)
   imageUrl?: string;
   @IsOptional() @IsUrl({ require_protocol: true }) @MaxLength(512) linkUrl?: string;
+  /** The sponsor's Instagram page, offered once to new web players (never tied to a reward). */
+  @IsOptional()
+  @Matches(/^https:\/\/(www\.)?instagram\.com\/[A-Za-z0-9._/-]+\/?$/)
+  @MaxLength(200)
+  instagramUrl?: string;
   /** Channel username for gates, e.g. `@sellzen_uz`. */
   @IsOptional() @IsString() @Matches(/^@[A-Za-z0-9_]{5,32}$/) channel?: string;
 }

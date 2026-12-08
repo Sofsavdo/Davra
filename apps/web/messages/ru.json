@@ -823,7 +823,9 @@
       "outOfStock": "Остаток исчерпан",
       "prizeActive": "Активен",
       "prizeInactive": "Выключен",
-      "creativeImage": "Изображение (PNG, JPEG или WebP, до 2 МБ, необязательно)"
+      "creativeImage": "Изображение (PNG, JPEG или WebP, до 2 МБ, необязательно)",
+      "instagramUrl": "Ваша страница в Instagram (необязательно)",
+      "instagramHint": "Новым веб-игрокам один раз предлагается подписаться. С наградой не связано."
     },
     "finance": {
       "summary": "Итого",

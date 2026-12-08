@@ -243,6 +243,7 @@ export function SponsorNewOrder() {
   const [text, setText] = useState('');
   const [linkUrl, setLinkUrl] = useState('');
   const [imageUrl, setImageUrl] = useState('');
+  const [instagramUrl, setInstagramUrl] = useState('');
   const [channel, setChannel] = useState('');
   const [quote, setQuote] = useState<{ priceUzs: number } | null>(null);
   const [quoteError, setQuoteError] = useState<unknown>(null);
@@ -313,6 +314,7 @@ export function SponsorNewOrder() {
           text,
           ...(linkUrl ? { linkUrl } : {}),
           ...(imageUrl ? { imageUrl } : {}),
+          ...(instagramUrl ? { instagramUrl } : {}),
           ...(format === 'channel_gate' && channel ? { channel } : {}),
         },
       });
@@ -416,6 +418,17 @@ export function SponsorNewOrder() {
           maxLength={400}
           rows={3}
         />
+      </label>
+      <label>
+        {t('instagramUrl')}
+        <input
+          type="url"
+          value={instagramUrl}
+          placeholder="https://www.instagram.com/..."
+          maxLength={200}
+          onChange={(e) => setInstagramUrl(e.target.value)}
+        />
+        <span className="hint">{t('instagramHint')}</span>
       </label>
       <label>
         {t('creativeImage')}

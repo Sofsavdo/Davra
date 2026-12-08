@@ -823,7 +823,9 @@
       "outOfStock": "Out of stock",
       "prizeActive": "Active",
       "prizeInactive": "Inactive",
-      "creativeImage": "Ad image (PNG, JPEG or WebP, up to 2 MB, optional)"
+      "creativeImage": "Ad image (PNG, JPEG or WebP, up to 2 MB, optional)",
+      "instagramUrl": "Your Instagram page (optional)",
+      "instagramHint": "Offered once to new web players as a follow suggestion. Not tied to any reward."
     },
     "finance": {
       "summary": "Totals",

@@ -1744,9 +1744,12 @@ model MilestoneAward {
 model InstagramOffer {
   userId    String   @id @map("user_id") @db.Uuid
   clickedAt DateTime @default(now()) @map("clicked_at") @db.Timestamptz(3)
+  /// The sponsor campaign whose Instagram account was offered; null = the platform account.
+  campaignId String? @map("campaign_id") @db.Uuid
 
   user User @relation(fields: [userId], references: [id])
 
+  @@index([campaignId])
   @@map("instagram_offers")
 }
 
