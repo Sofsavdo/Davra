@@ -1,6 +1,9 @@
 import { Module } from '@nestjs/common';
 import { AuthGuard } from '../../common/auth/auth.guard';
 import { MyPrizesController } from './my-prizes.controller';
+import { PrizeFraudService } from './prize-fraud.service';
+import { ReferralService } from './referral.service';
+import { SettingsModule } from '../settings/settings.module';
 import { PrizeAwardService } from './prize-award.service';
 import { PrizeLifecycleModule } from './prize-lifecycle.module';
 import { PrizeWebhookController } from './prize-webhook.controller';
@@ -10,9 +13,22 @@ import { PrizesService } from './prizes.service';
 import { VoucherAssignmentService } from './voucher-assignment.service';
 
 @Module({
-  imports: [PrizeLifecycleModule, NotificationsModule],
+  imports: [PrizeLifecycleModule, NotificationsModule, SettingsModule],
   controllers: [PrizesController, MyPrizesController, PrizeWebhookController],
-  providers: [PrizesService, VoucherAssignmentService, PrizeAwardService, AuthGuard],
-  exports: [VoucherAssignmentService, PrizesService, PrizeAwardService, PrizeLifecycleModule],
+  providers: [
+    PrizesService,
+    VoucherAssignmentService,
+    PrizeAwardService,
+    PrizeFraudService,
+    ReferralService,
+    AuthGuard,
+  ],
+  exports: [
+    VoucherAssignmentService,
+    PrizesService,
+    PrizeAwardService,
+    ReferralService,
+    PrizeLifecycleModule,
+  ],
 })
 export class PrizesModule {}

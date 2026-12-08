@@ -1,6 +1,7 @@
-import { ForbiddenException, Injectable } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { NotificationsService } from '../notifications/notifications.service';
+import { PrizeFraudService } from './prize-fraud.service';
 import { CLAIM_DAYS, type Assigned, VoucherAssignmentService } from './voucher-assignment.service';
 
 /**
@@ -13,6 +14,7 @@ export class PrizeAwardService {
     private readonly prisma: PrismaService,
     private readonly assignment: VoucherAssignmentService,
     private readonly notifications: NotificationsService,
+    private readonly fraud: PrizeFraudService,
   ) {}
 
   async award(input: {
@@ -21,7 +23,12 @@ export class PrizeAwardService {
     idempotencyKey: string;
     source: string;
   }): Promise<Assigned> {
-    await this.fraudCheck(input.userId);
+    // A repeat of an already-made award is answered without new checks (idempotent).
+    const prior = await this.prisma.voucher.findUnique({
+      where: { idempotencyKey: input.idempotencyKey },
+      select: { id: true },
+    });
+    if (!prior) await this.fraud.check(input.userId, input.prizeId);
     const result = await this.assignment.assign(input);
     if (!result.repeated) {
       const prize = await this.prisma.prize.findUnique({
@@ -35,30 +42,5 @@ export class PrizeAwardService {
       });
     }
     return result;
-  }
-
-  /**
-   * First line of defence: a user with a live restriction, or a merged (duplicate) profile, gets no
-   * prize. Device, IP and account-age rules arrive with the referral checks (M7.8).
-   */
-  private async fraudCheck(userId: string): Promise<void> {
-    const user = await this.prisma.user.findUnique({
-      where: { id: userId },
-      select: { mergedIntoId: true },
-    });
-    const restriction = await this.prisma.userRestriction.findFirst({
-      where: {
-        userId,
-        liftedAt: null,
-        OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }],
-      },
-      select: { id: true },
-    });
-    if (user?.mergedIntoId || restriction) {
-      throw new ForbiddenException({
-        code: 'PRIZE_NOT_ELIGIBLE',
-        message: 'This account cannot receive prizes right now',
-      });
-    }
   }
 }

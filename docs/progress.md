@@ -2,6 +2,15 @@
 
 Newest first. Each entry: what was done, what is left, which TZ §13 criteria were closed.
 
+## M7d — Prize and referral anti-fraud (2026-12-08) ✅
+
+- Done (M7.8, TZ 7.5):
+  - `PrizeFraudService`: refuses merged profiles and live `prizes`/`suspicious` restrictions; too many accounts on one device or behind one IP (admin settings `prizes.max_accounts_per_device` 3, `prizes.max_accounts_per_ip` 8) mark the account "suspicious" (a restriction an admin can lift) and stop prizes; per-sponsor cap per period (`prizes.sponsor_period_cap` 1 per `prizes.sponsor_period_days` 30). A repeat of an already-made award skips the checks.
+  - `ReferralService`: an invite counts only for a Telegram-verified, active, non-suspicious person who played on at least `referral.min_active_days` (2) different days; `qualifiedCount(inviter)`.
+- Tests: API 255 (anti-fraud 4: device cluster, IP cluster, sponsor cap, referral qualification).
+- Left (TZ 7.5): extra check for very new Telegram accounts and moderator approval of high-value winners (need an ID-age table and a winners review queue, Q71); "3 answers per device then require Telegram" for quizzes is not part of prizes and stays with M2 follow-ups; referral qualification counts quiz answers until M8.1 provides real plays.
+- M7 is complete except the items above.
+
 ## M7c — Winner flow, claim window, expiry, redemption (2026-12-08) ✅
 
 - Done (M7.5, M7.6, M7.7, TZ 6.2, 6.3, 6.7):

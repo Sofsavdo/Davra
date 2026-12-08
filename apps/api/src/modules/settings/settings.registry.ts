@@ -53,6 +53,42 @@ export const SETTING_DEFS = {
     max: 1000,
     description: 'Messages per second used by broadcasts in paid mode (TZ 5.2)',
   },
+  'prizes.max_accounts_per_device': {
+    type: 'int',
+    default: 3,
+    min: 1,
+    max: 50,
+    description: 'More accounts than this on one device make them suspicious: no prizes (TZ 7.5)',
+  },
+  'prizes.max_accounts_per_ip': {
+    type: 'int',
+    default: 8,
+    min: 1,
+    max: 200,
+    description: 'More accounts than this behind one IP make them suspicious: no prizes (TZ 7.5)',
+  },
+  'prizes.sponsor_period_days': {
+    type: 'int',
+    default: 30,
+    min: 1,
+    max: 365,
+    description: 'Length in days of the period for the per-sponsor prize cap (TZ 7.5)',
+  },
+  'prizes.sponsor_period_cap': {
+    type: 'int',
+    default: 1,
+    min: 1,
+    max: 100,
+    description: 'Prizes one user may get from one sponsor in the period (TZ 7.5)',
+  },
+  'referral.min_active_days': {
+    type: 'int',
+    default: 2,
+    min: 1,
+    max: 30,
+    description:
+      'Different days an invited user must have played before the invite counts (TZ 7.5)',
+  },
 } as const satisfies Record<string, SettingDef>;
 
 export type SettingKey = keyof typeof SETTING_DEFS;
