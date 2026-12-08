@@ -46,6 +46,8 @@ export interface CompletedSession {
  */
 @Injectable()
 export class GameEngineService {
+  private readonly listeners: ((sessionId: string, userId: string) => Promise<void>)[] = [];
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly registry: GameRegistry,
@@ -63,6 +65,7 @@ export class GameEngineService {
     code: string,
     params: Record<string, unknown> = {},
     now = new Date(),
+    fixed?: Record<string, unknown>,
   ): Promise<StartedSession> {
     const def = this.registry.get(code);
     if (!def) {
@@ -84,7 +87,7 @@ export class GameEngineService {
       }
     }
 
-    const started = await def.start({ userId, config, now, params });
+    const started = await def.start({ userId, config, now, params, fixed });
     const ttl = config.durationSec > 0 ? config.durationSec * 1000 + GRACE_MS : UNTIMED_TTL_MS;
     const expiresAt = new Date(now.getTime() + ttl);
     const session = await this.prisma.gameSession.create({
@@ -102,6 +105,29 @@ export class GameEngineService {
       expiresAt,
       state: started.publicState,
     };
+  }
+
+  /** Deals a round without opening a session and returns what pins it for another player (duels). */
+  async deal(
+    userId: string,
+    code: string,
+    params: Record<string, unknown>,
+  ): Promise<Record<string, unknown>> {
+    const def = this.registry.get(code);
+    if (!def?.fixedFrom) {
+      throw new NotFoundException({ code: 'GAME_NOT_AVAILABLE', message: 'Game not available' });
+    }
+    const config = await this.settings.game(def.code);
+    if (!config.enabled) {
+      throw new ForbiddenException({ code: 'GAME_DISABLED', message: 'This game is switched off' });
+    }
+    const dealt = await def.start({ userId, config, now: new Date(), params });
+    return def.fixedFrom(dealt.privateState);
+  }
+
+  /** Called after a play is stored for the first time (not on replays); errors never reach the player. */
+  onCompleted(listener: (sessionId: string, userId: string) => Promise<void>): void {
+    this.listeners.push(listener);
   }
 
   async complete(
@@ -198,6 +224,11 @@ export class GameEngineService {
     );
     if (outcome === 'expired') {
       throw new GoneException({ code: 'SESSION_EXPIRED', message: 'The session has expired' });
+    }
+    if (!outcome.repeated) {
+      for (const listener of this.listeners) {
+        await listener(sessionId, userId).catch(() => undefined);
+      }
     }
     return outcome;
   }

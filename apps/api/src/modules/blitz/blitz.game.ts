@@ -36,6 +36,10 @@ export class BlitzGame implements GameDefinition, OnModuleInit {
     this.registry.register(this);
   }
 
+  fixedFrom(privateState: Record<string, unknown>) {
+    return { questionIds: (privateState.key as KeyEntry[]).map((k) => k.id) };
+  }
+
   async start(ctx: StartContext) {
     const category = ctx.params.category as BlitzCategory | undefined;
     if (!category || !(BLITZ_CATEGORIES as readonly string[]).includes(category)) {
@@ -49,14 +53,23 @@ export class BlitzGame implements GameDefinition, OnModuleInit {
     if (level !== undefined && !(CEFR_LEVELS as readonly string[]).includes(String(level))) {
       throw new BadRequestException({ code: 'BLITZ_LEVEL', message: 'Unknown level' });
     }
-    // `random()` over one category and language: the pool is thousands of rows at most.
-    const rows = await this.prisma.$queryRaw<
-      { id: string; text: string; options: string[]; correct: number }[]
-    >`
-      SELECT id, text, options, correct FROM blitz_questions
-      WHERE active AND category = ${category} AND lang = ${lang}
-        AND (${level ?? null}::text IS NULL OR level = ${level ?? null})
-      ORDER BY random() LIMIT ${POOL_SIZE}`;
+    type Row = { id: string; text: string; options: string[]; correct: number };
+    const pinned = ctx.fixed?.questionIds as string[] | undefined;
+    let rows: Row[];
+    if (pinned) {
+      // A duel's second player gets exactly the first player's questions, in the same order.
+      const found = await this.prisma.$queryRaw<Row[]>`
+        SELECT id, text, options, correct FROM blitz_questions WHERE id = ANY(${pinned}::uuid[])`;
+      const byId = new Map(found.map((r) => [r.id, r]));
+      rows = pinned.flatMap((id) => byId.get(id) ?? []);
+    } else {
+      // `random()` over one category and language: the pool is thousands of rows at most.
+      rows = await this.prisma.$queryRaw<Row[]>`
+        SELECT id, text, options, correct FROM blitz_questions
+        WHERE active AND category = ${category} AND lang = ${lang}
+          AND (${level ?? null}::text IS NULL OR level = ${level ?? null})
+        ORDER BY random() LIMIT ${POOL_SIZE}`;
+    }
     if (rows.length < MIN_POOL) {
       throw new ConflictException({
         code: 'BLITZ_NOT_ENOUGH_QUESTIONS',

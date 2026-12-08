@@ -62,6 +62,8 @@ model User {
   broadcastDeliveries  BroadcastDelivery[]
   vouchers             Voucher[]
   gameSessions         GameSession[]
+  duelsCreated         Duel[]              @relation("DuelCreator")
+  duelPlays            DuelPlay[]          @relation("DuelPlayer")
   xpTransactions       XpTransaction[]
   level                UserLevel?
 
@@ -1317,6 +1319,7 @@ model GameSession {
   @@index([userId, game, startedAt])
   @@index([game, status, expiresAt])
   @@map("game_sessions")
+  duelPlay DuelPlay?
 }
 
 /// Append-only XP journal (trigger in the migration). Balances are derived from it (TZ 9.4).
@@ -1399,4 +1402,46 @@ model WordPair {
   @@unique([fromLang, word, toLang])
   @@index([fromLang, toLang])
   @@map("word_pairs")
+}
+
+// ---------------------------------------------------------------- duels (TZ 2.1, 4.4)
+
+/// An asynchronous duel: one pinned set of questions, played by two people at different times.
+/// `spec` holds only what pins the content (question ids, seed word), never an answer key.
+model Duel {
+  id           String   @id @default(uuid()) @db.Uuid
+  publicId     String   @unique @map("public_id") @db.VarChar(10)
+  game         String   @db.VarChar(32)
+  params       Json
+  spec         Json
+  creatorId    String   @map("creator_id") @db.Uuid
+  /// Set on a rematch: only this person (and the creator) may play it.
+  inviteeId    String?  @map("invitee_id") @db.Uuid
+  rematchOfId  String?  @map("rematch_of_id") @db.Uuid
+  expiresAt    DateTime @map("expires_at") @db.Timestamptz(3)
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  creator User       @relation("DuelCreator", fields: [creatorId], references: [id])
+  plays   DuelPlay[]
+
+  @@index([creatorId, createdAt])
+  @@map("duels")
+}
+
+/// One player's attempt at a duel; a person plays a duel once, so a crash cannot be retried to
+/// memorize the questions.
+model DuelPlay {
+  id        String   @id @default(uuid()) @db.Uuid
+  duelId    String   @map("duel_id") @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  sessionId String?  @unique @map("session_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  duel    Duel         @relation(fields: [duelId], references: [id], onDelete: Cascade)
+  user    User         @relation("DuelPlayer", fields: [userId], references: [id])
+  session GameSession? @relation(fields: [sessionId], references: [id])
+
+  @@unique([duelId, userId])
+  @@map("duel_plays")
 }

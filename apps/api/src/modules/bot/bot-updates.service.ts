@@ -119,6 +119,15 @@ export class BotUpdatesService implements OnModuleInit {
         });
         return;
       }
+    } else if (share?.kind === 'duel') {
+      const url = webAppUrl(links, localizedPath(locale, `/d/${share.objectId}`), {
+        ref: share.refUserId,
+        src: share.src ?? 'telegram',
+      });
+      await ctx.reply(botText(locale, 'openDuel'), {
+        reply_markup: new InlineKeyboard().webApp(botText(locale, 'openDuel'), url),
+      });
+      return;
     } else if (share?.kind === 'letter_box') {
       // A web_app button opens the box with ref/src, like a quiz link (no Mini App short name needed).
       const url = webAppUrl(links, localizedPath(locale, `/l/${share.objectId}`), {

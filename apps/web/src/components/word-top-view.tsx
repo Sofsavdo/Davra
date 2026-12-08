@@ -1,10 +1,12 @@
 'use client';
 
 import { useLocale, useTranslations } from 'next-intl';
-import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { Link } from '@/i18n/navigation';
+import { useState } from 'react';
+import { Link, useRouter } from '@/i18n/navigation';
 import { api } from '@/lib/api';
+import { challenge } from '@/lib/duel';
 import { ErrorText } from './error-text';
+import { LettersRound } from './letters-round';
 import { QuizRound, type RoundAnswer, type RoundQuestion } from './quiz-round';
 import { useSession } from './session-provider';
 
@@ -42,6 +44,8 @@ export function WordTopView() {
   const [letters, setLetters] = useState<LettersStarted | null>(null);
   const [translate, setTranslate] = useState<TranslateStarted | null>(null);
   const [outcome, setOutcome] = useState<Done | null>(null);
+  const [last, setLast] = useState<Record<string, unknown> | null>(null);
+  const router = useRouter();
 
   const complete = async (id: string, token: string, submission: unknown) => {
     try {
@@ -56,11 +60,9 @@ export function WordTopView() {
   const startLetters = async (lang: string) => {
     setError(null);
     try {
-      setLetters(
-        await api<LettersStarted>('POST', '/games/word_top/sessions', {
-          params: { mode: 'letters', lang },
-        }),
-      );
+      const params = { mode: 'letters', lang };
+      setLetters(await api<LettersStarted>('POST', '/games/word_top/sessions', { params }));
+      setLast(params);
       setPhase('letters');
     } catch (e) {
       setError(e);
@@ -70,11 +72,9 @@ export function WordTopView() {
   const startTranslate = async () => {
     setError(null);
     try {
-      setTranslate(
-        await api<TranslateStarted>('POST', '/games/word_top/sessions', {
-          params: { mode: 'translate', ...directionFor(locale) },
-        }),
-      );
+      const params = { mode: 'translate', ...directionFor(locale) };
+      setTranslate(await api<TranslateStarted>('POST', '/games/word_top/sessions', { params }));
+      setLast(params);
       setPhase('translate');
     } catch (e) {
       setError(e);
@@ -139,6 +139,16 @@ export function WordTopView() {
         <button type="button" className="button primary" onClick={() => setPhase('pick')}>
           {t('again')}
         </button>
+        {last && (
+          <button
+            type="button"
+            className="button secondary"
+            data-testid="challenge"
+            onClick={() => void challenge('word_top', last, router.push, setError)}
+          >
+            {t('challenge')}
+          </button>
+        )}
       </div>
     );
   }
@@ -168,89 +178,6 @@ export function WordTopView() {
         onClick={() => void startTranslate()}
       >
         {t('translateStart')}
-      </button>
-    </div>
-  );
-}
-
-/** Letters round: tiles, a word box and the list of words typed so far. */
-function LettersRound({
-  started,
-  onDone,
-}: {
-  started: LettersStarted;
-  onDone: (words: string[]) => void;
-}) {
-  const t = useTranslations('wordTop');
-  const { letters, durationSec, possible } = started.state;
-  const [words, setWords] = useState<string[]>([]);
-  const [draft, setDraft] = useState('');
-  const [left, setLeft] = useState(durationSec);
-  const finished = useRef(false);
-  const latest = useRef(words);
-  useEffect(() => {
-    latest.current = words;
-  });
-
-  const finish = () => {
-    if (finished.current) return;
-    finished.current = true;
-    onDone(latest.current);
-  };
-  const finishRef = useRef(finish);
-  useEffect(() => {
-    finishRef.current = finish;
-  });
-
-  useEffect(() => {
-    const endsAt = Date.now() + durationSec * 1000;
-    const id = setInterval(() => {
-      const remaining = Math.max(0, Math.ceil((endsAt - Date.now()) / 1000));
-      setLeft(remaining);
-      if (remaining === 0) {
-        clearInterval(id);
-        finishRef.current();
-      }
-    }, 250);
-    return () => clearInterval(id);
-  }, [durationSec]);
-
-  const add = (e: FormEvent) => {
-    e.preventDefault();
-    const word = draft.trim().toLowerCase();
-    setDraft('');
-    if (word.length >= 3 && !words.includes(word)) setWords([...words, word]);
-  };
-
-  return (
-    <div className="stack" data-testid="wordtop-letters">
-      <p aria-live="polite">{t('timeLeft', { seconds: left })}</p>
-      <p className="hint">{t('possible', { count: possible })}</p>
-      <ul className="tiles" aria-label={t('lettersLabel')}>
-        {letters.map((ch, i) => (
-          <li key={`${ch}-${i}`}>{ch}</li>
-        ))}
-      </ul>
-      <form onSubmit={add} className="stack">
-        <input
-          value={draft}
-          onChange={(e) => setDraft(e.target.value)}
-          autoCapitalize="none"
-          autoComplete="off"
-          aria-label={t('wordBox')}
-          data-testid="wordtop-input"
-        />
-        <button type="submit" className="button secondary">
-          {t('add')}
-        </button>
-      </form>
-      <ul className="list">
-        {words.map((w) => (
-          <li key={w}>{w}</li>
-        ))}
-      </ul>
-      <button type="button" className="button primary" onClick={finish}>
-        {t('finish')}
       </button>
     </div>
   );

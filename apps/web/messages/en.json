@@ -47,6 +47,7 @@
   },
   "blitz": {
     "title": "BLITZ",
+    "challenge": "Challenge a friend",
     "intro": "Answer as many questions as you can in 60 seconds. Fast and correct answers score more.",
     "loading": "Loading…",
     "needName": "Enter your name first.",
@@ -66,6 +67,7 @@
   },
   "wordTop": {
     "title": "SO‘Z TOP",
+    "challenge": "Challenge a friend",
     "intro": "Make words from letters or find the translation. Longer words score more.",
     "loading": "Loading…",
     "needName": "Enter your name first.",
@@ -92,6 +94,35 @@
       "uz": "Uzbek"
     }
   },
+  "duel": {
+    "title": "{name} challenges you to a duel",
+    "loading": "Loading…",
+    "notFound": "Duel not found.",
+    "expired": "This duel has expired.",
+    "taken": "This duel already has two players.",
+    "waitingCreator": "The challenger has not played yet. Come back later.",
+    "waitingOpponentPlay": "Your opponent is playing…",
+    "shareHint": "Send it to a friend: they play the same questions.",
+    "share": "Challenge a friend",
+    "shareText": "Try to beat me!",
+    "copied": "Link copied",
+    "nameTitle": "Type your name",
+    "nameSubmit": "Continue",
+    "playFirst": "Start",
+    "accept": "Accept the challenge",
+    "rematch": "Rematch",
+    "scores": "You: {me} · {name}: {them}",
+    "games": {
+      "blitz": "BLITZ",
+      "word_top": "SO‘Z TOP"
+    },
+    "result": {
+      "me": "You won! 🎉",
+      "them": "You lost this time",
+      "draw": "A draw",
+      "void": "The result does not count"
+    }
+  },
   "errors": {
     "GAME_DISABLED": "This game is switched off right now.",
     "BLITZ_NOT_ENOUGH_QUESTIONS": "There are not enough questions here yet.",
@@ -99,6 +130,14 @@
     "WORD_NOT_ENOUGH": "There are not enough words in this language yet.",
     "WORD_MODE": "Choose a mode.",
     "WORD_LANG": "Choose a language.",
+    "DUEL_NOT_FOUND": "Duel not found.",
+    "DUEL_TAKEN": "This duel already has two players.",
+    "DUEL_NOT_READY": "The challenger has not played yet.",
+    "DUEL_EXPIRED": "This duel has expired.",
+    "DUEL_PRIVATE": "This duel is not for you.",
+    "ALREADY_PLAYED": "You have already played this duel.",
+    "REMATCH_NOT_ALLOWED": "A rematch is not possible yet.",
+    "DUEL_GAME": "This game has no duels.",
     "generic": "Something went wrong. Please try again.",
     "NAME_REJECTED": "This name cannot be used. Try writing it differently.",
     "NAME_REQUIRED": "Type your name.",

@@ -43,6 +43,22 @@ export function renderNotification(
           url: webAppUrl(links, localizedPath(locale, '/letters')),
         },
       };
+    case 'duel_result':
+      return {
+        text: botText(locale, 'duelResult', { name: str('opponent') }),
+        button: {
+          text: botText(locale, 'openDuel'),
+          url: webAppUrl(links, localizedPath(locale, `/d/${str('duelId')}`)),
+        },
+      };
+    case 'duel_rematch':
+      return {
+        text: botText(locale, 'duelRematch', { name: str('from') }),
+        button: {
+          text: botText(locale, 'openDuel'),
+          url: webAppUrl(links, localizedPath(locale, `/d/${str('duelId')}`)),
+        },
+      };
     case 'prize_won':
       return {
         text: botText(locale, 'prizeWon', { prize: str('prizeName'), days: str('claimDays') }),

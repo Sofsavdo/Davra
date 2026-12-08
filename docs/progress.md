@@ -2,6 +2,15 @@
 
 Newest first. Each entry: what was done, what is left, which TZ §13 criteria were closed.
 
+## M8.4 — Async duel and rematch (2026-12-08) ✅
+
+- Done: `Duel`/`DuelPlay` tables (migration `20261208100000_duels`), the game engine can pin a question set
+  (`ctx.fixed`, server-only), duel rules + service + controller (`/duels`), `duel_result` and `duel_rematch`
+  notifications, bot `/start` routing, web page `/d/[publicId]`, "challenge a friend" buttons after BLITZ and SO'Z TOP.
+- Tests: `duel-rules` unit, `duels.test.ts` (4), e2e `duel.spec.ts` (friend opens the link without login).
+- Decisions: Q81. TZ §13: duel + rematch criteria checked.
+- Left: duels for the daily challenge arrive with M8.5.
+
 ## M8.3 — SO'Z TOP (2026-12-08) ✅
 
 - Two modes on the game engine (`word_top`): **letters** (6-7 letter seed word shuffled; the player builds words of 3+ letters from them; 10 points per letter above two, +50 for the full word; each word once; the server checks every word against the dictionary) and **translate** (4 options, reuses the BLITZ scoring: speed bonus, < 300 ms flag).

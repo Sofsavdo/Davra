@@ -27,6 +27,9 @@ const uz = {
     '🎁 Tabriklaymiz! Sen «{prize}» sovrinini yutding. {days} kun ichida «Olish» tugmasini bos, aks holda sovrin boshqaga o‘tadi.',
   prizeExpiring:
     '⏰ «{prize}» sovrinining muddati {days} kundan keyin tugaydi. Foydalanishni unutma!',
+  duelResult: '⚔️ {name} duelni tugatdi — natijani ko‘r!',
+  duelRematch: '⚔️ {name} sendan revansh so‘ramoqda. Qabul qilasanmi?',
+  openDuel: 'Duelni ochish',
   openPrizes: 'Sovrinlarim',
   chooseLanguage: 'Tilni tanla:',
   languageChanged: 'Til o‘zgartirildi: o‘zbekcha.',
@@ -57,6 +60,9 @@ const ru: Record<BotMessageKey, string> = {
   prizeWon:
     '🎁 Поздравляем! Ты выиграл приз «{prize}». Нажми «Получить» в течение {days} дн., иначе приз уйдёт другому.',
   prizeExpiring: '⏰ Срок приза «{prize}» истекает через {days} дн. Не забудь им воспользоваться!',
+  duelResult: '⚔️ {name} завершил дуэль — посмотри результат!',
+  duelRematch: '⚔️ {name} предлагает реванш. Принимаешь?',
+  openDuel: 'Открыть дуэль',
   openPrizes: 'Мои призы',
   chooseLanguage: 'Выбери язык:',
   languageChanged: 'Язык изменён: русский.',
@@ -85,6 +91,9 @@ const en: Record<BotMessageKey, string> = {
   prizeWon:
     '🎁 Congratulations! You won the prize “{prize}”. Press “Claim” within {days} days or it goes to someone else.',
   prizeExpiring: '⏰ Your prize “{prize}” expires in {days} days. Do not forget to use it!',
+  duelResult: '⚔️ {name} finished the duel — see the result!',
+  duelRematch: '⚔️ {name} wants a rematch. Do you accept?',
+  openDuel: 'Open duel',
   openPrizes: 'My prizes',
   chooseLanguage: 'Choose your language:',
   languageChanged: 'Language changed: English.',

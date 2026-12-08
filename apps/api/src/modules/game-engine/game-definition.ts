@@ -6,6 +6,11 @@ export interface StartContext {
   now: Date;
   /** Client choices such as a category; each game validates its own. */
   params: Record<string, unknown>;
+  /**
+   * Server-side pinned content (a duel's shared question set). Never taken from the client:
+   * only code paths such as the duel service pass it.
+   */
+  fixed?: Record<string, unknown>;
 }
 
 export interface StartResult {
@@ -38,6 +43,8 @@ export interface GameDefinition {
   code: GameCode;
   /** Plays finishing sooner than this are flagged `too_fast`. */
   minDurationMs?: number;
+  /** Extracts what a second player needs to get the same content (ids, seed) from a dealt round. */
+  fixedFrom?(privateState: Record<string, unknown>): Record<string, unknown>;
   start(ctx: StartContext): StartResult | Promise<StartResult>;
   score(input: ScoreInput): ScoreResult | Promise<ScoreResult>;
 }

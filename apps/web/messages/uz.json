@@ -47,6 +47,7 @@
   },
   "blitz": {
     "title": "BLITZ",
+    "challenge": "Do‘stni chorlash",
     "intro": "60 soniyada iloji boricha ko‘p savolga javob bering. To‘g‘ri va tez javob ko‘proq ball beradi.",
     "loading": "Yuklanmoqda…",
     "needName": "O‘ynash uchun avval ismingizni kiriting.",
@@ -66,6 +67,7 @@
   },
   "wordTop": {
     "title": "SO‘Z TOP",
+    "challenge": "Do‘stni chorlash",
     "intro": "Harflardan so‘z yasang yoki tarjimani toping. Uzun so‘z ko‘proq ball beradi.",
     "loading": "Yuklanmoqda…",
     "needName": "O‘ynash uchun avval ismingizni kiriting.",
@@ -92,6 +94,35 @@
       "uz": "O‘zbek tili"
     }
   },
+  "duel": {
+    "title": "{name} seni duelga chorlayapti",
+    "loading": "Yuklanmoqda…",
+    "notFound": "Duel topilmadi.",
+    "expired": "Duel muddati tugagan.",
+    "taken": "Bu duelda ikki o‘yinchi allaqachon bor.",
+    "waitingCreator": "Duel egasi hali o‘ynamadi. Birozdan keyin qayta kiring.",
+    "waitingOpponentPlay": "Raqib o‘ynayapti…",
+    "shareHint": "Do‘stingga yubor: u xuddi shu savollarda o‘ynaydi.",
+    "share": "Do‘stni chorlash",
+    "shareText": "Meni yutib ko‘r!",
+    "copied": "Havola nusxalandi",
+    "nameTitle": "Ismingni yoz",
+    "nameSubmit": "Davom etish",
+    "playFirst": "Boshlash",
+    "accept": "Chorlovni qabul qilish",
+    "rematch": "Revansh",
+    "scores": "Sen: {me} · {name}: {them}",
+    "games": {
+      "blitz": "BLITZ",
+      "word_top": "SO‘Z TOP"
+    },
+    "result": {
+      "me": "Sen yutding! 🎉",
+      "them": "Bu safar yutqazding",
+      "draw": "Durang",
+      "void": "Natija hisoblanmadi"
+    }
+  },
   "errors": {
     "GAME_DISABLED": "Bu o‘yin hozir o‘chirilgan.",
     "BLITZ_NOT_ENOUGH_QUESTIONS": "Bu bo‘limda savollar hali yetarli emas.",
@@ -99,6 +130,14 @@
     "WORD_NOT_ENOUGH": "Bu tilda so‘zlar hali yetarli emas.",
     "WORD_MODE": "Rejimni tanlang.",
     "WORD_LANG": "Tilni tanlang.",
+    "DUEL_NOT_FOUND": "Duel topilmadi.",
+    "DUEL_TAKEN": "Bu duelda ikki o‘yinchi allaqachon bor.",
+    "DUEL_NOT_READY": "Duel egasi hali o‘ynamadi.",
+    "DUEL_EXPIRED": "Duel muddati tugagan.",
+    "DUEL_PRIVATE": "Bu duel siz uchun emas.",
+    "ALREADY_PLAYED": "Siz bu duelda allaqachon o‘ynagansiz.",
+    "REMATCH_NOT_ALLOWED": "Revansh hali mumkin emas.",
+    "DUEL_GAME": "Bu o‘yinda duel yo‘q.",
     "generic": "Nimadir xato ketdi. Qaytadan urinib ko‘r.",
     "NAME_REJECTED": "Bu ismni ishlatib bo‘lmaydi. Boshqacha yozib ko‘r.",
     "NAME_REQUIRED": "Ismingni yoz.",

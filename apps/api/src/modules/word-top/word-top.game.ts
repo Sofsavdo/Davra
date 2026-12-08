@@ -50,6 +50,11 @@ export class WordTopGame implements GameDefinition, OnModuleInit {
     this.registry.register(this);
   }
 
+  fixedFrom(privateState: Record<string, unknown>) {
+    if (privateState.mode === 'letters') return { seed: String(privateState.seed) };
+    return { pairIds: (privateState.key as KeyEntry[]).map((k) => k.id) };
+  }
+
   async start(ctx: StartContext) {
     const mode = ctx.params.mode as Mode | undefined;
     if (mode === 'letters') return this.startLetters(ctx);
@@ -62,7 +67,10 @@ export class WordTopGame implements GameDefinition, OnModuleInit {
     if (!isLang(lang)) {
       throw new BadRequestException({ code: 'WORD_LANG', message: 'Choose a language' });
     }
-    const seeds = await this.prisma.$queryRaw<{ word: string }[]>`
+    const pinnedSeed = ctx.fixed?.seed as string | undefined;
+    const seeds = pinnedSeed
+      ? [{ word: pinnedSeed }]
+      : await this.prisma.$queryRaw<{ word: string }[]>`
       SELECT word FROM word_bank
       WHERE lang = ${lang} AND length BETWEEN ${SEED_MIN_LENGTH} AND ${SEED_MAX_LENGTH}
       ORDER BY random() LIMIT ${SEED_TRIES}`;
@@ -98,10 +106,17 @@ export class WordTopGame implements GameDefinition, OnModuleInit {
     if (!isLang(from) || !isLang(to) || from === to) {
       throw new BadRequestException({ code: 'WORD_LANG', message: 'Choose two languages' });
     }
-    const rows = await this.prisma.$queryRaw<{ id: string; word: string; translation: string }[]>`
-      SELECT id, word, translation FROM word_pairs
-      WHERE from_lang = ${from} AND to_lang = ${to}
-      ORDER BY random() LIMIT ${POOL_SIZE}`;
+    type PairRow = { id: string; word: string; translation: string };
+    const pinned = ctx.fixed?.pairIds as string[] | undefined;
+    const found = pinned
+      ? await this.prisma.$queryRaw<PairRow[]>`
+          SELECT id, word, translation FROM word_pairs WHERE id = ANY(${pinned}::uuid[])`
+      : await this.prisma.$queryRaw<PairRow[]>`
+          SELECT id, word, translation FROM word_pairs
+          WHERE from_lang = ${from} AND to_lang = ${to}
+          ORDER BY random() LIMIT ${POOL_SIZE}`;
+    const order = new Map((pinned ?? []).map((id, i) => [id, i]));
+    const rows = pinned ? [...found].sort((a, b) => order.get(a.id)! - order.get(b.id)!) : found;
     const pool = [...new Map(rows.map((r) => [r.translation, r])).values()];
     if (pool.length < MIN_PAIRS) {
       throw new ConflictException({
