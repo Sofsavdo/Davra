@@ -1,0 +1,23 @@
+# Design gap analysis (TZ 3.0 vs UI/UX spec v1.0 vs Archa lessons vs current app) — 2026-12-08
+
+Sources: `docs/tz.md` (incl. the Archa.site section), the owner's UI/UX spec v1.0 (docx/pdf) and four mockup boards, screenshots of the running app.
+archa.site itself could not be opened from the sandbox (network blocked; the owner declined to allow the host), so Archa facts below are those already recorded in TZ "Bozordagi isbot".
+
+| Area                 | TZ / spec / Archa says                                                              | Now                                        | Action                                                                        |
+| -------------------- | ----------------------------------------------------------------------------------- | ------------------------------------------ | ----------------------------------------------------------------------------- |
+| Guest-first          | friend link → play with no gate (TZ 2.2, 5.1; Archa does the same)                  | done, e2e covers it                        | keep                                                                          |
+| Home hero            | season's single hero mechanic first (TZ 2.3, spec 3.1)                              | static BIZ hero + a separate season banner | merge: hero = season hero (skin gradient, season name, route from `heroGame`) |
+| Game grid            | 2 columns, locked/featured states                                                   | done (emoji icons)                         | add locked state when a game is level/friend-locked                           |
+| Bottom nav           | Home, Rating, Create, Messages, Profile                                             | done                                       | add unread badge for Messages                                                 |
+| Header               | logo, bell, avatar                                                                  | logo + avatar                              | bell needs a notification model (not in TZ) → TODO                            |
+| BIZ question         | progress, 2×2 cards, "Boshqa savol", Next                                           | done                                       | back/change-question states                                                   |
+| BIZ create           | name → count → questions → preview → publish; ~1 min                                | no explicit preview step                   | verify against TZ 4.1; add preview                                            |
+| Result               | podium, friends progress (3/10/25 → Silver/Gold/Diamond), Story CTA, "create yours" | podium added, ladder, share                | tier progress bar on result                                                   |
+| Letters              | envelope hero, daily hint, locked state, 500 chars, report/block                    | cards + icons                              | big envelope hero, "today's hint"                                             |
+| BLITZ / SO'Z TOP     | ring timer, coloured answers; letter chips                                          | done for BLITZ                             | SO'Z TOP chips                                                                |
+| Rooms                | code, avatars row, countdown, live board                                            | plain                                      | restyle                                                                       |
+| Admin                | dark, sidebar 248 px, KPI row, charts, tables                                       | dark theme only                            | sidebar layout + KPI cards                                                    |
+| Sponsor              | light dashboard, impressions/clicks/CTR cards                                       | plain tables                               | restyle                                                                       |
+| Illustrations        | 3D art in mockups                                                                   | emoji + Lucide                             | owner will supply later                                                       |
+| Desktop              | max 1200, 12-col admin                                                              | mobile column only                         | breakpoints                                                                   |
+| Not taken from Archa | paid styles / extra attempts                                                        | not built (CLAUDE.md rule)                 | keep                                                                          |

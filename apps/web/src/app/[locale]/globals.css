@@ -1094,3 +1094,55 @@ label:has(input[type='radio']) {
   letter-spacing: 0.08em;
   color: var(--muted);
 }
+
+/* ---- Podium (spec 3.3) ---- */
+.podium-visual {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  align-items: end;
+  gap: 8px;
+  padding-top: 8px;
+}
+.podium-visual .step {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+.podium-visual .pname {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+.podium-visual .crown {
+  color: var(--amber);
+}
+.podium-visual .block {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  border-radius: 12px 12px 0 0;
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: #fff;
+}
+.podium-visual .p1 .block {
+  height: 96px;
+  background: linear-gradient(#ffc75f, #ff9f1c);
+}
+.podium-visual .p2 .block {
+  height: 72px;
+  background: linear-gradient(#aab4d4, #7f8bb3);
+}
+.podium-visual .p3 .block {
+  height: 56px;
+  background: linear-gradient(#f0b27a, #d98a4c);
+}
+.podium-visual .p1 .avatar {
+  width: 52px;
+  height: 52px;
+  border: 3px solid var(--amber);
+}

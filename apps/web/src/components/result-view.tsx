@@ -1,6 +1,6 @@
 'use client';
 
-import { Plus, Trophy } from 'lucide-react';
+import { Crown, Plus, Trophy } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { Link } from '@/i18n/navigation';
@@ -33,6 +33,20 @@ export function LeaderboardList({
   return (
     <section className="stack" aria-label={t('leaderboard')}>
       <h2>{t('leaderboard')}</h2>
+      <div className="podium-visual" aria-hidden="true">
+        {[2, 1, 3].map((rank) => {
+          const e = board.entries.find((x) => x.rank === rank);
+          if (!e) return <span key={rank} />;
+          return (
+            <div key={rank} className={`step p${rank}`}>
+              {rank === 1 && <Crown size={22} className="crown" />}
+              <span className="avatar">{e.displayName.trim().charAt(0).toUpperCase()}</span>
+              <span className="pname">{e.displayName}</span>
+              <span className="block">{rank}</span>
+            </div>
+          );
+        })}
+      </div>
       <ol className="leaderboard" data-testid="leaderboard">
         {board.entries.map((e) => (
           <li
