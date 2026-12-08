@@ -575,7 +575,39 @@
       "eUntil": "Litsenziya tugashi",
       "eAds": "Reklama huquqlari bo‘yicha izoh",
       "eActive": "Yoqilgan",
-      "eSave": "Saqlash"
+      "eSave": "Saqlash",
+      "editor": {
+        "title": "Savollar: {count}",
+        "lang": "Til",
+        "allLangs": "Barcha tillar",
+        "status": "Holat",
+        "allStatuses": "Barcha holatlar",
+        "search": "Matn bo‘yicha qidirish",
+        "export": "CSV yuklab olish",
+        "section": "Bo‘lim",
+        "text": "Matn",
+        "season": "Mavsum",
+        "statuses": {
+          "active": "Faol",
+          "draft": "Qoralama",
+          "retired": "Olib tashlangan"
+        },
+        "create": "Yangi savol",
+        "createHint": "Kamida bitta tilda yozing. Har bir til uchun 4 ta variant (emoji va matn) kerak.",
+        "created": "Savol qo‘shildi.",
+        "questionText": "Savol matni",
+        "emoji": "Emoji",
+        "option": "Variant {n}",
+        "save": "Saqlash",
+        "import": "CSV orqali ko‘plab savol qo‘shish",
+        "importHint": "Avval «Tekshirish»ni bosing: xatolar bo‘lsa, qaysi qatorda ekani ko‘rsatiladi. Namuna uchun «CSV yuklab olish» faylidan foydalaning.",
+        "check": "Tekshirish",
+        "apply": "Qo‘llash",
+        "importOk": "Hammasi to‘g‘ri: {rows} qator qo‘shishga tayyor.",
+        "importErrors": "Xatolar: {count} ta. To‘g‘rilab, qayta tekshiring.",
+        "imported": "{rows} qator qo‘shildi.",
+        "line": "{line}-qator"
+      }
     },
     "settings": {
       "title": "Sozlamalar",

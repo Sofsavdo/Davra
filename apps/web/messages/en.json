@@ -575,7 +575,39 @@
       "eUntil": "Licence ends",
       "eAds": "Note on ad rights",
       "eActive": "Active",
-      "eSave": "Save"
+      "eSave": "Save",
+      "editor": {
+        "title": "Questions: {count}",
+        "lang": "Language",
+        "allLangs": "All languages",
+        "status": "Status",
+        "allStatuses": "All statuses",
+        "search": "Search text",
+        "export": "Download CSV",
+        "section": "Section",
+        "text": "Text",
+        "season": "Season",
+        "statuses": {
+          "active": "Active",
+          "draft": "Draft",
+          "retired": "Retired"
+        },
+        "create": "New question",
+        "createHint": "Fill in at least one language. Each language needs 4 options (emoji and text).",
+        "created": "Question added.",
+        "questionText": "Question text",
+        "emoji": "Emoji",
+        "option": "Option {n}",
+        "save": "Save",
+        "import": "Bulk add from CSV",
+        "importHint": "Press “Check” first: any errors show the line. Use the “Download CSV” file as a template.",
+        "check": "Check",
+        "apply": "Apply",
+        "importOk": "All good: {rows} rows are ready to add.",
+        "importErrors": "{count} errors. Fix them and check again.",
+        "imported": "{rows} rows added.",
+        "line": "Line {line}"
+      }
     },
     "settings": {
       "title": "Settings",
