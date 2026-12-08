@@ -27,10 +27,20 @@ export const SEED_WORDS: Record<'en' | 'ru' | 'uz', string[]> = {
     ...'машина шина мина наши шаман миша нами ниша'.split(' '),
     ...'картина кит тир танк рана тара тина кран арка икра карт'.split(' '),
     ...'столица стол лист сито лоси лица сила стали слот тол'.split(' '),
+    ...'работа рот бар раб тара оба'.split(' '),
+    ...'дорога год рог город дар рад гора'.split(' '),
   ],
-  // Too thin for the letters mode on purpose: the game says "not enough words" until the
-  // content team imports a real dictionary, instead of serving rounds with one possible word.
-  uz: ['daryo', 'dor', 'yor', 'shahar', 'har', 'bahor', 'bor', 'bar'],
+  // Small, hand-checked clusters: each 6–7 letter seed has at least three shorter real words,
+  // so the letters mode can deal a round. The full dictionary still comes through the importer (Q80).
+  uz: [
+    ...'daryo dor yor bahor bor bar'.split(' '),
+    ...'shahar har shar sahar asr'.split(' '),
+    ...'bolalar bola lola alla ola lab ball rol'.split(' '),
+    ...'olmazor olma orom mozor mol lom'.split(' '),
+    ...'kitobim kitob tik bit kim tok'.split(' '),
+    ...'tomosha tom osh mosh tosh som'.split(' '),
+    ...'qishloq qish qosh qoq hol'.split(' '),
+  ],
 };
 
 const BASE: { en: string; uz: string; ru: string }[] = [

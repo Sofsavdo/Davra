@@ -4,6 +4,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from '@/i18n/navigation';
 import { api } from '@/lib/api';
+import { formatDateTime } from '@/lib/dates';
 import { ErrorText } from './error-text';
 import { NameStep } from './name-step';
 import { useSession } from './session-provider';
@@ -51,7 +52,12 @@ export function PredictionsView() {
     await load();
   };
 
-  if (!items) return <p aria-busy="true">{t('loading')}</p>;
+  if (!items)
+    return (
+      <p aria-busy="true" className="loading-block">
+        {t('loading')}
+      </p>
+    );
 
   return (
     <div className="stack" data-testid="predictions">
@@ -70,7 +76,7 @@ export function PredictionsView() {
           <p className="hint">
             {t(`phase.${p.phase}`)} · {t('reward', { xp: p.xpReward })}
             {p.phase === 'open' &&
-              ` · ${t('closes', { at: new Date(p.closesAt).toLocaleString(locale) })}`}
+              ` · ${t('closes', { at: formatDateTime(new Date(p.closesAt), locale) })}`}
           </p>
           {p.options.map((o) => {
             const mine = p.myOptionId === o.id;

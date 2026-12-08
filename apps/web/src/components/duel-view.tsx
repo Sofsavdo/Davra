@@ -128,7 +128,12 @@ export function DuelView({ publicId }: { publicId: string }) {
   };
 
   if (missing) return <p className="card">{t('notFound')}</p>;
-  if (!duel) return <p aria-busy="true">{t('loading')}</p>;
+  if (!duel)
+    return (
+      <p aria-busy="true" className="loading-block">
+        {t('loading')}
+      </p>
+    );
 
   if (round && duel.game === 'blitz' && round.state.questions) {
     return (

@@ -34,7 +34,16 @@
     "heroTitle": "How well do you know your friends?",
     "heroText": "Find out with the BIZ test!",
     "moreGames": "All games",
-    "resumeDraft": "Continue your unfinished test"
+    "resumeDraft": "Continue your unfinished test",
+    "quickPlay": "Quick games",
+    "seeAll": "See all",
+    "levelShort": "Level {level}",
+    "streakShort": "{days} days",
+    "xpToNext": "{xp} XP to the next level",
+    "myStats": "My climb",
+    "leagueRank": "#{rank} in your league",
+    "noLeague": "Play one game to join a league",
+    "playNow": "Play"
   },
   "start": {
     "title": "What is your name?",
@@ -1219,7 +1228,37 @@
     "title": "Games",
     "quick": "Quick games",
     "friends": "With friends",
-    "contest": "Contests and achievements"
+    "contest": "Contests and achievements",
+    "names": {
+      "daily": "Daily challenge",
+      "blitz": "BLITZ",
+      "wordTop": "SO‘Z TOP",
+      "reaction": "Reaction",
+      "memory": "Memory",
+      "predictions": "Predictions",
+      "rooms": "DAVRA room",
+      "letters": "Letters",
+      "cards": "Cards",
+      "regions": "Regions",
+      "progress": "Progress",
+      "prizes": "Prizes",
+      "externalGames": "Partner games"
+    },
+    "tags": {
+      "daily": "Same questions for everyone today",
+      "blitz": "60 seconds, as many as you can",
+      "wordTop": "Make words from letters",
+      "reaction": "Who taps faster?",
+      "memory": "Find every pair",
+      "predictions": "Call the result early",
+      "rooms": "Live play with friends",
+      "letters": "Your anonymous letter box",
+      "cards": "A pretty card for a friend",
+      "regions": "Score for your region",
+      "progress": "Level, streak and league",
+      "prizes": "Prizes you have won",
+      "externalGames": "Games from our partners"
+    }
   },
   "myTest": {
     "loading": "Loading…",

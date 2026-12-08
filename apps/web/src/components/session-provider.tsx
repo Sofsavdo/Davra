@@ -64,6 +64,12 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     };
   }, [accept]);
 
+  // The layout keeps page content hidden behind a skeleton until the session is known, so a screen
+  // never first renders as "anonymous" and then jumps to the signed-in version.
+  useEffect(() => {
+    document.documentElement.dataset.session = status;
+  }, [status]);
+
   // One app_open per person per Tashkent-agnostic local day: the base of DAU, retention and K-factor.
   useEffect(() => {
     if (status !== 'signed-in') return;

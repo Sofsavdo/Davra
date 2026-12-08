@@ -1,0 +1,56 @@
+import { Injectable, Logger, type OnApplicationBootstrap } from '@nestjs/common';
+import { type PrismaClient } from '../../generated/prisma/client';
+import { PrismaService } from '../../prisma/prisma.service';
+import { seedBiz } from '../../seed/seed-biz';
+import { seedBlitz } from '../../seed/seed-blitz';
+import { seedCards } from '../../seed/seed-cards';
+import { seedSeasons } from '../../seed/seed-seasons';
+import { seedWordTop } from '../../seed/seed-word-top';
+
+/** Any fixed number: one advisory lock so two replicas never sync at the same time. */
+const LOCK_KEY = 7_204_118;
+
+/**
+ * Keeps the reference content that ships with the code (BIZ, BLITZ and SO'Z TOP questions, seasons,
+ * card templates) in the database. Production depended on the pre-deploy `prisma db seed` step,
+ * which did not run reliably, so games answered "not enough questions". Every upsert is idempotent;
+ * staff edits made through the admin importer are other rows and are never deleted.
+ * Runs in the background after start-up, in production only (or when CONTENT_SYNC=on).
+ */
+@Injectable()
+export class ContentSyncService implements OnApplicationBootstrap {
+  private readonly log = new Logger(ContentSyncService.name);
+
+  constructor(private readonly prisma: PrismaService) {}
+
+  onApplicationBootstrap(): void {
+    const mode = process.env.CONTENT_SYNC;
+    const enabled = mode === 'on' || (mode !== 'off' && process.env.NODE_ENV === 'production');
+    if (!enabled) return;
+    setTimeout(() => void this.sync(), 2_000).unref();
+  }
+
+  /** Returns the row counts written, or null when another instance holds the lock. */
+  async sync(): Promise<Record<string, number> | null> {
+    const rows = await this.prisma.$queryRaw<{ locked: boolean }[]>`
+      SELECT pg_try_advisory_lock(${LOCK_KEY}) AS locked`;
+    if (!rows[0]?.locked) return null;
+    try {
+      const db = this.prisma as unknown as PrismaClient;
+      const counts = {
+        biz: await seedBiz(db),
+        blitz: await seedBlitz(db),
+        wordTop: await seedWordTop(db),
+        seasons: await seedSeasons(db),
+        cards: await seedCards(db),
+      };
+      this.log.log(`content synced: ${JSON.stringify(counts)}`);
+      return counts;
+    } catch (error) {
+      this.log.error(`content sync failed: ${String(error)}`);
+      return null;
+    } finally {
+      await this.prisma.$queryRaw`SELECT pg_advisory_unlock(${LOCK_KEY})`;
+    }
+  }
+}

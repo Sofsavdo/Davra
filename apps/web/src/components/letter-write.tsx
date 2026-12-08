@@ -77,7 +77,12 @@ export function LetterWrite({ publicId }: { publicId: string }) {
   }
 
   if (missing) return <p className="card">{t('notFound')}</p>;
-  if (!box) return <p aria-busy="true">{t('loading')}</p>;
+  if (!box)
+    return (
+      <p aria-busy="true" className="loading-block">
+        {t('loading')}
+      </p>
+    );
   if (box.isOwner) {
     return (
       <section className="card stack">

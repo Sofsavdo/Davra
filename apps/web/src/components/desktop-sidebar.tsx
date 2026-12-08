@@ -1,6 +1,7 @@
 'use client';
 
-import { Gamepad2, House, Mail, Plus, Sparkles, User } from 'lucide-react';
+import { Gamepad2, House, Mail, Plus, User } from 'lucide-react';
+import { BrandMark } from './brand-mark';
 import { useTranslations } from 'next-intl';
 import { Link, usePathname } from '@/i18n/navigation';
 import { LanguageSwitcher } from './language-switcher';
@@ -21,13 +22,13 @@ export function DesktopSidebar() {
   const t = useTranslations('nav');
   const th = useTranslations('home');
   const pathname = usePathname();
-  const { status } = useSession();
+  const { status, me } = useSession();
   if (pathname.startsWith('/admin') || pathname.startsWith('/sponsor')) return null;
   const signedIn = status === 'signed-in';
   return (
     <aside className="desk-side" data-testid="desktop-sidebar">
       <Link href="/" className="desk-brand">
-        <Sparkles size={26} aria-hidden="true" />
+        <BrandMark size={34} id="bm-side" />
         <span className="lbl">{th('title')}</span>
       </Link>
       <nav className="desk-nav" aria-label={t('label')}>
@@ -35,7 +36,15 @@ export function DesktopSidebar() {
           <Link
             key={item.key}
             href={item.href}
-            aria-current={pathname === item.href ? 'page' : undefined}
+            aria-current={
+              item.href === '/'
+                ? pathname === '/'
+                  ? 'page'
+                  : undefined
+                : pathname.startsWith(item.href)
+                  ? 'page'
+                  : undefined
+            }
           >
             <item.Icon size={20} aria-hidden="true" />
             <span className="lbl">{t(item.key)}</span>
@@ -51,6 +60,14 @@ export function DesktopSidebar() {
         <span className="lbl">{signedIn ? t('create') : th('start')}</span>
       </Link>
       <div className="desk-foot">
+        {signedIn && me && (
+          <Link className="desk-me" href="/progress">
+            <span className="avatar" aria-hidden="true">
+              {me.displayName.trim().charAt(0).toUpperCase()}
+            </span>
+            <span className="lbl">{me.displayName}</span>
+          </Link>
+        )}
         <LanguageSwitcher />
       </div>
     </aside>

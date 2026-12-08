@@ -1,5 +1,6 @@
 'use client';
 
+import { Flag, GameIcon } from './game-icon';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { Link, useRouter } from '@/i18n/navigation';
@@ -11,8 +12,6 @@ import { useSession } from './session-provider';
 
 /** Categories with questions shipped today; CEFR, IELTS and Russian join as content is imported. */
 const CATEGORIES = ['general', 'logic', 'english'] as const;
-
-const CATEGORY_ICONS = { general: '🌍', logic: '🧩', english: '🇬🇧' } as const;
 
 interface Started {
   sessionId: string;
@@ -66,7 +65,12 @@ export function BlitzView() {
     }
   };
 
-  if (status === 'loading') return <p aria-busy="true">{t('loading')}</p>;
+  if (status === 'loading')
+    return (
+      <p aria-busy="true" className="loading-block">
+        {t('loading')}
+      </p>
+    );
   if (status === 'anonymous') {
     return (
       <div className="stack">
@@ -143,9 +147,13 @@ export function BlitzView() {
             data-testid={`blitz-cat-${c}`}
             onClick={() => void start(c)}
           >
-            <span className="icon" aria-hidden="true">
-              {CATEGORY_ICONS[c]}
-            </span>
+            {c === 'english' ? (
+              <span className="g-icon g-md tone-flag" aria-hidden="true">
+                <Flag code="en" size={30} />
+              </span>
+            ) : (
+              <GameIcon look={c} />
+            )}
             {t(`categories.${c}`)}
           </button>
         ))}

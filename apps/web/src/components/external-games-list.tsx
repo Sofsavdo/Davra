@@ -29,7 +29,12 @@ export function ExternalGamesList() {
     };
   }, [locale]);
 
-  if (!games && !error) return <p aria-busy="true">{t('loading')}</p>;
+  if (!games && !error)
+    return (
+      <p aria-busy="true" className="loading-block">
+        {t('loading')}
+      </p>
+    );
   return (
     <div className="stack" data-testid="external-games">
       <h1>{t('title')}</h1>

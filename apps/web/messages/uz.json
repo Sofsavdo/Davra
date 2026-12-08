@@ -34,7 +34,16 @@
     "heroTitle": "Do‘stlaringni qanchalik bilasan?",
     "heroText": "BIZ testi bilan bilib ol!",
     "moreGames": "Barcha o‘yinlar",
-    "resumeDraft": "Tugatilmagan testni davom ettirish"
+    "resumeDraft": "Tugatilmagan testni davom ettirish",
+    "quickPlay": "Tezkor o‘yinlar",
+    "seeAll": "Hammasi",
+    "levelShort": "{level}-daraja",
+    "streakShort": "{days} kun",
+    "xpToNext": "Keyingi darajagacha {xp} XP",
+    "myStats": "Mening yo‘lim",
+    "leagueRank": "Ligada {rank}-o‘rin",
+    "noLeague": "Ligaga kirish uchun bitta o‘yin o‘yna",
+    "playNow": "O‘ynash"
   },
   "start": {
     "title": "Isming nima?",
@@ -1219,7 +1228,37 @@
     "title": "O‘yinlar",
     "quick": "Tezkor o‘yinlar",
     "friends": "Do‘stlar bilan",
-    "contest": "Musobaqa va yutuqlar"
+    "contest": "Musobaqa va yutuqlar",
+    "names": {
+      "daily": "Kunlik chellenj",
+      "blitz": "BLITZ",
+      "wordTop": "SO‘Z TOP",
+      "reaction": "Reaksiya",
+      "memory": "Memory",
+      "predictions": "Taxmin",
+      "rooms": "DAVRA xonasi",
+      "letters": "Maktublar",
+      "cards": "Kartalar",
+      "regions": "Viloyatlar",
+      "progress": "Yutuqlarim",
+      "prizes": "Sovrinlar",
+      "externalGames": "Hamkor o‘yinlar"
+    },
+    "tags": {
+      "daily": "Bugungi savollar hamma uchun bir xil",
+      "blitz": "60 soniya, iloji boricha ko‘p javob",
+      "wordTop": "Harflardan so‘z yasang",
+      "reaction": "Kim tezroq bosadi?",
+      "memory": "Juftlarni toping",
+      "predictions": "Natijani oldindan ayting",
+      "rooms": "Do‘stlar bilan jonli o‘yin",
+      "letters": "Anonim maktublar qutisi",
+      "cards": "Do‘stingga chiroyli karta",
+      "regions": "Viloyating uchun ball yig‘",
+      "progress": "Daraja, seriya va liga",
+      "prizes": "Yutgan sovrinlaring",
+      "externalGames": "Hamkorlarimiz o‘yinlari"
+    }
   },
   "myTest": {
     "loading": "Yuklanmoqda…",

@@ -49,7 +49,12 @@ export function CardMaker() {
     };
   }, [status, kind]);
 
-  if (status === 'loading') return <p aria-busy="true">{t('loading')}</p>;
+  if (status === 'loading')
+    return (
+      <p aria-busy="true" className="loading-block">
+        {t('loading')}
+      </p>
+    );
   if (status !== 'signed-in') {
     return (
       <div className="stack">

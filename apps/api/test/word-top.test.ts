@@ -1,3 +1,5 @@
+import { SEED_WORDS } from '../src/seed/word-top-seed';
+import { normalizeWord } from '../src/modules/word-top/word-top-rules';
 import { type INestApplication } from '@nestjs/common';
 import { Redis } from 'ioredis';
 import { generateSync } from 'otplib';
@@ -98,11 +100,26 @@ describe("SO'Z TOP (TZ 4.4, 13.2.1)", () => {
       expect(done.score).toBe(0);
     });
 
-    it('refuses a language whose dictionary is too thin (uz until content arrives)', async () => {
+    it('deals an Uzbek round from the hand-checked clusters', async () => {
       const user = await person();
-      await expect(
-        engine.start(user.id, 'word_top', { mode: 'letters', lang: 'uz' }),
-      ).rejects.toMatchObject({ response: { code: 'WORD_NOT_ENOUGH' } });
+      const s = await engine.start(user.id, 'word_top', { mode: 'letters', lang: 'uz' });
+      const letters = s.state.letters as string[];
+      expect(letters.length).toBeGreaterThanOrEqual(6);
+      expect(letters.length).toBeLessThanOrEqual(7);
+      expect(s.state.possible).toBeGreaterThanOrEqual(4);
+    });
+
+    it('refuses a language whose dictionary is too thin', async () => {
+      const user = await person();
+      // keep the seed words, hide them for this check only
+      await prisma.wordBank.updateMany({ where: { lang: 'uz' }, data: { lang: 'xx' } });
+      try {
+        await expect(
+          engine.start(user.id, 'word_top', { mode: 'letters', lang: 'uz' }),
+        ).rejects.toMatchObject({ response: { code: 'WORD_NOT_ENOUGH' } });
+      } finally {
+        await prisma.wordBank.updateMany({ where: { lang: 'xx' }, data: { lang: 'uz' } });
+      }
     });
   });
 
@@ -226,7 +243,8 @@ describe("SO'Z TOP (TZ 4.4, 13.2.1)", () => {
       ]);
 
       const stats = await http().get('/api/v1/admin/words/stats').set('Cookie', cookie).expect(200);
-      expect(stats.body.words).toContainEqual({ lang: 'uz', count: 9 });
+      const seededUz = new Set(SEED_WORDS.uz.map(normalizeWord)).size;
+      expect(stats.body.words).toContainEqual({ lang: 'uz', count: seededUz + 1 });
     });
 
     it('is closed to roles without content permissions', async () => {

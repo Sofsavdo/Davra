@@ -53,7 +53,14 @@ export function RegionsView() {
     }
   };
 
-  if (!data) return error ? <ErrorText error={error} /> : <p aria-busy="true">{t('loading')}</p>;
+  if (!data)
+    return error ? (
+      <ErrorText error={error} />
+    ) : (
+      <p aria-busy="true" className="loading-block">
+        {t('loading')}
+      </p>
+    );
 
   return (
     <section className="card stack" data-testid="regions">
@@ -91,13 +98,29 @@ export function RegionsView() {
       )}
       {data.mine && <p data-testid="regions-mine">{t('myPlace', { rank: data.mine.rank })}</p>}
 
-      <ol data-testid="regions-board">
-        {data.board.map((r) => (
-          <li key={r.region} aria-current={data.mine?.region === r.region ? 'true' : undefined}>
-            {t(`names.${r.region}`)} — {t('points', { points: r.points })} ·{' '}
-            {t('players', { players: r.players })}
-          </li>
-        ))}
+      <ol className="rank-board" data-testid="regions-board">
+        {data.board.map((r, i) => {
+          const max = Math.max(1, ...data.board.map((x) => x.points));
+          return (
+            <li
+              key={r.region}
+              className={i < 3 && r.points > 0 ? `top top${i + 1}` : undefined}
+              aria-current={data.mine?.region === r.region ? 'true' : undefined}
+            >
+              <span className="rb-rank">{i + 1}</span>
+              <span className="rb-main">
+                <span className="rb-name">{t(`names.${r.region}`)}</span>
+                <span className="rb-bar">
+                  <i style={{ width: `${Math.round((r.points / max) * 100)}%` }} />
+                </span>
+              </span>
+              <span className="rb-stats">
+                <b>{t('points', { points: r.points })}</b>
+                <span>{t('players', { players: r.players })}</span>
+              </span>
+            </li>
+          );
+        })}
       </ol>
     </section>
   );

@@ -46,7 +46,8 @@ export class DailyService {
     const found = await this.prisma.dailyChallenge.findUnique({
       where: { day_lang: { day, lang } },
     });
-    if (found) return found;
+    // A day dealt while content was missing is not frozen empty: it is dealt again once questions exist.
+    if (found && Object.keys(found.items as Items).length > 0) return found;
 
     const items: Items = {};
     try {
@@ -65,6 +66,13 @@ export class DailyService {
       } catch {
         // try the next way of making a puzzle
       }
+    }
+    if (found) {
+      if (Object.keys(items).length === 0) return found;
+      return this.prisma.dailyChallenge.update({
+        where: { id: found.id },
+        data: { items: items as Prisma.InputJsonObject },
+      });
     }
     try {
       return await this.prisma.dailyChallenge.create({

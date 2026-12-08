@@ -99,11 +99,24 @@ describe('Daily challenge (TZ 2.3)', () => {
 
   it('falls back to translation when a language has no letters dictionary', async () => {
     const a = await guest('Anvar');
+    await prisma.wordBank.deleteMany({ where: { lang: 'uz' } });
     const view = (await today(a, 'uz')).body;
     expect(view.parts.map((p: { game: string }) => p.game)).toContain('word_top');
     const challenge = await prisma.dailyChallenge.findFirstOrThrow({ where: { lang: 'uz' } });
     const wordTop = (challenge.items as { word_top: { params: { mode: string } } }).word_top;
     expect(wordTop.params.mode).toBe('translate');
+  });
+
+  it('deals an empty day again once content exists instead of staying "not ready" all day', async () => {
+    const a = await guest('Anvar');
+    await prisma.blitzQuestion.deleteMany({});
+    await prisma.wordBank.deleteMany({});
+    await prisma.wordPair.deleteMany({});
+    expect((await today(a)).body.parts).toEqual([]);
+    await seedBlitz(prisma);
+    await seedWordTop(prisma);
+    const parts = (await today(a)).body.parts.map((p: { game: string }) => p.game);
+    expect(parts).toEqual(expect.arrayContaining(['blitz', 'word_top']));
   });
 
   it('rejects unknown languages and games', async () => {
