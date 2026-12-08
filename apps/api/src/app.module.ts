@@ -6,6 +6,7 @@ import { AdminModule } from './modules/admin/admin.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { BizModule } from './modules/biz/biz.module';
 import { BotUpdatesModule } from './modules/bot/bot-updates.module';
+import { GameEngineModule } from './modules/game-engine/game-engine.module';
 import { PrizesModule } from './modules/prizes/prizes.module';
 import { FinanceModule } from './modules/finance/finance.module';
 import { AdsModule } from './modules/ads/ads.module';
@@ -42,6 +43,7 @@ import { RedisModule } from './redis/redis.module';
     AdsModule,
     FinanceModule,
     PrizesModule,
+    GameEngineModule,
     SponsorsModule,
     NotificationsModule,
     BotUpdatesModule,

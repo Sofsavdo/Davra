@@ -2,6 +2,19 @@
 
 Newest first. Each entry: what was done, what is left, which TZ §13 criteria were closed.
 
+## M8.1 — Game Engine (2026-12-08) ✅
+
+- Done (TZ 4.8, 7.4, 2.3):
+  - Shared flow for every game: `POST /games/:code/sessions` (session + HMAC-signed token + public state; the answer key stays in `private_state`), `POST /games/sessions/:id/complete` (token check, server timing, game's own scoring, XP, stored result), `GET /me/xp`.
+  - A game plugs in with a `GameDefinition` (`start`, `score`, optional `minDurationMs`) registered in `GameRegistry`; admin game config (enabled, XP reward, daily attempt limit, round length) is honoured.
+  - Idempotent completion: the session row is locked, a repeat or 8 parallel calls give one result and one XP row (`game:<sessionId>` key). Expired sessions are marked and refused (410).
+  - Anti-cheat: flagged plays (`too_fast`, game-specific flags) are `suspicious`: no XP, out of rankings.
+  - XP: append-only `xp_transactions` (trigger), materialized `user_levels` (CHECK >= 0), level curve with an admin step `xp.level_base`; guest -> Telegram merge keeps the larger XP with compensating journal rows and moves play history.
+  - Migration `20261208060000_game_engine`.
+- Tests: API 270+ (engine 10 integration incl. client cannot inflate score/XP, forged/foreign tokens, parallel completion, expiry, attempt limit, level steps, merge; level curve 3 unit).
+- Left: no game is registered yet (BLITZ is M8.2); `game_events` analytics table and partitions come with M10; rankings must filter `suspicious = false`.
+- TZ section 13: 13.2.5 closed at engine level.
+
 ## Cleanup pass after M7 (2026-12-08) ✅
 
 - Railway checked: all three services SUCCESS on `a64c3f1`; the API log shows 14 migrations found, none pending.

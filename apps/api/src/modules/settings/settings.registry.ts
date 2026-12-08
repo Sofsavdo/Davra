@@ -89,6 +89,13 @@ export const SETTING_DEFS = {
     description:
       'Different days an invited user must have played before the invite counts (TZ 7.5)',
   },
+  'xp.level_base': {
+    type: 'int',
+    default: 100,
+    min: 10,
+    max: 100000,
+    description: 'XP step of the level curve: level L begins at base x L x (L - 1) / 2 XP (TZ 2.3)',
+  },
 } as const satisfies Record<string, SettingDef>;
 
 export type SettingKey = keyof typeof SETTING_DEFS;
