@@ -726,6 +726,20 @@ Tablets now use the same shell as desktop in compact form: a 76 px icon rail (ho
   with Telegram status and a settings list.
 - Research: `docs/design-research.md`.
 
+## M13.15 — Screens appear once: no white boxes, no old versions, language in one tap
+
+- White flash found by a filmstrip crawl of every user page (slow 4G): the old light-theme rule
+  `[aria-busy='true']` painted whole-page skeletons near-white on daily, games, letters, predictions, prizes,
+  regions and recap. Now dark; the crawl shows no white frames on any user page.
+- Old versions first: HTML documents are sent `no-store` from `src/proxy.ts` (pages stay prerendered on the
+  server); the local data cache (`lib/query.ts`) is scoped to the build and shows stored data only when it
+  is under 30 minutes old, so a deploy never shows removed parts first.
+- Pictures: `/art/*` is cached for a week (was `max-age=0`, so every view re-asked the US server and images
+  appeared after the page). Card maker waits for all thumbnails and keeps both tabs' templates in the cache.
+- Language: switching worked only on the second try — the remounted page saw the old profile language and
+  sent the person back. The pick is now kept in a cookie, the session and the stored profile
+  (`lib/lang-pref.ts`), and the server opens a returning person's language directly (`src/proxy.ts`).
+
 ## M13.14 — No white flash, back works, mountains, premium cards
 
 - First paint is dark: inline `html,body` background, `color-scheme: dark` and `theme-color` in `<head>`;

@@ -139,3 +139,11 @@ on a dev machine, which is over the 300 ms target. The same card is then served 
 (64 MB, keyed by everything the card shows) in about 20 ms, and the CDN caches it for a day
 (`s-maxage=86400`). Owner: accept "first draw ≈ 0.7 s, repeat ≤ 300 ms", or ask for lighter art
 (fewer details → smaller PNG) or a JPEG output (needs an image library → approval).
+
+## Q110 — Server region and speed from Uzbekistan
+
+Web, API and database run in Railway's US-East region. From Tashkent every request that is not cached is a
+round trip of roughly 200–300 ms, which people feel as slow screens and late pictures. Caching now hides most
+of it, but a closer region (Railway Europe-West, Amsterdam: about 80–100 ms) would make every first load and
+every API call faster. Moving needs the database moved too and touches TZ 13.5 (server location, with the
+lawyer). Owner: decide whether to move, and where.
