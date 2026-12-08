@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { useRouter } from '@/i18n/navigation';
 import { type AuthorQuiz, bizApi } from '@/lib/biz';
+import { AdSlot } from './ad-slot';
 import { ConnectTelegram } from './connect-telegram';
 import { ErrorText } from './error-text';
 import { QuestionCard } from './question-card';
@@ -58,6 +59,7 @@ export function AuthorQuizView({ publicId }: { publicId: string }) {
       {!isMiniApp && me && !me.isTelegramVerified && <ConnectTelegram purpose="notifications" />}
       <p>{t('friends', { count: quiz.progress.friendsAnswered })}</p>
       <LeaderboardList publicId={publicId} />
+      <AdSlot placement="author_return" />
       <button
         type="button"
         className="link-button"

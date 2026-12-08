@@ -46,7 +46,7 @@ export default async function globalSetup(): Promise<void> {
     'node',
     [
       '-e',
-      `const {Client}=require('pg');(async()=>{const c=new Client({connectionString:process.env.DATABASE_URL.replace(/\\?schema=.*$/,'')});await c.connect();await c.query('TRUNCATE admin_users, audit_logs CASCADE');await c.end();})().catch((e)=>{console.error(e);process.exit(1);});`,
+      `const {Client}=require('pg');(async()=>{const c=new Client({connectionString:process.env.DATABASE_URL.replace(/\\?schema=.*$/,'')});await c.connect();await c.query('TRUNCATE admin_users, audit_logs, campaign_events, campaigns, sponsors CASCADE');await c.end();})().catch((e)=>{console.error(e);process.exit(1);});`,
     ],
     { cwd, env: { ...process.env, DATABASE_URL: E2E_DATABASE_URL }, stdio: 'inherit' },
   );

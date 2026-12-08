@@ -19,6 +19,7 @@ import { PrismaService } from '../../prisma/prisma.service';
 import { AdminGuard, CurrentAdmin, Permissions } from '../admin/admin.guard';
 import { type AdminPrincipal, type AdminRequest } from '../admin/admin.types';
 import { AuditService } from '../admin/audit.service';
+import { PrizesService } from '../prizes/prizes.service';
 import { FinanceService } from '../finance/finance.service';
 import { AdsService } from '../ads/ads.service';
 import { GateService } from '../gate/gate.service';
@@ -44,6 +45,7 @@ export class CabinetController {
     private readonly gate: GateService,
     private readonly ads: AdsService,
     private readonly finance: FinanceService,
+    private readonly prizes: PrizesService,
   ) {}
 
   @Get('me')
@@ -138,6 +140,13 @@ export class CabinetController {
   async invoices(@CurrentAdmin() admin: AdminPrincipal) {
     const items = await this.finance.list({ sponsorId: this.cabinet.sponsorIdOf(admin) });
     return { items };
+  }
+
+  /** The sponsor's prizes with stock and use counts, aggregates only (TZ 6.7 step 6). */
+  @Get('prizes')
+  @Permissions('cabinet.read')
+  async myPrizes(@CurrentAdmin() admin: AdminPrincipal) {
+    return { items: await this.prizes.sponsorStats(this.cabinet.sponsorIdOf(admin)) };
   }
 
   @Get('campaigns/:id/ad-report')

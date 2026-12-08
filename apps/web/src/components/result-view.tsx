@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { Link } from '@/i18n/navigation';
+import { AdSlot } from './ad-slot';
 import { bizApi, type Leaderboard, type MyResult } from '@/lib/biz';
 
 /** Leaderboard with the top 3 as a podium (TZ 4.1). */
@@ -79,6 +80,7 @@ export function ResultView({ publicId, result }: { publicId: string; result: MyR
       </Link>
       <p className="hint">{t('createHint')}</p>
       <LeaderboardList publicId={publicId} />
+      <AdSlot placement="game_end" />
     </div>
   );
 }

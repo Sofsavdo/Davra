@@ -38,6 +38,11 @@ export function HomeView() {
           <Link className="button secondary" href="/letters" data-testid="letters-link">
             {t('letters')}
           </Link>
+          {me.isTelegramVerified && (
+            <Link className="button secondary" href="/prizes" data-testid="prizes-link">
+              {t('prizes')}
+            </Link>
+          )}
           <MyQuizzes />
           {me.isTelegramVerified ? (
             <p className="hint">{t('telegramConnected')}</p>

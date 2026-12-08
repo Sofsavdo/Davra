@@ -89,6 +89,21 @@ export const SETTING_DEFS = {
     description:
       'Different days an invited user must have played before the invite counts (TZ 7.5)',
   },
+  'adnet.slot_url': {
+    type: 'string',
+    default: '',
+    max: 300,
+    description:
+      'Web ad network: https iframe page of the network; {placement} is replaced. Empty = network off (Q13)',
+  },
+  'adnet.control_percent': {
+    type: 'int',
+    default: 10,
+    min: 0,
+    max: 50,
+    description:
+      'Share of visitors who never see the web ad network, to measure its effect (TZ 11.2)',
+  },
   'xp.level_base': {
     type: 'int',
     default: 100,

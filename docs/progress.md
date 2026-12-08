@@ -2,6 +2,16 @@
 
 Newest first. Each entry: what was done, what is left, which TZ §13 criteria were closed.
 
+## Closing pass: leftovers of M6/M7 (2026-12-08) ✅
+
+- M6.7 web ad network (provider-agnostic): admin settings `adnet.slot_url` (https iframe page, empty = off) and `adnet.control_percent` (10); the slot fills only the three allowed moments (page open, friend's result, author back on their quiz), only on the Web (never inside Telegram), only when no sponsor ad was served; stable per-visitor control group; `ad_network_stats` counts network vs control views; admin API `GET /admin/ad-network/stats`; the iframe is sandboxed without `allow-same-origin`. Migration `20261208070000_ad_network`.
+- Prizes admin UI completed: edit prize, voucher list by status (no codes), mark used, revoke with reason + 2FA.
+- Sponsor cabinet "My prizes": stock, assigned, claimed, used, expired, out-of-stock flag - counts only (no codes, no people).
+- Home page link "My prizes" for Telegram-verified users.
+- Found and fixed by tests: a missing translation key (`admin.prizes.save`), a stale voucher list after import, e2e reset that failed once a prize existed. New web test `used-keys.test.ts` checks that every static `t('key')` in components exists in the dictionary.
+- Tests: API 276, web 9, e2e 18.
+- Still open on purpose (needs a decision or later milestone): M6.6 sponsor unlocks / branded skin / region sponsorship (need M8.8-M8.9, M8.7); M6.8 sponsor document upload (Q61, storage); real ad network provider (Q13); TZ 7.5 new-account check and winner approval (Q71); Excel import (Q65).
+
 ## M8.1 — Game Engine (2026-12-08) ✅
 
 - Done (TZ 4.8, 7.4, 2.3):

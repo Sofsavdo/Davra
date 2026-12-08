@@ -6,6 +6,8 @@ import { adminApi, can } from '@/lib/admin';
 import { Table, useAction, useLoad } from '../admin-hooks';
 import { useAdmin } from '../admin-context';
 import { AdminError } from '../admin-error';
+import { PrizeEdit } from './prize-edit';
+import { PrizeVouchers } from './prize-vouchers';
 
 // prizes (TZ 6, 8.2.9)
 
@@ -20,6 +22,11 @@ interface PrizeRow {
   total: number;
   remaining: number;
 }
+
+const stockOf = (items: PrizeRow[] | undefined, id: string): string => {
+  const p = items?.find((x) => x.id === id);
+  return p ? `${p.remaining}/${p.total}` : '';
+};
 
 export function Prizes() {
   const t = useTranslations('admin.prizes');
@@ -95,6 +102,13 @@ export function Prizes() {
       {selected && (
         <div className="card stack">
           <h3>{t('manage')}</h3>
+          {canWrite && <PrizeEdit prizeId={selected} onSaved={prizes.reload} />}
+          <PrizeVouchers
+            // Reload the list whenever the stock changes (import, return, revoke).
+            key={`${selected}-${stockOf(prizes.data?.items, selected)}`}
+            prizeId={selected}
+            onChanged={prizes.reload}
+          />
           {canWrite && (
             <form
               className="stack"

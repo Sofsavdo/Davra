@@ -1056,6 +1056,19 @@ model AdStat {
   @@map("ad_stats")
 }
 
+/// Web ad network slot counters per day: the network group saw the slot, the control group (~10%) did not,
+/// so the admin can measure what the network adds (TZ 5, 11.2, Q13). Aggregates only.
+model AdNetworkStat {
+  day       DateTime @db.Date
+  placement String   @db.VarChar(24)
+  /// `network` or `control`.
+  grp       String   @db.VarChar(12)
+  views     Int      @default(0)
+
+  @@id([day, placement, grp])
+  @@map("ad_network_stats")
+}
+
 // ------------------------------------------------------------------ finance (TZ 8.2.10)
 
 enum InvoiceStatus {

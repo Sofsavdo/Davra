@@ -39,14 +39,15 @@ describe('Prizes and vouchers (TZ 6, 13.3.4, 13.3.5, 13.3.7)', () => {
   });
   afterAll(() => app.close());
 
-  const signIn = async (roleCode = 'super_admin'): Promise<Staff> => {
-    const email = `${roleCode}@davra.test`;
+  const signIn = async (roleCode = 'super_admin', sponsorId?: string): Promise<Staff> => {
+    const email = `${roleCode}${sponsorId ? `-${sponsorId.slice(0, 8)}` : ''}@davra.test`;
     const role = await prisma.role.findUniqueOrThrow({ where: { code: roleCode } });
     await prisma.adminUser.create({
       data: {
         email,
         displayName: roleCode,
         passwordHash: await hashPassword(PASSWORD),
+        sponsorId,
         roles: { create: [{ roleId: role.id }] },
       },
     });
@@ -348,5 +349,60 @@ describe('Prizes and vouchers (TZ 6, 13.3.4, 13.3.5, 13.3.7)', () => {
       .set('Authorization', `Bearer ${token}`)
       .expect(200);
     expect(shown.body.code).toMatch(/^CODE-/);
+  });
+
+  it('staff list the vouchers of a prize without codes and can mark one as used', async () => {
+    const boss = await signIn();
+    const p = await prize();
+    await stock(p.id, 2);
+    await open(p.id);
+    const user = await person();
+    const won = await give(p.id, user.id, 'v-list');
+    const res = await http()
+      .get(`/api/v1/admin/prizes/${p.id}/vouchers`)
+      .set('Cookie', boss.cookie)
+      .expect(200);
+    expect(res.body.items).toHaveLength(2);
+    expect(res.body.items.find((v: { id: string }) => v.id === won.voucherId)).toMatchObject({
+      status: 'assigned',
+      user: { publicId: user.publicId },
+    });
+    expect(JSON.stringify(res.body)).not.toMatch(/CODE-/);
+    const only = await http()
+      .get(`/api/v1/admin/prizes/${p.id}/vouchers?status=available`)
+      .set('Cookie', boss.cookie)
+      .expect(200);
+    expect(only.body.items).toHaveLength(1);
+  });
+
+  it('a sponsor sees only counts for its own prizes, with an out-of-stock flag and no personal data', async () => {
+    const mine = await prize({ code: 'mine' });
+    const theirs = await prize({ code: 'theirs' });
+    await stock(mine.id, 1);
+    await stock(theirs.id, 5);
+    await open(mine.id);
+    const user = await person();
+    await give(mine.id, user.id, 'sp1');
+    const manager = await signIn('sponsor_manager', mine.sponsorId);
+    const res = await http()
+      .get('/api/v1/cabinet/prizes')
+      .set('Cookie', manager.cookie)
+      .expect(200);
+    expect(res.body.items).toHaveLength(1);
+    expect(res.body.items[0]).toMatchObject({
+      name: mine.name,
+      total: 1,
+      remaining: 0,
+      assigned: 1,
+      outOfStock: true,
+    });
+    const text = JSON.stringify(res.body);
+    expect(text).not.toContain(user.publicId);
+    expect(text).not.toContain(theirs.name);
+    // The staff-side voucher list stays closed to sponsors.
+    await http()
+      .get(`/api/v1/admin/prizes/${mine.id}/vouchers`)
+      .set('Cookie', manager.cookie)
+      .expect(403);
   });
 });

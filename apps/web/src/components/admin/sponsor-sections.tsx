@@ -417,3 +417,54 @@ export function SponsorInvoices() {
     </div>
   );
 }
+
+interface OwnPrize {
+  id: string;
+  name: string;
+  active: boolean;
+  total: number;
+  remaining: number;
+  assigned: number;
+  delivered: number;
+  redeemed: number;
+  expired: number;
+  outOfStock: boolean;
+}
+
+/** The sponsor's prizes: stock and use counts only, never codes or people (TZ 5.5, 6.7). */
+export function SponsorPrizes() {
+  const t = useTranslations('admin.sponsor');
+  const { data, error } = useLoad<{ items: OwnPrize[] }>('/prizes', 'cabinet');
+  return (
+    <div className="stack">
+      <AdminError error={error} />
+      <Table
+        head={[
+          t('prizeName'),
+          t('prizeStock'),
+          t('prizeAssigned'),
+          t('prizeClaimed'),
+          t('prizeRedeemed'),
+          t('prizeExpired'),
+          t('status'),
+        ]}
+      >
+        {(data?.items ?? []).map((p) => (
+          <tr key={p.id}>
+            <td>{p.name}</td>
+            <td>
+              {p.remaining} / {p.total}
+            </td>
+            <td>{p.assigned}</td>
+            <td>{p.delivered}</td>
+            <td>{p.redeemed}</td>
+            <td>{p.expired}</td>
+            <td>
+              {p.outOfStock ? t('outOfStock') : p.active ? t('prizeActive') : t('prizeInactive')}
+            </td>
+          </tr>
+        ))}
+      </Table>
+    </div>
+  );
+}

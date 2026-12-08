@@ -88,6 +88,7 @@ export const SPONSOR_SECTIONS = [
   { id: 'overview', permission: 'cabinet.read' },
   { id: 'orders', permission: 'cabinet.read' },
   { id: 'invoices', permission: 'cabinet.read' },
+  { id: 'myPrizes', permission: 'cabinet.read' },
   { id: 'newOrder', permission: 'cabinet.orders' },
 ] as const;
 

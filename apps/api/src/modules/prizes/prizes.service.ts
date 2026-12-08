@@ -6,6 +6,7 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { type EnvVars } from '../../config/env';
+import { type VoucherStatus } from '../../generated/prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
 import { pepperedHash } from '../../common/crypto';
 import { parseCsv } from '../admin/csv';
@@ -199,5 +200,46 @@ export class PrizesService {
         },
       });
     });
+  }
+
+  /** Vouchers of a prize for the admin: who holds them and where they are, never the codes. */
+  async listVouchers(prizeId: string, status?: string, take = 100) {
+    const rows = await this.prisma.voucher.findMany({
+      where: { prizeId, ...(status ? { status: status as VoucherStatus } : {}) },
+      include: { user: { select: { publicId: true, displayName: true } } },
+      orderBy: { updatedAt: 'desc' },
+      take: Math.min(take, 200),
+    });
+    return rows.map((v) => ({
+      id: v.id,
+      status: v.status,
+      user: v.user ? { publicId: v.user.publicId, displayName: v.user.displayName } : null,
+      assignedAt: v.assignedAt,
+      claimBy: v.claimBy,
+      expiresAt: v.expiresAt,
+    }));
+  }
+
+  /** What a sponsor may see: counts per prize, no codes and no people (TZ 5.5, 8.3). */
+  async sponsorStats(sponsorId: string) {
+    const prizes = await this.prisma.prize.findMany({
+      where: { sponsorId },
+      select: { id: true, name: true, active: true, validityDays: true },
+      orderBy: { createdAt: 'desc' },
+    });
+    return Promise.all(
+      prizes.map(async (p) => {
+        const inv = await this.inventory(p.id);
+        return {
+          id: p.id,
+          name: p.name,
+          active: p.active,
+          validityDays: p.validityDays,
+          ...inv,
+          // The sponsor is told when the stock is gone (TZ 6.4).
+          outOfStock: inv.total > 0 && inv.remaining === 0,
+        };
+      }),
+    );
   }
 }

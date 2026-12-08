@@ -9,6 +9,7 @@ import {
   ParseUUIDPipe,
   Post,
   Put,
+  Query,
   Req,
   UseGuards,
 } from '@nestjs/common';
@@ -64,6 +65,12 @@ class PrizeDto {
   @IsOptional() @IsInt() @Min(0) @Max(1_000_000) dailyMin?: number;
   @IsOptional() @IsInt() @Min(0) @Max(1_000_000) dailyMax?: number;
   @IsOptional() @IsDateString() endsOn?: string;
+}
+
+class VoucherListQuery {
+  @IsOptional()
+  @IsIn(['available', 'assigned', 'delivered', 'redeemed', 'expired', 'revoked', 'failed'])
+  status?: string;
 }
 
 class ImportDto {
@@ -134,6 +141,13 @@ export class PrizesController {
       autoLimitNow: await this.assignment.autoLimit(prize),
       latestLimit: today,
     };
+  }
+
+  /** Vouchers of one prize (holder and state, no codes) so staff can revoke or mark one as used. */
+  @Get('prizes/:id/vouchers')
+  @Permissions('prizes.read')
+  async vouchers(@Param('id', ParseUUIDPipe) id: string, @Query() q: VoucherListQuery) {
+    return { items: await this.prizes.listVouchers(id, q.status) };
   }
 
   @Post('prizes')

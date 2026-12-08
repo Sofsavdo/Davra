@@ -15,7 +15,8 @@
     "myQuizzes": "Мои тесты",
     "friendsCount": "Ответили друзей: {count}",
     "draft": "Черновик",
-    "letters": "Мой ящик писем"
+    "letters": "Мой ящик писем",
+    "prizes": "Мои призы"
   },
   "start": {
     "title": "Как тебя зовут?",
@@ -224,7 +225,8 @@
       "newOrder": "Новый заказ",
       "finance": "Финансы",
       "invoices": "Счета",
-      "prizes": "Призы"
+      "prizes": "Призы",
+      "myPrizes": "Мои призы"
     },
     "reauth": {
       "label": "Код 2FA для критичных действий"
@@ -496,7 +498,16 @@
         "issued": "Выставлен",
         "paid": "Оплачен",
         "cancelled": "Отменён"
-      }
+      },
+      "prizeName": "Приз",
+      "prizeStock": "Остаток",
+      "prizeAssigned": "Выдано",
+      "prizeClaimed": "Получено",
+      "prizeRedeemed": "Использовано",
+      "prizeExpired": "Истекло",
+      "outOfStock": "Остаток исчерпан",
+      "prizeActive": "Активен",
+      "prizeInactive": "Выключен"
     },
     "finance": {
       "summary": "Итого",
@@ -561,7 +572,29 @@
       "code": "Код",
       "webhookHint": "Спонсор сообщает «использован» подписанным webhook (POST /api/v1/webhooks/prizes/:prizeId/redeemed, X-Davra-Signature = HMAC-SHA256(код)).",
       "webhookSecret": "Выдать секрет webhook",
-      "webhookShown": "Секрет показывается один раз:"
+      "webhookShown": "Секрет показывается один раз:",
+      "edit": "Редактировать приз",
+      "kCoef": "Коэффициент k",
+      "dailyMin": "Минимум в день",
+      "dailyMax": "Максимум в день",
+      "deepLink": "Ссылка активации (с {code})",
+      "vouchers": "Ваучеры",
+      "allStatuses": "Все",
+      "holder": "Владелец",
+      "claimBy": "Получить до",
+      "expires": "Действует до",
+      "markUsed": "Использован",
+      "revoke": "Отозвать",
+      "reason": "Причина",
+      "voucherStatuses": {
+        "available": "На складе",
+        "assigned": "Выдан",
+        "delivered": "Получен",
+        "redeemed": "Использован",
+        "expired": "Истёк",
+        "revoked": "Отозван"
+      },
+      "save": "Сохранить"
     }
   },
   "gate": {

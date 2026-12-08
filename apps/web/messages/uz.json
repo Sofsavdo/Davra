@@ -15,7 +15,8 @@
     "myQuizzes": "Mening testlarim",
     "friendsCount": "{count} do‘st javob berdi",
     "draft": "Qoralama",
-    "letters": "Maktub qutim"
+    "letters": "Maktub qutim",
+    "prizes": "Sovrinlarim"
   },
   "start": {
     "title": "Isming nima?",
@@ -224,7 +225,8 @@
       "newOrder": "Yangi buyurtma",
       "finance": "Moliya",
       "invoices": "Hisob-fakturalar",
-      "prizes": "Sovrinlar"
+      "prizes": "Sovrinlar",
+      "myPrizes": "Sovrinlarim"
     },
     "reauth": {
       "label": "Muhim amallar uchun 2FA kodi"
@@ -496,7 +498,16 @@
         "issued": "Chiqarilgan",
         "paid": "To‘langan",
         "cancelled": "Bekor qilingan"
-      }
+      },
+      "prizeName": "Sovrin",
+      "prizeStock": "Zaxira",
+      "prizeAssigned": "Berilgan",
+      "prizeClaimed": "Olingan",
+      "prizeRedeemed": "Ishlatilgan",
+      "prizeExpired": "Muddati tugagan",
+      "outOfStock": "Zaxira tugadi",
+      "prizeActive": "Faol",
+      "prizeInactive": "Nofaol"
     },
     "finance": {
       "summary": "Umumiy",
@@ -561,7 +572,29 @@
       "code": "Kod",
       "webhookHint": "Homiy «ishlatildi» xabarini imzolangan webhook bilan yuboradi (POST /api/v1/webhooks/prizes/:prizeId/redeemed, X-Davra-Signature = HMAC-SHA256(kod)).",
       "webhookSecret": "Webhook sirini berish",
-      "webhookShown": "Sir faqat bir marta ko‘rsatiladi:"
+      "webhookShown": "Sir faqat bir marta ko‘rsatiladi:",
+      "edit": "Sovrinni tahrirlash",
+      "kCoef": "k koeffitsiyent",
+      "dailyMin": "Kunlik minimum",
+      "dailyMax": "Kunlik maksimum",
+      "deepLink": "Faollashtirish havolasi ({code} bilan)",
+      "vouchers": "Vaucherlar",
+      "allStatuses": "Hammasi",
+      "holder": "Egasi",
+      "claimBy": "Olish muddati",
+      "expires": "Amal qilish muddati",
+      "markUsed": "Ishlatildi",
+      "revoke": "Bekor qilish",
+      "reason": "Sabab",
+      "voucherStatuses": {
+        "available": "Omborda",
+        "assigned": "Berilgan",
+        "delivered": "Olingan",
+        "redeemed": "Ishlatilgan",
+        "expired": "Muddati tugagan",
+        "revoked": "Bekor qilingan"
+      },
+      "save": "Saqlash"
     }
   },
   "gate": {

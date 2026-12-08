@@ -38,5 +38,13 @@ test.describe('prizes (TZ 6, 8.2.9)', () => {
     await page.getByRole('button', { name: 'Import qilish' }).click();
     await expect(page.getByRole('status')).toContainText('Qo‘shildi: 2, takror: 1, yaroqsiz: 0');
     await expect(row).toContainText('2 / 2');
+
+    // The voucher list shows where each code is, never the code itself.
+    await expect(page.getByRole('cell', { name: 'Omborda' })).toHaveCount(2);
+    await expect(page.getByText(`A-${run}-1`)).toHaveCount(0);
+    // Editing the prize is saved and the list reflects it.
+    await page.getByLabel('Nomi').first().fill(`Starter ${run} Plus`);
+    await page.getByRole('button', { name: 'Saqlash' }).click();
+    await expect(page.getByRole('row').filter({ hasText: `Starter ${run} Plus` })).toBeVisible();
   });
 });

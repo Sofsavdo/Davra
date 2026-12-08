@@ -324,6 +324,13 @@ export class AdminSponsorsController {
     return this.gate.report(id);
   }
 
+  /** Web ad network views per placement for the network group vs the control group (Q13). */
+  @Get('ad-network/stats')
+  @Permissions('campaigns.read')
+  adNetworkStats() {
+    return this.ads.networkReport();
+  }
+
   @Get('campaigns/:id/ad-report')
   @Permissions('campaigns.read')
   adReport(@Param('id', ParseUUIDPipe) id: string) {

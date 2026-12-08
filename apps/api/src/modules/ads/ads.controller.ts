@@ -1,6 +1,7 @@
 import {
   Controller,
   Get,
+  Headers,
   NotFoundException,
   Param,
   ParseUUIDPipe,
@@ -10,16 +11,18 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { ApiOkResponse, ApiTags } from '@nestjs/swagger';
-import { IsIn, IsString, Matches } from 'class-validator';
+import { IsIn, IsOptional, IsString, Matches } from 'class-validator';
 import { type Request } from 'express';
 import { RateLimit, RateLimitGuard } from '../../common/rate-limit/rate-limit';
 import { AdsService, type ServedAd } from './ads.service';
 
 class SlotQuery {
-  @IsIn(['home', 'game_start', 'game_end', 'prizes']) placement!: string;
+  @IsIn(['home', 'game_start', 'game_end', 'prizes', 'author_return']) placement!: string;
   /** Random per-visit id made by the client; it only limits ads per session. */
   @IsString() @Matches(/^[A-Za-z0-9_-]{8,64}$/) session!: string;
   @IsIn(['uz', 'ru', 'en']) lang!: string;
+  /** Stable anonymous device id, so the 10% control group is the same people every visit. */
+  @IsOptional() @IsString() @Matches(/^[A-Za-z0-9_-]{8,64}$/) visitor?: string;
 }
 
 /** Public ad serving: guests see ads like everyone else, and nothing here needs a login (TZ 3.1). */
@@ -32,10 +35,18 @@ export class AdsController {
   @Get('slot')
   @RateLimit({ name: 'ads.slot', limit: 120, windowSec: 600, by: 'ip' })
   @ApiOkResponse({ description: 'An ad labelled "Advertisement", or `{ ad: null }`' })
-  async slot(@Query() q: SlotQuery): Promise<{ ad: ServedAd | null }> {
+  async slot(
+    @Query() q: SlotQuery,
+    @Headers('x-davra-surface') surface?: string,
+  ): Promise<{ ad: ServedAd | null; network: { url: string } | null }> {
     // A failure here must never break the page: no ad is the safe answer.
     const ad = await this.ads.serve(q.session, q.lang).catch(() => null);
-    return { ad };
+    const network = ad
+      ? null
+      : await this.ads
+          .network(q.visitor ?? q.session, q.placement, surface === 'miniapp' ? 'miniapp' : 'web')
+          .catch(() => null);
+    return { ad, network };
   }
 
   @Get('c/:id')

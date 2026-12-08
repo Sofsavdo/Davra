@@ -15,7 +15,8 @@
     "myQuizzes": "My tests",
     "friendsCount": "{count} friends answered",
     "draft": "Draft",
-    "letters": "My letter box"
+    "letters": "My letter box",
+    "prizes": "My prizes"
   },
   "start": {
     "title": "What is your name?",
@@ -224,7 +225,8 @@
       "newOrder": "New order",
       "finance": "Finance",
       "invoices": "Invoices",
-      "prizes": "Prizes"
+      "prizes": "Prizes",
+      "myPrizes": "My prizes"
     },
     "reauth": {
       "label": "2FA code for critical actions"
@@ -496,7 +498,16 @@
         "issued": "Issued",
         "paid": "Paid",
         "cancelled": "Cancelled"
-      }
+      },
+      "prizeName": "Prize",
+      "prizeStock": "Stock",
+      "prizeAssigned": "Assigned",
+      "prizeClaimed": "Claimed",
+      "prizeRedeemed": "Used",
+      "prizeExpired": "Expired",
+      "outOfStock": "Out of stock",
+      "prizeActive": "Active",
+      "prizeInactive": "Inactive"
     },
     "finance": {
       "summary": "Totals",
@@ -561,7 +572,29 @@
       "code": "Code",
       "webhookHint": "The sponsor reports \"used\" with a signed webhook (POST /api/v1/webhooks/prizes/:prizeId/redeemed, X-Davra-Signature = HMAC-SHA256(code)).",
       "webhookSecret": "Issue webhook secret",
-      "webhookShown": "The secret is shown only once:"
+      "webhookShown": "The secret is shown only once:",
+      "edit": "Edit prize",
+      "kCoef": "k coefficient",
+      "dailyMin": "Daily minimum",
+      "dailyMax": "Daily maximum",
+      "deepLink": "Activation link (with {code})",
+      "vouchers": "Vouchers",
+      "allStatuses": "All",
+      "holder": "Holder",
+      "claimBy": "Claim by",
+      "expires": "Valid until",
+      "markUsed": "Mark used",
+      "revoke": "Revoke",
+      "reason": "Reason",
+      "voucherStatuses": {
+        "available": "In stock",
+        "assigned": "Assigned",
+        "delivered": "Claimed",
+        "redeemed": "Used",
+        "expired": "Expired",
+        "revoked": "Revoked"
+      },
+      "save": "Save"
     }
   },
   "gate": {

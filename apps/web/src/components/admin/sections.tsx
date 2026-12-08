@@ -5,6 +5,7 @@ import {
   SponsorInvoices,
   SponsorNewOrder,
   SponsorOrders,
+  SponsorPrizes,
   SponsorOverview,
 } from './sponsor-sections';
 import { Dashboard } from './views/dashboard';
@@ -40,6 +41,8 @@ export function SectionView({ section }: { section: SectionId }) {
       return <Finance />;
     case 'invoices':
       return <SponsorInvoices />;
+    case 'myPrizes':
+      return <SponsorPrizes />;
     case 'broadcasts':
       return <Broadcasts />;
     case 'settings':

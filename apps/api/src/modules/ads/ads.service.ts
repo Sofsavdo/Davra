@@ -3,6 +3,8 @@ import { type Redis } from 'ioredis';
 import { Prisma } from '../../generated/prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
 import { REDIS } from '../../redis/redis.module';
+import { pepperedHash } from '../../common/crypto';
+import { SettingsService } from '../settings/settings.service';
 import { CampaignsService } from '../sponsors/campaigns.service';
 
 /** At most two ads in one session (TZ 5: in-game ad slot). */
@@ -25,6 +27,9 @@ interface AdCreative {
   linkUrl?: string;
 }
 
+/** The three moments the network may fill: page open, friend's result, author back on own quiz (TZ 5). */
+export const NETWORK_PLACEMENTS = ['home', 'game_end', 'author_return'];
+
 const today = (): Date => new Date(new Date().toISOString().slice(0, 10));
 
 /**
@@ -37,6 +42,7 @@ export class AdsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly campaigns: CampaignsService,
+    private readonly settings: SettingsService,
     @Inject(REDIS) private readonly redis: Redis,
   ) {}
 
@@ -88,6 +94,47 @@ export class AdsService {
       imageUrl: creative.imageUrl,
       hasLink: Boolean(creative.linkUrl),
     };
+  }
+
+  /**
+   * Web ad network slot (TZ 5): used only when no direct sponsor ad was served (a sponsor outranks the
+   * network), only on the Web (never inside Telegram) and only at the three allowed moments. A fixed share
+   * of visitors is the control group and never sees it, so its effect can be measured.
+   */
+  async network(
+    visitor: string,
+    placement: string,
+    surface: 'web' | 'miniapp',
+  ): Promise<{ url: string } | null> {
+    if (surface !== 'web' || !NETWORK_PLACEMENTS.includes(placement)) return null;
+    const url = await this.settings.get('adnet.slot_url');
+    if (!/^https:\/\/[^\s]+$/i.test(url)) return null;
+    const percent = await this.settings.get('adnet.control_percent');
+    const control = this.inControlGroup(visitor, percent);
+    await this.bumpNetwork(placement, control ? 'control' : 'network');
+    return control ? null : { url: url.replace('{placement}', encodeURIComponent(placement)) };
+  }
+
+  /** Stable per visitor: the same person is always in the same group. */
+  inControlGroup(visitor: string, percent: number): boolean {
+    const bucket = parseInt(pepperedHash('adnet-control', visitor).slice(0, 8), 16) % 100;
+    return bucket < percent;
+  }
+
+  async networkReport(days = 30) {
+    const since = new Date(Date.now() - days * 86_400_000);
+    const rows = await this.prisma.adNetworkStat.groupBy({
+      by: ['placement', 'grp'],
+      where: { day: { gte: since } },
+      _sum: { views: true },
+    });
+    return rows.map((r) => ({ placement: r.placement, group: r.grp, views: r._sum.views ?? 0 }));
+  }
+
+  private async bumpNetwork(placement: string, grp: 'network' | 'control'): Promise<void> {
+    await this.prisma.$executeRaw`
+      INSERT INTO ad_network_stats (day, placement, grp, views) VALUES (${today()}, ${placement}, ${grp}, 1)
+      ON CONFLICT (day, placement, grp) DO UPDATE SET views = ad_network_stats.views + 1`;
   }
 
   /** Counts one click per visitor per minute and returns the sponsor link. */

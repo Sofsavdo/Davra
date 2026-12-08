@@ -2,6 +2,7 @@ import { type INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { AdsService } from '../src/modules/ads/ads.service';
+import { SettingsService } from '../src/modules/settings/settings.service';
 import { PrismaService } from '../src/prisma/prisma.service';
 import { createTestApp, resetState } from './helpers/app';
 
@@ -117,5 +118,67 @@ describe('Ad slots (TZ 5: in-game ad, max 2 per session)', () => {
       .get('/api/v1/ads/slot')
       .query({ placement: 'x', session: 'short', lang: 'uz' })
       .expect(400);
+  });
+
+  describe('web ad network slot (Q13)', () => {
+    const URL = 'https://network.example/slot?p={placement}';
+    const net = (visitor: string, placement = 'home', surface?: string) => {
+      let r = http()
+        .get('/api/v1/ads/slot')
+        .query({ placement, session: `s-${visitor}`, visitor, lang: 'uz' });
+      if (surface) r = r.set('X-Davra-Surface', surface);
+      return r;
+    };
+    const enable = async (percent = 10) => {
+      const settings = app.get(SettingsService);
+      await settings.set('adnet.slot_url', URL);
+      await settings.set('adnet.control_percent', percent);
+    };
+
+    it('is off until the owner sets a network URL', async () => {
+      const res = await net('visitor-aaaa').expect(200);
+      expect(res.body.network).toBeNull();
+    });
+
+    it('fills only the three allowed moments, only on the Web, and a sponsor ad outranks it', async () => {
+      await enable(0);
+      const ok = await net('visitor-bbbb', 'home').expect(200);
+      expect(ok.body.network).toEqual({ url: 'https://network.example/slot?p=home' });
+      expect((await net('visitor-bbbb', 'game_end')).body.network).not.toBeNull();
+      expect((await net('visitor-bbbb', 'author_return')).body.network).not.toBeNull();
+      expect((await net('visitor-bbbb', 'prizes')).body.network).toBeNull();
+      expect((await net('visitor-bbbb', 'game_start')).body.network).toBeNull();
+      // Never inside Telegram.
+      expect((await net('visitor-bbbb', 'home', 'miniapp')).body.network).toBeNull();
+      // A running sponsor campaign takes the slot.
+      await campaign('Sellzen');
+      const direct = await net('visitor-cccc').expect(200);
+      expect(direct.body.ad).toMatchObject({ title: 'Sellzen' });
+      expect(direct.body.network).toBeNull();
+    });
+
+    it('keeps about 10% of visitors in a stable control group and counts both groups', async () => {
+      await enable(10);
+      const ads = app.get(AdsService);
+      const ids = Array.from({ length: 2000 }, (_, i) => `visitor-${i}-xxxx`);
+      const control = ids.filter((id) => ads.inControlGroup(id, 10));
+      expect(control.length).toBeGreaterThan(130);
+      expect(control.length).toBeLessThan(270);
+      // The same visitor always lands in the same group.
+      for (const id of ids.slice(0, 50)) {
+        expect(ads.inControlGroup(id, 10)).toBe(ads.inControlGroup(id, 10));
+      }
+      const inGroup = control[0]!;
+      const outGroup = ids.find((id) => !ads.inControlGroup(id, 10))!;
+      expect((await net(inGroup)).body.network).toBeNull();
+      expect((await net(outGroup)).body.network).not.toBeNull();
+      const report = await ads.networkReport();
+      expect(report).toEqual(
+        expect.arrayContaining([
+          { placement: 'home', group: 'control', views: 1 },
+          { placement: 'home', group: 'network', views: 1 },
+        ]),
+      );
+    });
   });
 });
