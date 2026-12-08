@@ -80,7 +80,9 @@ describe('BLITZ QUIZ (TZ 4.4, 7.4, 13.2.1)', () => {
     const body = JSON.stringify(s.state);
     expect(body).not.toMatch(/correct|key/i);
     expect(s.state.durationSec).toBe(60);
-    expect((s.state.questions as unknown[]).length).toBe(10);
+    // the round deals up to 60 questions of the pool: more than a minute's worth, so no repeats mid-round
+    expect((s.state.questions as unknown[]).length).toBeGreaterThanOrEqual(40);
+    expect((s.state.questions as unknown[]).length).toBeLessThanOrEqual(60);
     const stored = await prisma.gameSession.findUniqueOrThrow({ where: { id: s.sessionId } });
     expect(JSON.stringify(stored.privateState)).toContain('correct');
   });
@@ -108,7 +110,9 @@ describe('BLITZ QUIZ (TZ 4.4, 7.4, 13.2.1)', () => {
     expect(fastDone.score).toBeGreaterThan(slowDone.score);
     expect(slowDone.score).toBeLessThan(500); // the client's own `score` is ignored
     expect(fastDone.xpGranted).toBe(10);
-    expect(fastDone.result).toMatchObject({ correct: 10, answered: 10, total: 10 });
+    // the helper answers the first ten; the rest of the dealt pool stays unanswered
+    const dealt = (b.state.questions as unknown[]).length;
+    expect(fastDone.result).toMatchObject({ correct: 10, answered: 10, total: dealt });
   });
 
   it('flags answers under 300 ms: no XP and out of the rankings (TZ 7.4)', async () => {

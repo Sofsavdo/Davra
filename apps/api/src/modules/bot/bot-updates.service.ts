@@ -150,13 +150,15 @@ export class BotUpdatesService implements OnModuleInit {
         reply_markup: new InlineKeyboard().webApp(botText(locale, 'openApp'), url),
       });
       return;
-    } else if (share) {
-      // TODO(TZ 3.2): duels, group challenges and prizes route here once they exist (M4–M6).
-      await ctx.reply(botText(locale, 'welcome', { name: ctx.from.first_name }), {
-        reply_markup: new InlineKeyboard().url(
-          botText(locale, 'openApp'),
-          miniAppLink(links, share),
-        ),
+    } else if (share?.kind === 'prize') {
+      // A prize link opens the prizes screen in the Mini App. (A `?start=` URL button would only
+      // lead back to this same chat message, so the button must be a web_app one.)
+      const url = webAppUrl(links, localizedPath(locale, '/prizes'), {
+        ref: share.refUserId,
+        src: share.src ?? 'telegram',
+      });
+      await ctx.reply(botText(locale, 'openApp'), {
+        reply_markup: new InlineKeyboard().webApp(botText(locale, 'openApp'), url),
       });
       return;
     }

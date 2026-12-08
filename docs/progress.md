@@ -686,3 +686,10 @@ Tablets now use the same shell as desktop in compact form: a 76 px icon rail (ho
 - Bot: language buttons tidied (short row on /start, one per row with ✅ on /lang).
 - Tests: API 431 pass; e2e 49 pass (the 2 `zz-shots` screenshot-harness specs time out by design); new e2e for nav/tiles/scroll.
 - Not done yet: "games do not play" not reproduced locally (needs Mini App context + owner detail); BLITZ pool expansion; entry-flow analysis (Instagram / bot / channels / groups).
+
+## M13.11 — Content depth and entry flows
+
+- BLITZ seed pool: ≥ 40 questions per category and language (was exactly 10, so every round repeated). Guard test `blitz-questions.test.ts`.
+- Mini App `startapp` now routes duel and group challenge too (`lib/start-route.ts`, unit tests).
+- Bot: prize deep link no longer loops back to the bot; tests for duel/group/prize and the fallback.
+- `docs/entry-flows.md`: Instagram / bot / channel / group analysis with tested vs unverified parts.
