@@ -2,6 +2,13 @@
 
 Newest first. Each entry: what was done, what is left, which TZ §13 criteria were closed.
 
+## M12.1 — Design foundation (2026-12-08) 🟡 awaiting owner review
+
+- Done: design tokens in `globals.css` (warm paper / deep teal brand, dark mode with the same hues, radius, shadow, focus ring, gold for scores),
+  refined buttons, inputs, cards, headings, links, footer, reduced-motion support. Markup and behaviour untouched, so all e2e tests stay green.
+- Left (needs the owner): choose the visual direction (palette, logo, illustration/motion style, sounds), then M12.2 apply per screen
+  (home, quiz, games, cards, admin, sponsor) and M12.3 re-measure the performance budget.
+
 ## M11 — Hardening (2026-12-08) 🟡 partly done
 
 - Done in code: M11.1 one 50-player DAVRA room end to end in `test/rooms.test.ts` (13.2 "DAVRA with 50 players", single room) and k6 scripts

@@ -1,28 +1,44 @@
 :root {
+  /* Design tokens (M12.1). Light is warm paper with a deep teal brand; dark keeps the same hues. */
   color-scheme: light dark;
-  --bg: #ffffff;
-  --fg: #111111;
-  --muted: #666666;
-  --card: #f4f4f5;
-  --accent: #2563eb;
+  --bg: #f6f3ec;
+  --fg: #16201f;
+  --muted: #5b6664;
+  --card: #ffffff;
+  --line: #ddd7ca;
+  --accent: #0f766e;
   --accent-fg: #ffffff;
+  --accent-soft: #d5ece8;
+  --gold: #b45309;
   --danger: #b91c1c;
+  --radius: 14px;
+  --radius-sm: 10px;
+  --shadow: 0 1px 2px rgb(22 32 31 / 8%), 0 4px 16px rgb(22 32 31 / 6%);
+  --ring: 0 0 0 3px rgb(15 118 110 / 35%);
   font-family:
     system-ui,
     -apple-system,
     'Segoe UI',
     Roboto,
+    'Noto Sans',
     sans-serif;
+  line-height: 1.45;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #111111;
-    --fg: #f5f5f5;
-    --muted: #a1a1aa;
-    --card: #1c1c1f;
-    --accent: #3b82f6;
+    --bg: #0e1514;
+    --fg: #eef3f1;
+    --muted: #9fb0ac;
+    --card: #17211f;
+    --line: #2a3835;
+    --accent: #2dd4bf;
+    --accent-fg: #042f2b;
+    --accent-soft: #123b36;
+    --gold: #fbbf24;
     --danger: #f87171;
+    --shadow: 0 1px 2px rgb(0 0 0 / 40%), 0 4px 16px rgb(0 0 0 / 30%);
+    --ring: 0 0 0 3px rgb(45 212 191 / 40%);
   }
 }
 
@@ -54,15 +70,28 @@ body {
 
 .card {
   background: var(--card);
-  border-radius: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
   padding: 24px;
   display: grid;
   gap: 12px;
 }
 
 h1,
-h2 {
+h2,
+h3 {
   margin: 0;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+h1 {
+  font-size: clamp(1.6rem, 6vw, 2.1rem);
+}
+
+h2 {
+  font-size: 1.25rem;
 }
 
 .tagline,
@@ -78,34 +107,75 @@ h2 {
 input {
   font: inherit;
   padding: 14px 16px;
-  border-radius: 12px;
-  border: 1px solid var(--muted);
-  background: var(--bg);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: var(--card);
   color: var(--fg);
   text-align: center;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: var(--ring);
 }
 
 button,
 .button {
   font: inherit;
   font-weight: 600;
-  padding: 14px 16px;
-  border-radius: 12px;
+  padding: 14px 18px;
+  min-height: 48px;
+  border-radius: var(--radius-sm);
   border: 0;
   cursor: pointer;
   text-decoration: none;
   display: block;
+  text-align: center;
+  transition:
+    transform 0.08s,
+    box-shadow 0.15s,
+    background-color 0.15s;
+}
+
+button:active:not(:disabled),
+.button:active {
+  transform: scale(0.98);
+}
+
+button:focus-visible,
+.button:focus-visible,
+a:focus-visible {
+  outline: none;
+  box-shadow: var(--ring);
 }
 
 .primary {
   background: var(--accent);
   color: var(--accent-fg);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 15%);
 }
 
 .secondary {
-  background: transparent;
+  background: var(--card);
   color: var(--accent);
-  border: 1px solid var(--accent);
+  border: 1px solid var(--line);
+}
+
+.secondary:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
 }
 
 button:disabled {
@@ -216,6 +286,7 @@ progress {
   font-size: 3rem;
   font-weight: 800;
   margin: 0;
+  color: var(--gold);
 }
 
 .ladder {
@@ -446,4 +517,24 @@ button.link {
   font-size: 1.4rem;
   font-weight: 700;
   text-transform: uppercase;
+}
+
+/* Links and footer (M12.1) */
+a {
+  color: var(--accent);
+}
+
+.legal-links {
+  text-align: center;
+  padding: 16px 16px calc(16px + env(safe-area-inset-bottom));
+  margin: 0;
+}
+
+.legal-links a {
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+[data-testid='season-banner'] a.link {
+  color: inherit;
 }
