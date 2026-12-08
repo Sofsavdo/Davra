@@ -115,3 +115,11 @@ The spec asks for Inter. We use the font stack `Inter, system-ui, …` without l
 ## Q102 — Admin time-series charts (design spec 5)
 
 The spec shows line charts on the admin dashboard, but the API returns only aggregates (DAU/WAU/MAU, sources). A daily series endpoint is needed. Owner: confirm the metrics and range (7/30 days) before it is built.
+
+## Q105 — Friend sees what the author really picked (TZ 4.1)
+
+The owner wants guessing to feel rewarding. TZ 4.1 says correct answers are never sent to the client. Conservative scope built: `GET /quizzes/:id/my-recap` returns the author's real choices **only to a friend who has already stored their single attempt** (403 before that), never to anyone else, never per-question during play. The author can still change answers of a published test only with a warning, so a recap shows the state at view time. Owner: confirm this reading of the rule, or switch the recap off.
+
+## Q106 — Questions in third person with the author's name
+
+Seed texts now carry `{name}`; the server fills it for author and friends. Uzbek/Russian suffixes on a name are avoided on purpose (no declension library), so some sentences are slightly stiff. A native-speaker pass over uz/ru texts is advised.

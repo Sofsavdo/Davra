@@ -21,6 +21,7 @@ import {
   type AnsweredQuizDto,
   type AuthorQuizDto,
   type LeaderboardDto,
+  type RecapItemDto,
   type PublicQuizDto,
   type QuestionOptionDto,
   type QuizSummaryDto,
@@ -463,6 +464,35 @@ export class QuizService implements OnModuleInit {
       src: dto.src,
     });
     return response;
+  }
+
+  /**
+   * "What the author really picked" for a friend who has already used their single attempt
+   * (Q105): nothing is revealed before the attempt is stored, and only to that friend.
+   */
+  async myRecap(publicId: string, viewerId: string): Promise<RecapItemDto[]> {
+    const quiz = await this.prisma.quiz.findUnique({
+      where: { publicId },
+      include: authorQuizInclude,
+    });
+    if (!quiz || quiz.status !== 'published') throw quizNotFound();
+    const answer = await this.prisma.quizAnswer.findUnique({
+      where: { quizId_userId: { quizId: quiz.id, userId: viewerId } },
+    });
+    if (!answer) {
+      throw new ForbiddenException({
+        code: 'RECAP_AFTER_ANSWER',
+        message: 'Answer the test first',
+      });
+    }
+    return quiz.questions.map((q, i) => ({
+      position: q.position,
+      text: personalize(q.question.text, quiz.author.displayName),
+      options: q.question.options as unknown as QuestionOptionDto[],
+      authorChoice: q.authorChoice ?? -1,
+      myChoice: answer.choices[i] ?? -1,
+      hit: q.authorChoice !== null && answer.choices[i] === q.authorChoice,
+    }));
   }
 
   /** Podium + full ranking (TZ 4.1): by score, ties by who answered first (Q3). */

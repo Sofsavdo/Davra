@@ -261,7 +261,14 @@
     "you": "sen",
     "createYours": "Endi sen ham yarat",
     "createHint": "1 daqiqa. Do‘stlaring seni qanchalik bilishini ko‘r.",
-    "notFound": "Test topilmadi yoki o‘chirilgan."
+    "notFound": "Test topilmadi yoki o‘chirilgan.",
+    "recapTitle": "{name} aslida nimani tanlagan?",
+    "recapYou": "Sen",
+    "recapHit": "Topding! 🎯",
+    "recapMiss": "Bu safar topolmading",
+    "verdictHigh": "Sen uni juda yaxshi bilasan! 🔥",
+    "verdictMid": "Yomon emas, deyarli taniysan 👏",
+    "verdictLow": "Hali yaxshiroq tanishish kerak 😄"
   },
   "share": {
     "ready": "Testing tayyor!",

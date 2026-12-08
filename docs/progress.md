@@ -658,3 +658,11 @@ Tablets now use the same shell as desktop in compact form: a 76 px icon rail (ho
 - The three always-visible language links are replaced by one compact pill ("🌐 UZ ▾") with a menu
   (phone/tablet top bar; desktop sidebar footer opens upward). Keyboard: Escape and outside click close it.
   Same behaviour as before: the pick is saved to the profile; shared tests (`/q/*`) keep their language.
+
+## M13.8 — Friend result: verdict and "what they really picked" (TZ 4.1)
+
+- Result card: a score-based verdict line ("You know them really well! 🔥").
+- New `GET /quizzes/:id/my-recap` (auth, 403 until the viewer's single attempt is stored) and a recap
+  list under the result: the author's real pick per question, ✓ "Nailed it!" or the friend's own miss.
+  Reading of the TZ "no correct answers to the client" is recorded as Q105 for the owner to confirm.
+- e2e covers the recap and verdict.

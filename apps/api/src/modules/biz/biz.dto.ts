@@ -170,6 +170,15 @@ export class LeaderboardDto {
   @ApiProperty({ type: [LeaderboardEntryDto] }) entries!: LeaderboardEntryDto[];
 }
 
+export class RecapItemDto {
+  @ApiProperty() position!: number;
+  @ApiProperty() text!: string;
+  @ApiProperty({ type: [QuestionOptionDto] }) options!: QuestionOptionDto[];
+  @ApiProperty() authorChoice!: number;
+  @ApiProperty() myChoice!: number;
+  @ApiProperty() hit!: boolean;
+}
+
 export class AnswerResultDto extends MyResultDto {
   @ApiProperty() authorName!: string;
   @ApiProperty() friendsAnswered!: number;

@@ -77,6 +77,15 @@ export interface AnswerResult extends MyResult {
   friendsAnswered: number;
 }
 
+export interface RecapItem {
+  position: number;
+  text: string;
+  options: PublicQuestion['options'];
+  authorChoice: number;
+  myChoice: number;
+  hit: boolean;
+}
+
 export interface Leaderboard {
   total: number;
   questionCount: number;
@@ -102,6 +111,7 @@ export const bizApi = {
     publicId: string,
     body: { choices: number[]; deviceId?: string; ref?: string; src?: string },
   ) => api<AnswerResult>('POST', `${q(publicId)}/answers`, body),
+  myRecap: (publicId: string) => api<RecapItem[]>('GET', `${q(publicId)}/my-recap`),
   leaderboard: (publicId: string) => api<Leaderboard>('GET', `${q(publicId)}/leaderboard`),
   shareEvent: (body: {
     objectType?: string;

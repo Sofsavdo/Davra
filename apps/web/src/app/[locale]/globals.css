@@ -2264,3 +2264,36 @@ section.stack > h2,
 .desk-foot .lang-menu {
   margin-left: 0;
 }
+
+.verdict {
+  font-weight: 700;
+  font-size: 1.05rem;
+  margin: 0;
+}
+.recap-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.recap-list li {
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  border-left-width: 5px;
+}
+.recap-list li.hit {
+  border-left-color: #3aa65a;
+  background: #effaf2;
+}
+.recap-list li.miss {
+  border-left-color: #e5894b;
+  background: #fff6ee;
+}
+.recap-list p {
+  margin: 2px 0;
+}
+.recap-q {
+  font-weight: 600;
+}

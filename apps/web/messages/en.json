@@ -261,7 +261,14 @@
     "you": "you",
     "createYours": "Now create yours",
     "createHint": "1 minute. See how well your friends know you.",
-    "notFound": "Test not found or deleted."
+    "notFound": "Test not found or deleted.",
+    "recapTitle": "What did {name} really pick?",
+    "recapYou": "You",
+    "recapHit": "Nailed it! 🎯",
+    "recapMiss": "Missed this one",
+    "verdictHigh": "You know them really well! 🔥",
+    "verdictMid": "Not bad, you almost know them 👏",
+    "verdictLow": "Time to get to know them better 😄"
   },
   "share": {
     "ready": "Your test is ready!",

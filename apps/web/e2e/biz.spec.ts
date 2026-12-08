@@ -64,6 +64,9 @@ test.describe('BIZ friendship test (TZ 4.1, 2.2)', () => {
     await friend.getByRole('button', { name: 'Natijani ko‘rish' }).click();
     await expect(friend.getByTestId('result')).toContainText('/ 10');
     await expect(friend.getByTestId('leaderboard')).toBeVisible();
+    // After the single attempt the friend sees what the author really picked (Q105).
+    await expect(friend.getByTestId('recap')).toBeVisible();
+    await expect(friend.getByTestId('verdict')).toBeVisible();
 
     await friend.getByTestId('create-yours').click();
     await friend.getByRole('button', { name: '10 ta — tez, 1 daqiqa' }).click();

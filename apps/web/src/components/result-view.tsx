@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
 import { Link } from '@/i18n/navigation';
 import { AdSlot } from './ad-slot';
 import { type Climber, MountainScene } from './mountain-scene';
-import { bizApi, type Leaderboard, type MyResult } from '@/lib/biz';
+import { bizApi, type Leaderboard, type MyResult, type RecapItem } from '@/lib/biz';
 
 /** Leaderboard with the top 3 as a podium (TZ 4.1). */
 export function LeaderboardList({
@@ -69,6 +69,47 @@ export function LeaderboardList({
   );
 }
 
+/** "What the author really picked": shown only after the friend's single attempt is stored. */
+function Recap({ publicId, authorName }: { publicId: string; authorName: string }) {
+  const t = useTranslations('quiz');
+  const [items, setItems] = useState<RecapItem[]>([]);
+  useEffect(() => {
+    let alive = true;
+    bizApi.myRecap(publicId).then(
+      (r) => alive && setItems(r),
+      () => undefined,
+    );
+    return () => {
+      alive = false;
+    };
+  }, [publicId]);
+  if (items.length === 0) return null;
+  return (
+    <section className="card stack" data-testid="recap">
+      <h2>{t('recapTitle', { name: authorName })}</h2>
+      <ol className="recap-list">
+        {items.map((it) => {
+          const real = it.options[it.authorChoice];
+          const mine = it.options[it.myChoice];
+          return (
+            <li key={it.position} className={it.hit ? 'hit' : 'miss'}>
+              <p className="recap-q">{it.text}</p>
+              <p>
+                <span aria-hidden="true">{real?.emoji}</span> {real?.label}
+              </p>
+              <p className="hint">
+                {it.hit
+                  ? t('recapHit')
+                  : `${t('recapYou')}: ${mine?.emoji ?? ''} ${mine?.label ?? ''}`}
+              </p>
+            </li>
+          );
+        })}
+      </ol>
+    </section>
+  );
+}
+
 /**
  * A friend's result: the step ladder rises one step per correct answer, 10/10 at the top (TZ 4.1),
  * then the full ranking and "now create yours" as the single main button (TZ 2.2).
@@ -109,6 +150,13 @@ export function ResultView({
         <Trophy className="result-trophy" size={56} aria-hidden="true" />
         <p className="score-big">{t('score', { score: result.score, total: result.total })}</p>
         <p>{t('rank', { rank: result.rank })}</p>
+        <p className="verdict" data-testid="verdict">
+          {result.score / Math.max(1, result.total) >= 0.8
+            ? t('verdictHigh')
+            : result.score / Math.max(1, result.total) >= 0.5
+              ? t('verdictMid')
+              : t('verdictLow')}
+        </p>
         <MountainScene
           owner={authorName}
           placed={result.total}
@@ -120,6 +168,7 @@ export function ResultView({
         <Plus size={18} aria-hidden="true" /> {t('createYours')}
       </Link>
       <p className="hint">{t('createHint')}</p>
+      <Recap publicId={publicId} authorName={authorName} />
       <LeaderboardList publicId={publicId} />
       <AdSlot placement="game_end" />
     </div>
