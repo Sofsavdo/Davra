@@ -23,7 +23,8 @@
     "letters": "My letter box",
     "prizes": "My prizes",
     "daily": "Daily challenge",
-    "progress": "My progress"
+    "progress": "My progress",
+    "regions": "Regions contest"
   },
   "start": {
     "title": "What is your name?",
@@ -784,6 +785,35 @@
       "8": "Pearl",
       "9": "Obsidian",
       "10": "Diamond"
+    }
+  },
+  "regions": {
+    "title": "Regions contest",
+    "loading": "Loading…",
+    "intro": "Every game and every quiz you create adds points to your region. Pick your region and play for it.",
+    "season": "Season {season} · until {end}",
+    "lastWinner": "Winner of season {season}: {region}",
+    "mine": "My region",
+    "choose": "Choose a region",
+    "myPlace": "Your region is in place {rank}",
+    "points": "{points} points",
+    "players": "{players} players",
+    "names": {
+      "TK": "Tashkent city",
+      "TO": "Tashkent region",
+      "AN": "Andijan",
+      "BU": "Bukhara",
+      "FA": "Fergana",
+      "JI": "Jizzakh",
+      "XO": "Khorezm",
+      "NG": "Namangan",
+      "NW": "Navoiy",
+      "QA": "Kashkadarya",
+      "QR": "Karakalpakstan",
+      "SA": "Samarkand",
+      "SI": "Syrdarya",
+      "SU": "Surkhandarya",
+      "ABROAD": "Abroad"
     }
   }
 }

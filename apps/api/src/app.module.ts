@@ -20,6 +20,7 @@ import { SettingsModule } from './modules/settings/settings.module';
 import { BlitzModule } from './modules/blitz/blitz.module';
 import { WordTopModule } from './modules/word-top/word-top.module';
 import { DailyModule } from './modules/daily/daily.module';
+import { RegionsModule } from './modules/regions/regions.module';
 import { ProgressModule } from './modules/progress/progress.module';
 import { DuelsModule } from './modules/duels/duels.module';
 import { ShareModule } from './modules/share/share.module';
@@ -46,6 +47,7 @@ import { RedisModule } from './redis/redis.module';
     DuelsModule,
     DailyModule,
     ProgressModule,
+    RegionsModule,
     SettingsModule,
     ModerationModule,
     BizModule,

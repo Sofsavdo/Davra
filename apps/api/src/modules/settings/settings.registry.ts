@@ -112,6 +112,21 @@ export const SETTING_DEFS = {
     description:
       'Share of visitors who never see the web ad network, to measure its effect (TZ 11.2)',
   },
+  'regions.points_per_quiz': {
+    type: 'int',
+    default: 10,
+    min: 0,
+    max: 1000,
+    description: 'Region points for each quiz a person creates (TZ 2.1)',
+  },
+  'regions.user_daily_cap': {
+    type: 'int',
+    default: 200,
+    min: 1,
+    max: 100000,
+    description:
+      'Most region points one person can add in a day (keeps one player from deciding a season)',
+  },
   'xp.level_base': {
     type: 'int',
     default: 100,

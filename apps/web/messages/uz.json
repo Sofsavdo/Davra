@@ -23,7 +23,8 @@
     "letters": "Maktub qutim",
     "prizes": "Sovrinlarim",
     "daily": "Kunlik chellenj",
-    "progress": "Yutuqlarim"
+    "progress": "Yutuqlarim",
+    "regions": "Viloyatlar bellashuvi"
   },
   "start": {
     "title": "Isming nima?",
@@ -784,6 +785,35 @@
       "8": "Marvarid",
       "9": "Obsidian",
       "10": "Olmos"
+    }
+  },
+  "regions": {
+    "title": "Viloyatlar bellashuvi",
+    "loading": "Yuklanmoqda…",
+    "intro": "Har bir o‘yin va yaratilgan test o‘z viloyatingizga ball qo‘shadi. Viloyatingizni tanlang va u uchun o‘ynang.",
+    "season": "Mavsum {season} · {end} gacha",
+    "lastWinner": "{season} mavsumi g‘olibi: {region}",
+    "mine": "Mening viloyatim",
+    "choose": "Viloyatni tanlang",
+    "myPlace": "Viloyatingiz {rank}-o‘rinda",
+    "points": "{points} ball",
+    "players": "{players} o‘yinchi",
+    "names": {
+      "TK": "Toshkent shahri",
+      "TO": "Toshkent viloyati",
+      "AN": "Andijon",
+      "BU": "Buxoro",
+      "FA": "Farg‘ona",
+      "JI": "Jizzax",
+      "XO": "Xorazm",
+      "NG": "Namangan",
+      "NW": "Navoiy",
+      "QA": "Qashqadaryo",
+      "QR": "Qoraqalpog‘iston",
+      "SA": "Samarqand",
+      "SI": "Sirdaryo",
+      "SU": "Surxondaryo",
+      "ABROAD": "Xorij"
     }
   }
 }

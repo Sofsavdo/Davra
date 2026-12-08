@@ -2,6 +2,17 @@
 
 Newest first. Each entry: what was done, what is left, which TZ §13 criteria were closed.
 
+## M8.7 — Regions contest (2026-12-08) ✅
+
+- Done: append-only `region_points` journal (trigger + CHECK) and `region_season_results` (migration `20261208130000_regions`);
+  live ranking in Redis sorted sets (HyperLogLog player counts), rebuilt from the journal when missing, DB fallback if Redis is down;
+  points from finished non-flagged plays (= the XP they earned) and created quizzes; per-person daily cap; monthly seasons closed
+  lazily and by the hourly worker job; `GET /regions` (public, all 14 regions + abroad); web `/regions` with a region picker; settings
+  `regions.points_per_quiz`, `regions.user_daily_cap`.
+- Tests: `region-rules` unit, `regions.test.ts` (5), e2e `regions.spec.ts`.
+- Decisions: Q86 (season = month, points rule, cap, no per-capita normalisation), Q87 (region sponsorship not built).
+- Left: region sponsor format (TZ 5), winner announcement as a broadcast (admin action), letters/cards as point sources.
+
 ## M8.6 — Streak, weekly leagues, progress screen (2026-12-08) ✅
 
 - Done: `streaks`, `streak_rewards`, `user_leagues`, `league_members`, `league_results` (migration

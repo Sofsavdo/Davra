@@ -11,6 +11,7 @@ import { type Prisma } from '../../generated/prisma/client';
 import { SettingsService } from '../settings/settings.service';
 import { PrismaService } from '../../prisma/prisma.service';
 import { NotificationsService } from '../notifications/notifications.service';
+import { RegionsService } from '../regions/regions.service';
 import { ShareEventsService } from '../share/share-events.service';
 import { UserMergeService } from '../users/user-merge.service';
 import {
@@ -70,6 +71,7 @@ export class QuizService implements OnModuleInit {
     private readonly shareEvents: ShareEventsService,
     private readonly notifications: NotificationsService,
     private readonly settings: SettingsService,
+    private readonly regions: RegionsService,
   ) {}
 
   onModuleInit(): void {
@@ -120,6 +122,10 @@ export class QuizService implements OnModuleInit {
       event: 'create',
       userId,
     });
+    // A created quiz lights its author's region (TZ 2.1); it never blocks creating.
+    await this.regions
+      .award(userId, await this.settings.get('regions.points_per_quiz'), 'quiz', quiz.publicId)
+      .catch(() => undefined);
     return this.toAuthorDto(quiz);
   }
 

@@ -66,6 +66,7 @@ model User {
   duelPlays            DuelPlay[]          @relation("DuelPlayer")
   dailyPlays           DailyPlay[]
   streak               Streak?
+  regionPoints         RegionPoint[]
   streakRewards        StreakReward[]
   league               UserLeague?
   leagueMemberships    LeagueMember[]
@@ -1564,4 +1565,38 @@ model LeagueResult {
   @@unique([week, userId])
   @@index([week, tier, groupNo, rank])
   @@map("league_results")
+}
+
+/// Append-only journal of points a region earned from its players (TZ 2.1). The season is the
+/// month (`2026-12`); the live ranking in Redis is rebuilt from this table.
+model RegionPoint {
+  id             String   @id @default(uuid()) @db.Uuid
+  season         String   @db.VarChar(7)
+  region         String   @db.VarChar(8)
+  userId         String   @map("user_id") @db.Uuid
+  points         Int
+  sourceType     String   @map("source_type") @db.VarChar(32)
+  sourceId       String   @map("source_id") @db.VarChar(64)
+  idempotencyKey String   @unique @map("idempotency_key") @db.VarChar(120)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([season, region])
+  @@index([userId, createdAt])
+  @@map("region_points")
+}
+
+/// The final ranking of a closed season; rank 1 is the announced winner region.
+model RegionSeasonResult {
+  id        String   @id @default(uuid()) @db.Uuid
+  season    String   @db.VarChar(7)
+  region    String   @db.VarChar(8)
+  rank      Int
+  points    Int
+  players   Int
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@unique([season, region])
+  @@map("region_season_results")
 }

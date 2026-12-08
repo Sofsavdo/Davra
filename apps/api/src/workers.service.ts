@@ -12,6 +12,7 @@ import { QuestionQualityService } from './modules/biz/question-quality.service';
 import { LettersDailyService } from './modules/letters/letters-daily.service';
 import { BroadcastEngineService } from './modules/broadcast/broadcast-engine.service';
 import { LeaguesService } from './modules/leagues/leagues.service';
+import { RegionsService } from './modules/regions/regions.service';
 import { StreaksService } from './modules/streaks/streaks.service';
 import { PrizeLifecycleService } from './modules/prizes/prize-lifecycle.service';
 import { GateRecheckService } from './modules/gate/gate-recheck.service';
@@ -61,6 +62,7 @@ export class WorkersService implements OnApplicationBootstrap, OnApplicationShut
     private readonly prizeLifecycle: PrizeLifecycleService,
     private readonly streaks: StreaksService,
     private readonly leagues: LeaguesService,
+    private readonly regions: RegionsService,
     @Inject(MAINTENANCE) private readonly maintenance: Queue,
     @Inject(BROADCAST) private readonly broadcastQueue: Queue,
   ) {}
@@ -93,7 +95,10 @@ export class WorkersService implements OnApplicationBootstrap, OnApplicationShut
         if (job.name === 'gate-recheck') return this.gateRecheck.run();
         if (job.name === 'prize-lifecycle') return this.prizeLifecycle.tick();
         if (job.name === 'streak-reminder') return this.streaks.remindBurning();
-        if (job.name === 'league-close') return this.leagues.closeFinishedWeeks();
+        if (job.name === 'league-close') {
+          await this.regions.closeFinishedSeasons();
+          return this.leagues.closeFinishedWeeks();
+        }
         this.logger.warn(`unknown maintenance job ${job.name}`);
         return null;
       },
