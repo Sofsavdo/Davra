@@ -85,6 +85,7 @@ export function ResultView({ publicId, result }: { publicId: string; result: MyR
             <li
               key={step}
               className={step === result.score ? 'me' : step < result.score ? 'passed' : ''}
+              style={{ '--step': step } as React.CSSProperties}
             >
               {step === result.score ? '🙋' : ''}
             </li>

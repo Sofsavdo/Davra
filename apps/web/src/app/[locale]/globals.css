@@ -359,17 +359,22 @@ progress::-moz-progress-bar {
   list-style: none;
   padding: 0;
   margin: 0 auto;
-  display: grid;
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: flex-end;
   gap: 4px;
-  width: 120px;
+  width: 100%;
+  max-width: 320px;
+  height: 120px;
 }
 
 .ladder li {
-  height: 22px;
-  border-radius: 6px;
-  background: var(--bg);
+  flex: 1;
+  height: calc(14px + var(--step, 1) * 9px);
+  border-radius: 6px 6px 0 0;
+  background: var(--accent-soft);
   display: grid;
-  place-items: center;
+  place-items: start center;
   font-size: 0.9rem;
 }
 
@@ -1612,4 +1617,49 @@ body:has(.admin) .route-art {
   font-size: 2.4rem;
   font-weight: 800;
   color: var(--gold);
+}
+
+/* ---- Rooms ---- */
+.member-row {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.member-row li {
+  display: grid;
+  grid-template-columns: 40px 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  text-align: left;
+}
+.member-name {
+  overflow-wrap: anywhere;
+}
+.countdown {
+  font-size: 3rem;
+  font-weight: 800;
+  color: var(--accent);
+  margin: 0;
+}
+
+.admin-kv.kpi-grid > div {
+  display: grid;
+  gap: 4px;
+  padding: 14px;
+  background: var(--bg);
+  border-radius: var(--radius-sm);
+}
+.admin-kv.kpi-grid dt {
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+.admin-kv.kpi-grid dd {
+  margin: 0;
+  font-size: 1.4rem;
+  font-weight: 700;
 }

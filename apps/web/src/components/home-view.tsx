@@ -7,7 +7,7 @@ import { Link } from '@/i18n/navigation';
 import { ConnectTelegram } from './connect-telegram';
 import { MilestoneNotice } from './milestone-notice';
 import { MyQuizzes } from './my-quizzes';
-import { SeasonBanner, useSeason } from './season-banner';
+import { useSeason } from './season-banner';
 import { HERO_ROUTES } from '@/lib/seasons';
 import { useSession } from './session-provider';
 import { SocialProof } from './social-proof';
@@ -38,15 +38,61 @@ const GAMES: GameTile[] = [
   { key: 'prizes', href: '/prizes', icon: '🎁', testid: 'prizes-link', verified: true },
 ];
 
-export function HomeView() {
+/** The home hero: the running season's hero mechanic (TZ 2.3) or the BIZ test when no season runs. */
+function HeroCard() {
   const t = useTranslations('home');
   const ts = useTranslations('season');
   const locale = useLocale();
   const season = useSeason();
+  return (
+    <section
+      className="hero-card"
+      data-testid={season ? 'season-banner' : undefined}
+      data-season={season?.code}
+      style={
+        season?.skin
+          ? {
+              background: `linear-gradient(rgb(0 0 0 / 28%), rgb(0 0 0 / 28%)), linear-gradient(135deg, ${season.skin.from}, ${season.skin.to})`,
+            }
+          : undefined
+      }
+    >
+      <h2>
+        {season
+          ? ts('banner', { name: season.names[locale] ?? season.names.uz ?? season.code })
+          : t('heroTitle')}
+      </h2>
+      <p>{season?.skin ? season.skin.elements.join(' ') : t('heroText')}</p>
+      <Link className="button primary" href="/create">
+        {t('create')}
+      </Link>
+      {season?.heroGame && season.heroGame !== 'biz' && HERO_ROUTES[season.heroGame] && (
+        <Link
+          className="button primary"
+          href={HERO_ROUTES[season.heroGame]!}
+          data-testid="season-hero"
+        >
+          {ts('hero')}
+        </Link>
+      )}
+      {season && (
+        <Link className="hero-link" href={`/recap/${season.code}`} data-testid="season-recap-link">
+          {ts('recapLink')}
+        </Link>
+      )}
+      <span className="hero-art" aria-hidden="true">
+        {season ? '🎁' : '💜'}
+      </span>
+    </section>
+  );
+}
+
+export function HomeView() {
+  const t = useTranslations('home');
   const { status, me, isMiniApp } = useSession();
 
   return (
-    <main className="page">
+    <main className="page wide">
       <header className="app-header">
         <h1>
           <Sparkles size={24} aria-hidden="true" />
@@ -59,21 +105,11 @@ export function HomeView() {
         )}
       </header>
       {status === 'loading' && <p className="tagline">{t('tagline')}</p>}
-      {status !== 'signed-in' && <SeasonBanner />}
       <MilestoneNotice />
       {status === 'loading' && <p aria-busy="true">{t('loading')}</p>}
       {status === 'anonymous' && (
         <div className="stack">
-          <section className="hero-card">
-            <h2>{t('tagline')}</h2>
-            <p>{t('heroText')}</p>
-            <Link className="button primary" href="/create">
-              {t('create')}
-            </Link>
-            <span className="hero-art" aria-hidden="true">
-              💜
-            </span>
-          </section>
+          <HeroCard />
           <Link className="button secondary" href="/start">
             {t('start')}
           </Link>
@@ -87,49 +123,7 @@ export function HomeView() {
           <p className="greeting" data-testid="greeting">
             {t('greeting', { name: me.displayName })}
           </p>
-          <section
-            className="hero-card"
-            data-testid={season ? 'season-banner' : undefined}
-            data-season={season?.code}
-            style={
-              season?.skin
-                ? {
-                    background: `linear-gradient(rgb(0 0 0 / 28%), rgb(0 0 0 / 28%)), linear-gradient(135deg, ${season.skin.from}, ${season.skin.to})`,
-                  }
-                : undefined
-            }
-          >
-            <h2>
-              {season
-                ? ts('banner', { name: season.names[locale] ?? season.names.uz ?? season.code })
-                : t('heroTitle')}
-            </h2>
-            <p>{season?.skin ? season.skin.elements.join(' ') : t('heroText')}</p>
-            <Link className="button primary" href="/create">
-              {t('create')}
-            </Link>
-            {season?.heroGame && season.heroGame !== 'biz' && HERO_ROUTES[season.heroGame] && (
-              <Link
-                className="button primary"
-                href={HERO_ROUTES[season.heroGame]!}
-                data-testid="season-hero"
-              >
-                {ts('hero')}
-              </Link>
-            )}
-            {season && (
-              <Link
-                className="hero-link"
-                href={`/recap/${season.code}`}
-                data-testid="season-recap-link"
-              >
-                {ts('recapLink')}
-              </Link>
-            )}
-            <span className="hero-art" aria-hidden="true">
-              {season ? '🎁' : '💜'}
-            </span>
-          </section>
+          <HeroCard />
           <ul className="game-grid">
             {GAMES.filter((g) => !g.verified || me.isTelegramVerified).map((g) => (
               <li key={g.key}>

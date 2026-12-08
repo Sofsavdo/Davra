@@ -211,12 +211,19 @@ export function RoomView({ code }: { code: string }) {
         )}
 
       <p>{t('members', { count: room.members.length, max: room.maxPlayers })}</p>
-      <ul data-testid="room-members">
+      <ul className="member-row" data-testid="room-members">
         {room.members.map((m) => (
           <li key={m.publicId} data-state={m.state}>
-            {m.publicId === me?.publicId ? <strong>{m.name}</strong> : m.name} —{' '}
-            {t(`state.${m.state}`)}
-            {m.score !== null && ` · ${m.score}`}
+            <span className="avatar" aria-hidden="true">
+              {m.name.trim().charAt(0).toUpperCase()}
+            </span>
+            <span className="member-name">
+              {m.publicId === me?.publicId ? <strong>{m.name}</strong> : m.name}
+            </span>
+            <span className="chip muted">
+              {t(`state.${m.state}`)}
+              {m.score !== null && ` · ${m.score}`}
+            </span>
           </li>
         ))}
       </ul>
@@ -242,10 +249,18 @@ export function RoomView({ code }: { code: string }) {
       {room.phase === 'closed' && <p>{t('closed')}</p>}
 
       {room.leaderboard.length > 0 && (
-        <ol data-testid="room-board">
-          {room.leaderboard.map((r) => (
-            <li key={r.publicId} aria-current={r.publicId === me?.publicId ? 'true' : undefined}>
-              {r.publicId === me?.publicId ? <strong>{r.name}</strong> : r.name} — {r.score}
+        <ol className="leaderboard" data-testid="room-board">
+          {room.leaderboard.map((r, i) => (
+            <li
+              key={r.publicId}
+              className={`${i < 3 ? `podium p${i + 1}` : ''}${r.publicId === me?.publicId ? ' me' : ''}`}
+              aria-current={r.publicId === me?.publicId ? 'true' : undefined}
+            >
+              <span className="rank">{i + 1}</span>
+              <span className="name">
+                {r.publicId === me?.publicId ? <strong>{r.name}</strong> : r.name}
+              </span>
+              <span className="score">{r.score}</span>
             </li>
           ))}
         </ol>

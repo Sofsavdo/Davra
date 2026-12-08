@@ -60,6 +60,7 @@ export function SponsorOverview() {
           )}
         </section>
       )}
+      <SponsorKpis />
       <Table head={[t('status'), t('campaigns'), t('amount')]}>
         {(summary.data ?? []).map((row) => (
           <tr key={row.status}>
@@ -69,6 +70,66 @@ export function SponsorOverview() {
           </tr>
         ))}
       </Table>
+    </div>
+  );
+}
+
+/** Spec 5: impressions, clicks, CTR and subscribers summed over the sponsor's own campaigns. */
+function SponsorKpis() {
+  const t = useTranslations('admin.sponsor');
+  const { data } = useLoad<CampaignRow[]>('/campaigns', 'cabinet');
+  const [totals, setTotals] = useState<{
+    impressions: number;
+    clicks: number;
+    subscribers: number;
+  } | null>(null);
+  useEffect(() => {
+    if (!data) return;
+    let alive = true;
+    Promise.all(
+      data
+        .filter((c) => c.format === 'ad_slot' || c.format === 'channel_gate')
+        .map((c) =>
+          cabinetApi<Partial<AdReport & GateReport>>(
+            'GET',
+            c.format === 'ad_slot'
+              ? `/campaigns/${c.id}/ad-report`
+              : `/campaigns/${c.id}/gate-report`,
+          ).catch(() => ({}) as Partial<AdReport & GateReport>),
+        ),
+    ).then((reports) => {
+      if (!alive) return;
+      setTotals({
+        impressions: reports.reduce((n, r) => n + (r.impressions ?? 0), 0),
+        clicks: reports.reduce((n, r) => n + (r.clicks ?? 0), 0),
+        subscribers: reports.reduce((n, r) => n + (r.netSubscribers ?? 0), 0),
+      });
+    });
+    return () => {
+      alive = false;
+    };
+  }, [data]);
+  if (!totals) return null;
+  const ctr = totals.impressions === 0 ? 0 : totals.clicks / totals.impressions;
+  const num = (n: number) => n.toLocaleString('ru-RU');
+  return (
+    <div className="kpi-grid" data-testid="sponsor-kpis">
+      <div className="kpi">
+        <span className="kpi-label">{t('reportKeys.impressions')}</span>
+        <strong className="kpi-value">{num(totals.impressions)}</strong>
+      </div>
+      <div className="kpi">
+        <span className="kpi-label">{t('reportKeys.clicks')}</span>
+        <strong className="kpi-value">{num(totals.clicks)}</strong>
+      </div>
+      <div className="kpi">
+        <span className="kpi-label">{t('reportKeys.ctr')}</span>
+        <strong className="kpi-value">{Math.round(ctr * 1000) / 10}%</strong>
+      </div>
+      <div className="kpi">
+        <span className="kpi-label">{t('reportKeys.netSubscribers')}</span>
+        <strong className="kpi-value">{num(totals.subscribers)}</strong>
+      </div>
     </div>
   );
 }
@@ -100,7 +161,7 @@ function Report({ campaign }: { campaign: CampaignRow }) {
     <section className="card stack" aria-label={t('report')}>
       <AdminError error={error} />
       {data && (
-        <dl className="admin-kv">
+        <dl className="admin-kv kpi-grid">
           {Object.entries(data)
             .filter(([, v]) => typeof v === 'number')
             .map(([key, value]) => (
