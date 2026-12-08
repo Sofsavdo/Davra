@@ -1,98 +1,35 @@
 import { type INestApplication } from '@nestjs/common';
-import { Redis } from 'ioredis';
-import { generateSync } from 'otplib';
-import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { hashPassword } from '../src/modules/admin/password';
-import { createHmac } from 'node:crypto';
-import { vi } from 'vitest';
-import { NotificationsService } from '../src/modules/notifications/notifications.service';
 import { PrizeAwardService } from '../src/modules/prizes/prize-award.service';
 import { ReferralService } from '../src/modules/prizes/referral.service';
 import { SettingsService } from '../src/modules/settings/settings.service';
-import { PrizeLifecycleService } from '../src/modules/prizes/prize-lifecycle.service';
 import { PrizesService } from '../src/modules/prizes/prizes.service';
-import { VoucherAssignmentService } from '../src/modules/prizes/voucher-assignment.service';
 import { PrismaService } from '../src/prisma/prisma.service';
-import { REDIS } from '../src/redis/redis.module';
 import { seedAdmin } from '../src/seed/seed-admin';
 import { createTestApp, resetState } from './helpers/app';
-
-const PASSWORD = 'Test-Password-123';
-interface Staff {
-  cookie: string;
-  secret: string;
-}
 
 describe('Prize anti-fraud and referral qualification (TZ 7.5)', () => {
   let app: INestApplication;
   let prisma: PrismaService;
-  let redis: Redis;
   let prizes: PrizesService;
-  let assignment: VoucherAssignmentService;
   let award: PrizeAwardService;
-  let lifecycle: PrizeLifecycleService;
   let referral: ReferralService;
   let settings: SettingsService;
-  let notifications: NotificationsService;
-  const http = () => request(app.getHttpServer());
   let n = 0;
 
   beforeAll(async () => {
     app = await createTestApp();
     prisma = app.get(PrismaService);
-    redis = app.get<Redis>(REDIS);
     prizes = app.get(PrizesService);
-    assignment = app.get(VoucherAssignmentService);
     award = app.get(PrizeAwardService);
-    lifecycle = app.get(PrizeLifecycleService);
     referral = app.get(ReferralService);
     settings = app.get(SettingsService);
-    notifications = app.get(NotificationsService);
   });
   beforeEach(async () => {
     await resetState(app);
     await seedAdmin(prisma);
   });
   afterAll(() => app.close());
-
-  const signIn = async (roleCode = 'super_admin'): Promise<Staff> => {
-    const email = `${roleCode}@davra.test`;
-    const role = await prisma.role.findUniqueOrThrow({ where: { code: roleCode } });
-    await prisma.adminUser.create({
-      data: {
-        email,
-        displayName: roleCode,
-        passwordHash: await hashPassword(PASSWORD),
-        roles: { create: [{ roleId: role.id }] },
-      },
-    });
-    const first = await http()
-      .post('/api/v1/admin/auth/login')
-      .send({ email, password: PASSWORD })
-      .expect(200);
-    const secret: string = first.body.enroll.secret;
-    const keys = await redis.keys('admin:totp:*');
-    if (keys.length > 0) await redis.del(...keys);
-    const verified = await http()
-      .post('/api/v1/admin/auth/verify')
-      .send({ challenge: first.body.challenge, code: generateSync({ secret }) })
-      .expect(200);
-    return {
-      cookie: (verified.headers['set-cookie'] as unknown as string[])[0]!.split(';')[0]!,
-      secret,
-    };
-  };
-  const code = async (s: Staff) => {
-    const keys = await redis.keys('admin:totp:*');
-    if (keys.length > 0) await redis.del(...keys);
-    return generateSync({ secret: s.secret });
-  };
-  const adminPost = (s: Staff, path: string, body?: object, totp?: string) => {
-    let r = http().post(`/api/v1/admin${path}`).set('Cookie', s.cookie).set('X-Davra-Admin', '1');
-    if (totp) r = r.set('X-Admin-Totp', totp);
-    return body ? r.send(body) : r;
-  };
 
   const sponsor = () =>
     prisma.sponsor.create({
