@@ -24,9 +24,11 @@ test.describe('home page', () => {
     const page = await context.newPage();
     await page.goto('/');
     await expect(page.locator('html')).toHaveAttribute('lang', 'uz');
-    await page.getByRole('link', { name: 'Русский' }).click();
+    await page.getByRole('button', { name: 'Til' }).click();
+    await page.getByRole('menuitem', { name: 'Русский' }).click();
     await expect(page.locator('html')).toHaveAttribute('lang', 'ru');
-    await page.getByRole('link', { name: 'English' }).click();
+    await page.getByRole('button', { name: 'Язык' }).click();
+    await page.getByRole('menuitem', { name: 'English' }).click();
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     await context.close();
   });

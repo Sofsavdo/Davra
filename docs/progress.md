@@ -652,3 +652,9 @@ Tablets now use the same shell as desktop in compact form: a 76 px icon rail (ho
   scene geometry (`TOP_Y`, `SLOPE`) was retuned so landmarks and climbers sit on the slopes.
 - ElevenLabs image generation was tried for pro-quality art but the account has 0 credits left, so the
   art stays hand-written SVG. Open: replace `mountain-art.tsx` with real illustrations (Q104).
+
+## M13.7 — Language pill
+
+- The three always-visible language links are replaced by one compact pill ("🌐 UZ ▾") with a menu
+  (phone/tablet top bar; desktop sidebar footer opens upward). Keyboard: Escape and outside click close it.
+  Same behaviour as before: the pick is saved to the profile; shared tests (`/q/*`) keep their language.

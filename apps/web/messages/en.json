@@ -1196,7 +1196,8 @@
     "inbox": "Messages",
     "profile": "Profile",
     "back": "Back",
-    "play": "Games"
+    "play": "Games",
+    "language": "Language"
   },
   "states": {
     "errorTitle": "Something went wrong",

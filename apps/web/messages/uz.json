@@ -1196,7 +1196,8 @@
     "inbox": "Xabarlar",
     "profile": "Profil",
     "back": "Orqaga",
-    "play": "O‘yinlar"
+    "play": "O‘yinlar",
+    "language": "Til"
   },
   "states": {
     "errorTitle": "Nimadir xato ketdi",

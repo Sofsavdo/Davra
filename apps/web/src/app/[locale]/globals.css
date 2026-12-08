@@ -527,22 +527,6 @@ button.link {
   gap: 4px;
 }
 
-.lang-switcher {
-  display: flex;
-  gap: 10px;
-  justify-content: flex-end;
-  padding: 8px 12px;
-  font-size: 0.9rem;
-}
-.lang-switcher .lang {
-  color: var(--muted);
-  text-decoration: none;
-}
-.lang-switcher .lang.on {
-  color: var(--fg);
-  font-weight: 600;
-}
-
 .admin-kv {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
@@ -818,7 +802,6 @@ a.button,
 a.game-card,
 a.link,
 .bottom-nav a,
-.lang-switcher a,
 .legal-links a {
   text-decoration: none;
 }
@@ -852,26 +835,6 @@ a.link,
   font-size: 1.5rem;
   font-weight: 700;
   text-align: left;
-}
-
-.lang-switcher {
-  gap: 4px;
-  padding: 10px 16px 0;
-  max-width: 480px;
-  margin: 0 auto;
-}
-.lang-switcher .lang {
-  display: inline-flex;
-  align-items: center;
-  min-height: 32px;
-  padding: 0 10px;
-  border-radius: 999px;
-  font-size: 0.8125rem;
-  font-weight: 600;
-}
-.lang-switcher .lang.on {
-  background: var(--accent-soft);
-  color: var(--accent);
 }
 
 [data-testid='season-banner'] {
@@ -1178,11 +1141,6 @@ label:has(input[type='radio']) {
   margin: 0 auto;
   padding: 8px 12px 0;
 }
-.top-bar .lang-switcher {
-  margin-left: auto;
-  padding: 0;
-  max-width: none;
-}
 .back-button {
   display: grid;
   place-items: center;
@@ -1200,9 +1158,6 @@ label:has(input[type='radio']) {
 @media (min-width: 900px) {
   .top-bar,
   .page,
-  .lang-switcher {
-    max-width: 560px;
-  }
   .page.wide {
     max-width: 1100px;
   }
@@ -1888,12 +1843,6 @@ section.stack > h2,
   .desk-foot {
     margin-top: auto;
   }
-  .desk-foot .lang-switcher {
-    flex-wrap: wrap;
-    justify-content: flex-start;
-    max-width: none;
-    padding: 0;
-  }
   .desk-side + .app-main {
     padding-left: 264px;
   }
@@ -1901,7 +1850,7 @@ section.stack > h2,
     display: none;
   }
   /* the sidebar carries the language switch and the brand */
-  .desk-side + .app-main .top-bar .lang-switcher,
+  .desk-side + .app-main .top-bar .lang-menu,
   .desk-side + .app-main .app-header {
     display: none;
   }
@@ -1977,15 +1926,6 @@ section.stack > h2,
 }
 
 @media (min-width: 1024px) {
-  .desk-foot .lang-switcher {
-    display: grid;
-    grid-template-columns: repeat(3, auto);
-    justify-content: start;
-    gap: 4px;
-  }
-  .desk-foot .lang-switcher .lang {
-    white-space: nowrap;
-  }
   .proof,
   .social-proof {
     justify-content: flex-start;
@@ -2263,4 +2203,64 @@ section.stack > h2,
   color: #6b4a00;
   font-weight: 600;
   animation: mt-pop 0.5s ease;
+}
+
+/* Language pill + menu */
+.lang-menu {
+  position: relative;
+  margin-left: auto;
+}
+.lang-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  color: var(--fg);
+  font-weight: 700;
+  font-size: 0.85rem;
+  box-shadow: var(--shadow);
+}
+.lang-list {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 50;
+  min-width: 160px;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: 0 12px 32px rgba(20, 24, 80, 0.18);
+}
+.lang-list a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 12px;
+  color: var(--fg);
+  text-decoration: none;
+  font-weight: 500;
+}
+.lang-list a.on {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 700;
+}
+.desk-foot .lang-list {
+  top: auto;
+  bottom: calc(100% + 6px);
+  left: 0;
+  right: auto;
+}
+.desk-foot .lang-menu {
+  margin-left: 0;
 }
