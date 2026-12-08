@@ -182,6 +182,14 @@ describe('Telegram bot and notifications (TZ 3.3, 9.2)', () => {
       );
     });
 
+    it('routes a letter box payload to the box with ref and src', async () => {
+      const box = 'Ab3dE5fG7h';
+      const owner = 'Zx9yW8vU7t';
+      await update(startMessage(5007, `/start l_${box}_${owner}_i`)).expect(200);
+      const markup = JSON.stringify(lastCall('sendMessage')!.payload.reply_markup);
+      expect(markup).toContain(`https://davra.test/l/${box}?ref=${owner}&src=instagram`);
+    });
+
     it('confirms a deep-link token so the web profile gets Telegram (TZ 3.1)', async () => {
       const guest = await http()
         .post('/api/v1/auth/guest')
@@ -233,7 +241,7 @@ describe('Telegram bot and notifications (TZ 3.3, 9.2)', () => {
       const results = answer.payload.results as { id: string; reply_markup: unknown }[];
       expect(results.map((r) => r.id)).toEqual([publicId]);
       expect(JSON.stringify(results[0]!.reply_markup)).toContain(
-        `startapp=t_${publicId}_${author.publicId}_t`,
+        `?start=t_${publicId}_${author.publicId}_t`,
       );
       expect(answer.payload.button).toMatchObject({ start_parameter: 'create' });
     });

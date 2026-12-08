@@ -108,16 +108,20 @@ export function quizWebLink(
   return url.toString();
 }
 
-/** Telegram Mini App link: `startapp` payload carries kind, object, ref and src (Q10). */
+/**
+ * Telegram link that carries the share payload (Q10). It uses the bot's `?start=` form, which
+ * works for any bot: the bot answers with a button that opens the shared test with `ref` and
+ * `src`. The `t.me/<bot>/<app>?startapp=` form needs a Mini App short name registered in
+ * BotFather and silently opens a fresh app when it is missing, so it is not used for sharing.
+ */
 export function quizTelegramLink(
   publicId: string,
   ref: string | undefined,
   src: ShareSource,
 ): string {
   const bot = process.env.NEXT_PUBLIC_TELEGRAM_BOT_USERNAME ?? 'davra_bot';
-  const app = process.env.NEXT_PUBLIC_TELEGRAM_APP_NAME ?? 'app';
-  const startapp = encodeStartParam({ kind: 'quiz', objectId: publicId, refUserId: ref, src });
-  return `https://t.me/${bot}/${app}?startapp=${startapp}`;
+  const payload = encodeStartParam({ kind: 'quiz', objectId: publicId, refUserId: ref, src });
+  return `https://t.me/${bot}?start=${payload}`;
 }
 
 /** Seasonal skin (TZ 4.1): every answer adds one element. */

@@ -10,6 +10,7 @@ import { useSession } from './session-provider';
 
 const GUIDE_MS = 3000;
 const MAX_DOTS = 10;
+const INSTAGRAM_STORY_URL = 'https://www.instagram.com/create/story/';
 const WRITE_ACCESS_FLAG = 'davra.writeAccessAsked';
 
 async function copy(text: string): Promise<boolean> {
@@ -23,7 +24,7 @@ async function copy(text: string): Promise<boolean> {
 
 /**
  * First screen after creating (TZ 2.2): the tier goal with 1-2-3 dots, Instagram Story first,
- * "send somewhere else" second. In the Mini App, Story goes through Telegram's shareToStory.
+ * "send somewhere else" second. The Mini App adds a separate Telegram Story button (shareToStory).
  */
 export function ShareView({ publicId, progress }: { publicId: string; progress: TierProgress }) {
   const t = useTranslations('share');
@@ -53,21 +54,32 @@ export function ShareView({ publicId, progress }: { publicId: string; progress: 
   const event = (name: string, src: ShareSource) =>
     void bizApi.shareEvent({ objectId: publicId, event: name, ref, src });
 
+  /** Telegram's own Story (Mini App only). */
+  function shareTelegramStory() {
+    const webApp = currentTelegramWebApp();
+    if (!webApp?.shareToStory) return;
+    const link = quizTelegramLink(publicId, ref, 'telegram_story');
+    event('story_click', 'telegram_story');
+    webApp.shareToStory(storyUrl(), {
+      text: link,
+      ...(webApp.initDataUnsafe.user?.is_premium ? { widget_link: { url: link } } : {}),
+    });
+  }
+
+  /** Instagram Story (TZ 2.2): copy the link, hand over the 1080x1920 picture, then open Instagram. */
   async function shareStory() {
     const webApp = currentTelegramWebApp();
-    if (isMiniApp && webApp?.shareToStory) {
-      const link = quizTelegramLink(publicId, ref, 'telegram_story');
-      event('story_click', 'telegram_story');
-      webApp.shareToStory(storyUrl(), {
-        text: link,
-        ...(webApp.initDataUnsafe.user?.is_premium ? { widget_link: { url: link } } : {}),
-      });
-      return;
-    }
     event('story_click', 'instagram');
     await copy(quizWebLink(window.location.origin, publicId, ref, 'instagram'));
     setNotice(t('storyGuide'));
     try {
+      if (isMiniApp && webApp) {
+        // Telegram's WebView has no share sheet: save the picture, then open Instagram's Story editor.
+        webApp.downloadFile?.({ url: storyUrl(), file_name: `davra-${publicId}.png` });
+        await new Promise((r) => setTimeout(r, GUIDE_MS));
+        webApp.openLink(INSTAGRAM_STORY_URL);
+        return;
+      }
       const blob = await (await fetch(storyUrl())).blob();
       const file = new File([blob], `davra-${publicId}.png`, { type: 'image/png' });
       if (navigator.canShare?.({ files: [file] })) {
@@ -130,6 +142,11 @@ export function ShareView({ publicId, progress }: { publicId: string; progress: 
       <button type="button" className="primary" onClick={shareStory}>
         {t('story')}
       </button>
+      {isMiniApp && (
+        <button type="button" className="secondary" onClick={shareTelegramStory}>
+          {t('telegramStory')}
+        </button>
+      )}
       <button type="button" className="secondary" onClick={shareElsewhere}>
         {isMiniApp ? t('telegram') : t('other')}
       </button>

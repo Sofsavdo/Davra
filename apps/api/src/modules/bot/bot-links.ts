@@ -6,10 +6,15 @@ export interface BotLinkConfig {
   webBaseUrl: string;
 }
 
-/** Mini App link that carries the share payload (TZ 3.2): https://t.me/<bot>/<app>?startapp=... */
+/**
+ * Link into the product. Without a payload it is the Mini App link (needs the short name from
+ * BotFather). With a share payload it is the bot's `?start=` form: it works for any bot setup,
+ * and the bot replies with a button that opens the shared object with `ref` and `src`. The
+ * `<app>?startapp=` form opens a fresh app when the short name is missing (TZ 3.2).
+ */
 export function miniAppLink(cfg: BotLinkConfig, payload?: SharePayload): string {
-  const base = `https://t.me/${cfg.botUsername}/${cfg.miniAppName}`;
-  return payload ? `${base}?startapp=${encodeStartParam(payload)}` : base;
+  if (payload) return `https://t.me/${cfg.botUsername}?start=${encodeStartParam(payload)}`;
+  return `https://t.me/${cfg.botUsername}/${cfg.miniAppName}`;
 }
 
 /** URL opened by a `web_app` button (private chats only); Telegram adds the signed initData. */

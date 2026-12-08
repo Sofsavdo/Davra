@@ -119,8 +119,18 @@ export class BotUpdatesService implements OnModuleInit {
         });
         return;
       }
+    } else if (share?.kind === 'letter_box') {
+      // A web_app button opens the box with ref/src, like a quiz link (no Mini App short name needed).
+      const url = webAppUrl(links, localizedPath(locale, `/l/${share.objectId}`), {
+        ref: share.refUserId,
+        src: share.src ?? 'telegram',
+      });
+      await ctx.reply(botText(locale, 'openApp'), {
+        reply_markup: new InlineKeyboard().webApp(botText(locale, 'openApp'), url),
+      });
+      return;
     } else if (share) {
-      // TODO(TZ 3.2): letter boxes, duels, group challenges and prizes route here once they exist (M4–M6).
+      // TODO(TZ 3.2): duels, group challenges and prizes route here once they exist (M4–M6).
       await ctx.reply(botText(locale, 'welcome', { name: ctx.from.first_name }), {
         reply_markup: new InlineKeyboard().url(
           botText(locale, 'openApp'),

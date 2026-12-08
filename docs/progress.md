@@ -2,6 +2,13 @@
 
 Newest first. Each entry: what was done, what is left, which TZ §13 criteria were closed.
 
+## Fix — Instagram Story and invite links (2026-12-08) ✅
+
+Reported by the owner from real use:
+
+- In the Mini App the "Instagram Story" button opened Telegram's Story editor. Now Instagram Story is always the Instagram flow (link copied, picture saved with `downloadFile`, Instagram's Story editor opened) and Telegram Story is a separate button in the Mini App.
+- An invite link opened a fresh app instead of the inviter's questions. Cause: the `t.me/<bot>/<app>?startapp=` form needs a Mini App short name registered in BotFather; without it Telegram opens the app with no payload. Share links now use `t.me/<bot>?start=<payload>`; the bot answers with a button that opens `/q/<id>?ref&src` (or `/l/<id>` for a letter box, which used to fall through to the welcome message). Inline-mode results use the same form.
+
 ## M8.2 — BLITZ QUIZ (2026-12-08) ✅
 
 - Game on the shared engine: 60 s round (admin `durationSec` can change it), 10 points per correct answer + speed bonus up to 10 (fades over 5 s), wrong answers score nothing. The key stays in `game_sessions.private_state`; the client gets questions and options only.

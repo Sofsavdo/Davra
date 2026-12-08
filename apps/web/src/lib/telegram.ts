@@ -12,6 +12,9 @@ export interface TelegramWebApp {
   ready(): void;
   expand(): void;
   openTelegramLink(url: string): void;
+  openLink(url: string): void;
+  /** Bot API 8.0+: saves a file to the device; missing on old clients. */
+  downloadFile?(params: { url: string; file_name: string }): void;
   /** Bot API 7.8+; missing on old clients. */
   shareToStory?(mediaUrl: string, params?: StoryShareParams): void;
   /** Bot API 6.9+: asks the user to let the bot write to them. */
