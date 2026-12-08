@@ -18,6 +18,8 @@ import { ModerationModule } from './modules/moderation/moderation.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
 import { SettingsModule } from './modules/settings/settings.module';
 import { BlitzModule } from './modules/blitz/blitz.module';
+import { MemoryModule } from './modules/memory/memory.module';
+import { ReactionModule } from './modules/reaction/reaction.module';
 import { WordTopModule } from './modules/word-top/word-top.module';
 import { DailyModule } from './modules/daily/daily.module';
 import { ChannelPostsModule } from './modules/channel-posts/channel-posts.module';
@@ -51,6 +53,8 @@ import { RedisModule } from './redis/redis.module';
     StatsModule,
     BlitzModule,
     WordTopModule,
+    ReactionModule,
+    MemoryModule,
     DuelsModule,
     DailyModule,
     ProgressModule,

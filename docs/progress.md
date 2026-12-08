@@ -2,6 +2,18 @@
 
 Newest first. Each entry: what was done, what is left, which TZ §13 criteria were closed.
 
+## M9.3 — REAKSIYA and MEMORY (2026-12-08) ✅
+
+- Done: two engine games, no new tables. REAKSIYA: the server deals 5 random delays (1.2–4 s); the client measures each press with the
+  event timestamp and submits `times` (null = false start, charged 1000 ms). Score = 1000 − average ms. Any press under 80 ms, or a
+  round shorter than the dealt waits, is flagged (`too_fast` / `timing`): no XP, out of rankings. MEMORY: the server deals a
+  16-card deck, the client submits the flips and the server replays them; score = 1000 − 5/s − 25 per wrong turn, 0 for an unfinished
+  board, flips faster than 250 ms are flagged. Web `/reaction`, `/memory`, home links, result cards for both games, uz/ru/en,
+  game switches `reaction` / `memory`. Tests: rules unit tests, `test/reaction-memory.test.ts`, `e2e/reaction-memory.spec.ts`.
+- Left: duel/room/daily support for these two games (rooms list REAKSIYA in the TZ, built for BLITZ and SO'Z TOP only, Q97);
+  the deck layout is sent to the client (needed to draw the board), so a bot could play perfectly — only the time floor limits it.
+- TZ §13 criteria closed: none new.
+
 ## M9.2 — DAVRA live room (2026-12-08) ✅
 
 - Done: `rooms` + `room_members` (migration `20261208200000_rooms`). REST for actions (`POST /rooms`, `GET /rooms/:code`,

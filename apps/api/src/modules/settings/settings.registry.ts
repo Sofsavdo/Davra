@@ -173,6 +173,8 @@ export const GAME_DEFS = {
   letters: { live: true },
   blitz: { live: true },
   word_top: { live: true },
+  reaction: { live: true },
+  memory: { live: true },
   duel: { live: true },
   group_challenge: { live: true },
   live_room: { live: true },

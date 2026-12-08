@@ -26,7 +26,9 @@
     "progress": "Мои достижения",
     "regions": "Битва регионов",
     "cards": "Создать открытку",
-    "rooms": "Комната DAVRA"
+    "rooms": "Комната DAVRA",
+    "reaction": "Играть в РЕАКЦИЮ",
+    "memory": "Играть в MEMORY"
   },
   "start": {
     "title": "Как тебя зовут?",
@@ -878,7 +880,9 @@
     },
     "games": {
       "blitz": "BLITZ",
-      "word_top": "SO‘Z TOP"
+      "word_top": "SO‘Z TOP",
+      "reaction": "РЕАКЦИЯ",
+      "memory": "MEMORY"
     },
     "resultScore": "{score} баллов",
     "greetingTitle": "Поздравление для {name}",
@@ -986,5 +990,43 @@
     "closed": "Комната закрыта.",
     "finished": "Игра окончена!",
     "leave": "Выйти из комнаты"
+  },
+  "reaction": {
+    "loading": "Загрузка…",
+    "needName": "Сначала введите своё имя.",
+    "signIn": "Начать",
+    "notCounted": "Эта игра не попала в рейтинг.",
+    "xp": "+{xp} XP",
+    "again": "Играть ещё",
+    "makeCard": "Сделать карточку результата",
+    "resultTitle": "Результат",
+    "score": "Очки: {score}",
+    "start": "Начать",
+    "title": "РЕАКЦИЯ",
+    "intro": "Нажмите как можно быстрее, когда появится сигнал. 5 попыток; считается среднее время в миллисекундах.",
+    "trial": "Попытка {n} / {total}",
+    "wait": "Ждите…",
+    "press": "ЖМИТЕ!",
+    "falseStart": "Слишком рано",
+    "lastTime": "{ms} мс",
+    "average": "В среднем: {ms} мс",
+    "best": "Лучшее: {ms} мс"
+  },
+  "memory": {
+    "loading": "Загрузка…",
+    "needName": "Сначала введите своё имя.",
+    "signIn": "Начать",
+    "notCounted": "Эта игра не попала в рейтинг.",
+    "xp": "+{xp} XP",
+    "again": "Играть ещё",
+    "makeCard": "Сделать карточку результата",
+    "resultTitle": "Результат",
+    "score": "Очки: {score}",
+    "start": "Начать",
+    "title": "MEMORY",
+    "intro": "Найдите все пары. Время и ошибки уменьшают очки.",
+    "progress": "Найдено: {done} / {total}",
+    "hidden": "Закрытая карта",
+    "errors": "Неверных попыток: {count}"
   }
 }

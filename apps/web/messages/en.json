@@ -26,7 +26,9 @@
     "progress": "My progress",
     "regions": "Regions contest",
     "cards": "Make a card",
-    "rooms": "DAVRA room"
+    "rooms": "DAVRA room",
+    "reaction": "Play REACTION",
+    "memory": "Play MEMORY"
   },
   "start": {
     "title": "What is your name?",
@@ -878,7 +880,9 @@
     },
     "games": {
       "blitz": "BLITZ",
-      "word_top": "SO‘Z TOP"
+      "word_top": "SO‘Z TOP",
+      "reaction": "REACTION",
+      "memory": "MEMORY"
     },
     "resultScore": "{score} points",
     "greetingTitle": "A greeting for {name}",
@@ -986,5 +990,43 @@
     "closed": "This room is closed.",
     "finished": "The game is over!",
     "leave": "Leave the room"
+  },
+  "reaction": {
+    "loading": "Loading…",
+    "needName": "Enter your name first.",
+    "signIn": "Start",
+    "notCounted": "This play is not counted in the ranking.",
+    "xp": "+{xp} XP",
+    "again": "Play again",
+    "makeCard": "Make a result card",
+    "resultTitle": "Result",
+    "score": "Score: {score}",
+    "start": "Start",
+    "title": "REACTION",
+    "intro": "Press as fast as you can when the signal appears. 5 tries; the average time in milliseconds counts.",
+    "trial": "Try {n} / {total}",
+    "wait": "Wait…",
+    "press": "PRESS!",
+    "falseStart": "Too early",
+    "lastTime": "{ms} ms",
+    "average": "Average: {ms} ms",
+    "best": "Best: {ms} ms"
+  },
+  "memory": {
+    "loading": "Loading…",
+    "needName": "Enter your name first.",
+    "signIn": "Start",
+    "notCounted": "This play is not counted in the ranking.",
+    "xp": "+{xp} XP",
+    "again": "Play again",
+    "makeCard": "Make a result card",
+    "resultTitle": "Result",
+    "score": "Score: {score}",
+    "start": "Start",
+    "title": "MEMORY",
+    "intro": "Find all the pairs. Time and mistakes lower the score.",
+    "progress": "Found: {done} / {total}",
+    "hidden": "Face-down card",
+    "errors": "Wrong tries: {count}"
   }
 }

@@ -26,7 +26,9 @@
     "progress": "Yutuqlarim",
     "regions": "Viloyatlar bellashuvi",
     "cards": "Karta yasash",
-    "rooms": "DAVRA xonasi"
+    "rooms": "DAVRA xonasi",
+    "reaction": "REAKSIYA o‘ynash",
+    "memory": "MEMORY o‘ynash"
   },
   "start": {
     "title": "Isming nima?",
@@ -878,7 +880,9 @@
     },
     "games": {
       "blitz": "BLITZ",
-      "word_top": "SO‘Z TOP"
+      "word_top": "SO‘Z TOP",
+      "reaction": "REAKSIYA",
+      "memory": "MEMORY"
     },
     "resultScore": "{score} ball",
     "greetingTitle": "{name} uchun tabriknoma",
@@ -986,5 +990,43 @@
     "closed": "Bu xona yopilgan.",
     "finished": "O‘yin tugadi!",
     "leave": "Xonadan chiqish"
+  },
+  "reaction": {
+    "loading": "Yuklanmoqda…",
+    "needName": "O‘ynash uchun avval ismingizni kiriting.",
+    "signIn": "Boshlash",
+    "notCounted": "Bu o‘yin reytingga qo‘shilmadi.",
+    "xp": "+{xp} XP",
+    "again": "Yana o‘ynash",
+    "makeCard": "Natija kartasini yasash",
+    "resultTitle": "Natija",
+    "score": "Ball: {score}",
+    "start": "Boshlash",
+    "title": "REAKSIYA",
+    "intro": "Signal paydo bo‘lishi bilan imkon qadar tez bosing. 5 urinish; o‘rtacha vaqt millisekundda hisoblanadi.",
+    "trial": "Urinish {n} / {total}",
+    "wait": "Kuting…",
+    "press": "BOSING!",
+    "falseStart": "Erta bosdingiz",
+    "lastTime": "{ms} ms",
+    "average": "O‘rtacha: {ms} ms",
+    "best": "Eng yaxshi: {ms} ms"
+  },
+  "memory": {
+    "loading": "Yuklanmoqda…",
+    "needName": "O‘ynash uchun avval ismingizni kiriting.",
+    "signIn": "Boshlash",
+    "notCounted": "Bu o‘yin reytingga qo‘shilmadi.",
+    "xp": "+{xp} XP",
+    "again": "Yana o‘ynash",
+    "makeCard": "Natija kartasini yasash",
+    "resultTitle": "Natija",
+    "score": "Ball: {score}",
+    "start": "Boshlash",
+    "title": "MEMORY",
+    "intro": "Barcha juftliklarni toping. Vaqt va xatolar ballni kamaytiradi.",
+    "progress": "Topildi: {done} / {total}",
+    "hidden": "Yopiq karta",
+    "errors": "Xato urinishlar: {count}"
   }
 }
