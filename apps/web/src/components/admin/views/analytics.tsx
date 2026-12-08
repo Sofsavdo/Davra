@@ -33,6 +33,9 @@ const pct = (v: number) => `${Math.round(v * 1000) / 10}%`;
 /** Product analytics (TZ 11): North Star, K-factor, retention, loop funnels, games. Aggregates only. */
 export function Analytics() {
   const t = useTranslations('admin.analytics');
+  /** Plain name for a raw object/event code; unknown codes are shown as they are. */
+  const named = (group: 'objects' | 'events', code: string) =>
+    t.has(`${group}.${code}`) ? t(`${group}.${code}`) : code;
   const { me } = useAdmin();
   const [days, setDays] = useState(14);
   const { data, error } = useLoad<Overview>(`/analytics/overview?days=${days}`);
@@ -69,7 +72,7 @@ export function Analytics() {
             </div>
             {data.retention.map((r) => (
               <div className="admin-tile" key={r.day}>
-                <span className="hint">D{r.day}</span>
+                <span className="hint">{t('retention', { day: r.day })}</span>
                 <strong>{pct(r.rate)}</strong>
               </div>
             ))}
@@ -103,8 +106,8 @@ export function Analytics() {
           <Table head={[t('object'), t('event'), t('count')]}>
             {data.funnels.map((f) => (
               <tr key={`${f.objectType}:${f.event}`}>
-                <td>{f.objectType}</td>
-                <td>{f.event}</td>
+                <td>{named('objects', f.objectType)}</td>
+                <td>{named('events', f.event)}</td>
                 <td>{f.count}</td>
               </tr>
             ))}

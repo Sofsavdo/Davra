@@ -396,7 +396,8 @@
       "prizes": "Prizes",
       "myPrizes": "My prizes",
       "analytics": "Analytics",
-      "recommend": "Prize picks"
+      "recommend": "Prize picks",
+      "health": "System health"
     },
     "reauth": {
       "label": "2FA code for critical actions"
@@ -457,9 +458,9 @@
     },
     "dashboard": {
       "title": "Dashboard",
-      "dau": "Daily active (DAU)",
-      "wau": "Weekly active (WAU)",
-      "mau": "Monthly active (MAU)",
+      "dau": "Active today",
+      "wau": "Active this week",
+      "mau": "Active this month",
       "newUsers": "New users ({days} d)",
       "referred": "{share} from a friend link",
       "total": "Total users",
@@ -471,7 +472,30 @@
       "held": "Letters on review",
       "hidden": "Hidden tests: {count}",
       "reports": "Reports (7 d)",
-      "sources": "Traffic sources"
+      "sources": "Traffic sources",
+      "dauHint": "People who visited in the last 24 hours.",
+      "wauHint": "People who visited at least once in the last 7 days.",
+      "mauHint": "People who visited at least once in the last 30 days.",
+      "totalHint": "Everyone who signed up or played as a guest.",
+      "attention": {
+        "title": "Needs attention",
+        "none": "Nothing is waiting right now — all good.",
+        "open": "Open",
+        "items": {
+          "heldLetters": "letters waiting for review",
+          "reports24h": "reports in the last 24 hours",
+          "lowStock": "prizes running low on vouchers (under 10)",
+          "overdueInvoices": "invoices overdue and unpaid",
+          "sellzenFailed": "Sellzen orders failed",
+          "failedJobs": "background jobs ended with an error"
+        }
+      },
+      "filters": {
+        "period": "Period",
+        "days": "Last {days} days",
+        "lang": "Language",
+        "allLangs": "All"
+      }
     },
     "users": {
       "title": "Users",
@@ -775,14 +799,14 @@
       "importResult": "Added: {imported}, duplicates: {duplicates}, invalid: {invalid}",
       "create": "Create prize",
       "code": "Code",
-      "webhookHint": "The sponsor reports \"used\" with a signed webhook (POST /api/v1/webhooks/prizes/:prizeId/redeemed, X-Davra-Signature = HMAC-SHA256(code)).",
-      "webhookSecret": "Issue webhook secret",
+      "webhookHint": "When the sponsor marks a code as used, it sends a message to Davra signed with a secret, so a fake one is rejected.",
+      "webhookSecret": "Give the sponsor a secret",
       "webhookShown": "The secret is shown only once:",
       "edit": "Edit prize",
-      "kCoef": "k coefficient",
-      "dailyMin": "Daily minimum",
-      "dailyMax": "Daily maximum",
-      "deepLink": "Activation link (with {code})",
+      "kCoef": "Today's limit formula: active players × this number (e.g. 500 × 0.02 = 10)",
+      "dailyMin": "Minimum handed out per day",
+      "dailyMax": "Maximum handed out per day",
+      "deepLink": "Activation link (write {code} where the code goes)",
       "vouchers": "Vouchers",
       "allStatuses": "All",
       "holder": "Holder",
@@ -831,9 +855,9 @@
       "title": "Analytics",
       "days": "Period (days)",
       "export": "Download CSV",
-      "northStar": "North Star: active creators (7 days)",
-      "kWeekly": "K-factor (weekly)",
-      "duelAccept": "Duel acceptance",
+      "northStar": "Main number: people who created something in the last 7 days",
+      "kWeekly": "Growth through friends (K, weekly): above 1 means growth without ads",
+      "duelAccept": "Share of duel challenges accepted",
       "roomPlayers": "Average players per room",
       "games": "Games",
       "game": "Game",
@@ -842,14 +866,33 @@
       "rate": "Completion rate",
       "avgSec": "Average time (s)",
       "flagged": "Flagged",
-      "funnels": "Loop funnels",
-      "object": "Object",
-      "event": "Event",
+      "funnels": "How shared links perform",
+      "object": "What was shared",
+      "event": "What happened",
       "count": "Count",
-      "kDaily": "K-factor (daily)",
+      "kDaily": "Growth through friends (K, daily)",
       "day": "Day",
       "referred": "Joined by link",
-      "active": "Active users"
+      "active": "Active users",
+      "objects": {
+        "quiz": "Quiz",
+        "letter_box": "Letter box",
+        "card": "Card",
+        "duel": "Duel",
+        "room": "Room"
+      },
+      "events": {
+        "open": "Link opened",
+        "share": "Shared",
+        "play": "Played",
+        "answer": "Answered",
+        "create": "Made their own",
+        "publish": "Published",
+        "write": "Wrote",
+        "finish": "Finished",
+        "event": "Event"
+      },
+      "retention": "Came back on day {day}"
     },
     "pager": {
       "prev": "Previous",
@@ -937,6 +980,39 @@
       "noPrize": "— not chosen —",
       "save": "Save",
       "saved": "Saved"
+    },
+    "health": {
+      "title": "System health",
+      "hint": "Are the services behind the platform working, in plain words. If something is red, tell the developer.",
+      "refresh": "Refresh",
+      "ok": "OK",
+      "bad": "Problem",
+      "database": "Database",
+      "dbSpeed": "Response time: {ms} ms",
+      "queues": "Background jobs",
+      "queuesHint": "Messages, prize deadlines and daily chores run here in turn. The \"Failed\" column should be 0.",
+      "queue": "Queue",
+      "waiting": "Waiting",
+      "active": "Running",
+      "delayed": "Delayed",
+      "failed": "Failed",
+      "state": "Status",
+      "names": {
+        "notifications": "Notifications",
+        "maintenance": "Daily chores",
+        "broadcast": "Mass messages"
+      },
+      "sellzen": "Sellzen connection",
+      "sellzenOn": "Set up — codes are ordered",
+      "sellzenOff": "Not set up (server has no address and key)",
+      "lastOrder": "Last order: {when} — {status}",
+      "batchStates": {
+        "requested": "pending",
+        "imported": "added to stock",
+        "failed": "failed"
+      },
+      "batches": "Successful orders: {imported}, failed: {failed}",
+      "uptime": "Server has been running without a break for {minutes} min."
     }
   },
   "gate": {

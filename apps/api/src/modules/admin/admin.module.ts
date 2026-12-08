@@ -3,6 +3,7 @@ import { APP_INTERCEPTOR } from '@nestjs/core';
 import { AuthGuard } from '../../common/auth/auth.guard';
 import { AdminContentController } from './admin-content.controller';
 import { AdminModerationController } from './admin-moderation.controller';
+import { AdminOpsController } from './admin-ops.controller';
 import { AdminPlatformController, I18nController } from './admin-platform.controller';
 import { AdminUsersController, MyDataRequestsController } from './admin-users.controller';
 import { AdminAuthController } from './admin-auth.controller';
@@ -23,6 +24,7 @@ import { AuditService } from './audit.service';
     AdminModerationController,
     AdminContentController,
     AdminPlatformController,
+    AdminOpsController,
     I18nController,
   ],
   providers: [

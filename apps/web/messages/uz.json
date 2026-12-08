@@ -396,7 +396,8 @@
       "prizes": "Sovrinlar",
       "myPrizes": "Sovrinlarim",
       "analytics": "Analitika",
-      "recommend": "Sovringa tavsiya"
+      "recommend": "Sovringa tavsiya",
+      "health": "Tizim salomatligi"
     },
     "reauth": {
       "label": "Muhim amallar uchun 2FA kodi"
@@ -457,9 +458,9 @@
     },
     "dashboard": {
       "title": "Boshqaruv paneli",
-      "dau": "Kunlik faol (DAU)",
-      "wau": "Haftalik faol (WAU)",
-      "mau": "Oylik faol (MAU)",
+      "dau": "Bugun faol odamlar",
+      "wau": "Haftada faol odamlar",
+      "mau": "Oyda faol odamlar",
       "newUsers": "Yangi foydalanuvchilar ({days} kun)",
       "referred": "{share} do‘st havolasidan",
       "total": "Jami foydalanuvchilar",
@@ -471,7 +472,30 @@
       "held": "Tekshiruvdagi maktublar",
       "hidden": "Yashirilgan testlar: {count}",
       "reports": "Shikoyatlar (7 kun)",
-      "sources": "Kelish manbalari"
+      "sources": "Kelish manbalari",
+      "dauHint": "So‘nggi 24 soatda kirgan odamlar soni.",
+      "wauHint": "So‘nggi 7 kunda kamida bir marta kirganlar.",
+      "mauHint": "So‘nggi 30 kunda kamida bir marta kirganlar.",
+      "totalHint": "Ro‘yxatdan o‘tgan yoki mehmon sifatida o‘ynagan hamma odam.",
+      "attention": {
+        "title": "Diqqat talab qiladi",
+        "none": "Hozir hech narsa kutmayapti — hammasi joyida.",
+        "open": "Ochish",
+        "items": {
+          "heldLetters": "ta maktub tekshiruvni kutyapti",
+          "reports24h": "ta shikoyat oxirgi 24 soatda tushdi",
+          "lowStock": "ta sovrinning vaucheri tugayapti (10 tadan kam qolgan)",
+          "overdueInvoices": "ta hisob-faktura muddati o‘tib to‘lanmagan",
+          "sellzenFailed": "ta Sellzen buyurtmasi bajarilmadi",
+          "failedJobs": "ta fon vazifasi xato bilan tugadi"
+        }
+      },
+      "filters": {
+        "period": "Davr",
+        "days": "So‘nggi {days} kun",
+        "lang": "Til",
+        "allLangs": "Hammasi"
+      }
     },
     "users": {
       "title": "Foydalanuvchilar",
@@ -775,14 +799,14 @@
       "importResult": "Qo‘shildi: {imported}, takror: {duplicates}, yaroqsiz: {invalid}",
       "create": "Sovrin yaratish",
       "code": "Kod",
-      "webhookHint": "Homiy «ishlatildi» xabarini imzolangan webhook bilan yuboradi (POST /api/v1/webhooks/prizes/:prizeId/redeemed, X-Davra-Signature = HMAC-SHA256(kod)).",
-      "webhookSecret": "Webhook sirini berish",
+      "webhookHint": "Homiy kod ishlatilganda Davra'ga xabar yuboradi. Xabar maxfiy sir bilan imzolanadi, shuning uchun soxta xabar o‘tmaydi.",
+      "webhookSecret": "Homiy uchun maxfiy sirni berish",
       "webhookShown": "Sir faqat bir marta ko‘rsatiladi:",
       "edit": "Sovrinni tahrirlash",
-      "kCoef": "k koeffitsiyent",
-      "dailyMin": "Kunlik minimum",
-      "dailyMax": "Kunlik maksimum",
-      "deepLink": "Faollashtirish havolasi ({code} bilan)",
+      "kCoef": "Bugungi limit formulasi: faol o‘yinchi × shu son (masalan 500 × 0,02 = 10 ta)",
+      "dailyMin": "Kuniga kamida nechta berish",
+      "dailyMax": "Kuniga ko‘pi bilan nechta berish",
+      "deepLink": "Faollashtirish havolasi (kod o‘rniga {code} yozing)",
       "vouchers": "Vaucherlar",
       "allStatuses": "Hammasi",
       "holder": "Egasi",
@@ -831,9 +855,9 @@
       "title": "Analitika",
       "days": "Davr (kun)",
       "export": "CSV yuklab olish",
-      "northStar": "North Star: faol yaratuvchilar (7 kun)",
-      "kWeekly": "K-faktor (haftalik)",
-      "duelAccept": "Duel qabul qilish",
+      "northStar": "Asosiy ko‘rsatkich: oxirgi 7 kunda biror narsa yaratganlar",
+      "kWeekly": "Do‘st orqali o‘sish (K, haftalik): 1 dan yuqori bo‘lsa reklamasiz o‘sadi",
+      "duelAccept": "Duel taklifini qabul qilish ulushi",
       "roomPlayers": "Xonadagi o‘rtacha ishtirokchi",
       "games": "O‘yinlar",
       "game": "O‘yin",
@@ -842,14 +866,33 @@
       "rate": "Yakunlash ulushi",
       "avgSec": "O‘rtacha vaqt (s)",
       "flagged": "Shubhali",
-      "funnels": "Halqa funnellari",
-      "object": "Obyekt",
-      "event": "Hodisa",
+      "funnels": "Havolalar qanday ishlayapti",
+      "object": "Nima ulashildi",
+      "event": "Nima bo‘ldi",
       "count": "Soni",
-      "kDaily": "K-faktor (kunlik)",
+      "kDaily": "Do‘st orqali o‘sish (K, kunlik)",
       "day": "Kun",
       "referred": "Referal orqali kelgan",
-      "active": "Faol foydalanuvchi"
+      "active": "Faol foydalanuvchi",
+      "objects": {
+        "quiz": "Test",
+        "letter_box": "Maktub qutisi",
+        "card": "Kartochka",
+        "duel": "Duel",
+        "room": "Xona"
+      },
+      "events": {
+        "open": "Havola ochildi",
+        "share": "Ulashildi",
+        "play": "O‘ynadi",
+        "answer": "Javob berdi",
+        "create": "O‘zi yaratdi",
+        "publish": "E’lon qildi",
+        "write": "Yozdi",
+        "finish": "Tugatdi",
+        "event": "Hodisa"
+      },
+      "retention": "{day}-kuni qaytganlar"
     },
     "pager": {
       "prev": "Oldingi",
@@ -937,6 +980,39 @@
       "noPrize": "— tanlanmagan —",
       "save": "Saqlash",
       "saved": "Saqlandi"
+    },
+    "health": {
+      "title": "Tizim salomatligi",
+      "hint": "Platforma ortidagi xizmatlar ishlayaptimi — oddiy tilda. Qizil belgi bo‘lsa, dasturchiga xabar bering.",
+      "refresh": "Yangilash",
+      "ok": "Yaxshi",
+      "bad": "Muammo",
+      "database": "Ma’lumotlar bazasi",
+      "dbSpeed": "Javob vaqti: {ms} ms",
+      "queues": "Fon vazifalari",
+      "queuesHint": "Xabarlar, sovrin muddatlari va kunlik ishlar shu yerda navbat bilan bajariladi. «Xato» ustuni 0 bo‘lishi kerak.",
+      "queue": "Navbat",
+      "waiting": "Kutmoqda",
+      "active": "Ishlayapti",
+      "delayed": "Keyinga qoldirilgan",
+      "failed": "Xato",
+      "state": "Holat",
+      "names": {
+        "notifications": "Bildirishnomalar",
+        "maintenance": "Kunlik ishlar",
+        "broadcast": "Ommaviy xabarlar"
+      },
+      "sellzen": "Sellzen ulanishi",
+      "sellzenOn": "Sozlangan — kodlar buyurtma qilinadi",
+      "sellzenOff": "Sozlanmagan (serverda manzil va kalit yo‘q)",
+      "lastOrder": "Oxirgi buyurtma: {when} — {status}",
+      "batchStates": {
+        "requested": "kutilmoqda",
+        "imported": "omborga qo‘shildi",
+        "failed": "xato"
+      },
+      "batches": "Muvaffaqiyatli buyurtmalar: {imported}, xatolar: {failed}",
+      "uptime": "Server {minutes} daqiqadan beri uzluksiz ishlayapti."
     }
   },
   "gate": {

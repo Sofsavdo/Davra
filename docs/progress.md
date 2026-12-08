@@ -739,3 +739,11 @@ Tablets now use the same shell as desktop in compact form: a 76 px icon rail (ho
 - Admin UI: "Sellzen bilan ulanish" block on the prize page (uz/ru/en).
 - Tests: `test/sellzen-connector.test.ts` (order, import, retry without double import, wrong duration, signed webhook, auto top-up and cooldown).
 - Env: `SELLZEN_API_URL`, `SELLZEN_PARTNER_KEY`, `API_PUBLIC_URL` (see `.env.example`).
+
+## Admin P0: plain language, attention block, system health (2026-12-08)
+
+- Dashboard: "Diqqat talab qiladi" block (held letters, reports, low prize stock, overdue invoices, failed Sellzen orders, failed jobs) with a link to the right section; period and language filters; one-sentence hints under the activity numbers. API: `GET admin/attention`, `GET admin/system-health` (`AdminOpsController`).
+- New section "Tizim salomatligi": database, queues, Sellzen connection in plain words.
+- Jargon removed in uz/ru/en: DAU/WAU/MAU, North Star, K-factor, funnel object/event codes (translated, unknown codes shown raw), prize limit formula and webhook text.
+- Tests: `test/admin-ops.test.ts`.
+- Still open from P0: winner confirmation queue (Q71), explicit revoke/"used" buttons are in the voucher list already; P1 reports, Excel export, role editing.

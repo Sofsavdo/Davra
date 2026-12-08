@@ -19,6 +19,7 @@ import {
   UserCog,
   Users,
   Wallet,
+  HeartPulse,
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { type FormEvent, useCallback, useEffect, useState } from 'react';
@@ -37,6 +38,7 @@ import { SectionView } from './sections';
 
 const SECTION_ICONS: Record<SectionId, LucideIcon> = {
   dashboard: LayoutDashboard,
+  health: HeartPulse,
   analytics: BarChart3,
   users: Users,
   moderation: ShieldCheck,
@@ -113,7 +115,7 @@ export function AdminApp({ mode = 'admin' }: { mode?: 'admin' | 'sponsor' }) {
 
   const allowed = SECTION_LIST.filter((s) => can(me, s.permission));
   return (
-    <AdminContext.Provider value={{ me, totp, takeTotp: () => setTotp('') }}>
+    <AdminContext.Provider value={{ me, totp, takeTotp: () => setTotp(''), go: setSection }}>
       <div className={`admin admin-${mode}`}>
         <aside className="admin-side">
           <div className="admin-brand">
