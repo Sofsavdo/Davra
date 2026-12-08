@@ -39,7 +39,10 @@ export function MyPrizes() {
   const claim = async (id: string) => {
     setError(null);
     try {
-      const res = await api<{ code: string; activationUrl: string | null }>('POST', `/me/prizes/${id}/reveal`);
+      const res = await api<{ code: string; activationUrl: string | null }>(
+        'POST',
+        `/me/prizes/${id}/reveal`,
+      );
       setCodes((c) => ({ ...c, [id]: { code: res.code, url: res.activationUrl } }));
       await load();
     } catch (e) {
@@ -86,7 +89,11 @@ export function MyPrizes() {
                 <span>{t('code')}</span>
                 <code>{codes[p.id]?.code}</code>
                 {codes[p.id]?.url && (
-                  <a className="button primary" href={codes[p.id]?.url ?? ''} rel="noopener noreferrer">
+                  <a
+                    className="button primary"
+                    href={codes[p.id]?.url ?? ''}
+                    rel="noopener noreferrer"
+                  >
                     {t('activate')}
                   </a>
                 )}

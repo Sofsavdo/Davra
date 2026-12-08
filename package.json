@@ -14,6 +14,7 @@
     "test:e2e": "turbo run test:e2e",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
+    "verify": "bash scripts/verify.sh",
     "db:generate": "pnpm --filter @davra/api db:generate",
     "db:migrate": "pnpm --filter @davra/api db:migrate",
     "db:deploy": "pnpm --filter @davra/api db:deploy",
