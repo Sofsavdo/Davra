@@ -60,6 +60,7 @@ model User {
   dataRequests         DataRequest[]
   channelSubscriptions ChannelSubscription[]
   broadcastDeliveries  BroadcastDelivery[]
+  vouchers             Voucher[]
 
   @@index([status])
   @@map("users")
@@ -826,6 +827,7 @@ model Sponsor {
   users     AdminUser[]
   campaigns Campaign[]
   invoices  Invoice[]
+  prizes    Prize[]
 
   @@index([status])
   @@map("sponsors")
@@ -1108,4 +1110,155 @@ model Payment {
 
   @@index([invoiceId])
   @@map("payments")
+}
+
+// ------------------------------------------------------------------ prizes and vouchers (TZ 6)
+
+enum PrizeKind {
+  voucher_code
+  promo_code
+  discount_code
+  digital_subscription
+  course
+  physical
+}
+
+enum LimitMode {
+  auto
+  manual
+}
+
+enum VoucherStatus {
+  available
+  reserved
+  assigned
+  delivered
+  redeemed
+  expired
+  revoked
+  failed
+}
+
+/// A prize type of one sponsor (TZ 6.1, 6.2): e.g. Sellzen "Starter", valid 30 days.
+model Prize {
+  id               String    @id @default(uuid()) @db.Uuid
+  sponsorId        String    @map("sponsor_id") @db.Uuid
+  /// Short stable key, e.g. `starter`; unique per sponsor.
+  code             String    @db.VarChar(32)
+  name             String    @db.VarChar(120)
+  kind             PrizeKind @default(voucher_code)
+  /// How long a voucher is valid after it is assigned (Starter 30, Premium 7, VIP 7).
+  validityDays     Int       @default(7) @map("validity_days")
+  /// Generic deep link, e.g. `https://sellzen.uz/activate?code={code}` (TZ 6.2 adapter).
+  deepLinkTemplate String?   @map("deep_link_template") @db.VarChar(300)
+  active           Boolean   @default(true)
+  /// Daily limit settings (TZ 6.6): min(active players × k, remaining / days left, max).
+  limitMode        LimitMode @default(auto) @map("limit_mode")
+  kCoef            Float     @default(0.02) @map("k_coef")
+  dailyMin         Int       @default(0) @map("daily_min")
+  dailyMax         Int       @default(50) @map("daily_max")
+  /// Last day of the prize period; the "remaining days" in the daily limit count to it.
+  endsOn           DateTime? @map("ends_on") @db.Date
+  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  sponsor     Sponsor           @relation(fields: [sponsorId], references: [id], onDelete: Restrict)
+  inventory   PrizeInventory?
+  batches     VoucherBatch[]
+  vouchers    Voucher[]
+  dailyLimits PrizeDailyLimit[]
+
+  @@unique([sponsorId, code])
+  @@map("prizes")
+}
+
+/// Stock counters (TZ 6.4). `remaining` never goes below zero: a CHECK constraint backs the code.
+model PrizeInventory {
+  prizeId   String   @id @map("prize_id") @db.Uuid
+  total     Int      @default(0)
+  remaining Int      @default(0)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  prize Prize @relation(fields: [prizeId], references: [id], onDelete: Cascade)
+
+  @@map("prize_inventory")
+}
+
+model VoucherBatch {
+  id         String   @id @default(uuid()) @db.Uuid
+  prizeId    String   @map("prize_id") @db.Uuid
+  filename   String   @db.VarChar(200)
+  imported   Int
+  duplicates Int
+  invalid    Int
+  createdBy  String?  @map("created_by") @db.Uuid
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  prize    Prize     @relation(fields: [prizeId], references: [id], onDelete: Restrict)
+  vouchers Voucher[]
+
+  @@index([prizeId])
+  @@map("voucher_batches")
+}
+
+model Voucher {
+  id             String        @id @default(uuid()) @db.Uuid
+  prizeId        String        @map("prize_id") @db.Uuid
+  batchId        String        @map("batch_id") @db.Uuid
+  /// AES-256-GCM; shown to the user only after the voucher is assigned to them (TZ 6.3).
+  codeEnc        String        @map("code_enc")
+  /// Keyed hash of the code: rejects duplicates at import without storing the code in clear.
+  codeHash       String        @map("code_hash") @db.VarChar(64)
+  status         VoucherStatus @default(available)
+  userId         String?       @map("user_id") @db.Uuid
+  /// e.g. `campaign + user + period`; a repeat of the same key returns the same voucher.
+  idempotencyKey String?       @unique @map("idempotency_key") @db.VarChar(120)
+  source         String?       @db.VarChar(32)
+  assignedAt     DateTime?     @map("assigned_at") @db.Timestamptz(3)
+  expiresAt      DateTime?     @map("expires_at") @db.Timestamptz(3)
+  createdAt      DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  prize  Prize          @relation(fields: [prizeId], references: [id], onDelete: Restrict)
+  batch  VoucherBatch   @relation(fields: [batchId], references: [id], onDelete: Restrict)
+  user   User?          @relation(fields: [userId], references: [id], onDelete: SetNull)
+  events VoucherEvent[]
+
+  @@unique([prizeId, codeHash])
+  @@index([prizeId, status])
+  @@index([userId, status])
+  @@index([status, expiresAt])
+  @@map("vouchers")
+}
+
+/// Append-only journal of every state change (trigger forbids UPDATE and DELETE).
+model VoucherEvent {
+  id         String         @id @default(uuid()) @db.Uuid
+  voucherId  String         @map("voucher_id") @db.Uuid
+  fromStatus VoucherStatus? @map("from_status")
+  toStatus   VoucherStatus  @map("to_status")
+  actorType  String         @map("actor_type") @db.VarChar(16)
+  actorId    String?        @map("actor_id") @db.VarChar(64)
+  reason     String?        @db.VarChar(120)
+  createdAt  DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  voucher Voucher @relation(fields: [voucherId], references: [id], onDelete: Restrict)
+
+  @@index([voucherId, createdAt])
+  @@map("voucher_events")
+}
+
+/// The number of prizes of one type that may be given on one local day (TZ 6.6).
+model PrizeDailyLimit {
+  prizeId     String    @map("prize_id") @db.Uuid
+  day         DateTime  @db.Date
+  dailyLimit  Int       @map("daily_limit")
+  mode        LimitMode
+  confirmedBy String?   @map("confirmed_by") @db.Uuid
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  prize Prize @relation(fields: [prizeId], references: [id], onDelete: Cascade)
+
+  @@id([prizeId, day])
+  @@map("prize_daily_limits")
 }

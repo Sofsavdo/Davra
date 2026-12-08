@@ -2,6 +2,19 @@
 
 Newest first. Each entry: what was done, what is left, which TZ §13 criteria were closed.
 
+## M7a — Prizes and vouchers backend (2026-12-08) ✅
+
+- Done (M7.1–M7.4, TZ 6):
+  - Schema: `prizes`, `prize_inventory` (CHECK `0 <= remaining <= total`), `voucher_batches`, `vouchers` (code AES-256-GCM encrypted, keyed hash for duplicates, idempotency key unique), append-only `voucher_events` (trigger), `prize_daily_limits`; migration `20261208040000_prizes`.
+  - CSV import (admin, `vouchers.import`, 2FA, audited): duplicates in file and in DB rejected and counted, invalid rows counted, max 50 000 rows.
+  - Assignment: one transaction, daily-limit check under the prize row lock, stock counter then `FOR UPDATE SKIP LOCKED`, idempotent replay; guests / non-Telegram users refused (13.3.7); out-of-stock raises one security audit row per day.
+  - Daily limit per prize type: auto `min(active x k, stock / days left, max)` raised to the minimum but never above stock (stored once per day) or manual (0 until an admin confirms a number).
+  - User API: `GET /me/prizes` (no codes), `POST /me/prizes/:id/reveal` (owner only, assigned -> delivered). Admin: prize list/detail/create/update, daily-limit confirm, revoke.
+- Tests: API 243 (prizes integration 10: import, 2FA + permission, guest refusal, idempotency, reveal ownership, 1 000 parallel assignments over 100 codes - no code twice, stock never negative, one out-of-stock alert; DB CHECK and append-only; per-prize daily limits; auto mode; revoke; user API) + 4 unit tests for the limit formula.
+- Fix found by the load test: the out-of-stock alert must run after the transaction, otherwise 900 waiting callers exhaust the connection pool.
+- Left: admin Prizes UI; M7.5 winner flow and claim window; M7.6 validity/deep-link adapter; M7.7 expiry reminders; M7.8 referral qualification.
+- TZ section 13 criteria closed: 13.3.4, 13.3.5, 13.3.7 (backend level).
+
 ## M6f — Finance (2026-12-08) ✅
 
 - Done (M6.9, TZ 5.3 step 6, 8.2.10):
