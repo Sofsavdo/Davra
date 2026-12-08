@@ -21,7 +21,8 @@
     "proofRecent": "Recently played",
     "draft": "Draft",
     "letters": "My letter box",
-    "prizes": "My prizes"
+    "prizes": "My prizes",
+    "daily": "Daily challenge"
   },
   "start": {
     "title": "What is your name?",
@@ -728,5 +729,24 @@
     "back": "Home",
     "open": "My prizes",
     "activate": "Activate the gift"
+  },
+  "daily": {
+    "title": "Daily challenge",
+    "loading": "Loading…",
+    "needName": "Enter your name first to play.",
+    "signIn": "Start",
+    "intro": "The same for everybody every day: a 5-question BLITZ and one SO‘Z TOP puzzle. One attempt per part.",
+    "empty": "Today's challenge is not ready. Come back later.",
+    "start": "Start",
+    "playing": "Round in progress…",
+    "missed": "This part was missed. A new one comes tomorrow.",
+    "score": "Score: {score}",
+    "myPlace": "Your place: {rank} · {score} points",
+    "top": "Today's best",
+    "comeBack": "A new challenge opens after midnight tomorrow.",
+    "games": {
+      "blitz": "BLITZ",
+      "word_top": "SO‘Z TOP"
+    }
   }
 }

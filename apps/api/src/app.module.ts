@@ -19,6 +19,7 @@ import { NotificationsModule } from './modules/notifications/notifications.modul
 import { SettingsModule } from './modules/settings/settings.module';
 import { BlitzModule } from './modules/blitz/blitz.module';
 import { WordTopModule } from './modules/word-top/word-top.module';
+import { DailyModule } from './modules/daily/daily.module';
 import { DuelsModule } from './modules/duels/duels.module';
 import { ShareModule } from './modules/share/share.module';
 import { StatsModule } from './modules/stats/stats.module';
@@ -42,6 +43,7 @@ import { RedisModule } from './redis/redis.module';
     BlitzModule,
     WordTopModule,
     DuelsModule,
+    DailyModule,
     SettingsModule,
     ModerationModule,
     BizModule,

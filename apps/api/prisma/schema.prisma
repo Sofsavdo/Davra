@@ -64,6 +64,7 @@ model User {
   gameSessions         GameSession[]
   duelsCreated         Duel[]              @relation("DuelCreator")
   duelPlays            DuelPlay[]          @relation("DuelPlayer")
+  dailyPlays           DailyPlay[]
   xpTransactions       XpTransaction[]
   level                UserLevel?
 
@@ -1320,6 +1321,7 @@ model GameSession {
   @@index([game, status, expiresAt])
   @@map("game_sessions")
   duelPlay DuelPlay?
+  dailyPlay DailyPlay?
 }
 
 /// Append-only XP journal (trigger in the migration). Balances are derived from it (TZ 9.4).
@@ -1444,4 +1446,38 @@ model DuelPlay {
 
   @@unique([duelId, userId])
   @@map("duel_plays")
+}
+
+/// The shared content of one calendar day (Tashkent) in one language (TZ 2.3): the same five BLITZ
+/// questions and one SO'Z TOP puzzle for everybody. Created on first request, never changed.
+model DailyChallenge {
+  id        String   @id @default(uuid()) @db.Uuid
+  day       DateTime @db.Date
+  lang      String   @db.VarChar(2)
+  /// `{ blitz?: { params, spec }, word_top?: { params, spec } }`; a game with too little content is absent.
+  items     Json
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  plays DailyPlay[]
+
+  @@unique([day, lang])
+  @@map("daily_challenges")
+}
+
+/// One person's single attempt at one part of a daily challenge.
+model DailyPlay {
+  id          String   @id @default(uuid()) @db.Uuid
+  challengeId String   @map("challenge_id") @db.Uuid
+  userId      String   @map("user_id") @db.Uuid
+  game        String   @db.VarChar(32)
+  sessionId   String?  @unique @map("session_id") @db.Uuid
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  challenge DailyChallenge @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+  user      User           @relation(fields: [userId], references: [id])
+  session   GameSession?   @relation(fields: [sessionId], references: [id])
+
+  @@unique([challengeId, userId, game])
+  @@index([userId, createdAt])
+  @@map("daily_plays")
 }

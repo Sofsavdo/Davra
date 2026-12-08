@@ -70,7 +70,8 @@ export class BlitzGame implements GameDefinition, OnModuleInit {
           AND (${level ?? null}::text IS NULL OR level = ${level ?? null})
         ORDER BY random() LIMIT ${POOL_SIZE}`;
     }
-    if (rows.length < MIN_POOL) {
+    // A pinned set (duel, daily) may be short by design, but must still be complete enough to be fair.
+    if (rows.length < (pinned ? Math.min(pinned.length, MIN_POOL) : MIN_POOL)) {
       throw new ConflictException({
         code: 'BLITZ_NOT_ENOUGH_QUESTIONS',
         message: 'Not enough questions in this category yet',

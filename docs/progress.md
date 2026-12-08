@@ -2,6 +2,15 @@
 
 Newest first. Each entry: what was done, what is left, which TZ §13 criteria were closed.
 
+## M8.5 — Daily challenge (2026-12-08) ✅
+
+- Done: `daily_challenges` / `daily_plays` (migration `20261208110000_daily_challenge`), `GET /daily`, `POST /daily/:game/play`,
+  web page `/daily` + home button, uz/ru/en strings. Same 5 BLITZ questions and one SO'Z TOP puzzle for everybody
+  per Tashkent day and language; one attempt per part; daily ranking (public names, non-suspicious plays only).
+- Tests: `daily-rules` unit, `daily.test.ts` (4), e2e `daily.spec.ts`. BLITZ now accepts a short pinned set.
+- Decisions: Q82. TZ §13: daily challenge criterion checked (streak counting arrives with M8.6).
+- Left: streak, leagues and levels (M8.6) will read `daily_plays`.
+
 ## M8.4 — Async duel and rematch (2026-12-08) ✅
 
 - Done: `Duel`/`DuelPlay` tables (migration `20261208100000_duels`), the game engine can pin a question set

@@ -21,7 +21,8 @@
     "proofRecent": "Oxirgi o‘ynaganlar",
     "draft": "Qoralama",
     "letters": "Maktub qutim",
-    "prizes": "Sovrinlarim"
+    "prizes": "Sovrinlarim",
+    "daily": "Kunlik chellenj"
   },
   "start": {
     "title": "Isming nima?",
@@ -728,5 +729,24 @@
     "back": "Bosh sahifa",
     "open": "Sovrinlarim",
     "activate": "Sovg‘ani faollashtirish"
+  },
+  "daily": {
+    "title": "Kunlik chellenj",
+    "loading": "Yuklanmoqda…",
+    "needName": "O‘ynash uchun avval ismingizni kiriting.",
+    "signIn": "Boshlash",
+    "intro": "Har kuni hamma uchun bir xil: 5 savollik BLITZ va bitta SO‘Z TOP jumbog‘i. Har bir qismga bitta urinish.",
+    "empty": "Bugun chellenj tayyor emas. Keyinroq qaytib keling.",
+    "start": "Boshlash",
+    "playing": "O‘yin davom etmoqda…",
+    "missed": "Bu qism o‘tkazib yuborildi. Ertaga yangisi bor.",
+    "score": "Ball: {score}",
+    "myPlace": "Sizning o‘rningiz: {rank} · {score} ball",
+    "top": "Bugungi eng yaxshilar",
+    "comeBack": "Yangi chellenj ertaga yarim tundan keyin ochiladi.",
+    "games": {
+      "blitz": "BLITZ",
+      "word_top": "SO‘Z TOP"
+    }
   }
 }

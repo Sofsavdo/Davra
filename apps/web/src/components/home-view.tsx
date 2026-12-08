@@ -44,6 +44,9 @@ export function HomeView() {
               {t('prizes')}
             </Link>
           )}
+          <Link className="button primary" href="/daily" data-testid="daily-link">
+            {t('daily')}
+          </Link>
           <Link className="button secondary" href="/blitz" data-testid="blitz-link">
             {t('blitz')}
           </Link>
