@@ -2,43 +2,59 @@
 
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
+import { ChevronRight } from 'lucide-react';
+import { GameIcon, type GameLook } from './game-icon';
 import { useSession } from './session-provider';
 
 interface Tile {
-  key: string;
+  key: GameLook & TagKey;
   href: string;
-  icon: string;
   testid: string;
   verified?: boolean;
 }
+
+// keys that have a name and a tagline in messages `play.names` / `play.tags`
+type TagKey =
+  | 'daily'
+  | 'blitz'
+  | 'wordTop'
+  | 'reaction'
+  | 'memory'
+  | 'predictions'
+  | 'rooms'
+  | 'letters'
+  | 'cards'
+  | 'regions'
+  | 'progress'
+  | 'prizes'
+  | 'externalGames';
 
 const SECTIONS: { key: 'quick' | 'friends' | 'contest'; tiles: Tile[] }[] = [
   {
     key: 'quick',
     tiles: [
-      { key: 'daily', href: '/daily', icon: '⚡', testid: 'daily-link' },
-      { key: 'blitz', href: '/blitz', icon: '⏱️', testid: 'blitz-link' },
-      { key: 'wordTop', href: '/word-top', icon: '🔤', testid: 'wordtop-link' },
-      { key: 'reaction', href: '/reaction', icon: '🎯', testid: 'reaction-link' },
-      { key: 'memory', href: '/memory', icon: '🃏', testid: 'memory-link' },
-      { key: 'predictions', href: '/predictions', icon: '🔮', testid: 'predictions-link' },
+      { key: 'blitz', href: '/blitz', testid: 'blitz-link' },
+      { key: 'wordTop', href: '/word-top', testid: 'wordtop-link' },
+      { key: 'reaction', href: '/reaction', testid: 'reaction-link' },
+      { key: 'memory', href: '/memory', testid: 'memory-link' },
+      { key: 'predictions', href: '/predictions', testid: 'predictions-link' },
     ],
   },
   {
     key: 'friends',
     tiles: [
-      { key: 'rooms', href: '/room', icon: '🎥', testid: 'room-link' },
-      { key: 'letters', href: '/letters', icon: '💌', testid: 'letters-link' },
-      { key: 'cards', href: '/cards', icon: '🖼️', testid: 'cards-link' },
+      { key: 'rooms', href: '/room', testid: 'room-link' },
+      { key: 'letters', href: '/letters', testid: 'letters-link' },
+      { key: 'cards', href: '/cards', testid: 'cards-link' },
     ],
   },
   {
     key: 'contest',
     tiles: [
-      { key: 'regions', href: '/regions', icon: '🗺️', testid: 'regions-link' },
-      { key: 'progress', href: '/progress', icon: '🏅', testid: 'progress-link' },
-      { key: 'prizes', href: '/prizes', icon: '🎁', testid: 'prizes-link', verified: true },
-      { key: 'externalGames', href: '/games', icon: '🎮', testid: 'games-link' },
+      { key: 'regions', href: '/regions', testid: 'regions-link' },
+      { key: 'progress', href: '/progress', testid: 'progress-link' },
+      { key: 'prizes', href: '/prizes', testid: 'prizes-link', verified: true },
+      { key: 'externalGames', href: '/games', testid: 'games-link' },
     ],
   },
 ];
@@ -49,8 +65,18 @@ export function PlayHub() {
   const th = useTranslations('home');
   const { me } = useSession();
   return (
-    <main className="page wide" data-testid="play-hub">
+    <main className="page wide play-hub" data-testid="play-hub">
       <h1>{t('title')}</h1>
+      <Link className="feature-card tone-sunrise" href="/daily" data-testid="daily-link">
+        <GameIcon look="daily" size="lg" />
+        <span className="fc-text">
+          <strong>{t('names.daily')}</strong>
+          <span>{t('tags.daily')}</span>
+        </span>
+        <span className="fc-go">
+          {th('playNow')} <ChevronRight size={18} aria-hidden="true" />
+        </span>
+      </Link>
       {SECTIONS.map((section) => (
         <section key={section.key} className="stack">
           <h2>{t(section.key)}</h2>
@@ -60,10 +86,9 @@ export function PlayHub() {
               .map((g) => (
                 <li key={g.key}>
                   <Link className="game-card" href={g.href} data-testid={g.testid}>
-                    <span className="icon" aria-hidden="true">
-                      {g.icon}
-                    </span>
-                    {th(g.key as never)}
+                    <GameIcon look={g.key} />
+                    <span className="gc-name">{t(`names.${g.key}`)}</span>
+                    <span className="gc-tag">{t(`tags.${g.key}`)}</span>
                   </Link>
                 </li>
               ))}

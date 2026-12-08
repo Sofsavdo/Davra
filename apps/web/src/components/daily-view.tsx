@@ -88,7 +88,12 @@ export function DailyView() {
     await reload();
   };
 
-  if (status === 'loading') return <p aria-busy="true">{t('loading')}</p>;
+  if (status === 'loading')
+    return (
+      <p aria-busy="true" className="loading-block">
+        {t('loading')}
+      </p>
+    );
   if (status !== 'signed-in') {
     return (
       <div className="stack">
@@ -132,7 +137,11 @@ export function DailyView() {
       <h1>{t('title')}</h1>
       <p className="hint">{t('intro')}</p>
       <ErrorText error={error} />
-      {!daily && !error && <p aria-busy="true">{t('loading')}</p>}
+      {!daily && !error && (
+        <p aria-busy="true" className="loading-block">
+          {t('loading')}
+        </p>
+      )}
       {daily?.parts.length === 0 && <p>{t('empty')}</p>}
       {daily?.parts.map((p) => (
         <div key={p.game} className="stack" data-testid={`daily-${p.game}`} data-status={p.status}>

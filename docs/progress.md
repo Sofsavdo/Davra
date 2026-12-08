@@ -693,3 +693,19 @@ Tablets now use the same shell as desktop in compact form: a 76 px icon rail (ho
 - Mini App `startapp` now routes duel and group challenge too (`lib/start-route.ts`, unit tests).
 - Bot: prize deep link no longer loops back to the bot; tests for duel/group/prize and the fallback.
 - `docs/entry-flows.md`: Instagram / bot / channel / group analysis with tested vs unverified parts.
+
+## M13.12 — Design v2 "Night summit", content sync, daily fix
+
+- New dark design system (`apps/web/src/app/[locale]/theme.css`): Unbounded + Manrope via `next/font/google`
+  (no new package), aurora background, glass cards, per-game colour tones and Lucide icon tiles
+  (`game-icon.tsx`, inline SVG flags instead of emoji/text flags), brand mark, floating bottom bar,
+  desktop sidebar with user card, rank boards for regions/league, level ring + streak cards.
+- Home: greeting, hero card, "Tezkor o'yinlar" strip, level/streak card; desktop two-column grid.
+- No jitter: `<html data-session="loading">` shows a boot skeleton until the session is known;
+  every loading text became a shimmer block. Telegram header/background colours match the app.
+- Uzbek dates are spelled by hand (`lib/dates.ts`): browsers printed "2026 M12 13".
+- Letters: no double hero; odd last choice tile spans the row; nav hidden during an active round.
+- API: `ContentSyncService` seeds missing BIZ/BLITZ/SO'Z TOP/season/card content on boot in production
+  (advisory lock, idempotent) — production had no BLITZ questions. Daily challenge re-deals a day
+  stored empty before content existed. More Uzbek and Russian SO'Z TOP letter clusters.
+- Tests: new `content-sync`, daily re-deal, word-top uz round, `dates` unit tests; e2e 43 pass.

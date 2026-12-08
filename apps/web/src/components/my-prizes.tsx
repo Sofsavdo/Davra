@@ -4,6 +4,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from '@/i18n/navigation';
 import { api } from '@/lib/api';
+import { formatDate } from '@/lib/dates';
 import { ErrorText } from './error-text';
 import { useSession } from './session-provider';
 
@@ -34,7 +35,7 @@ export function MyPrizes() {
     if (status === 'signed-in') void load();
   }, [status, load]);
 
-  const date = (iso: string) => new Date(iso).toLocaleDateString(locale);
+  const date = (iso: string) => formatDate(new Date(iso), locale);
 
   const claim = async (id: string) => {
     setError(null);
@@ -50,7 +51,12 @@ export function MyPrizes() {
     }
   };
 
-  if (status === 'loading') return <p aria-busy="true">{t('loading')}</p>;
+  if (status === 'loading')
+    return (
+      <p aria-busy="true" className="loading-block">
+        {t('loading')}
+      </p>
+    );
   if (status !== 'signed-in') {
     return (
       <div className="stack">

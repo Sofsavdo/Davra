@@ -18,7 +18,12 @@ export function RoomLobby() {
   const [error, setError] = useState<unknown>(null);
   const [pending, setPending] = useState(false);
 
-  if (status === 'loading') return <p aria-busy="true">{t('loading')}</p>;
+  if (status === 'loading')
+    return (
+      <p aria-busy="true" className="loading-block">
+        {t('loading')}
+      </p>
+    );
   if (status === 'anonymous') {
     return (
       <NameStep title={t('nameTitle')} submitLabel={t('nameSubmit')} onDone={() => undefined} />

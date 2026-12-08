@@ -1,5 +1,6 @@
 'use client';
 
+import { Flag } from './game-icon';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { Link, useRouter } from '@/i18n/navigation';
@@ -36,7 +37,6 @@ function directionFor(locale: string): { from: string; to: string } {
 }
 
 /** SO'Z TOP (TZ 4.4): make words from letters, or find the translation. The server checks every word. */
-const LANG_FLAGS: Record<string, string> = { en: '🇬🇧', ru: '🇷🇺', uz: '🇺🇿' };
 
 export function WordTopView() {
   const t = useTranslations('wordTop');
@@ -84,7 +84,12 @@ export function WordTopView() {
     }
   };
 
-  if (status === 'loading') return <p aria-busy="true">{t('loading')}</p>;
+  if (status === 'loading')
+    return (
+      <p aria-busy="true" className="loading-block">
+        {t('loading')}
+      </p>
+    );
   if (status === 'anonymous') {
     return (
       <div className="stack">
@@ -180,8 +185,8 @@ export function WordTopView() {
             data-testid={`wordtop-letters-${lang}`}
             onClick={() => void startLetters(lang)}
           >
-            <span className="icon" aria-hidden="true">
-              {LANG_FLAGS[lang] ?? '🔤'}
+            <span className="g-icon g-md tone-flag" aria-hidden="true">
+              <Flag code={lang} size={30} />
             </span>
             {t(`langs.${lang}`)}
           </button>

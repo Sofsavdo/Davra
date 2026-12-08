@@ -1,8 +1,9 @@
 'use client';
 
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useCallback, useEffect, useState } from 'react';
 import { api } from '@/lib/api';
+import { formatDateTime } from '@/lib/dates';
 import { ErrorText } from './error-text';
 import { LettersRound } from './letters-round';
 import { NameStep } from './name-step';
@@ -35,6 +36,7 @@ type Started = {
 /** Group challenge page (TZ 4.5): the group's top 10, one play on the shared questions. */
 export function GroupChallengeView({ publicId }: { publicId: string }) {
   const t = useTranslations('groupChallenge');
+  const locale = useLocale();
   const { status } = useSession();
   const [challenge, setChallenge] = useState<Challenge | null>(null);
   const [missing, setMissing] = useState(false);
@@ -88,7 +90,12 @@ export function GroupChallengeView({ publicId }: { publicId: string }) {
   };
 
   if (missing) return <p className="card">{t('notFound')}</p>;
-  if (!challenge) return <p aria-busy="true">{t('loading')}</p>;
+  if (!challenge)
+    return (
+      <p aria-busy="true" className="loading-block">
+        {t('loading')}
+      </p>
+    );
 
   if (round?.state.questions) {
     return (
@@ -117,7 +124,7 @@ export function GroupChallengeView({ publicId }: { publicId: string }) {
   }
 
   const over = challenge.status !== 'active';
-  const ends = new Date(challenge.endsAt).toLocaleString();
+  const ends = formatDateTime(new Date(challenge.endsAt), locale);
   return (
     <section className="card stack" data-testid="group-challenge" data-status={challenge.status}>
       <h1>{t('title', { game: t(`games.${challenge.game}`) })}</h1>

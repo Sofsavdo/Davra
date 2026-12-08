@@ -101,7 +101,12 @@ export function ReactionView() {
     }
   };
 
-  if (status === 'loading') return <p aria-busy="true">{t('loading')}</p>;
+  if (status === 'loading')
+    return (
+      <p aria-busy="true" className="loading-block">
+        {t('loading')}
+      </p>
+    );
   if (status === 'anonymous') {
     return (
       <div className="stack">

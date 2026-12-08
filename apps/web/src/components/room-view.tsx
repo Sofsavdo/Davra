@@ -154,7 +154,12 @@ export function RoomView({ code }: { code: string }) {
   };
 
   if (missing) return <p className="card">{t('notFound')}</p>;
-  if (!room) return <p aria-busy="true">{t('loading')}</p>;
+  if (!room)
+    return (
+      <p aria-busy="true" className="loading-block">
+        {t('loading')}
+      </p>
+    );
 
   if (round?.state.questions) {
     return (

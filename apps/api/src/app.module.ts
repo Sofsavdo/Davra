@@ -1,3 +1,4 @@
+import { ContentModule } from './modules/content/content.module';
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { validateEnv } from './config/env';
@@ -47,6 +48,7 @@ import { RedisModule } from './redis/redis.module';
   imports: [
     ConfigModule.forRoot({ isGlobal: true, cache: true, validate: validateEnv }),
     PrismaModule,
+    ContentModule,
     RedisModule,
     QueuesModule,
     HealthModule,

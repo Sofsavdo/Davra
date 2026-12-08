@@ -17,6 +17,11 @@ export interface TelegramWebApp {
   downloadFile?(params: { url: string; file_name: string }): void;
   /** Bot API 7.8+; missing on old clients. */
   shareToStory?(mediaUrl: string, params?: StoryShareParams): void;
+  /** Bot API 6.1+: header and background colours of the Mini App frame. */
+  setHeaderColor?(color: string): void;
+  setBackgroundColor?(color: string): void;
+  /** Bot API 7.10+ */
+  setBottomBarColor?(color: string): void;
   /** Bot API 6.9+: asks the user to let the bot write to them. */
   requestWriteAccess?(callback?: (granted: boolean) => void): void;
 }
@@ -54,6 +59,14 @@ export function loadTelegramWebApp(): Promise<TelegramWebApp | null> {
       const webApp = window.Telegram?.WebApp ?? null;
       webApp?.ready();
       webApp?.expand();
+      // Paint Telegram's own frame in the app's night colour so the header does not flash grey.
+      try {
+        webApp?.setHeaderColor?.('#0d0b1f');
+        webApp?.setBackgroundColor?.('#0d0b1f');
+        webApp?.setBottomBarColor?.('#0d0b1f');
+      } catch {
+        // old clients: keep Telegram's colours
+      }
       resolve(webApp);
     };
     script.onerror = () => resolve(null);

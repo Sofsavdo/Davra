@@ -4,6 +4,7 @@ import { Lock, Mail, MailOpen } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { type FormEvent, useCallback, useEffect, useState } from 'react';
 import { Link } from '@/i18n/navigation';
+import { formatDateTime } from '@/lib/dates';
 import { quizWebLink } from '@/lib/biz';
 import { type Inbox, type LetterBox, lettersApi, type UnlockRule } from '@/lib/letters';
 import { ErrorText } from './error-text';
@@ -94,7 +95,12 @@ export function LettersInbox() {
     setCopied(true);
   }
 
-  if (status === 'loading') return <p aria-busy="true">{t('loading')}</p>;
+  if (status === 'loading')
+    return (
+      <p aria-busy="true" className="loading-block">
+        {t('loading')}
+      </p>
+    );
   if (status !== 'signed-in') {
     return (
       <section className="card stack">
@@ -106,7 +112,6 @@ export function LettersInbox() {
     );
   }
 
-  const fmt = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' });
   return (
     <div className="stack" data-testid="letters-inbox">
       <section className="envelope-hero" data-testid="letters-hero">
@@ -172,7 +177,7 @@ export function LettersInbox() {
                 </p>
                 <p className="hint">
                   {letter.opensAt
-                    ? t('opensAt', { date: fmt.format(new Date(letter.opensAt)) })
+                    ? t('opensAt', { date: formatDateTime(new Date(letter.opensAt), locale) })
                     : inbox.unlockRule === 'friends'
                       ? t('friendsProgress', {
                           done: inbox.friendsPlayed,

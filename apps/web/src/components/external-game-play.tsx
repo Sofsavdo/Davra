@@ -73,7 +73,12 @@ export function ExternalGamePlay({ code }: { code: string }) {
     };
   }, [started, check]);
 
-  if (auth === 'loading') return <p aria-busy="true">{t('loading')}</p>;
+  if (auth === 'loading')
+    return (
+      <p aria-busy="true" className="loading-block">
+        {t('loading')}
+      </p>
+    );
   if (auth === 'anonymous') {
     return (
       <div className="stack">
