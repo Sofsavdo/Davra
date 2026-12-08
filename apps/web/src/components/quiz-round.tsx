@@ -109,7 +109,7 @@ export function QuizRound({
               <button
                 key={`${question.id}-${i}`}
                 type="button"
-                className={`answer a${i % 4}`}
+                className={`option answer a${i % 4}`}
                 onClick={() => choose(i)}
               >
                 {option}

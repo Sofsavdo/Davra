@@ -1046,9 +1046,11 @@ label:has(input[type='radio']) {
   display: grid;
   gap: 10px;
 }
-.answer {
+.option.answer {
   color: #fff;
+  border: 0;
   min-height: 56px;
+  justify-items: center;
   box-shadow: var(--shadow);
   overflow-wrap: anywhere;
 }
