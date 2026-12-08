@@ -81,8 +81,15 @@ export function MyTest({ quiz }: { quiz: QuizSummary }) {
             {t('friends', { count: quiz.progress.friendsAnswered })} · {tiers(quiz.progress.tier)}
           </p>
         </div>
-        <button type="button" className="secondary" onClick={() => void share()}>
-          <Share2 size={16} aria-hidden="true" /> {t('share')}
+        <button
+          type="button"
+          className="secondary icon-only"
+          onClick={() => void share()}
+          aria-label={t('share')}
+          title={t('share')}
+          data-testid="my-test-share"
+        >
+          <Share2 size={20} aria-hidden="true" />
         </button>
       </div>
       {fresh > 0 && (

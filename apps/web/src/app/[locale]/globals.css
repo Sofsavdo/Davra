@@ -83,7 +83,7 @@ body {
 }
 
 .page {
-  min-height: calc(100dvh - 96px);
+  min-height: 0;
   width: 100%;
   max-width: 480px;
   margin: 0 auto;
@@ -2296,4 +2296,56 @@ section.stack > h2,
 }
 .recap-q {
   font-weight: 600;
+}
+
+/* Uniform game tiles: same height and width whatever the label length (owner feedback). */
+.game-grid {
+  grid-auto-rows: 1fr;
+}
+.game-grid > li {
+  display: grid;
+  min-width: 0;
+}
+.game-grid .game-card {
+  height: 100%;
+  min-height: 104px;
+  justify-items: center;
+  align-content: center;
+  text-align: center;
+  font-size: 0.95rem;
+  line-height: 1.2;
+}
+
+/* Icon-only share button (owner: the icon alone is enough, the label crowded the title). */
+.my-test-head > button.icon-only {
+  flex: 0 0 auto;
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+}
+.my-test-head > div {
+  min-width: 0;
+}
+
+/* Placeholder that reserves the main card's space so the page does not jump when data arrives. */
+.skeleton {
+  min-height: 260px;
+  border-radius: var(--radius);
+  background: linear-gradient(90deg, var(--line) 0%, var(--card) 50%, var(--line) 100%);
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.4s ease-in-out infinite;
+}
+@keyframes skeleton-shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+  }
 }

@@ -172,7 +172,10 @@ export class BotUpdatesService implements OnModuleInit {
       webAppUrl(this.bots.links, localizedPath(locale, '/')),
     );
     kb.row();
-    for (const { locale: code, label } of LANGUAGE_BUTTONS) kb.text(label, `lang:${code}`);
+    // One tidy row of three short buttons; the current language is ticked.
+    for (const { locale: code, short } of LANGUAGE_BUTTONS) {
+      kb.text(code === locale ? `✅ ${short}` : short, `lang:${code}`);
+    }
     return kb;
   }
 
@@ -232,7 +235,10 @@ export class BotUpdatesService implements OnModuleInit {
     if (!ctx.from) return;
     const locale = await this.localeFor(ctx.from.id);
     const kb = new InlineKeyboard();
-    for (const { locale: code, label } of LANGUAGE_BUTTONS) kb.text(label, `lang:${code}`);
+    // One language per row, full names, the current one ticked.
+    for (const { locale: code, label } of LANGUAGE_BUTTONS) {
+      kb.text(code === locale ? `✅ ${label}` : label, `lang:${code}`).row();
+    }
     await ctx.reply(botText(locale, 'chooseLanguage'), { reply_markup: kb });
   }
 

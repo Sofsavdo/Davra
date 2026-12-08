@@ -1,5 +1,6 @@
 'use client';
 
+import { pickName } from '@/lib/names';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { Link } from '@/i18n/navigation';
@@ -27,7 +28,7 @@ export function SeasonBanner() {
   const locale = useLocale();
   const season = useSeason();
   if (!season) return null;
-  const name = season.names[locale] ?? season.names.uz ?? season.code;
+  const name = pickName(season.names, locale);
   const skin = season.skin;
   const href = season.heroGame ? HERO_ROUTES[season.heroGame] : undefined;
   return (

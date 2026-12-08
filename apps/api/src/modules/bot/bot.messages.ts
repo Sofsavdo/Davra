@@ -197,8 +197,8 @@ export function localizedPath(locale: BotLocale, path: string): string {
   return locale === 'uz' ? path : `/${locale}${path === '/' ? '' : path}`;
 }
 
-export const LANGUAGE_BUTTONS: { locale: BotLocale; label: string }[] = [
-  { locale: 'uz', label: '🇺🇿 O‘zbekcha' },
-  { locale: 'ru', label: '🇷🇺 Русский' },
-  { locale: 'en', label: '🇬🇧 English' },
+export const LANGUAGE_BUTTONS: { locale: BotLocale; label: string; short: string }[] = [
+  { locale: 'uz', label: '🇺🇿 O‘zbekcha', short: '🇺🇿 UZ' },
+  { locale: 'ru', label: '🇷🇺 Русский', short: '🇷🇺 RU' },
+  { locale: 'en', label: '🇬🇧 English', short: '🇬🇧 EN' },
 ];

@@ -7,6 +7,7 @@ import { OfflineBanner } from '@/components/offline-banner';
 import { DesktopSidebar } from '@/components/desktop-sidebar';
 import { LegalLinks } from '@/components/legal-links';
 import { RouteArt } from '@/components/route-art';
+import { ScrollToTop } from '@/components/scroll-to-top';
 import { TopBar } from '@/components/top-bar';
 import { SessionProvider } from '@/components/session-provider';
 import { StartParamRouter } from '@/components/start-param-router';
@@ -45,6 +46,7 @@ export default async function LocaleLayout({
         <NextIntlClientProvider>
           <SessionProvider>
             <StartParamRouter />
+            <ScrollToTop />
             <OfflineBanner />
             <DesktopSidebar />
             <div className="app-main">
