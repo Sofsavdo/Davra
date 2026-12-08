@@ -215,7 +215,10 @@
       "settings": "Настройки",
       "staff": "Сотрудники",
       "audit": "Аудит",
-      "broadcasts": "Рассылки"
+      "broadcasts": "Рассылки",
+      "overview": "Обзор",
+      "orders": "Заказы",
+      "newOrder": "Новый заказ"
     },
     "reauth": {
       "label": "Код 2FA для критичных действий"
@@ -259,7 +262,14 @@
       "CREATIVE_REJECTED": "Текст не прошёл модерацию.",
       "BUTTON_INCOMPLETE": "Для кнопки нужны и текст, и ссылка.",
       "URL_INVALID": "Ссылка должна начинаться с https.",
-      "BROADCAST_NOT_FOUND": "Рассылка не найдена."
+      "BROADCAST_NOT_FOUND": "Рассылка не найдена.",
+      "PRICE_NOT_SET": "Для этого формата цена не задана.",
+      "QUANTITY_TOO_LOW": "Объём ниже минимума.",
+      "PERIOD_INVALID": "Конец должен быть позже начала.",
+      "CAMPAIGN_LOCKED": "Сейчас этот заказ изменить нельзя.",
+      "SPONSOR_NOT_APPROVED": "Аккаунт спонсора ещё не подтверждён.",
+      "FORMAT_NOT_ORDERABLE": "Этот формат нельзя заказать из кабинета.",
+      "SPONSOR_SCOPE_REQUIRED": "Раздел только для сотрудников спонсора."
     },
     "dashboard": {
       "title": "Дашборд"
@@ -394,6 +404,77 @@
         "optedOut": "Отключили рекламу",
         "starsCost": "Расход платного режима (Star)"
       }
+    },
+    "sponsorTitle": "Кабинет спонсора",
+    "sponsor": {
+      "accountStatus": "Статус",
+      "contractUntil": "Договор до",
+      "status": "Статус",
+      "campaigns": "Кампании",
+      "amount": "Сумма",
+      "name": "Название",
+      "format": "Формат",
+      "quantity": "Объём",
+      "price": "Цена",
+      "period": "Период",
+      "submit": "Отправить на проверку",
+      "report": "Отчёт",
+      "noReport": "Отчёт для этого формата появится позже.",
+      "priceHint": "Цена: {price} / {unit}, минимум: {min}",
+      "to": "Конец",
+      "audienceLangs": "Аудитория по языку (пусто = все)",
+      "creativeTitle": "Заголовок рекламы",
+      "creativeText": "Текст рекламы",
+      "linkUrl": "Ссылка (https)",
+      "channel": "Канал",
+      "total": "Итого: {price}",
+      "created": "Заказ сохранён как черновик. Отправьте его на проверку в «Заказах».",
+      "create": "Сохранить черновик",
+      "accountStatuses": {
+        "pending": "На рассмотрении",
+        "approved": "Подтверждён",
+        "rejected": "Отклонён",
+        "suspended": "Приостановлен"
+      },
+      "statuses": {
+        "draft": "Черновик",
+        "submitted": "На проверке",
+        "returned": "Возвращён",
+        "approved": "Одобрен",
+        "rejected": "Отклонён",
+        "active": "Активна",
+        "paused": "На паузе",
+        "finished": "Завершена"
+      },
+      "units": {
+        "per_1000": "1 000",
+        "per_action": "действие",
+        "per_day": "день",
+        "fixed": "фикс."
+      },
+      "formats": {
+        "channel_gate": "Подписка на канал",
+        "broadcast": "Сообщение в боте",
+        "sponsor_unlock": "Разблокировка от спонсора",
+        "ad_slot": "Рекламное место",
+        "branded_test": "Брендированный тест",
+        "branded_skin": "Брендированный скин",
+        "result_card": "Карточка результата",
+        "region_sponsorship": "Спонсорство региона",
+        "prize_campaign": "Призовая кампания",
+        "web_network": "Веб-рекламная сеть"
+      },
+      "reportKeys": {
+        "impressions": "Показы",
+        "clicks": "Клики",
+        "ctr": "CTR, %",
+        "passed": "Прошли",
+        "verified": "Подтверждённые подписки",
+        "after24h": "Остались через 24 ч",
+        "after7d": "Остались через 7 дней",
+        "netSubscribers": "Чистые подписчики"
+      },
+      "from": "Начало"
     }
   },
   "gate": {

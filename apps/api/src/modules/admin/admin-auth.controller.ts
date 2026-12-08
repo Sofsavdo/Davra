@@ -66,7 +66,8 @@ export class AdminAuthController {
       httpOnly: true,
       sameSite: 'strict',
       secure: this.config.get('COOKIE_SECURE', { infer: true }),
-      path: '/api/v1/admin',
+      // Shared by /admin and /cabinet (sponsor staff use the same login); mutations still need the CSRF header.
+      path: '/api/v1',
       expires: session.expiresAt,
     });
     return { admin: session.admin };
@@ -104,7 +105,8 @@ export class AdminAuthController {
       targetType: 'admin',
       targetId: admin.id,
     });
-    res.clearCookie(ADMIN_COOKIE, { path: '/api/v1/admin' });
+    res.clearCookie(ADMIN_COOKIE, { path: '/api/v1' });
+    res.clearCookie(ADMIN_COOKIE, { path: '/api/v1/admin' }); // sessions started before the path change
   }
 
   @Post('change-password')

@@ -6,6 +6,8 @@ import {
   E2E_ADMIN_PASSWORD,
   E2E_DATABASE_URL,
   E2E_REDIS_URL,
+  E2E_SPONSOR_EMAIL,
+  E2E_SPONSOR_PASSWORD,
 } from '../playwright.config';
 
 /** FLUSHDB on the e2e Redis database over raw RESP (no Redis client dependency in the web app). */
@@ -53,6 +55,16 @@ export default async function globalSetup(): Promise<void> {
       DATABASE_URL: E2E_DATABASE_URL,
       ADMIN_BOOTSTRAP_EMAIL: E2E_ADMIN_EMAIL,
       ADMIN_BOOTSTRAP_PASSWORD: E2E_ADMIN_PASSWORD,
+    },
+    stdio: 'inherit',
+  });
+  execFileSync('node', [resolve(__dirname, 'seed-sponsor.js')], {
+    cwd,
+    env: {
+      ...process.env,
+      DATABASE_URL: E2E_DATABASE_URL,
+      E2E_SPONSOR_EMAIL,
+      E2E_SPONSOR_PASSWORD,
     },
     stdio: 'inherit',
   });

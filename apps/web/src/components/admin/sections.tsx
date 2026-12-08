@@ -1,83 +1,21 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { type FormEvent, type ReactNode, useCallback, useEffect, useState } from 'react';
+import { type FormEvent, useCallback, useState } from 'react';
 import { adminApi, can, type SectionId } from '@/lib/admin';
+import { Table, useAction, useLoad } from './admin-hooks';
+import { SponsorNewOrder, SponsorOrders, SponsorOverview } from './sponsor-sections';
 import { useAdmin } from './admin-context';
 import { AdminError } from './admin-error';
 
-/** Loads a GET endpoint; `reload` refetches after a mutation. */
-function useLoad<T>(path: string | null) {
-  const [data, setData] = useState<T | null>(null);
-  const [error, setError] = useState<unknown>(null);
-  const [tick, setTick] = useState(0);
-  useEffect(() => {
-    if (path === null) return;
-    let cancelled = false;
-    adminApi<T>('GET', path).then(
-      (d) => {
-        if (!cancelled) {
-          setData(d);
-          setError(null);
-        }
-      },
-      (e) => !cancelled && setError(e),
-    );
-    return () => {
-      cancelled = true;
-    };
-  }, [path, tick]);
-  const reload = useCallback(() => setTick((n) => n + 1), []);
-  return { data, error, reload };
-}
-
-/** Runs a mutation, sending (and consuming) the header 2FA code when `critical`. */
-function useAction(reload: () => void) {
-  const { totp, takeTotp } = useAdmin();
-  const [error, setError] = useState<unknown>(null);
-  const run = useCallback(
-    async (
-      method: 'POST' | 'PUT' | 'DELETE',
-      path: string,
-      body?: unknown,
-      critical = false,
-    ): Promise<boolean> => {
-      setError(null);
-      try {
-        await adminApi(method, path, body, critical ? totp : undefined);
-        if (critical) takeTotp();
-        reload();
-        return true;
-      } catch (e) {
-        if (critical) takeTotp();
-        setError(e);
-        return false;
-      }
-    },
-    [totp, takeTotp, reload],
-  );
-  return { run, error };
-}
-
-function Table({ head, children }: { head: string[]; children: ReactNode }) {
-  return (
-    <div className="admin-table">
-      <table>
-        <thead>
-          <tr>
-            {head.map((h) => (
-              <th key={h}>{h}</th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>{children}</tbody>
-      </table>
-    </div>
-  );
-}
-
 export function SectionView({ section }: { section: SectionId }) {
   switch (section) {
+    case 'overview':
+      return <SponsorOverview />;
+    case 'orders':
+      return <SponsorOrders />;
+    case 'newOrder':
+      return <SponsorNewOrder />;
     case 'dashboard':
       return <Dashboard />;
     case 'users':

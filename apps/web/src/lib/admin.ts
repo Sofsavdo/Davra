@@ -16,13 +16,34 @@ export interface LoginStep {
 }
 
 const BASE = '/api/v1/admin';
+const CABINET_BASE = '/api/v1/cabinet';
 
 /**
  * Calls the admin API with the httpOnly session cookie. Every call carries the CSRF header
  * (the API rejects mutations without it); `totp` is the fresh 2FA code for critical actions.
  */
-export async function adminApi<T>(
+export function adminApi<T>(
   method: 'GET' | 'POST' | 'PUT' | 'DELETE',
+  path: string,
+  body?: unknown,
+  totp?: string,
+): Promise<T> {
+  return call<T>(BASE, method, path, body, totp);
+}
+
+/** The sponsor cabinet API: the same session cookie, scoped to the signed-in sponsor. */
+export function cabinetApi<T>(
+  method: 'GET' | 'POST' | 'PUT' | 'DELETE',
+  path: string,
+  body?: unknown,
+  totp?: string,
+): Promise<T> {
+  return call<T>(CABINET_BASE, method, path, body, totp);
+}
+
+async function call<T>(
+  base: string,
+  method: string,
   path: string,
   body?: unknown,
   totp?: string,
@@ -30,7 +51,7 @@ export async function adminApi<T>(
   const headers: Record<string, string> = { 'X-Davra-Admin': '1' };
   if (body !== undefined) headers['Content-Type'] = 'application/json';
   if (totp) headers['X-Admin-Totp'] = totp;
-  const res = await fetch(`${BASE}${path}`, {
+  const res = await fetch(`${base}${path}`, {
     method,
     headers,
     credentials: 'same-origin',
@@ -60,4 +81,11 @@ export const SECTIONS = [
   { id: 'audit', permission: 'audit.read' },
 ] as const;
 
-export type SectionId = (typeof SECTIONS)[number]['id'];
+/** Sections of the sponsor cabinet (TZ 8.3). */
+export const SPONSOR_SECTIONS = [
+  { id: 'overview', permission: 'cabinet.read' },
+  { id: 'orders', permission: 'cabinet.read' },
+  { id: 'newOrder', permission: 'cabinet.orders' },
+] as const;
+
+export type SectionId = (typeof SECTIONS)[number]['id'] | (typeof SPONSOR_SECTIONS)[number]['id'];

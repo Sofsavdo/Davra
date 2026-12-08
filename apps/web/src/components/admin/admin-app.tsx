@@ -3,7 +3,14 @@
 import { useTranslations } from 'next-intl';
 import { type FormEvent, useCallback, useEffect, useState } from 'react';
 import { ApiError } from '@/lib/api';
-import { type AdminMe, adminApi, can, SECTIONS, type SectionId } from '@/lib/admin';
+import {
+  type AdminMe,
+  adminApi,
+  can,
+  SECTIONS,
+  SPONSOR_SECTIONS,
+  type SectionId,
+} from '@/lib/admin';
 import { AdminContext } from './admin-context';
 import { AdminError } from './admin-error';
 import { SectionView } from './sections';
@@ -15,10 +22,11 @@ type Phase =
   | { kind: 'in'; me: AdminMe };
 
 /** The admin panel shell (TZ 8): password, 2FA, forced password change, permission-filtered nav. */
-export function AdminApp() {
+export function AdminApp({ mode = 'admin' }: { mode?: 'admin' | 'sponsor' }) {
   const t = useTranslations('admin');
+  const SECTION_LIST = mode === 'sponsor' ? SPONSOR_SECTIONS : SECTIONS;
   const [phase, setPhase] = useState<Phase>({ kind: 'loading' });
-  const [section, setSection] = useState<SectionId>('dashboard');
+  const [section, setSection] = useState<SectionId>(mode === 'sponsor' ? 'overview' : 'dashboard');
   const [error, setError] = useState<unknown>(null);
   const [totp, setTotp] = useState('');
 
@@ -26,7 +34,7 @@ export function AdminApp() {
     try {
       const me = await adminApi<AdminMe>('GET', '/auth/me');
       setPhase({ kind: 'in', me });
-      const first = SECTIONS.find((s) => can(me, s.permission));
+      const first = SECTION_LIST.find((s) => can(me, s.permission));
       if (first) setSection(first.id);
     } catch (e) {
       if (e instanceof ApiError && e.status === 401) setPhase({ kind: 'login' });
@@ -35,7 +43,7 @@ export function AdminApp() {
         setPhase({ kind: 'login' });
       }
     }
-  }, []);
+  }, [SECTION_LIST]);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -63,12 +71,12 @@ export function AdminApp() {
     return <ChangePassword onDone={() => void loadMe()} />;
   }
 
-  const allowed = SECTIONS.filter((s) => can(me, s.permission));
+  const allowed = SECTION_LIST.filter((s) => can(me, s.permission));
   return (
     <AdminContext.Provider value={{ me, totp, takeTotp: () => setTotp('') }}>
       <div className="admin">
         <header className="admin-bar">
-          <strong>Davra · {t('title')}</strong>
+          <strong>Davra · {mode === 'sponsor' ? t('sponsorTitle') : t('title')}</strong>
           <span className="hint">
             {me.displayName} · {me.roles.join(', ')}
           </span>

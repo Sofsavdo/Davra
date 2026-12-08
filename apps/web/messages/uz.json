@@ -215,7 +215,10 @@
       "settings": "Sozlamalar",
       "staff": "Xodimlar",
       "audit": "Audit",
-      "broadcasts": "Xabarlar"
+      "broadcasts": "Xabarlar",
+      "overview": "Umumiy ko‘rinish",
+      "orders": "Buyurtmalar",
+      "newOrder": "Yangi buyurtma"
     },
     "reauth": {
       "label": "Muhim amallar uchun 2FA kodi"
@@ -259,7 +262,14 @@
       "CREATIVE_REJECTED": "Matn moderatsiyadan o‘tmadi.",
       "BUTTON_INCOMPLETE": "Tugma uchun matn ham, havola ham kerak.",
       "URL_INVALID": "Havola https bilan boshlanishi kerak.",
-      "BROADCAST_NOT_FOUND": "Xabar topilmadi."
+      "BROADCAST_NOT_FOUND": "Xabar topilmadi.",
+      "PRICE_NOT_SET": "Bu format uchun narx belgilanmagan.",
+      "QUANTITY_TOO_LOW": "Miqdor eng kam chegaradan past.",
+      "PERIOD_INVALID": "Tugash sanasi boshlanishdan keyin bo‘lishi kerak.",
+      "CAMPAIGN_LOCKED": "Bu buyurtmani hozir o‘zgartirib bo‘lmaydi.",
+      "SPONSOR_NOT_APPROVED": "Homiy hisobi hali tasdiqlanmagan.",
+      "FORMAT_NOT_ORDERABLE": "Bu formatni kabinetdan buyurtma qilib bo‘lmaydi.",
+      "SPONSOR_SCOPE_REQUIRED": "Bu bo‘lim faqat homiy xodimlari uchun."
     },
     "dashboard": {
       "title": "Boshqaruv paneli"
@@ -394,6 +404,77 @@
         "optedOut": "Obunani o‘chirgan",
         "starsCost": "Pullik rejim xarajati (Star)"
       }
+    },
+    "sponsorTitle": "Homiy kabineti",
+    "sponsor": {
+      "accountStatus": "Holat",
+      "contractUntil": "Shartnoma muddati",
+      "status": "Holat",
+      "campaigns": "Kampaniyalar",
+      "amount": "Summa",
+      "name": "Nomi",
+      "format": "Format",
+      "quantity": "Miqdor",
+      "price": "Narx",
+      "period": "Muddat",
+      "submit": "Tasdiqlashga yuborish",
+      "report": "Hisobot",
+      "noReport": "Bu format uchun hisobot keyinroq qo‘shiladi.",
+      "priceHint": "Narx: {price} / {unit}, eng kam miqdor: {min}",
+      "to": "Tugash",
+      "audienceLangs": "Til bo‘yicha auditoriya (bo‘sh = hammasi)",
+      "creativeTitle": "Reklama sarlavhasi",
+      "creativeText": "Reklama matni",
+      "linkUrl": "Havola (https)",
+      "channel": "Kanal",
+      "total": "Jami narx: {price}",
+      "created": "Buyurtma qoralama sifatida saqlandi. «Buyurtmalar»dan tasdiqlashga yuboring.",
+      "create": "Qoralamani saqlash",
+      "accountStatuses": {
+        "pending": "Ko‘rib chiqilmoqda",
+        "approved": "Tasdiqlangan",
+        "rejected": "Rad etilgan",
+        "suspended": "To‘xtatilgan"
+      },
+      "statuses": {
+        "draft": "Qoralama",
+        "submitted": "Ko‘rib chiqilmoqda",
+        "returned": "Qaytarilgan",
+        "approved": "Tasdiqlangan",
+        "rejected": "Rad etilgan",
+        "active": "Faol",
+        "paused": "To‘xtatilgan",
+        "finished": "Tugagan"
+      },
+      "units": {
+        "per_1000": "1 000 ta",
+        "per_action": "harakat",
+        "per_day": "kun",
+        "fixed": "qat’iy"
+      },
+      "formats": {
+        "channel_gate": "Kanalga obuna",
+        "broadcast": "Bot xabari",
+        "sponsor_unlock": "Homiy orqali qulf ochish",
+        "ad_slot": "Reklama joyi",
+        "branded_test": "Brendli test",
+        "branded_skin": "Brendli skin",
+        "result_card": "Natija kartasi",
+        "region_sponsorship": "Viloyat homiyligi",
+        "prize_campaign": "Sovrinli kampaniya",
+        "web_network": "Web reklama tarmog‘i"
+      },
+      "reportKeys": {
+        "impressions": "Ko‘rsatishlar",
+        "clicks": "Bosishlar",
+        "ctr": "CTR, %",
+        "passed": "O‘tganlar",
+        "verified": "Tasdiqlangan obuna",
+        "after24h": "24 soatdan keyin qolgan",
+        "after7d": "7 kundan keyin qolgan",
+        "netSubscribers": "Sof obunachilar"
+      },
+      "from": "Boshlanish"
     }
   },
   "gate": {

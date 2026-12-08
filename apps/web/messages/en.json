@@ -215,7 +215,10 @@
       "settings": "Settings",
       "staff": "Staff",
       "audit": "Audit",
-      "broadcasts": "Broadcasts"
+      "broadcasts": "Broadcasts",
+      "overview": "Overview",
+      "orders": "Orders",
+      "newOrder": "New order"
     },
     "reauth": {
       "label": "2FA code for critical actions"
@@ -259,7 +262,14 @@
       "CREATIVE_REJECTED": "The text did not pass moderation.",
       "BUTTON_INCOMPLETE": "A button needs both text and a link.",
       "URL_INVALID": "The link must start with https.",
-      "BROADCAST_NOT_FOUND": "Broadcast not found."
+      "BROADCAST_NOT_FOUND": "Broadcast not found.",
+      "PRICE_NOT_SET": "No price is set for this format.",
+      "QUANTITY_TOO_LOW": "Quantity is below the minimum.",
+      "PERIOD_INVALID": "The end must be after the start.",
+      "CAMPAIGN_LOCKED": "This order cannot be changed right now.",
+      "SPONSOR_NOT_APPROVED": "The sponsor account is not approved yet.",
+      "FORMAT_NOT_ORDERABLE": "This format cannot be ordered from the cabinet.",
+      "SPONSOR_SCOPE_REQUIRED": "This area is for sponsor staff only."
     },
     "dashboard": {
       "title": "Dashboard"
@@ -394,6 +404,77 @@
         "optedOut": "Turned off ads",
         "starsCost": "Paid mode cost (Stars)"
       }
+    },
+    "sponsorTitle": "Sponsor cabinet",
+    "sponsor": {
+      "accountStatus": "Status",
+      "contractUntil": "Contract until",
+      "status": "Status",
+      "campaigns": "Campaigns",
+      "amount": "Amount",
+      "name": "Name",
+      "format": "Format",
+      "quantity": "Quantity",
+      "price": "Price",
+      "period": "Period",
+      "submit": "Submit for review",
+      "report": "Report",
+      "noReport": "A report for this format will come later.",
+      "priceHint": "Price: {price} / {unit}, minimum: {min}",
+      "to": "End",
+      "audienceLangs": "Audience language (empty = all)",
+      "creativeTitle": "Ad headline",
+      "creativeText": "Ad text",
+      "linkUrl": "Link (https)",
+      "channel": "Channel",
+      "total": "Total: {price}",
+      "created": "Order saved as a draft. Submit it for review from “Orders”.",
+      "create": "Save draft",
+      "accountStatuses": {
+        "pending": "Under review",
+        "approved": "Approved",
+        "rejected": "Rejected",
+        "suspended": "Suspended"
+      },
+      "statuses": {
+        "draft": "Draft",
+        "submitted": "In review",
+        "returned": "Returned",
+        "approved": "Approved",
+        "rejected": "Rejected",
+        "active": "Active",
+        "paused": "Paused",
+        "finished": "Finished"
+      },
+      "units": {
+        "per_1000": "1,000",
+        "per_action": "action",
+        "per_day": "day",
+        "fixed": "fixed"
+      },
+      "formats": {
+        "channel_gate": "Channel subscription",
+        "broadcast": "Bot message",
+        "sponsor_unlock": "Sponsor unlock",
+        "ad_slot": "Ad slot",
+        "branded_test": "Branded test",
+        "branded_skin": "Branded skin",
+        "result_card": "Result card",
+        "region_sponsorship": "Region sponsorship",
+        "prize_campaign": "Prize campaign",
+        "web_network": "Web ad network"
+      },
+      "reportKeys": {
+        "impressions": "Impressions",
+        "clicks": "Clicks",
+        "ctr": "CTR, %",
+        "passed": "Passed",
+        "verified": "Verified subscriptions",
+        "after24h": "Still in after 24 h",
+        "after7d": "Still in after 7 days",
+        "netSubscribers": "Net subscribers"
+      },
+      "from": "Start"
     }
   },
   "gate": {

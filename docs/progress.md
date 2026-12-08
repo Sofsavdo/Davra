@@ -2,6 +2,16 @@
 
 Newest first. Each entry: what was done, what is left, which TZ §13 criteria were closed.
 
+## M6e — Sponsor cabinet UI (2026-12-08) ✅
+
+- Done (M6.8, TZ 5.3, 8.3):
+  - `/sponsor` page reusing the staff login (password + mandatory 2FA): overview (account status, campaigns by status with amounts), orders (list, submit for review, per-campaign report for gate and ad slot) and new order with a live server-side price quote from the price list. Aggregates only.
+  - The admin session cookie path is now `/api/v1` (was `/api/v1/admin`), otherwise the browser never sent it to `/api/v1/cabinet`; found by the new e2e test. Mutations still need the CSRF header and every endpoint its permission.
+  - Strings in uz/ru/en (`admin.sponsor`), cabinet error codes translated.
+- Tests: API 221, e2e 17 (new `sponsor.spec.ts`: login with 2FA, quote 100 000 UZS for 5 000 impressions, save draft, submit; cabinet nav hides admin sections).
+- TZ §13: 13.3.1 (order → approval flow) now has a sponsor-side UI test; 13.4.1 stays covered by the API cross-sponsor tests.
+- Left in M6: documents upload, creative asset upload (deferred, needs file storage decision), M6.7 web ad network, M6.9 finance.
+
 ## M6d — Ad slots (2026-12-08) ✅
 
 - Done (M6.6, part 1; TZ 5, 5.5):

@@ -8,6 +8,8 @@ const apiPort = 4000;
 export const E2E_BOT_TOKEN = '123456:E2E-test-token';
 
 export const E2E_ADMIN_EMAIL = 'e2e-admin@davra.test';
+export const E2E_SPONSOR_EMAIL = 'e2e-sponsor-user@davra.test';
+export const E2E_SPONSOR_PASSWORD = 'E2e-Sponsor-Password-2027';
 export const E2E_ADMIN_PASSWORD = 'E2e-Temp-Password-2027';
 
 export const E2E_DATABASE_URL =
