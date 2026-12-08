@@ -1,6 +1,6 @@
 'use client';
 
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 import { getDeviceId } from '@/lib/storage';
 import { bizApi, type MyResult, type PublicQuiz } from '@/lib/biz';
@@ -8,6 +8,7 @@ import { lettersApi } from '@/lib/letters';
 import { ReportMenu } from './report-menu';
 import { AuthorQuizView } from './author-quiz-view';
 import { ErrorText } from './error-text';
+import { MountainScene } from './mountain-scene';
 import { NameStep } from './name-step';
 import { QuestionCard } from './question-card';
 import { QuestionProgress } from './question-progress';
@@ -32,6 +33,7 @@ function linkParams(): { ref?: string; src?: string } {
  */
 export function AnswerFlow({ initial }: { initial: PublicQuiz }) {
   const t = useTranslations('quiz');
+  const locale = useLocale();
   const { status } = useSession();
   const [quiz, setQuiz] = useState(initial);
   const [phase, setPhase] = useState<Phase>('intro');
@@ -39,6 +41,16 @@ export function AnswerFlow({ initial }: { initial: PublicQuiz }) {
   const [result, setResult] = useState<MyResult | null>(null);
   const [error, setError] = useState<unknown>(null);
   const opened = useRef(false);
+
+  // Questions are written in the quiz language: open the page in it once, so nothing is mixed.
+  useEffect(() => {
+    const key = `davra.quizlang.${initial.publicId}`;
+    if (initial.lang === locale || sessionStorage.getItem(key)) return;
+    sessionStorage.setItem(key, '1');
+    const prefix = initial.lang === 'uz' ? '' : `/${initial.lang}`;
+    const rest = window.location.pathname.replace(/^\/(ru|en)(?=\/)/, '');
+    window.location.replace(`${prefix}${rest}${window.location.search}`);
+  }, [initial.lang, initial.publicId, locale]);
 
   useEffect(() => {
     if (opened.current) return;
@@ -92,7 +104,8 @@ export function AnswerFlow({ initial }: { initial: PublicQuiz }) {
   }
 
   if (quiz.isAuthor) return <AuthorQuizView publicId={quiz.publicId} />;
-  if (phase === 'result' && result) return <ResultView publicId={quiz.publicId} result={result} />;
+  if (phase === 'result' && result)
+    return <ResultView publicId={quiz.publicId} result={result} authorName={quiz.authorName} />;
 
   if (phase === 'name') {
     const { ref, src } = linkParams();
@@ -111,11 +124,11 @@ export function AnswerFlow({ initial }: { initial: PublicQuiz }) {
     const index = Math.min(choices.length, quiz.questions.length - 1);
     return (
       <div className="stack">
-        {quiz.skin && quiz.skin.elements.length > 0 && (
-          <p aria-hidden="true" data-testid="skin-strip">
-            {quiz.skin.elements.join(' ')}
-          </p>
-        )}
+        <MountainScene
+          owner={quiz.authorName}
+          placed={choices.length}
+          total={quiz.questions.length}
+        />
         <QuestionProgress
           label={`${index + 1} / ${quiz.questions.length}`}
           current={index + 1}

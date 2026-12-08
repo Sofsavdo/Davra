@@ -83,7 +83,7 @@ body {
 }
 
 .page {
-  min-height: calc(100dvh - 96px);
+  min-height: 0;
   width: 100%;
   max-width: 480px;
   margin: 0 auto;
@@ -527,22 +527,6 @@ button.link {
   gap: 4px;
 }
 
-.lang-switcher {
-  display: flex;
-  gap: 10px;
-  justify-content: flex-end;
-  padding: 8px 12px;
-  font-size: 0.9rem;
-}
-.lang-switcher .lang {
-  color: var(--muted);
-  text-decoration: none;
-}
-.lang-switcher .lang.on {
-  color: var(--fg);
-  font-weight: 600;
-}
-
 .admin-kv {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
@@ -818,7 +802,6 @@ a.button,
 a.game-card,
 a.link,
 .bottom-nav a,
-.lang-switcher a,
 .legal-links a {
   text-decoration: none;
 }
@@ -852,26 +835,6 @@ a.link,
   font-size: 1.5rem;
   font-weight: 700;
   text-align: left;
-}
-
-.lang-switcher {
-  gap: 4px;
-  padding: 10px 16px 0;
-  max-width: 480px;
-  margin: 0 auto;
-}
-.lang-switcher .lang {
-  display: inline-flex;
-  align-items: center;
-  min-height: 32px;
-  padding: 0 10px;
-  border-radius: 999px;
-  font-size: 0.8125rem;
-  font-weight: 600;
-}
-.lang-switcher .lang.on {
-  background: var(--accent-soft);
-  color: var(--accent);
 }
 
 [data-testid='season-banner'] {
@@ -1178,11 +1141,6 @@ label:has(input[type='radio']) {
   margin: 0 auto;
   padding: 8px 12px 0;
 }
-.top-bar .lang-switcher {
-  margin-left: auto;
-  padding: 0;
-  max-width: none;
-}
 .back-button {
   display: grid;
   place-items: center;
@@ -1200,9 +1158,6 @@ label:has(input[type='radio']) {
 @media (min-width: 900px) {
   .top-bar,
   .page,
-  .lang-switcher {
-    max-width: 560px;
-  }
   .page.wide {
     max-width: 1100px;
   }
@@ -1888,12 +1843,6 @@ section.stack > h2,
   .desk-foot {
     margin-top: auto;
   }
-  .desk-foot .lang-switcher {
-    flex-wrap: wrap;
-    justify-content: flex-start;
-    max-width: none;
-    padding: 0;
-  }
   .desk-side + .app-main {
     padding-left: 264px;
   }
@@ -1901,7 +1850,7 @@ section.stack > h2,
     display: none;
   }
   /* the sidebar carries the language switch and the brand */
-  .desk-side + .app-main .top-bar .lang-switcher,
+  .desk-side + .app-main .top-bar .lang-menu,
   .desk-side + .app-main .app-header {
     display: none;
   }
@@ -1977,15 +1926,6 @@ section.stack > h2,
 }
 
 @media (min-width: 1024px) {
-  .desk-foot .lang-switcher {
-    display: grid;
-    grid-template-columns: repeat(3, auto);
-    justify-content: start;
-    gap: 4px;
-  }
-  .desk-foot .lang-switcher .lang {
-    white-space: nowrap;
-  }
   .proof,
   .social-proof {
     justify-content: flex-start;
@@ -2122,5 +2062,290 @@ section.stack > h2,
   }
   .page.wide .game-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* ---- Mountain scene (TZ 4.1): the product's central picture ---- */
+.mountain {
+  position: relative;
+  margin: 0;
+  width: 100%;
+  max-width: 480px;
+  align-self: center;
+  aspect-ratio: 360 / 300;
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 10px 30px rgba(45, 58, 140, 0.25);
+}
+.mountain svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.mt-item {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  font-size: 1.35rem;
+  line-height: 1;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.3));
+}
+.mt-item.fresh {
+  animation: mt-pop 0.6s cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+@keyframes mt-pop {
+  from {
+    transform: translate(-50%, -50%) scale(0) rotate(-30deg);
+    opacity: 0;
+  }
+}
+.mt-climber {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transition:
+    top 0.8s ease,
+    left 0.8s ease;
+}
+.mt-climber b {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #ffb020;
+  color: #3b2a00;
+  font-size: 0.8rem;
+  border: 2px solid #fff;
+}
+.mt-climber.me b {
+  background: var(--accent);
+  color: #fff;
+}
+.mt-climber.top b {
+  background: #ffd54a;
+  box-shadow: 0 0 0 4px rgba(255, 213, 74, 0.5);
+}
+.mt-climber em {
+  font-style: normal;
+  font-size: 0.65rem;
+  color: #fff;
+  background: rgba(20, 24, 80, 0.7);
+  border-radius: 8px;
+  padding: 0 5px;
+  margin-top: 1px;
+  white-space: nowrap;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mt-item.fresh {
+    animation: none;
+  }
+  .mt-climber {
+    transition: none;
+  }
+}
+
+/* Phones: no legal footer under the content; the links live in the profile tab. */
+.legal-inline {
+  text-align: center;
+  padding: 8px 0;
+}
+@media (max-width: 767px) {
+  .legal-links {
+    display: none;
+  }
+}
+@media (min-width: 768px) {
+  .legal-inline {
+    display: none;
+  }
+}
+
+/* Mountain: the owner's name sits high, as a banner over the peak. */
+.mountain .mt-banner {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: 86%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 18px;
+  border-radius: 14px;
+  background: linear-gradient(#ff6b6b, #d94452);
+  color: #fff;
+  box-shadow: 0 4px 0 #a82e3a;
+  text-align: center;
+  z-index: 2;
+}
+.mountain .mt-banner strong {
+  font-size: 0.9rem;
+  line-height: 1.15;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+.mountain .mt-banner span {
+  font-size: 0.7rem;
+  opacity: 0.9;
+}
+
+.fresh-friends {
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: #fff4d6;
+  color: #6b4a00;
+  font-weight: 600;
+  animation: mt-pop 0.5s ease;
+}
+
+/* Language pill + menu */
+.lang-menu {
+  position: relative;
+  margin-left: auto;
+}
+.lang-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  color: var(--fg);
+  font-weight: 700;
+  font-size: 0.85rem;
+  box-shadow: var(--shadow);
+}
+.lang-list {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 50;
+  min-width: 160px;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: 0 12px 32px rgba(20, 24, 80, 0.18);
+}
+.lang-list a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 12px;
+  color: var(--fg);
+  text-decoration: none;
+  font-weight: 500;
+}
+.lang-list a.on {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 700;
+}
+.desk-foot .lang-list {
+  top: auto;
+  bottom: calc(100% + 6px);
+  left: 0;
+  right: auto;
+}
+.desk-foot .lang-menu {
+  margin-left: 0;
+}
+
+.verdict {
+  font-weight: 700;
+  font-size: 1.05rem;
+  margin: 0;
+}
+.recap-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.recap-list li {
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  border-left-width: 5px;
+}
+.recap-list li.hit {
+  border-left-color: #3aa65a;
+  background: #effaf2;
+}
+.recap-list li.miss {
+  border-left-color: #e5894b;
+  background: #fff6ee;
+}
+.recap-list p {
+  margin: 2px 0;
+}
+.recap-q {
+  font-weight: 600;
+}
+
+/* Uniform game tiles: same height and width whatever the label length (owner feedback). */
+.game-grid {
+  grid-auto-rows: 1fr;
+}
+.game-grid > li {
+  display: grid;
+  min-width: 0;
+}
+.game-grid .game-card {
+  height: 100%;
+  min-height: 104px;
+  justify-items: center;
+  align-content: center;
+  text-align: center;
+  font-size: 0.95rem;
+  line-height: 1.2;
+}
+
+/* Icon-only share button (owner: the icon alone is enough, the label crowded the title). */
+.my-test-head > button.icon-only {
+  flex: 0 0 auto;
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+}
+.my-test-head > div {
+  min-width: 0;
+}
+
+/* Placeholder that reserves the main card's space so the page does not jump when data arrives. */
+.skeleton {
+  min-height: 260px;
+  border-radius: var(--radius);
+  background: linear-gradient(90deg, var(--line) 0%, var(--card) 50%, var(--line) 100%);
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.4s ease-in-out infinite;
+}
+@keyframes skeleton-shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
   }
 }

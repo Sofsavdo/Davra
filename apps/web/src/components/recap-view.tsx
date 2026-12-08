@@ -1,5 +1,6 @@
 'use client';
 
+import { pickName } from '@/lib/names';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { Link } from '@/i18n/navigation';
@@ -43,7 +44,7 @@ export function RecapView({ code }: { code: string }) {
   }
   if (!recap) return error ? <ErrorText error={error} /> : <p aria-busy="true">{t('loading')}</p>;
 
-  const name = recap.season.names[locale] ?? recap.season.names.uz ?? recap.season.code;
+  const name = pickName(recap.season.names, locale);
   const makeCard = async () => {
     try {
       const card = await cardsApi.create({ templateCode: 'recap_default', seasonCode: code });

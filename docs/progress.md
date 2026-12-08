@@ -598,3 +598,98 @@ Card maker: segmented switch (greeting / result) and a 2-column (3 on desktop) t
 ## M12.8 — tablet layout (768–1023 px) (2026-12-08)
 
 Tablets now use the same shell as desktop in compact form: a 76 px icon rail (home, games, messages, profile, round create button), the language switch stays in the top bar, 3-column games grid, content column up to 640/900 px. Phones (<768) keep the bottom bar, desktop (≥1024) the full sidebar. verify + build + 42 e2e green.
+
+## M13.1 — Mountain scene, language fix, funnier questions (TZ 4.1)
+
+- New `MountainScene` (SVG + emoji art, temporary until real illustrations): every answer adds a landmark
+  on the author's mountain; friends are climbers placed by score, the best at the summit. Used in the
+  create flow, the friend flow, the result screen (replaces the step ladder) and the home "my test" card.
+- Language mixing root cause: quiz questions followed the saved profile language while the page followed
+  the URL locale, and shared links had no locale. Fixed: `POST /quizzes` accepts optional `lang` (page
+  language wins), share links carry the locale prefix, a friend's page opens once in the quiz language,
+  and the profile-language redirect is skipped on `/q/*`.
+- 8 new light, funny habit questions per language (bank: 44 non-seasonal + seasonal).
+- "Games do not play": production runs migrate + seed in the API pre-deploy command, so the question
+  banks exist; BLITZ has only 10 questions per category/language (the minimum), so a round ends fast.
+  Not reproduced locally; needs a real-device report and a bigger question pool (content, Q103).
+- Still open: sound, per-answer micro-animations beyond the pop, own-mountain sharing card, retention
+  loop (daily streak on the mountain), more landmark sets.
+
+## M13.2 — Personalised questions, mountain banner, phone footer (TZ 4.1)
+
+- Questions are now written as "{name} ...?" for all 44 bank entries in uz/ru/en; the API fills the
+  placeholder with the author's name for the author and for friends (`personalize`, tested). Old
+  first-person rows stay valid (no placeholder → unchanged).
+- Mountain: the owner's name is a banner high over the peak ("G'ayratjonning tog'i").
+- Phones no longer show the legal footer under every page; the three links live at the bottom of the
+  profile tab (desktop/tablet keep the footer). `legal.spec` runs the footer check at desktop size.
+
+## M13.3 — Return loop on the mountain card (TZ 2.3, 4.1)
+
+- "N new friends climbed your mountain!" banner on the home card: new answers since the last visit
+  (the last seen count is kept in localStorage per test; the first visit shows nothing).
+- Streak chip (🔥 N days) with a nudge to play one game today when the streak is not yet counted.
+- Empty-state hint now invites friends to climb the mountain. e2e covers the banner.
+- Not yet: push/bot reminder when a friend climbs (needs the notification template, TZ 5.x), sound,
+  shareable mountain picture.
+
+## M13.4 — Mountain on the share card (TZ 2.2)
+
+- The Story (1080×1920) and preview (1200×630) cards now show the mountain (SVG shapes; Satori has
+  no emoji font, so the art is plain shapes). Not yet: friends' climbers on the card, sound.
+
+## M13.5 — Cartoon mountains (owner's reference style)
+
+- New `MountainArt`: flat cartoon vector (dark outline, lit/shaded rock faces, snow caps, clouds, grass,
+  pines). Three palettes (alpine, dusk, green) picked per owner name, so each person's mountain looks
+  different; the share cards use the alpine one. Still hand-drawn SVG: real illustrations from the owner
+  (or generated art) can replace `mountain-art.tsx` without touching the scene logic.
+- Banner is one line and no longer covers the peak.
+
+## M13.6 — Mountain art, second pass
+
+- Broader massif with notched ridges, gradient lit/shade faces, snow fingers, boulders, pines; the
+  scene geometry (`TOP_Y`, `SLOPE`) was retuned so landmarks and climbers sit on the slopes.
+- ElevenLabs image generation was tried for pro-quality art but the account has 0 credits left, so the
+  art stays hand-written SVG. Open: replace `mountain-art.tsx` with real illustrations (Q104).
+
+## M13.7 — Language pill
+
+- The three always-visible language links are replaced by one compact pill ("🌐 UZ ▾") with a menu
+  (phone/tablet top bar; desktop sidebar footer opens upward). Keyboard: Escape and outside click close it.
+  Same behaviour as before: the pick is saved to the profile; shared tests (`/q/*`) keep their language.
+
+## M13.8 — Friend result: verdict and "what they really picked" (TZ 4.1)
+
+- Result card: a score-based verdict line ("You know them really well! 🔥").
+- New `GET /quizzes/:id/my-recap` (auth, 403 until the viewer's single attempt is stored) and a recap
+  list under the result: the author's real pick per question, ✓ "Nailed it!" or the friend's own miss.
+  Reading of the TZ "no correct answers to the client" is recorded as Q105 for the owner to confirm.
+- e2e covers the recap and verdict.
+
+## M13.9 — Bigger question bank, mountain notifications
+
+- BIZ bank: +24 third-person questions ({name}) across habits, character, food, friends, what-if and
+  school/work (68 total with the seasonal ones), all in uz/ru/en. BLITZ still has 10 questions per
+  category/language — content, not code (Q103).
+- Author notification (already built: per-answer, 5/day cap, digest overflow, TZ 4.1) now reads
+  "🏔 Dilnoza climbed your mountain: 6/10. Who is on top? 👀" in uz/ru/en; bot tests updated.
+- Test hygiene: `analytics` partition test no longer collides with partitions left in a long-lived DB.
+
+## M13.10 — Owner feedback pass (shell, bot language, layout)
+
+- Bottom bar now shows on every screen (phone) except `/admin` and `/sponsor`; Mini App included. Legal footer stays hidden on phones.
+- `ScrollToTop` on every route change; `.page` no longer forces a screen-tall minimum, so short pages do not scroll.
+- Home: skeleton block reserves the main card's space (no "Yuklanmoqda…" jump); share button is icon-only.
+- `/play` game tiles share one height/width.
+- Season/template codes (e.g. `new_year_2027`) are shown through `pickName` localized names, never raw.
+- Bot: language buttons tidied (short row on /start, one per row with ✅ on /lang).
+- Tests: API 431 pass; e2e 49 pass (the 2 `zz-shots` screenshot-harness specs time out by design); new e2e for nav/tiles/scroll.
+- Not done yet: "games do not play" not reproduced locally (needs Mini App context + owner detail); BLITZ pool expansion; entry-flow analysis (Instagram / bot / channels / groups).
+
+## M13.11 — Content depth and entry flows
+
+- BLITZ seed pool: ≥ 40 questions per category and language (was exactly 10, so every round repeated). Guard test `blitz-questions.test.ts`.
+- Mini App `startapp` now routes duel and group challenge too (`lib/start-route.ts`, unit tests).
+- Bot: prize deep link no longer loops back to the bot; tests for duel/group/prize and the fallback.
+- `docs/entry-flows.md`: Instagram / bot / channel / group analysis with tested vs unverified parts.

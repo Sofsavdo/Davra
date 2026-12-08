@@ -261,7 +261,14 @@
     "you": "you",
     "createYours": "Now create yours",
     "createHint": "1 minute. See how well your friends know you.",
-    "notFound": "Test not found or deleted."
+    "notFound": "Test not found or deleted.",
+    "recapTitle": "What did {name} really pick?",
+    "recapYou": "You",
+    "recapHit": "Nailed it! 🎯",
+    "recapMiss": "Missed this one",
+    "verdictHigh": "You know them really well! 🔥",
+    "verdictMid": "Not bad, you almost know them 👏",
+    "verdictLow": "Time to get to know them better 😄"
   },
   "share": {
     "ready": "Your test is ready!",
@@ -1196,7 +1203,8 @@
     "inbox": "Messages",
     "profile": "Profile",
     "back": "Back",
-    "play": "Games"
+    "play": "Games",
+    "language": "Language"
   },
   "states": {
     "errorTitle": "Something went wrong",
@@ -1220,11 +1228,20 @@
     "share": "Share",
     "copied": "Link copied",
     "empty": "Nobody has answered yet. Send the link to your friends!",
-    "open": "Open my test"
+    "open": "Open my test",
+    "newFriends": "{count} new friends climbed your mountain!",
+    "streak": "🔥 {days}-day streak",
+    "streakPlay": "Play one game today to keep the streak alive",
+    "tip": "Invite friends and see how high they climb your mountain."
   },
   "answeredTests": {
     "title": "My place in friends’ tests",
     "inTest": "In {name}’s test",
     "of": "of {total}"
+  },
+  "mountain": {
+    "label": "{name}'s mountain",
+    "title": "{name}'s mountain",
+    "progress": "{placed}/{total} landmarks"
   }
 }

@@ -27,6 +27,7 @@ import {
   AuthorQuizDto,
   CreateQuizDto,
   LeaderboardDto,
+  RecapItemDto,
   PublicQuizDto,
   QuizSummaryDto,
   SetChoiceDto,
@@ -73,7 +74,7 @@ export class QuizController {
   ): Promise<AuthorQuizDto> {
     // The channel gate stands only before creating own content, and only inside the Mini App (TZ 5.1).
     await this.gate.assertPassed(user.id, surface);
-    const quiz = await this.quizzes.create(user.id, dto.questionCount);
+    const quiz = await this.quizzes.create(user.id, dto.questionCount, dto.lang);
     await this.gate.markCreated(user.id).catch(() => undefined);
     return quiz;
   }
@@ -99,6 +100,20 @@ export class QuizController {
     @ViewerUser() viewer?: AuthUser,
   ): Promise<LeaderboardDto> {
     return this.quizzes.leaderboard(publicId, viewer?.id);
+  }
+
+  @Get(':publicId/my-recap')
+  @UseGuards(AuthGuard)
+  @ApiBearerAuth()
+  @ApiOkResponse({
+    type: [RecapItemDto],
+    description: 'Only after the viewer has used their single attempt; never before',
+  })
+  myRecap(
+    @CurrentUser() user: AuthUser,
+    @Param('publicId', PublicIdPipe) publicId: string,
+  ): Promise<RecapItemDto[]> {
+    return this.quizzes.myRecap(publicId, user.id);
   }
 
   @Post(':publicId/answers')

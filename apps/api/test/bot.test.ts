@@ -182,6 +182,30 @@ describe('Telegram bot and notifications (TZ 3.3, 9.2)', () => {
       );
     });
 
+    it('routes duel, group challenge and prize payloads to web_app buttons, never back to the bot', async () => {
+      const id = 'Ab3dE5fG7h';
+      const ref = 'Zx9yW8vU7t';
+      const cases: [string, string][] = [
+        [`d_${id}_${ref}_s`, `https://davra.test/d/${id}?ref=${ref}&src=telegram_story`],
+        [`g_${id}`, `https://davra.test/g/${id}?src=group`],
+        [`p_${id}`, `https://davra.test/prizes?src=telegram`],
+      ];
+      for (const [i, [payload, expected]] of cases.entries()) {
+        await update(startMessage(5100 + i, `/start ${payload}`)).expect(200);
+        const markup = JSON.stringify(lastCall('sendMessage')!.payload.reply_markup);
+        expect(markup).toContain(expected);
+        expect(markup).toContain('web_app');
+        expect(markup).not.toContain('t.me/');
+      }
+    });
+
+    it('falls back to the welcome message for an unknown or unpublished payload', async () => {
+      await update(startMessage(5110, '/start t_Ab3dE5fG7h')).expect(200);
+      expect(JSON.stringify(lastCall('sendMessage')!.payload.reply_markup)).toContain('lang:');
+      await update(startMessage(5111, '/start not-a-payload!!')).expect(200);
+      expect(JSON.stringify(lastCall('sendMessage')!.payload.reply_markup)).toContain('lang:');
+    });
+
     it('routes a letter box payload to the box with ref and src', async () => {
       const box = 'Ab3dE5fG7h';
       const owner = 'Zx9yW8vU7t';
@@ -307,7 +331,7 @@ describe('Telegram bot and notifications (TZ 3.3, 9.2)', () => {
       const sent = lastCall('sendMessage')!;
       expect(sent.payload).toMatchObject({
         chat_id: 5030,
-        text: 'Dost0 testingga javob berdi: 10/10.',
+        text: '🏔 Dost0 tog‘ingga chiqdi: 10/10. Kim tepada? 👀',
       });
       expect(JSON.stringify(sent.payload.reply_markup)).toContain(
         `https://davra.test/q/${publicId}`,

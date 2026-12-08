@@ -2,7 +2,7 @@
 
 import { type ShareSource, TIERS } from '@davra/shared';
 import { Camera, Medal, Share2 } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { meApi } from '@/lib/api';
 import { bizApi, quizTelegramLink, quizWebLink, type TierProgress } from '@/lib/biz';
@@ -29,6 +29,7 @@ async function copy(text: string): Promise<boolean> {
  */
 export function ShareView({ publicId, progress }: { publicId: string; progress: TierProgress }) {
   const t = useTranslations('share');
+  const locale = useLocale();
   const tiers = useTranslations('tiers');
   const { me, isMiniApp } = useSession();
   const [notice, setNotice] = useState<string | null>(null);
@@ -71,7 +72,7 @@ export function ShareView({ publicId, progress }: { publicId: string; progress: 
   async function shareStory() {
     const webApp = currentTelegramWebApp();
     event('story_click', 'instagram');
-    await copy(quizWebLink(window.location.origin, publicId, ref, 'instagram'));
+    await copy(quizWebLink(window.location.origin, publicId, ref, 'instagram', locale));
     setNotice(t('storyGuide'));
     try {
       if (isMiniApp && webApp) {
@@ -106,7 +107,7 @@ export function ShareView({ publicId, progress }: { publicId: string; progress: 
       webApp.openTelegramLink(`https://t.me/share/url?url=${encodeURIComponent(link)}`);
       return;
     }
-    const link = quizWebLink(window.location.origin, publicId, ref, 'other');
+    const link = quizWebLink(window.location.origin, publicId, ref, 'other', locale);
     event('share_click', 'other');
     if (navigator.share) {
       try {

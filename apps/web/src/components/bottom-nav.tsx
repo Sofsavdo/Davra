@@ -13,23 +13,14 @@ const ITEMS = [
   { key: 'profile', href: '/progress', Icon: User },
 ] as const;
 
-/** Screens that are "main tabs"; the bottom bar never shows inside a game or a friend-link flow. */
-const TAB_PATHS = new Set<string>([
-  '/',
-  '/play',
-  '/regions',
-  '/letters',
-  '/progress',
-  '/cards',
-  '/prizes',
-]);
-
-/** Spec 3.1: Bosh sahifa, Reyting, Yaratish, Xabarlar, Profil. Only for signed-in people on main tabs. */
+/** Spec 3.1: Bosh sahifa, O‘yinlar, Yaratish, Xabarlar, Profil — on every screen except the staff areas. */
 export function BottomNav() {
   const t = useTranslations('nav');
   const pathname = usePathname();
   const { status } = useSession();
-  if (status !== 'signed-in' || !TAB_PATHS.has(pathname)) return null;
+  if (status === 'loading' || pathname.startsWith('/admin') || pathname.startsWith('/sponsor')) {
+    return null;
+  }
   return (
     <nav className="bottom-nav" aria-label={t('label')} data-testid="bottom-nav">
       {ITEMS.map((item) => (
@@ -37,7 +28,15 @@ export function BottomNav() {
           key={item.key}
           href={item.href}
           className={'create' in item ? 'create' : undefined}
-          aria-current={pathname === item.href ? 'page' : undefined}
+          aria-current={
+            item.href === '/'
+              ? pathname === '/'
+                ? 'page'
+                : undefined
+              : pathname.startsWith(item.href)
+                ? 'page'
+                : undefined
+          }
           data-testid={`nav-${item.key}`}
         >
           <span className="icon" aria-hidden="true">

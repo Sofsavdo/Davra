@@ -261,7 +261,14 @@
     "you": "sen",
     "createYours": "Endi sen ham yarat",
     "createHint": "1 daqiqa. Do‘stlaring seni qanchalik bilishini ko‘r.",
-    "notFound": "Test topilmadi yoki o‘chirilgan."
+    "notFound": "Test topilmadi yoki o‘chirilgan.",
+    "recapTitle": "{name} aslida nimani tanlagan?",
+    "recapYou": "Sen",
+    "recapHit": "Topding! 🎯",
+    "recapMiss": "Bu safar topolmading",
+    "verdictHigh": "Sen uni juda yaxshi bilasan! 🔥",
+    "verdictMid": "Yomon emas, deyarli taniysan 👏",
+    "verdictLow": "Hali yaxshiroq tanishish kerak 😄"
   },
   "share": {
     "ready": "Testing tayyor!",
@@ -1196,7 +1203,8 @@
     "inbox": "Xabarlar",
     "profile": "Profil",
     "back": "Orqaga",
-    "play": "O‘yinlar"
+    "play": "O‘yinlar",
+    "language": "Til"
   },
   "states": {
     "errorTitle": "Nimadir xato ketdi",
@@ -1220,11 +1228,20 @@
     "share": "Ulashish",
     "copied": "Havola nusxalandi",
     "empty": "Hali hech kim javob bermadi. Havolani do‘stlaringga yubor!",
-    "open": "Testimni ochish"
+    "open": "Testimni ochish",
+    "newFriends": "{count} yangi do‘st tog‘ingga chiqdi!",
+    "streak": "🔥 {days} kun ketma-ket",
+    "streakPlay": "Bugun bitta o‘yin o‘yna — seriya uzilmasin",
+    "tip": "Do‘stlaringni chaqir: tog‘ingda ular qancha balandga chiqishini ko‘r."
   },
   "answeredTests": {
     "title": "Do‘stlar testlarida o‘rnim",
     "inTest": "{name} testida",
     "of": "{total} kishidan"
+  },
+  "mountain": {
+    "label": "{name}ning tog‘i",
+    "title": "{name}ning tog‘i",
+    "progress": "{placed}/{total} belgi"
   }
 }

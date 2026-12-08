@@ -1,6 +1,7 @@
 'use client';
 
-import { useTranslations } from 'next-intl';
+import { pickName } from '@/lib/names';
+import { useLocale, useTranslations } from 'next-intl';
 import { useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { Link } from '@/i18n/navigation';
@@ -17,6 +18,7 @@ const INSTAGRAM_STORY_URL = 'https://www.instagram.com/create/story/';
 /** The card constructor (TZ 4.3): pick a free or earned template, fill it in, share it. */
 export function CardMaker() {
   const t = useTranslations('cardMaker');
+  const locale = useLocale();
   const params = useSearchParams();
   const { status, me, isMiniApp } = useSession();
   const sessionId = params.get('session') ?? undefined;
@@ -253,7 +255,7 @@ export function CardMaker() {
               disabled={tpl.state === 'locked'}
               onClick={() => pick(tpl)}
             >
-              {tpl.style.emoji} {tpl.names[me?.lang ?? 'uz'] ?? tpl.code}
+              {tpl.style.emoji} {pickName(tpl.names, locale)}
             </button>
             {tpl.requirement && (
               <span className="hint" data-testid={`tpl-hint-${tpl.code}`}>

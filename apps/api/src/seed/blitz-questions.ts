@@ -4,6 +4,8 @@
  * Russian categories) is content work done through the admin importer (Q78).
  */
 
+import { moreBlitz } from './blitz-questions-more';
+
 export interface SeedBlitz {
   category: string;
   level?: string;
@@ -193,7 +195,7 @@ function logic(): { text: string; options: [string, string, string, string] }[] 
 }
 
 export function blitzSeed(): SeedBlitz[] {
-  const items: SeedBlitz[] = [];
+  const items: SeedBlitz[] = [...moreBlitz()];
   for (const f of GENERAL) {
     for (const lang of ['uz', 'ru', 'en'] as const) {
       const [text, ...options] = f[lang];

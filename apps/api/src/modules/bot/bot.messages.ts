@@ -14,7 +14,7 @@ const uz = {
   quizInvite: '{name} seni qanchalik yaxshi bilasan? Testni ochib, javob ber!',
   linkConfirmed: 'Telegram ulandi! Endi brauzerga qaytishing mumkin.',
   linkInvalid: 'Bu havola eskirgan. Saytda «Telegramni ulash» tugmasini qayta bos.',
-  quizAnswer: '{friend} testingga javob berdi: {score}/{total}.',
+  quizAnswer: '🏔 {friend} tog‘ingga chiqdi: {score}/{total}. Kim tepada? 👀',
   quizDigest: 'Bugun testlaringga yana {count} do‘st javob berdi.',
   viewResults: 'Natijalarni ko‘rish',
   inlineQuizTitle: 'Meni qanchalik yaxshi bilasan?',
@@ -72,7 +72,7 @@ const ru: Record<BotMessageKey, string> = {
   quizInvite: 'Насколько хорошо ты знаешь {name}? Открой тест и ответь!',
   linkConfirmed: 'Telegram подключён! Можно вернуться в браузер.',
   linkInvalid: 'Ссылка устарела. Нажми «Подключить Telegram» на сайте ещё раз.',
-  quizAnswer: '{friend} ответил(а) на твой тест: {score}/{total}.',
+  quizAnswer: '🏔 {friend} поднялся(ась) на твою гору: {score}/{total}. Кто на вершине? 👀',
   quizDigest: 'Сегодня на твои тесты ответили ещё {count} друзей.',
   viewResults: 'Посмотреть результаты',
   inlineQuizTitle: 'Насколько хорошо ты меня знаешь?',
@@ -127,7 +127,7 @@ const en: Record<BotMessageKey, string> = {
   quizInvite: 'How well do you know {name}? Open the test and answer!',
   linkConfirmed: 'Telegram connected! You can go back to the browser.',
   linkInvalid: 'This link has expired. Tap “Connect Telegram” on the site again.',
-  quizAnswer: '{friend} answered your test: {score}/{total}.',
+  quizAnswer: '🏔 {friend} climbed your mountain: {score}/{total}. Who is on top? 👀',
   quizDigest: '{count} more friends answered your tests today.',
   viewResults: 'See results',
   inlineQuizTitle: 'How well do you know me?',
@@ -197,8 +197,8 @@ export function localizedPath(locale: BotLocale, path: string): string {
   return locale === 'uz' ? path : `/${locale}${path === '/' ? '' : path}`;
 }
 
-export const LANGUAGE_BUTTONS: { locale: BotLocale; label: string }[] = [
-  { locale: 'uz', label: '🇺🇿 O‘zbekcha' },
-  { locale: 'ru', label: '🇷🇺 Русский' },
-  { locale: 'en', label: '🇬🇧 English' },
+export const LANGUAGE_BUTTONS: { locale: BotLocale; label: string; short: string }[] = [
+  { locale: 'uz', label: '🇺🇿 O‘zbekcha', short: '🇺🇿 UZ' },
+  { locale: 'ru', label: '🇷🇺 Русский', short: '🇷🇺 RU' },
+  { locale: 'en', label: '🇬🇧 English', short: '🇬🇧 EN' },
 ];

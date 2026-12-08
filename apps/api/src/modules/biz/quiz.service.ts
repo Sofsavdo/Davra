@@ -1,3 +1,4 @@
+import { personalize } from './personalize';
 import { nextTier, tierFor } from '@davra/shared';
 import {
   ConflictException,
@@ -20,6 +21,7 @@ import {
   type AnsweredQuizDto,
   type AuthorQuizDto,
   type LeaderboardDto,
+  type RecapItemDto,
   type PublicQuizDto,
   type QuestionOptionDto,
   type QuizSummaryDto,
@@ -39,6 +41,7 @@ const LEADERBOARD_LIMIT = 100;
 
 const authorQuizInclude = {
   season: { select: { code: true } },
+  author: { select: { displayName: true } },
   questions: {
     orderBy: { position: 'asc' },
     include: { question: { select: { text: true, options: true, section: true } } },
@@ -82,7 +85,7 @@ export class QuizService implements OnModuleInit {
 
   // ------------------------------------------------------------------ author
 
-  async create(userId: string, questionCount: number): Promise<AuthorQuizDto> {
+  async create(userId: string, questionCount: number, lang?: string): Promise<AuthorQuizDto> {
     await this.settings.assertGameEnabled('biz');
     const user = await this.prisma.user.findUniqueOrThrow({
       where: { id: userId },
@@ -90,8 +93,10 @@ export class QuizService implements OnModuleInit {
     });
     await this.assertCanCreate(userId, user.ageGroup);
 
+    // The page language wins over the saved profile language, so the UI and the questions never mix.
+    const quizLang = lang ?? user.lang;
     const season = await this.activeSeason();
-    const candidates = await this.candidates(user.lang, season?.id ?? null);
+    const candidates = await this.candidates(quizLang, season?.id ?? null);
     let picked: CandidateQuestion[];
     try {
       picked = selectQuestions(questionCount, candidates, Math.random);
@@ -109,7 +114,7 @@ export class QuizService implements OnModuleInit {
       data: {
         publicId: newPublicId(),
         authorId: userId,
-        lang: user.lang,
+        lang: quizLang,
         seasonId: season?.id ?? null,
         questionCount,
         questions: {
@@ -362,7 +367,7 @@ export class QuizService implements OnModuleInit {
       isAuthor: quiz.authorId === viewerId,
       questions: quiz.questions.map((q) => ({
         position: q.position,
-        text: q.question.text,
+        text: personalize(q.question.text, quiz.author.displayName),
         options: q.question.options as unknown as QuestionOptionDto[],
       })),
       myResult,
@@ -459,6 +464,35 @@ export class QuizService implements OnModuleInit {
       src: dto.src,
     });
     return response;
+  }
+
+  /**
+   * "What the author really picked" for a friend who has already used their single attempt
+   * (Q105): nothing is revealed before the attempt is stored, and only to that friend.
+   */
+  async myRecap(publicId: string, viewerId: string): Promise<RecapItemDto[]> {
+    const quiz = await this.prisma.quiz.findUnique({
+      where: { publicId },
+      include: authorQuizInclude,
+    });
+    if (!quiz || quiz.status !== 'published') throw quizNotFound();
+    const answer = await this.prisma.quizAnswer.findUnique({
+      where: { quizId_userId: { quizId: quiz.id, userId: viewerId } },
+    });
+    if (!answer) {
+      throw new ForbiddenException({
+        code: 'RECAP_AFTER_ANSWER',
+        message: 'Answer the test first',
+      });
+    }
+    return quiz.questions.map((q, i) => ({
+      position: q.position,
+      text: personalize(q.question.text, quiz.author.displayName),
+      options: q.question.options as unknown as QuestionOptionDto[],
+      authorChoice: q.authorChoice ?? -1,
+      myChoice: answer.choices[i] ?? -1,
+      hit: q.authorChoice !== null && answer.choices[i] === q.authorChoice,
+    }));
   }
 
   /** Podium + full ranking (TZ 4.1): by score, ties by who answered first (Q3). */
@@ -601,7 +635,7 @@ export class QuizService implements OnModuleInit {
       questions: quiz.questions.map((q) => ({
         position: q.position,
         section: q.question.section,
-        text: q.question.text,
+        text: personalize(q.question.text, quiz.author.displayName),
         options: q.question.options as unknown as QuestionOptionDto[],
         authorChoice: q.authorChoice,
       })),

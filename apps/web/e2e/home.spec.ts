@@ -24,9 +24,11 @@ test.describe('home page', () => {
     const page = await context.newPage();
     await page.goto('/');
     await expect(page.locator('html')).toHaveAttribute('lang', 'uz');
-    await page.getByRole('link', { name: 'Русский' }).click();
+    await page.getByRole('button', { name: 'Til' }).click();
+    await page.getByRole('menuitem', { name: 'Русский' }).click();
     await expect(page.locator('html')).toHaveAttribute('lang', 'ru');
-    await page.getByRole('link', { name: 'English' }).click();
+    await page.getByRole('button', { name: 'Язык' }).click();
+    await page.getByRole('menuitem', { name: 'English' }).click();
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     await context.close();
   });
@@ -73,4 +75,31 @@ test('phone keeps the bottom bar and has no sidebar (design spec)', async ({ pag
   await page.getByRole('button', { name: 'Saqlab qo‘ydim' }).click();
   await expect(page.getByTestId('bottom-nav')).toBeVisible();
   await expect(page.getByTestId('desktop-sidebar')).toBeHidden();
+});
+
+test('phone: bottom bar on every screen, equal game tiles, no scroll on a short page', async ({
+  page,
+}) => {
+  await page.goto('/start');
+  await page.getByPlaceholder('Ismingni yoz').fill('Nav' + Math.floor(Math.random() * 1e6));
+  await page.getByRole('button', { name: 'Davom etish' }).click();
+  await page.getByRole('button', { name: 'Saqlab qo‘ydim' }).click();
+  await expect(page.getByTestId('bottom-nav')).toBeVisible();
+  await page.goto('/play');
+  await expect(page.getByTestId('bottom-nav')).toBeVisible();
+  const cards = page.locator('.game-grid .game-card');
+  await expect(cards.first()).toBeVisible();
+  const sizes = await cards.evaluateAll((els) =>
+    els.map(
+      (e) =>
+        `${Math.round(e.getBoundingClientRect().width)}x${Math.round(e.getBoundingClientRect().height)}`,
+    ),
+  );
+  // every tile in a row/column shares one width and one height
+  expect(new Set(sizes.map((s) => s.split('x')[1])).size).toBeLessThanOrEqual(1);
+  await page.goto('/progress');
+  await expect(page.getByTestId('bottom-nav')).toBeVisible();
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+  // the legal footer never shows on a phone
+  await expect(page.locator('.legal-links')).toBeHidden();
 });

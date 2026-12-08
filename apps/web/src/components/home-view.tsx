@@ -1,5 +1,6 @@
 'use client';
 
+import { pickName } from '@/lib/names';
 import { Sparkles } from 'lucide-react';
 import { AdSlot } from './ad-slot';
 import { useLocale, useTranslations } from 'next-intl';
@@ -34,11 +35,7 @@ function HeroCard({ compact = false, cta = true }: { compact?: boolean; cta?: bo
           : undefined
       }
     >
-      <h2>
-        {season
-          ? ts('banner', { name: season.names[locale] ?? season.names.uz ?? season.code })
-          : t('heroTitle')}
-      </h2>
+      <h2>{season ? ts('banner', { name: pickName(season.names, locale) }) : t('heroTitle')}</h2>
       <p>{season?.skin ? season.skin.elements.join(' ') : t('heroText')}</p>
       {!compact && cta && (
         <Link className="button primary" href="/create">
@@ -106,7 +103,14 @@ export function HomeView() {
       </header>
       {status !== 'signed-in' && <p className="tagline">{t('tagline')}</p>}
       <MilestoneNotice />
-      {status === 'loading' && <p aria-busy="true">{t('loading')}</p>}
+      {status === 'loading' && (
+        <div
+          className="skeleton"
+          aria-busy="true"
+          aria-label={t('loading')}
+          data-testid="home-skeleton"
+        />
+      )}
       {status === 'anonymous' && (
         <div className="home-grid">
           <div className="home-main">
@@ -130,7 +134,14 @@ export function HomeView() {
           <p className="greeting" data-testid="greeting">
             {t('greeting', { name: me.displayName })}
           </p>
-          {quiz === undefined && <p aria-busy="true">{t('loading')}</p>}
+          {quiz === undefined && (
+            <div
+              className="skeleton"
+              aria-busy="true"
+              aria-label={t('loading')}
+              data-testid="home-skeleton"
+            />
+          )}
           <div className="home-grid">
             <div className="home-main stack">
               {quiz ? <MyTest quiz={quiz} /> : quiz === null && <HeroCard />}
