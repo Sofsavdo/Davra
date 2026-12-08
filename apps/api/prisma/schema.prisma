@@ -1370,3 +1370,33 @@ model BlitzQuestion {
   @@index([category, lang, active])
   @@map("blitz_questions")
 }
+
+// ---------------------------------------------------------------- SO'Z TOP (TZ 4.4)
+
+/// Dictionary for the letters mode. `word` is normalized (lowercase, no apostrophes) so that
+/// o' and g' of Uzbek Latin compare as plain letters; `length` is stored for cheap filtering.
+model WordBank {
+  id        String   @id @default(uuid()) @db.Uuid
+  lang      String   @db.VarChar(8)
+  word      String   @db.VarChar(32)
+  length    Int
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@unique([lang, word])
+  @@index([lang, length])
+  @@map("word_bank")
+}
+
+/// Translation pairs for the "find the translation" mode.
+model WordPair {
+  id          String   @id @default(uuid()) @db.Uuid
+  fromLang    String   @map("from_lang") @db.VarChar(8)
+  word        String   @db.VarChar(48)
+  toLang      String   @map("to_lang") @db.VarChar(8)
+  translation String   @db.VarChar(48)
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@unique([fromLang, word, toLang])
+  @@index([fromLang, toLang])
+  @@map("word_pairs")
+}

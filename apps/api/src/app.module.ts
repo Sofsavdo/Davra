@@ -18,6 +18,7 @@ import { ModerationModule } from './modules/moderation/moderation.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
 import { SettingsModule } from './modules/settings/settings.module';
 import { BlitzModule } from './modules/blitz/blitz.module';
+import { WordTopModule } from './modules/word-top/word-top.module';
 import { ShareModule } from './modules/share/share.module';
 import { StatsModule } from './modules/stats/stats.module';
 import { UsersModule } from './modules/users/users.module';
@@ -38,6 +39,7 @@ import { RedisModule } from './redis/redis.module';
     ShareModule,
     StatsModule,
     BlitzModule,
+    WordTopModule,
     SettingsModule,
     ModerationModule,
     BizModule,

@@ -2,6 +2,15 @@
 
 Newest first. Each entry: what was done, what is left, which TZ §13 criteria were closed.
 
+## M8.3 — SO'Z TOP (2026-12-08) ✅
+
+- Two modes on the game engine (`word_top`): **letters** (6-7 letter seed word shuffled; the player builds words of 3+ letters from them; 10 points per letter above two, +50 for the full word; each word once; the server checks every word against the dictionary) and **translate** (4 options, reuses the BLITZ scoring: speed bonus, < 300 ms flag).
+- The word list and the seed never reach the client; a round needs at least 3 buildable words besides the seed, otherwise `WORD_NOT_ENOUGH` (Uzbek dictionary is thin until content arrives, Q80).
+- Tables `word_bank` (normalized words, o‘/g‘ apostrophes removed) and `word_pairs` (CHECKs: length matches, no same-language pair), migration `20261208090000_word_top`.
+- Admin: `GET /admin/words/stats`, `POST /admin/words/import` (CSV, `dryRun`, header `lang,word` or `from_lang,word,to_lang,translation`, whole-file rejection, audited).
+- Web: `/word-top`, home link, shared `QuizRound` component now also used by BLITZ; strings in uz/ru/en.
+- Tests: rules (4), integration (9), e2e (2). e2e total 21.
+
 ## Fix — Instagram Story and invite links (2026-12-08) ✅
 
 Reported by the owner from real use:

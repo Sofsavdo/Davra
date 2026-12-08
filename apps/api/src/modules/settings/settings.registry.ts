@@ -129,7 +129,7 @@ export const GAME_DEFS = {
   biz: { live: true },
   letters: { live: true },
   blitz: { live: true },
-  word_top: { live: false },
+  word_top: { live: true },
   duel: { live: false },
   group_challenge: { live: false },
   live_room: { live: false },

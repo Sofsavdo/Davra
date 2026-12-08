@@ -425,3 +425,25 @@ button.link {
   opacity: 0.7;
   text-transform: uppercase;
 }
+
+.tiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.tiles li {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: var(--card, #fff);
+  border: 2px solid currentColor;
+  font-size: 1.4rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}

@@ -4,6 +4,7 @@ import { PrismaClient } from '../generated/prisma/client';
 import { seedAdmin } from './seed-admin';
 import { seedBiz } from './seed-biz';
 import { seedBlitz } from './seed-blitz';
+import { seedWordTop } from './seed-word-top';
 
 const prisma = new PrismaClient({
   adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }),
@@ -18,6 +19,7 @@ async function main(): Promise<void> {
   const questions = await seedBiz(prisma);
   console.warn(`seed: ${questions} BIZ questions`);
   console.warn(`seed: ${await seedBlitz(prisma)} BLITZ questions`);
+  console.warn(`seed: ${await seedWordTop(prisma)} SO'Z TOP rows`);
   const admin = await seedAdmin(prisma, {
     email: process.env.ADMIN_BOOTSTRAP_EMAIL,
     password: process.env.ADMIN_BOOTSTRAP_PASSWORD,

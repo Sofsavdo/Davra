@@ -38,6 +38,9 @@ const KNOWN = new Set([
   'GAME_DISABLED',
   'BLITZ_NOT_ENOUGH_QUESTIONS',
   'ATTEMPT_LIMIT',
+  'WORD_NOT_ENOUGH',
+  'WORD_MODE',
+  'WORD_LANG',
 ]);
 
 /** Translates an API error code; unknown codes get the generic message. */
