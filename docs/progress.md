@@ -2,6 +2,19 @@
 
 Newest first. Each entry: what was done, what is left, which TZ §13 criteria were closed.
 
+## M8.8 — Card constructor (2026-12-08) ✅
+
+- Done: `card_templates`, `user_cards`, `card_unlocks` (migration `20261208140000_cards`); 15 seeded templates (4 free greetings,
+  3 free result cards, the rest open by level, invited friends, a streak reward, or a sponsor action - never money);
+  `GET /cards/templates`, `POST /cards`, `GET /cards/:id` (public), `POST /cards/templates/:code/visit`, admin `PUT /admin/cards/templates/:code`
+  (validated style + unlock rule, audited); greeting text passes the moderation filter; a result card takes the score from the
+  server's own finished, non-flagged session of the same user; Satori image `/card/card/:id/(story|preview)`, public page `/c/:id`,
+  builder `/cards`, "make a result card" button on BLITZ and SO'Z TOP results, uz/ru/en strings.
+- Tests: `card-rules` unit, `cards.test.ts` (7), e2e `cards.spec.ts`.
+- Fixes on the way: middleware matcher no longer swallows `/cards` (`card/`); card images draw no emoji (Satori would fetch Twemoji from a CDN).
+- Decisions: Q88 (unlock rules, free set, result cards, links), Q89 (sponsor unlock = subscription or page visit; CPA billing of visits not counted yet).
+- Left: seasonal free sets and branded templates arrive with M8.9 / M6.6; Telegram deep links for cards (web link used).
+
 ## M8.7 — Regions contest (2026-12-08) ✅
 
 - Done: append-only `region_points` journal (trigger + CHECK) and `region_season_results` (migration `20261208130000_regions`);

@@ -67,6 +67,8 @@ model User {
   dailyPlays           DailyPlay[]
   streak               Streak?
   regionPoints         RegionPoint[]
+  cards                UserCard[]
+  cardUnlocks          CardUnlock[]
   streakRewards        StreakReward[]
   league               UserLeague?
   leagueMemberships    LeagueMember[]
@@ -1599,4 +1601,64 @@ model RegionSeasonResult {
 
   @@unique([season, region])
   @@map("region_season_results")
+}
+
+/// A greeting or result card style (TZ 4.3). Free ones are open to everybody; the rest unlock through a
+/// level, invited friends, a streak reward or a sponsor action - never through money.
+model CardTemplate {
+  id         String   @id @default(uuid()) @db.Uuid
+  code       String   @unique @db.VarChar(48)
+  /// `greeting` (name + wish) or `result` (a finished game play).
+  kind       String   @db.VarChar(16)
+  /// `{ uz, ru, en }`
+  names      Json
+  /// `{ from, to, accent, emoji }`: gradient, accent colour and a symbol; the image is drawn from it.
+  style      Json
+  /// `{ type: 'free' }`, `{ type: 'level', level }`, `{ type: 'friends', count }`,
+  /// `{ type: 'streak', milestone }`, `{ type: 'sponsor', campaignId }`, `{ type: 'sponsor_visit', campaignId, url }`.
+  unlock     Json
+  /// Seasonal skin it belongs to (M8.9), or null for always-on.
+  seasonCode String?  @map("season_code") @db.VarChar(64)
+  sort       Int      @default(0)
+  active     Boolean  @default(true)
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@index([kind, active, sort])
+  @@map("card_templates")
+}
+
+/// A card a person made. Result cards take the score from the server's own game session.
+model UserCard {
+  id           String   @id @default(uuid()) @db.Uuid
+  publicId     String   @unique @map("public_id") @db.VarChar(10)
+  userId       String   @map("user_id") @db.Uuid
+  templateCode String   @map("template_code") @db.VarChar(48)
+  kind         String   @db.VarChar(16)
+  lang         String   @db.VarChar(2)
+  name         String?  @db.VarChar(64)
+  wish         String?  @db.VarChar(200)
+  game         String?  @db.VarChar(32)
+  score        Int?
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([userId, createdAt])
+  @@map("user_cards")
+}
+
+/// Journal of locked templates a person has opened (a later change of the rule never closes them again).
+model CardUnlock {
+  id           String   @id @default(uuid()) @db.Uuid
+  userId       String   @map("user_id") @db.Uuid
+  templateCode String   @map("template_code") @db.VarChar(48)
+  /// `level`, `friends`, `streak`, `sponsor`, `sponsor_visit`
+  via          String   @db.VarChar(24)
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@unique([userId, templateCode])
+  @@map("card_unlocks")
 }

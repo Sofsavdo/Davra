@@ -1,0 +1,316 @@
+'use client';
+
+import { useTranslations } from 'next-intl';
+import { useSearchParams } from 'next/navigation';
+import { useEffect, useState } from 'react';
+import { Link } from '@/i18n/navigation';
+import { bizApi } from '@/lib/biz';
+import { cardsApi, cardWebLink, type CardTemplate, type PublicCard } from '@/lib/cards';
+import { currentTelegramWebApp } from '@/lib/telegram';
+import { ErrorText } from './error-text';
+import { useSession } from './session-provider';
+
+const NAME_MAX = 40;
+const WISH_MAX = 150;
+const INSTAGRAM_STORY_URL = 'https://www.instagram.com/create/story/';
+
+/** The card constructor (TZ 4.3): pick a free or earned template, fill it in, share it. */
+export function CardMaker() {
+  const t = useTranslations('cardMaker');
+  const params = useSearchParams();
+  const { status, me, isMiniApp } = useSession();
+  const sessionId = params.get('session') ?? undefined;
+  const [kind, setKind] = useState<'greeting' | 'result'>(
+    params.get('kind') === 'result' && sessionId ? 'result' : 'greeting',
+  );
+  const [templates, setTemplates] = useState<CardTemplate[] | null>(null);
+  const [picked, setPicked] = useState<string | null>(null);
+  const [name, setName] = useState('');
+  const [wish, setWish] = useState('');
+  const [made, setMade] = useState<PublicCard | null>(null);
+  const [error, setError] = useState<unknown>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (status !== 'signed-in') return;
+    let alive = true;
+    cardsApi.templates(kind).then(
+      (list) => {
+        if (!alive) return;
+        setTemplates(list);
+        setPicked((current) => current ?? list.find((x) => x.state === 'open')?.code ?? null);
+      },
+      (e) => alive && setError(e),
+    );
+    return () => {
+      alive = false;
+    };
+  }, [status, kind]);
+
+  if (status === 'loading') return <p aria-busy="true">{t('loading')}</p>;
+  if (status !== 'signed-in') {
+    return (
+      <div className="stack">
+        <h1>{t('title')}</h1>
+        <p>{t('needName')}</p>
+        <Link className="button primary" href="/start">
+          {t('signIn')}
+        </Link>
+      </div>
+    );
+  }
+
+  const pick = (tpl: CardTemplate) => {
+    if (tpl.state === 'open') setPicked(tpl.code);
+  };
+
+  const visit = async (tpl: CardTemplate) => {
+    try {
+      const { url } = await cardsApi.visit(tpl.code);
+      const webApp = currentTelegramWebApp();
+      if (isMiniApp && webApp) webApp.openLink(url);
+      else window.open(url, '_blank', 'noopener');
+      setTemplates(await cardsApi.templates(kind));
+    } catch (e) {
+      setError(e);
+    }
+  };
+
+  const create = async () => {
+    if (!picked) return;
+    setError(null);
+    try {
+      setMade(
+        await cardsApi.create(
+          kind === 'greeting'
+            ? { templateCode: picked, name, wish }
+            : { templateCode: picked, sessionId },
+        ),
+      );
+    } catch (e) {
+      setError(e);
+      setTemplates(await cardsApi.templates(kind).catch(() => templates));
+    }
+  };
+
+  if (made) {
+    const ref = me?.publicId;
+    const link = () => cardWebLink(window.location.origin, made.publicId, ref, 'other');
+    const storyUrl = () =>
+      new URL(`/card/card/${made.publicId}/story`, window.location.origin).toString();
+    const event = (name: string, src: string) =>
+      void bizApi.shareEvent({
+        objectType: 'card',
+        objectId: made.publicId,
+        event: name,
+        ref,
+        src,
+      });
+
+    const shareStory = async () => {
+      event('story_click', 'instagram');
+      try {
+        await navigator.clipboard.writeText(
+          cardWebLink(window.location.origin, made.publicId, ref, 'instagram'),
+        );
+      } catch {
+        // the picture is still handed over below
+      }
+      setNotice(t('storyGuide'));
+      try {
+        const webApp = currentTelegramWebApp();
+        if (isMiniApp && webApp) {
+          webApp.downloadFile?.({ url: storyUrl(), file_name: `davra-card-${made.publicId}.png` });
+          await new Promise((r) => setTimeout(r, 3000));
+          webApp.openLink(INSTAGRAM_STORY_URL);
+          return;
+        }
+        const blob = await (await fetch(storyUrl())).blob();
+        const file = new File([blob], `davra-card-${made.publicId}.png`, { type: 'image/png' });
+        if (navigator.canShare?.({ files: [file] })) {
+          await navigator.share({ files: [file] });
+          return;
+        }
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = file.name;
+        a.click();
+        URL.revokeObjectURL(a.href);
+      } catch {
+        // cancelled by the user; the link is copied anyway
+      }
+    };
+
+    const shareElsewhere = async () => {
+      event('share_click', 'other');
+      const url = link();
+      const webApp = currentTelegramWebApp();
+      if (isMiniApp && webApp) {
+        webApp.openTelegramLink(`https://t.me/share/url?url=${encodeURIComponent(url)}`);
+        return;
+      }
+      if (navigator.share) {
+        try {
+          await navigator.share({ url });
+          return;
+        } catch {
+          // fall through to copying
+        }
+      }
+      try {
+        await navigator.clipboard.writeText(url);
+        setNotice(t('copied'));
+      } catch {
+        setNotice(url);
+      }
+    };
+
+    return (
+      <section className="card stack" data-testid="card-made" data-public-id={made.publicId}>
+        <h1>{t('ready')}</h1>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={`/card/card/${made.publicId}/preview`}
+          alt={t('ready')}
+          width={1200}
+          height={630}
+          style={{ width: '100%', height: 'auto' }}
+        />
+        <button type="button" className="button primary" onClick={() => void shareStory()}>
+          {t('shareStory')}
+        </button>
+        <button type="button" className="button secondary" onClick={() => void shareElsewhere()}>
+          {t('shareElsewhere')}
+        </button>
+        <button
+          type="button"
+          className="button secondary"
+          onClick={() => {
+            setMade(null);
+            setName('');
+            setWish('');
+          }}
+        >
+          {t('another')}
+        </button>
+        {notice && (
+          <p role="status" className="notice">
+            {notice}
+          </p>
+        )}
+      </section>
+    );
+  }
+
+  const ready =
+    picked !== null &&
+    (kind === 'result' ? Boolean(sessionId) : name.trim().length > 0 && wish.trim().length > 0);
+
+  return (
+    <section className="stack" data-testid="card-maker">
+      <h1>{t('title')}</h1>
+      <p className="hint">{t('intro')}</p>
+      <ErrorText error={error} />
+
+      <div role="tablist" className="stack">
+        {(['greeting', 'result'] as const).map((k) => (
+          <button
+            key={k}
+            type="button"
+            role="tab"
+            aria-selected={kind === k}
+            data-testid={`card-kind-${k}`}
+            className={kind === k ? 'button primary' : 'button secondary'}
+            onClick={() => {
+              setKind(k);
+              setTemplates(null);
+              setPicked(null);
+            }}
+          >
+            {t(`kinds.${k}`)}
+          </button>
+        ))}
+      </div>
+
+      {kind === 'result' && !sessionId && <p>{t('needResult')}</p>}
+
+      <ul className="stack" data-testid="card-templates">
+        {templates?.map((tpl) => (
+          <li
+            key={tpl.code}
+            data-testid={`tpl-${tpl.code}`}
+            data-state={tpl.state}
+            aria-current={picked === tpl.code ? 'true' : undefined}
+            style={{
+              background: `linear-gradient(135deg, ${tpl.style.from}, ${tpl.style.to})`,
+              color: tpl.style.accent,
+              padding: 12,
+              borderRadius: 12,
+            }}
+          >
+            <button
+              type="button"
+              className="button secondary"
+              disabled={tpl.state === 'locked'}
+              onClick={() => pick(tpl)}
+            >
+              {tpl.style.emoji} {tpl.names[me?.lang ?? 'uz'] ?? tpl.code}
+            </button>
+            {tpl.requirement && (
+              <span className="hint" data-testid={`tpl-hint-${tpl.code}`}>
+                {' '}
+                🔒{' '}
+                {t(`unlock.${tpl.requirement.type}`, {
+                  have: tpl.requirement.have,
+                  need: tpl.requirement.need,
+                })}
+                {tpl.requirement.type === 'sponsor_visit' && (
+                  <button
+                    type="button"
+                    className="button secondary"
+                    onClick={() => void visit(tpl)}
+                  >
+                    {t('openSponsor')}
+                  </button>
+                )}
+              </span>
+            )}
+          </li>
+        ))}
+      </ul>
+
+      {kind === 'greeting' && (
+        <>
+          <label className="stack">
+            <span>{t('name')}</span>
+            <input
+              value={name}
+              maxLength={NAME_MAX}
+              placeholder={t('namePlaceholder')}
+              onChange={(e) => setName(e.target.value)}
+            />
+          </label>
+          <label className="stack">
+            <span>{t('wish')}</span>
+            <textarea
+              value={wish}
+              maxLength={WISH_MAX}
+              placeholder={t('wishPlaceholder')}
+              onChange={(e) => setWish(e.target.value)}
+            />
+          </label>
+        </>
+      )}
+
+      <button
+        type="button"
+        className="button primary"
+        data-testid="card-create"
+        disabled={!ready}
+        onClick={() => void create()}
+      >
+        {t('create')}
+      </button>
+    </section>
+  );
+}

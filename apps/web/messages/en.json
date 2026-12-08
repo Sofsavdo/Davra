@@ -24,7 +24,8 @@
     "prizes": "My prizes",
     "daily": "Daily challenge",
     "progress": "My progress",
-    "regions": "Regions contest"
+    "regions": "Regions contest",
+    "cards": "Make a card"
   },
   "start": {
     "title": "What is your name?",
@@ -66,7 +67,8 @@
       "general": "General knowledge",
       "logic": "Logic",
       "english": "English"
-    }
+    },
+    "makeCard": "Make a result card"
   },
   "wordTop": {
     "title": "SO‘Z TOP",
@@ -95,7 +97,8 @@
       "en": "English",
       "ru": "Russian",
       "uz": "Uzbek"
-    }
+    },
+    "makeCard": "Make a result card"
   },
   "duel": {
     "title": "{name} challenges you to a duel",
@@ -815,5 +818,48 @@
       "SU": "Surkhandarya",
       "ABROAD": "Abroad"
     }
+  },
+  "cardMaker": {
+    "title": "Make a card",
+    "loading": "Loading…",
+    "needName": "Enter your name first to make a card.",
+    "signIn": "Start",
+    "intro": "Pick a greeting or a result card. Some templates open with invited friends, a level or a streak. They are never sold.",
+    "kinds": {
+      "greeting": "Greeting",
+      "result": "Result card"
+    },
+    "needResult": "For a result card, play BLITZ or SO‘Z TOP first and tap the button on the result screen.",
+    "name": "Name",
+    "namePlaceholder": "Who is it for?",
+    "wish": "Wish",
+    "wishPlaceholder": "Write a warm wish",
+    "create": "Create the card",
+    "ready": "Your card is ready!",
+    "shareStory": "Share to Instagram Story",
+    "shareElsewhere": "Send somewhere else",
+    "another": "Make another",
+    "storyGuide": "Link copied. Add the picture to your Story and paste the link.",
+    "copied": "Link copied",
+    "notFound": "Card not found.",
+    "from": "From: {name}",
+    "makeOwn": "Make your own",
+    "openSponsor": "Open the sponsor's page",
+    "unlock": {
+      "level": "Reach level {need} ({have}/{need})",
+      "friends": "Invite {need} friends ({have}/{need})",
+      "streak": "Unlock a streak reward",
+      "sponsor": "Subscribe to the sponsor's channel",
+      "sponsor_visit": "Open the sponsor's page"
+    },
+    "games": {
+      "blitz": "BLITZ",
+      "word_top": "SO‘Z TOP"
+    },
+    "resultScore": "{score} points",
+    "greetingTitle": "A greeting for {name}",
+    "resultTitle": "{name}: {score} points",
+    "linkHere": "Link here",
+    "cta": "Make yours too"
   }
 }

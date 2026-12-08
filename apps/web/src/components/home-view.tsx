@@ -53,6 +53,9 @@ export function HomeView() {
           <Link className="button secondary" href="/regions" data-testid="regions-link">
             {t('regions')}
           </Link>
+          <Link className="button secondary" href="/cards" data-testid="cards-link">
+            {t('cards')}
+          </Link>
           <Link className="button secondary" href="/blitz" data-testid="blitz-link">
             {t('blitz')}
           </Link>

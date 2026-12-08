@@ -23,6 +23,7 @@ interface TranslateStarted {
   state: { mode: 'translate'; durationSec: number; questions: RoundQuestion[] };
 }
 interface Done {
+  sessionId: string;
   score: number;
   suspicious: boolean;
   xpGranted: number;
@@ -148,6 +149,15 @@ export function WordTopView() {
           >
             {t('challenge')}
           </button>
+        )}
+        {!outcome.suspicious && (
+          <Link
+            className="button secondary"
+            data-testid="make-card"
+            href={`/cards?kind=result&session=${outcome.sessionId}`}
+          >
+            {t('makeCard')}
+          </Link>
         )}
       </div>
     );

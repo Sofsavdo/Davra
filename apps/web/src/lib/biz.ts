@@ -91,8 +91,13 @@ export const bizApi = {
     body: { choices: number[]; deviceId?: string; ref?: string; src?: string },
   ) => api<AnswerResult>('POST', `${q(publicId)}/answers`, body),
   leaderboard: (publicId: string) => api<Leaderboard>('GET', `${q(publicId)}/leaderboard`),
-  shareEvent: (body: { objectId: string; event: string; ref?: string; src?: string }) =>
-    api<void>('POST', '/share-events', { objectType: 'quiz', ...body }).catch(() => undefined),
+  shareEvent: (body: {
+    objectType?: string;
+    objectId: string;
+    event: string;
+    ref?: string;
+    src?: string;
+  }) => api<void>('POST', '/share-events', { objectType: 'quiz', ...body }).catch(() => undefined),
 };
 
 /** Web link with `ref` and `src` (TZ 2.2): opens in any browser, incl. Instagram's in-app one. */

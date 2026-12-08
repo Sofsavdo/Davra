@@ -24,7 +24,8 @@
     "prizes": "Sovrinlarim",
     "daily": "Kunlik chellenj",
     "progress": "Yutuqlarim",
-    "regions": "Viloyatlar bellashuvi"
+    "regions": "Viloyatlar bellashuvi",
+    "cards": "Karta yasash"
   },
   "start": {
     "title": "Isming nima?",
@@ -66,7 +67,8 @@
       "general": "Umumiy bilim",
       "logic": "Mantiq",
       "english": "Ingliz tili"
-    }
+    },
+    "makeCard": "Natija kartasini yasash"
   },
   "wordTop": {
     "title": "SO‘Z TOP",
@@ -95,7 +97,8 @@
       "en": "Ingliz tili",
       "ru": "Rus tili",
       "uz": "O‘zbek tili"
-    }
+    },
+    "makeCard": "Natija kartasini yasash"
   },
   "duel": {
     "title": "{name} seni duelga chorlayapti",
@@ -815,5 +818,48 @@
       "SU": "Surxondaryo",
       "ABROAD": "Xorij"
     }
+  },
+  "cardMaker": {
+    "title": "Karta yasash",
+    "loading": "Yuklanmoqda…",
+    "needName": "Karta yasash uchun avval ismingizni kiriting.",
+    "signIn": "Boshlash",
+    "intro": "Tabriknoma yoki natija kartasini tanlang. Ba’zi shablonlar do‘st taklif qilish, daraja yoki seriya bilan ochiladi. Pulga sotilmaydi.",
+    "kinds": {
+      "greeting": "Tabriknoma",
+      "result": "Natija kartasi"
+    },
+    "needResult": "Natija kartasi uchun avval BLITZ yoki SO‘Z TOP o‘ynang va natija ekranidagi tugmani bosing.",
+    "name": "Ism",
+    "namePlaceholder": "Kimga?",
+    "wish": "Tilak",
+    "wishPlaceholder": "Yaxshi tilak yozing",
+    "create": "Kartani yaratish",
+    "ready": "Karta tayyor!",
+    "shareStory": "Instagram Story’ga ulashish",
+    "shareElsewhere": "Boshqa joyga yuborish",
+    "another": "Yana karta yasash",
+    "storyGuide": "Havola nusxalandi. Rasmni Story’ga qo‘ying va havolani yopishtiring.",
+    "copied": "Havola nusxalandi",
+    "notFound": "Karta topilmadi.",
+    "from": "Yuboruvchi: {name}",
+    "makeOwn": "O‘zingnikini yasa",
+    "openSponsor": "Homiy sahifasini ochish",
+    "unlock": {
+      "level": "{need}-darajaga yeting ({have}/{need})",
+      "friends": "{need} do‘stni taklif qiling ({have}/{need})",
+      "streak": "Seriya mukofotini oching",
+      "sponsor": "Homiy kanaliga obuna bo‘ling",
+      "sponsor_visit": "Homiy sahifasini oching"
+    },
+    "games": {
+      "blitz": "BLITZ",
+      "word_top": "SO‘Z TOP"
+    },
+    "resultScore": "{score} ball",
+    "greetingTitle": "{name} uchun tabriknoma",
+    "resultTitle": "{name}: {score} ball",
+    "linkHere": "Havola shu yerda",
+    "cta": "Sen ham o‘zingnikini yasa"
   }
 }
