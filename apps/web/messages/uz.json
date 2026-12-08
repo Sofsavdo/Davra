@@ -1122,5 +1122,42 @@
     "start": "Boshlash",
     "again": "Yana o‘ynash",
     "back": "Barcha o‘yinlar"
+  },
+  "legal": {
+    "draft": "Qoralama: matn huquqshunos tasdiqlashi kutilmoqda.",
+    "home": "Bosh sahifa",
+    "terms": {
+      "title": "Foydalanish shartlari",
+      "points": [
+        "Davra — do‘stlar bilan o‘ynaladigan o‘yinlar platformasi. Foydalanish bepul: hech qanday to‘lov, pullik obuna yoki pul tikish yo‘q.",
+        "Ro‘yxatdan o‘tmasdan do‘stingning testiga javob berishing mumkin; o‘z kontentingni yaratish uchun ism yetarli.",
+        "Ball, XP va reyting faqat serverda hisoblanadi. Natijani sun’iy oshirish yoki avtomatlashtirilgan o‘yin natijani bekor qiladi.",
+        "Sovrinlar va vaucherlar faqat Telegram orqali tasdiqlangan foydalanuvchilarga beriladi va kampaniya qoidalariga bo‘ysunadi.",
+        "Qoidalarni buzgan kontent yashirilishi, hisob cheklanishi yoki bloklanishi mumkin.",
+        "Shartlar o‘zgarsa, yangi versiya shu sahifada e’lon qilinadi."
+      ]
+    },
+    "privacy": {
+      "title": "Maxfiylik siyosati",
+      "points": [
+        "Biz ismingni, tilingni, viloyatingni (ixtiyoriy), yosh guruhingni va o‘yin natijalaringni saqlaymiz. Telegram orqali kirsang, Telegram profil identifikatoring ham saqlanadi.",
+        "Biometrik ma’lumot yig‘ilmaydi.",
+        "Homiylar hech qachon shaxsiy ma’lumotingni ko‘rmaydi — faqat umumiy (yig‘ma) statistikani.",
+        "Reklama xabarlari alohida, ixtiyoriy rozilik bilan yuboriladi; istalgan vaqtda o‘chirib qo‘yish mumkin.",
+        "Ma’lumotingni ko‘rish, eksport qilish va o‘chirishni so‘rash huquqing bor.",
+        "Anonim maktublar yuboruvchi shaxsi egasiga ko‘rsatilmaydi, lekin moderatsiya va qonuniy so‘rovlar uchun saqlanadi.",
+        "Aloqa uchun manzil huquqshunos bilan tasdiqlangach shu yerga qo‘shiladi."
+      ]
+    },
+    "rules": {
+      "title": "Jamoa qoidalari",
+      "points": [
+        "Haqorat, tahdid, kamsitish va nafrat targ‘iboti taqiqlanadi.",
+        "Boshqa odamning shaxsiy ma’lumotini ruxsatsiz joylashtirish taqiqlanadi.",
+        "Spam, firibgarlik va soxta hisoblar taqiqlanadi.",
+        "Hamma matn moderatsiya filtridan o‘tadi; shikoyat qilish va foydalanuvchini bloklash tugmalari bor.",
+        "Qoidabuzarlik takrorlansa, hisob cheklanadi."
+      ]
+    }
   }
 }

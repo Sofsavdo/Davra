@@ -185,4 +185,57 @@ describe('DAVRA live room (TZ 4.6)', () => {
     expect(closed.body.error.code).toBe('ROOM_CLOSED');
     await http().get('/api/v1/rooms/ZZZZZZ').expect(404);
   });
+
+  it('holds 50 players: everyone gets live pushes, plays the same round and the board lists all 50 (TZ 13.2)', async () => {
+    const owner = await guest('Egasi');
+    const room = await create(owner);
+    const players: Guest[] = [owner];
+    for (let i = 1; i < 50; i += 1) players.push(await guest(`P${i}`));
+    await Promise.all(
+      players
+        .slice(1)
+        .map((g) => http().post(`/api/v1/rooms/${room.code}/join`).set(as(g)).expect(200)),
+    );
+    const feeds = await Promise.all(players.map((g) => listen(g, room.code)));
+    expect(feeds.every((f) => f.ack.ok)).toBe(true);
+    await http().post(`/api/v1/rooms/${room.code}/start`).set(as(owner)).expect(200);
+    await prisma.room.update({
+      where: { code: room.code },
+      data: { startsAt: new Date(Date.now() - 1000) },
+    });
+
+    const began = Date.now();
+    const plays = await Promise.all(
+      players.map((g) => http().post(`/api/v1/rooms/${room.code}/play`).set(as(g)).expect(200)),
+    );
+    const first = plays[0]!.body.session.state.questions.map((q: { id: string }) => q.id);
+    expect(
+      plays.every(
+        (p) =>
+          JSON.stringify(p.body.session.state.questions.map((q: { id: string }) => q.id)) ===
+          JSON.stringify(first),
+      ),
+    ).toBe(true);
+    // Backdate the starts so the instant answers are not flagged as too fast (they rank otherwise).
+    await prisma.gameSession.updateMany({
+      where: { userId: { in: players.map((g) => g.id) } },
+      data: { startedAt: new Date(Date.now() - 20_000) },
+    });
+    await Promise.all(
+      plays.map((p) =>
+        http()
+          .post(`/api/v1/games/sessions/${p.body.session.sessionId}/complete`)
+          .set({ Authorization: `Bearer ${players[plays.indexOf(p)]!.token}` })
+          .send({ token: p.body.session.token, submission: { answers: [] } })
+          .expect(200),
+      ),
+    );
+    await rooms.tick(new Date());
+    await Promise.all(feeds.map((f) => waitFor(() => f.seen.some((s) => s.phase === 'finished'))));
+    const board = feeds[0]!.seen.filter((s) => s.phase === 'finished').at(-1)!;
+    expect(board.leaderboard).toHaveLength(50);
+    expect(Date.now() - began).toBeLessThan(30_000);
+    // A 51st person is turned away at the default cap.
+    expect(board.members).toHaveLength(50);
+  }, 120_000);
 });

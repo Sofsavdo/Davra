@@ -11,6 +11,25 @@ const apiOrigin = process.env.API_ORIGIN ?? 'http://localhost:4000';
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  // Baseline hardening (TZ 7, M11.2). The page may be framed only by Telegram clients (Mini App) and
+  // itself, which stops clickjacking of the admin panel. A full script CSP needs nonces and a design
+  // pass first (docs/progress.md, M11.2); partner-game iframes are sandboxed instead.
+  async headers() {
+    const security = [
+      { key: 'X-Content-Type-Options', value: 'nosniff' },
+      { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+      { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=()' },
+      {
+        key: 'Content-Security-Policy',
+        value:
+          "base-uri 'self'; object-src 'none'; form-action 'self'; frame-ancestors 'self' https://web.telegram.org https://*.telegram.org https://telegram.org",
+      },
+      ...(process.env.NODE_ENV === 'production'
+        ? [{ key: 'Strict-Transport-Security', value: 'max-age=31536000; includeSubDomains' }]
+        : []),
+    ];
+    return [{ source: '/:path*', headers: security }];
+  },
   async rewrites() {
     return [{ source: '/api/:path*', destination: `${apiOrigin}/api/:path*` }];
   },

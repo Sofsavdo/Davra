@@ -31,3 +31,11 @@ test.describe('home page', () => {
     await context.close();
   });
 });
+
+test('pages carry baseline security headers (M11.2)', async ({ request }) => {
+  const res = await request.get('/');
+  const h = res.headers();
+  expect(h['x-content-type-options']).toBe('nosniff');
+  expect(h['content-security-policy']).toContain("frame-ancestors 'self' https://web.telegram.org");
+  expect(h['referrer-policy']).toBe('strict-origin-when-cross-origin');
+});

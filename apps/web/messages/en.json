@@ -1122,5 +1122,42 @@
     "start": "Start",
     "again": "Play again",
     "back": "All games"
+  },
+  "legal": {
+    "draft": "Draft: the text is waiting for a lawyer's review.",
+    "home": "Home",
+    "terms": {
+      "title": "Terms of use",
+      "points": [
+        "Davra is a platform of games to play with friends. It is free: no payments, paid subscriptions or betting.",
+        "You can answer a friend's quiz without signing up; a name is enough to create your own content.",
+        "Score, XP and ranking are computed on the server only. Cheating or automated play voids the result.",
+        "Prizes and vouchers go only to Telegram-verified users and follow each campaign's rules.",
+        "Content that breaks the rules may be hidden, and an account may be restricted or blocked.",
+        "If the terms change, the new version is published on this page."
+      ]
+    },
+    "privacy": {
+      "title": "Privacy policy",
+      "points": [
+        "We keep your name, language, region (optional), age group and game results. If you sign in with Telegram, your Telegram profile id is kept too.",
+        "No biometric data is collected.",
+        "Sponsors never see your personal data, only aggregated statistics.",
+        "Advertising messages are sent only with a separate, optional consent; you can turn them off at any time.",
+        "You may ask to see, export and delete your data.",
+        "The sender of an anonymous letter is not shown to the owner but is kept for moderation and lawful requests.",
+        "A contact address will be added here once the lawyer confirms it."
+      ]
+    },
+    "rules": {
+      "title": "Community rules",
+      "points": [
+        "Insults, threats, discrimination and hate are not allowed.",
+        "Posting another person's private data without permission is not allowed.",
+        "Spam, fraud and fake accounts are not allowed.",
+        "All text passes the moderation filter; report and block buttons are available.",
+        "Repeated violations restrict the account."
+      ]
+    }
   }
 }

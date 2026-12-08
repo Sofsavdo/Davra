@@ -4,6 +4,7 @@ import { type NestExpressApplication } from '@nestjs/platform-express';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { AllExceptionsFilter } from './common/http-exception.filter';
 import { type EnvVars } from './config/env';
+import { MetricsService } from './metrics/metrics.service';
 
 export const API_PREFIX = 'api/v1';
 
@@ -14,6 +15,35 @@ export function configureApp(app: INestApplication): void {
   // Behind a reverse proxy, req.ip must come from X-Forwarded-For of the trusted hops only.
   const hops = config.get('TRUST_PROXY_HOPS', { infer: true });
   if (hops > 0) (app as NestExpressApplication).set('trust proxy', hops);
+
+  // The API only serves JSON (and the Swagger page): never sniffed, never framed, no referrer.
+  (app as NestExpressApplication).disable('x-powered-by');
+  app.use((_req: unknown, res: { setHeader(k: string, v: string): void }, next: () => void) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('X-Frame-Options', 'DENY');
+    res.setHeader('Referrer-Policy', 'no-referrer');
+    next();
+  });
+
+  // Request counts and latency for Prometheus (src/metrics): method and status class only.
+  const metrics = app.get(MetricsService, { strict: false });
+  app.use(
+    (
+      req: { method: string },
+      res: { statusCode: number; on(event: 'finish', cb: () => void): void },
+      next: () => void,
+    ) => {
+      const started = process.hrtime.bigint();
+      res.on('finish', () =>
+        metrics.observe(
+          req.method,
+          res.statusCode,
+          Number(process.hrtime.bigint() - started) / 1e9,
+        ),
+      );
+      next();
+    },
+  );
 
   app.setGlobalPrefix(API_PREFIX);
   app.enableCors({

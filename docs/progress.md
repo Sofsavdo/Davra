@@ -2,6 +2,22 @@
 
 Newest first. Each entry: what was done, what is left, which TZ §13 criteria were closed.
 
+## M11 — Hardening (2026-12-08) 🟡 partly done
+
+- Done in code: M11.1 one 50-player DAVRA room end to end in `test/rooms.test.ts` (13.2 "DAVRA with 50 players", single room) and k6 scripts
+  in `infra/load/` for 500 000 completions/h and 1 000 rooms × 50 (not run: k6 and a staging environment are needed).
+  M11.2 baseline security headers: API (`nosniff`, `DENY` framing, no referrer, no `X-Powered-By`) and web (`nosniff`, referrer and permissions
+  policy, HSTS in production, CSP `frame-ancestors` limited to Telegram clients and self, `base-uri`, `object-src`, `form-action`).
+  M11.3 `GET /api/v1/metrics` (hand-written Prometheus text, token-protected, off by default), runbook `docs/ops.md` (alerts, DLQ, backups, restore drill).
+  M11.4 measured first-screen JS: `/` 169 KB, `/start` 157 KB, `/blitz` 159 KB gzipped (budget < 200 KB, 13.1.1).
+- Left: run the k6 scripts on staging; the 2 M-row broadcast load test; a script-level CSP (needs nonces after the design pass); Sentry (Q20);
+  PITR and the restore drill (hosting account); full OWASP/Telegram security review pass with the owner; first-screen time on 3G and real
+  Instagram/Telegram in-app browsers.
+  M11.5 first cut: public `/legal/terms`, `/legal/privacy`, `/legal/rules` (uz/ru/en drafts that describe what the platform really does,
+  marked as awaiting the lawyer; editable through the translations editor) and a footer link row on every page; consent is already
+  recorded at sign-up (terms, age) and the ads consent is separate. Still to do: the lawyer's final texts, prize-campaign rules pages, voucher terms.
+- TZ §13 criteria: 13.2 DAVRA 50 players — met for one room; 13.1.1 JS budget — met; the rest above are open.
+
 ## M10 — Analytics (2026-12-08) ✅ (first cut)
 
 - Done: M10.1 event dictionary `docs/events.md` + typed names in `packages/shared`; M10.2 `analytics_events` (migration
