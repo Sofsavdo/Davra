@@ -29,7 +29,8 @@
     "rooms": "Комната DAVRA",
     "reaction": "Играть в РЕАКЦИЮ",
     "memory": "Играть в MEMORY",
-    "predictions": "TAXMIN"
+    "predictions": "TAXMIN",
+    "externalGames": "Игры партнёров"
   },
   "start": {
     "title": "Как тебя зовут?",
@@ -205,7 +206,15 @@
     "PREDICTION_NOT_FOUND": "Прогноз не найден.",
     "PREDICTION_CLOSED": "Приём прогнозов закрыт.",
     "PREDICTION_PICKED": "Вы уже сделали выбор.",
-    "PREDICTION_OPTION": "Такого варианта нет."
+    "PREDICTION_OPTION": "Такого варианта нет.",
+    "EXTERNAL_UNAVAILABLE": "Эта игра сейчас недоступна.",
+    "SESSION_SERVER_ONLY": "Результат этой игры присылает только провайдер.",
+    "EXTERNAL_CODE": "Неверный код.",
+    "EXTERNAL_TEXT": "Нужен заголовок на узбекском.",
+    "EXTERNAL_URL": "Укажите https-адрес.",
+    "EXTERNAL_KEY": "Нужен открытый ключ Ed25519.",
+    "EXTERNAL_LICENSE": "Конец лицензии должен быть после начала.",
+    "EXTERNAL_LIMITS": "Лимит вне диапазона."
   },
   "create": {
     "nameTitle": "Как тебя зовут?",
@@ -486,7 +495,15 @@
       "pPicks": "Выборы",
       "pResolve": "Победивший вариант",
       "pCancel": "Отменить",
-      "pPhase": "Статус"
+      "pPhase": "Статус",
+      "external": "Игры партнёров",
+      "eCode": "Код (строчные буквы, цифры, дефис)",
+      "eUrl": "Страница игры (https)",
+      "eKey": "Открытый ключ Ed25519 (PEM)",
+      "eUntil": "Лицензия до",
+      "eAds": "Примечание о правах на рекламу",
+      "eActive": "Включена",
+      "eSave": "Сохранить"
     },
     "settings": {
       "title": "Настройки",
@@ -1065,5 +1082,20 @@
       "resolved": "результат объявлен",
       "cancelled": "отменено"
     }
+  },
+  "externalGames": {
+    "loading": "Загрузка…",
+    "title": "Игры партнёров",
+    "empty": "Пока нет игр партнёров.",
+    "needName": "Сначала введите своё имя.",
+    "signIn": "Начать",
+    "waiting": "Результат появится сам, когда игра закончится.",
+    "score": "Очки: {score}",
+    "notCounted": "Эта игра не попала в рейтинг.",
+    "xp": "+{xp} XP",
+    "expired": "Время вышло, результат не принят.",
+    "start": "Начать",
+    "again": "Играть ещё",
+    "back": "Все игры"
   }
 }

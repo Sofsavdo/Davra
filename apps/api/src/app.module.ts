@@ -19,6 +19,7 @@ import { NotificationsModule } from './modules/notifications/notifications.modul
 import { SettingsModule } from './modules/settings/settings.module';
 import { BlitzModule } from './modules/blitz/blitz.module';
 import { MemoryModule } from './modules/memory/memory.module';
+import { ExternalGamesModule } from './modules/external-games/external-games.module';
 import { PredictionsModule } from './modules/predictions/predictions.module';
 import { ReactionModule } from './modules/reaction/reaction.module';
 import { WordTopModule } from './modules/word-top/word-top.module';
@@ -57,6 +58,7 @@ import { RedisModule } from './redis/redis.module';
     ReactionModule,
     MemoryModule,
     PredictionsModule,
+    ExternalGamesModule,
     DuelsModule,
     DailyModule,
     ProgressModule,

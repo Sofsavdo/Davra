@@ -41,6 +41,8 @@ export interface ScoreResult {
 /** What a game provides to the shared engine (TZ 4.8). */
 export interface GameDefinition {
   code: GameCode;
+  /** Only a trusted server-side caller may finish a session (a provider's signed callback), never the browser. */
+  trustedOnly?: boolean;
   /** Plays finishing sooner than this are flagged `too_fast`. */
   minDurationMs?: number;
   /** Extracts what a second player needs to get the same content (ids, seed) from a dealt round. */

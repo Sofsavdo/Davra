@@ -29,7 +29,8 @@
     "rooms": "DAVRA room",
     "reaction": "Play REACTION",
     "memory": "Play MEMORY",
-    "predictions": "TAXMIN"
+    "predictions": "TAXMIN",
+    "externalGames": "Partner games"
   },
   "start": {
     "title": "What is your name?",
@@ -205,7 +206,15 @@
     "PREDICTION_NOT_FOUND": "Prediction not found.",
     "PREDICTION_CLOSED": "Predictions are closed.",
     "PREDICTION_PICKED": "You already picked.",
-    "PREDICTION_OPTION": "No such option."
+    "PREDICTION_OPTION": "No such option.",
+    "EXTERNAL_UNAVAILABLE": "This game is not available right now.",
+    "SESSION_SERVER_ONLY": "Only the game provider reports this result.",
+    "EXTERNAL_CODE": "Bad code.",
+    "EXTERNAL_TEXT": "An Uzbek title is required.",
+    "EXTERNAL_URL": "Use an https page URL.",
+    "EXTERNAL_KEY": "An Ed25519 public key is required.",
+    "EXTERNAL_LICENSE": "Licence end must follow its start.",
+    "EXTERNAL_LIMITS": "A limit is out of range."
   },
   "create": {
     "nameTitle": "What’s your name?",
@@ -486,7 +495,15 @@
       "pPicks": "Picks",
       "pResolve": "Winning option",
       "pCancel": "Cancel",
-      "pPhase": "Status"
+      "pPhase": "Status",
+      "external": "Partner games",
+      "eCode": "Code (lowercase, digits, hyphen)",
+      "eUrl": "Game page (https)",
+      "eKey": "Ed25519 public key (PEM)",
+      "eUntil": "Licence ends",
+      "eAds": "Note on ad rights",
+      "eActive": "Active",
+      "eSave": "Save"
     },
     "settings": {
       "title": "Settings",
@@ -1065,5 +1082,20 @@
       "resolved": "result announced",
       "cancelled": "cancelled"
     }
+  },
+  "externalGames": {
+    "loading": "Loading…",
+    "title": "Partner games",
+    "empty": "No partner games yet.",
+    "needName": "Enter your name first.",
+    "signIn": "Start",
+    "waiting": "The result appears by itself when the game ends.",
+    "score": "Score: {score}",
+    "notCounted": "This play is not counted in the ranking.",
+    "xp": "+{xp} XP",
+    "expired": "Time ran out, the result was not accepted.",
+    "start": "Start",
+    "again": "Play again",
+    "back": "All games"
   }
 }

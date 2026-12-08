@@ -176,6 +176,7 @@ export const GAME_DEFS = {
   reaction: { live: true },
   memory: { live: true },
   taxmin: { live: true },
+  external: { live: true },
   duel: { live: true },
   group_challenge: { live: true },
   live_room: { live: true },

@@ -2,6 +2,20 @@
 
 Newest first. Each entry: what was done, what is left, which TZ §13 criteria were closed.
 
+## M9.5 — External games SDK (2026-12-08) ✅
+
+- Done: `external_games` (migration `20261208220000_external_games`: https-only URL, code pattern, limits and licence-window CHECKs).
+  Catalogue `GET /external-games`, launch `POST /external-games/:code/sessions` (sandboxed iframe URL with an opaque session id),
+  provider callback `POST /external-games/:code/callback` verified with an **Ed25519 public key** (no stored secret): signed over
+  game, session and score, idempotent, rate-limited, one answer for every kind of rejection. The engine got `completeTrusted` and a
+  `trustedOnly` flag so a player's own session token can never finish a partner session. Score ceiling and shortest play are flagged
+  as suspicious (no XP, out of rankings). A game is shown only while active and inside its licence window; the ad-rights record
+  and a licence note are stored and audited. Web `/games`, `/games/:code` (iframe, origin-checked `davra:finished` hint, polling our
+  own server for the outcome), admin block in "Kontent", uz/ru/en strings. Guide for partners: `docs/external-games-sdk.md`.
+- Left: no content-security policy yet (M11 hardening: `frame-src` from the allowed origins); a game with several asset origins
+  needs only the page origin today; commercial licences (GAMEE or others) still need signing before any game is added (Q99).
+- TZ §13 criteria closed: none new.
+
 ## M9.4 — TAXMIN (2026-12-08) ✅
 
 - Done: `prediction_events`, `prediction_options`, `prediction_picks` (migration `20261208210000_predictions`: status and XP CHECKs,

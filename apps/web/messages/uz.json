@@ -29,7 +29,8 @@
     "rooms": "DAVRA xonasi",
     "reaction": "REAKSIYA o‘ynash",
     "memory": "MEMORY o‘ynash",
-    "predictions": "TAXMIN"
+    "predictions": "TAXMIN",
+    "externalGames": "Hamkor o‘yinlar"
   },
   "start": {
     "title": "Isming nima?",
@@ -205,7 +206,15 @@
     "PREDICTION_NOT_FOUND": "Taxmin topilmadi.",
     "PREDICTION_CLOSED": "Bu taxminga javob berish yopilgan.",
     "PREDICTION_PICKED": "Siz allaqachon tanlagansiz.",
-    "PREDICTION_OPTION": "Bunday variant yo‘q."
+    "PREDICTION_OPTION": "Bunday variant yo‘q.",
+    "EXTERNAL_UNAVAILABLE": "Bu o‘yin hozir mavjud emas.",
+    "SESSION_SERVER_ONLY": "Bu o‘yin natijasini faqat o‘yin provayderi yuboradi.",
+    "EXTERNAL_CODE": "Kod noto‘g‘ri.",
+    "EXTERNAL_TEXT": "O‘zbekcha sarlavha shart.",
+    "EXTERNAL_URL": "https sahifa manzilini kiriting.",
+    "EXTERNAL_KEY": "Ed25519 ochiq kalit kerak.",
+    "EXTERNAL_LICENSE": "Litsenziya tugashi boshlanishidan keyin bo‘lishi kerak.",
+    "EXTERNAL_LIMITS": "Chegara noto‘g‘ri."
   },
   "create": {
     "nameTitle": "Isming nima?",
@@ -486,7 +495,15 @@
       "pPicks": "Tanlovlar",
       "pResolve": "G‘olib variant",
       "pCancel": "Bekor qilish",
-      "pPhase": "Holat"
+      "pPhase": "Holat",
+      "external": "Hamkor o‘yinlar",
+      "eCode": "Kod (kichik harf, raqam, tire)",
+      "eUrl": "O‘yin sahifasi (https)",
+      "eKey": "Ed25519 ochiq kalit (PEM)",
+      "eUntil": "Litsenziya tugashi",
+      "eAds": "Reklama huquqlari bo‘yicha izoh",
+      "eActive": "Yoqilgan",
+      "eSave": "Saqlash"
     },
     "settings": {
       "title": "Sozlamalar",
@@ -1065,5 +1082,20 @@
       "resolved": "natija e’lon qilindi",
       "cancelled": "bekor qilindi"
     }
+  },
+  "externalGames": {
+    "loading": "Yuklanmoqda…",
+    "title": "Hamkor o‘yinlar",
+    "empty": "Hozircha hamkor o‘yinlar yo‘q.",
+    "needName": "O‘ynash uchun avval ismingizni kiriting.",
+    "signIn": "Boshlash",
+    "waiting": "Natija o‘yin tugagach avtomatik ko‘rinadi.",
+    "score": "Ball: {score}",
+    "notCounted": "Bu o‘yin reytingga qo‘shilmadi.",
+    "xp": "+{xp} XP",
+    "expired": "Vaqt tugadi, natija qabul qilinmadi.",
+    "start": "Boshlash",
+    "again": "Yana o‘ynash",
+    "back": "Barcha o‘yinlar"
   }
 }

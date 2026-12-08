@@ -78,6 +78,9 @@ export function HomeView() {
           <Link className="button secondary" href="/predictions" data-testid="predictions-link">
             {t('predictions')}
           </Link>
+          <Link className="button secondary" href="/games" data-testid="games-link">
+            {t('externalGames')}
+          </Link>
           <MyQuizzes />
           {me.isTelegramVerified ? (
             <p className="hint">{t('telegramConnected')}</p>

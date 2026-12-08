@@ -6,6 +6,7 @@ import { can } from '@/lib/admin';
 import { Table, useAction, useLoad } from '../admin-hooks';
 import { useAdmin } from '../admin-context';
 import { AdminError } from '../admin-error';
+import { ExternalGames } from './external-games';
 import { Predictions } from './predictions';
 
 // content
@@ -93,6 +94,8 @@ export function Content() {
       </Table>
 
       <Predictions />
+
+      <ExternalGames />
 
       <h3>{t('questions', { count: questions.data?.total ?? 0 })}</h3>
       <Table head={[t('lang'), t('section'), t('text'), t('status')]}>

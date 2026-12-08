@@ -1874,3 +1874,30 @@ model PredictionPick {
   @@index([optionId])
   @@map("prediction_picks")
 }
+
+/// An external HTML5 game from a provider (TZ 4.8): shown in a sandboxed iframe; the provider's server
+/// reports the score with an Ed25519 signature, so no secret is stored here.
+model ExternalGame {
+  id            String    @id @default(uuid()) @db.Uuid
+  code          String    @unique @db.VarChar(40)
+  /// `{ uz, ru?, en? }`
+  titles        Json
+  url           String
+  /// Origin of `url`; the only origin whose messages the page trusts.
+  origin        String
+  /// Ed25519 public key, PEM (SPKI).
+  publicKey     String    @map("public_key")
+  maxScore      Int       @default(1000000) @map("max_score")
+  minDurationMs Int       @default(5000) @map("min_duration_ms")
+  xpReward      Int       @default(10) @map("xp_reward")
+  active        Boolean   @default(false)
+  licenseFrom   DateTime? @map("license_from") @db.Timestamptz(3)
+  licenseUntil  DateTime? @map("license_until") @db.Timestamptz(3)
+  /// What the licence says about ads and revenue share, kept as a record: `{ adsAllowed, notes }`.
+  adRights      Json      @default("{}") @map("ad_rights")
+  licenseNote   String?   @map("license_note")
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("external_games")
+}

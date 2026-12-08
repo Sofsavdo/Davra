@@ -141,7 +141,35 @@ export class GameEngineService {
     if (!verified || verified.sessionId !== sessionId || verified.userId !== userId) {
       throw new UnauthorizedException({ code: 'SESSION_TOKEN_INVALID', message: 'Invalid token' });
     }
+    return this.finish(userId, sessionId, submission, now, false);
+  }
 
+  /**
+   * Completes a session for a trusted server-side caller whose own proof was checked already
+   * (a provider's signed callback, TZ 4.8). Never expose this to a client request.
+   */
+  async completeTrusted(
+    sessionId: string,
+    submission: unknown,
+    now = new Date(),
+  ): Promise<CompletedSession> {
+    const session = await this.prisma.gameSession.findUnique({
+      where: { id: sessionId },
+      select: { userId: true },
+    });
+    if (!session) {
+      throw new NotFoundException({ code: 'SESSION_NOT_FOUND', message: 'Session not found' });
+    }
+    return this.finish(session.userId, sessionId, submission, now, true);
+  }
+
+  private async finish(
+    userId: string,
+    sessionId: string,
+    submission: unknown,
+    now: Date,
+    trusted: boolean,
+  ): Promise<CompletedSession> {
     const outcome = await this.prisma.$transaction(
       async (tx): Promise<CompletedSession | 'expired'> => {
         // One completion at a time per session: a parallel duplicate waits here and then replays.
@@ -168,6 +196,12 @@ export class GameEngineService {
           throw new NotFoundException({
             code: 'GAME_NOT_AVAILABLE',
             message: 'Game not available',
+          });
+        }
+        if (def.trustedOnly && !trusted) {
+          throw new ForbiddenException({
+            code: 'SESSION_SERVER_ONLY',
+            message: 'This game reports its result from the provider',
           });
         }
         const config = await this.settings.game(def.code);
