@@ -2,6 +2,17 @@
 
 Newest first. Each entry: what was done, what is left, which TZ §13 criteria were closed.
 
+## M6b — Channel gate (2026-12-08) ✅
+
+- Done:
+  - M6.3/6.4 (TZ 5.1) `channel_subscriptions`, `GateService` (`getChatMember` cached 30 min, join request for closed channels counts as passed, technical failure → `skipped`, never billed), `GET /gate/status`, `POST /gate/check`; enforced on quiz creation only for the Mini App (`X-Davra-Surface: miniapp`), never before a friend's first answer.
+  - Worker `gate-recheck` (every 15 min): 24 h / 7 d re-checks, net subscribers, campaign auto-finishes when the quantity is reached; abandonment alert (>20% of ≥50) as a security audit row.
+  - Reports: `GET /cabinet/campaigns/:id/gate-report`, `GET /admin/campaigns/:id/gate-report`.
+  - Web: `GateStep` card in the create flow (open channel, check), strings in uz/ru/en, `GATE_REQUIRED` error text; fail-open on any error.
+- Tests: API 203 (gate integration 10).
+- TZ §13: 13.3.2 and 13.1.2 covered on the API side (fail-open, no gate for friend-link visitors).
+- Left in M6: broadcast center (M6.5), ad slots/unlocks/skins (M6.6/6.7), cabinet UI (M6.8), finance (M6.9).
+
 ## Fix — default language (2026-12-08)
 
 - Bug: bot and site showed Russian because Telegram's `language_code` / the browser language decided the language. Now Uzbek is the default for everyone (Q52); site switcher and bot `/lang` let people choose and the choice is saved on the profile; bot links open the site in the saved language. A data migration reset existing users to Uzbek.

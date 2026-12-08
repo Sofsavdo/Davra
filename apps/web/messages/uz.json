@@ -67,7 +67,8 @@
     "UNLOCK_DATE_INVALID": "Kelajakdagi sanani tanlang.",
     "LETTER_NOT_FOUND": "Maktub topilmadi.",
     "USER_NOT_FOUND": "Foydalanuvchi topilmadi.",
-    "CANNOT_BLOCK_SELF": "O‘zingni bloklab bo‘lmaydi."
+    "CANNOT_BLOCK_SELF": "O‘zingni bloklab bo‘lmaydi.",
+    "GATE_REQUIRED": "Avval homiy kanaliga obuna bo‘l."
   },
   "create": {
     "nameTitle": "Isming nima?",
@@ -342,5 +343,13 @@
       "action": "Amal",
       "target": "Obyekt"
     }
+  },
+  "gate": {
+    "title": "Bitta kichik qadam",
+    "hint": "Test yaratishdan oldin homiy kanaliga obuna bo‘l, so‘ng «Tekshirish»ni bos.",
+    "open": "{channel} kanalini ochish",
+    "check": "Tekshirish",
+    "notYet": "Hali obuna ko‘rinmayapti. Obuna bo‘lib, qaytadan bos.",
+    "free": "Bepul. Ro‘yxatdan o‘tish shart emas."
   }
 }

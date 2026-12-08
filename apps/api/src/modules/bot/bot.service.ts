@@ -10,6 +10,7 @@ export const ALLOWED_UPDATES = [
   'message',
   'inline_query',
   'my_chat_member',
+  'chat_join_request',
   'callback_query',
 ] as const;
 

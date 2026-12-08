@@ -10,6 +10,7 @@ import { DelayedError, type Job, type Queue, Worker } from 'bullmq';
 import { type EnvVars } from './config/env';
 import { QuestionQualityService } from './modules/biz/question-quality.service';
 import { LettersDailyService } from './modules/letters/letters-daily.service';
+import { GateRecheckService } from './modules/gate/gate-recheck.service';
 import { CampaignsService } from './modules/sponsors/campaigns.service';
 import {
   NotificationProcessor,
@@ -23,6 +24,7 @@ const QUALITY_CRON = '10 3 * * *';
 /** Daily "a new word is open" reminder at 10:00 Tashkent time (TZ 4.2). */
 const LETTERS_DAILY_CRON = '0 10 * * *';
 const CAMPAIGN_LIFECYCLE_CRON = '*/5 * * * *';
+const GATE_RECHECK_CRON = '*/15 * * * *';
 
 /**
  * BullMQ consumers (TZ 9.2). The notification worker is limited to TELEGRAM_SEND_RATE_PER_SEC
@@ -39,6 +41,7 @@ export class WorkersService implements OnApplicationBootstrap, OnApplicationShut
     private readonly quality: QuestionQualityService,
     private readonly lettersDaily: LettersDailyService,
     private readonly campaigns: CampaignsService,
+    private readonly gateRecheck: GateRecheckService,
     @Inject(MAINTENANCE) private readonly maintenance: Queue,
   ) {}
 
@@ -67,6 +70,7 @@ export class WorkersService implements OnApplicationBootstrap, OnApplicationShut
         if (job.name === 'question-quality') return this.quality.run();
         if (job.name === 'letters-daily') return this.lettersDaily.run();
         if (job.name === 'campaign-lifecycle') return this.campaigns.tick();
+        if (job.name === 'gate-recheck') return this.gateRecheck.run();
         this.logger.warn(`unknown maintenance job ${job.name}`);
         return null;
       },
@@ -88,6 +92,12 @@ export class WorkersService implements OnApplicationBootstrap, OnApplicationShut
       'campaign-lifecycle',
       { pattern: CAMPAIGN_LIFECYCLE_CRON, tz: 'Asia/Tashkent' },
       { name: 'campaign-lifecycle' },
+    );
+
+    await this.maintenance.upsertJobScheduler(
+      'gate-recheck',
+      { pattern: GATE_RECHECK_CRON, tz: 'Asia/Tashkent' },
+      { name: 'gate-recheck' },
     );
 
     for (const worker of [notifications, maintenance]) {

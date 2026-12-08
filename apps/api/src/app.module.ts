@@ -6,6 +6,7 @@ import { AdminModule } from './modules/admin/admin.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { BizModule } from './modules/biz/biz.module';
 import { BotUpdatesModule } from './modules/bot/bot-updates.module';
+import { GateModule } from './modules/gate/gate.module';
 import { LettersModule } from './modules/letters/letters.module';
 import { SponsorsModule } from './modules/sponsors/sponsors.module';
 import { ModerationModule } from './modules/moderation/moderation.module';
@@ -32,6 +33,7 @@ import { RedisModule } from './redis/redis.module';
     ModerationModule,
     BizModule,
     LettersModule,
+    GateModule,
     SponsorsModule,
     NotificationsModule,
     BotUpdatesModule,

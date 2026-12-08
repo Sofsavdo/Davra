@@ -1,3 +1,4 @@
+import { currentTelegramWebApp } from './telegram';
 import { getDeviceId, readStorage, STORAGE_KEYS, writeStorage } from './storage';
 
 export interface Me {
@@ -38,6 +39,10 @@ let refreshing: Promise<boolean> | null = null;
 async function send<T>(method: string, path: string, body?: unknown, auth = true): Promise<T> {
   const headers: Record<string, string> = { 'Content-Type': 'application/json' };
   if (auth && accessToken) headers.Authorization = `Bearer ${accessToken}`;
+  // Lets the server enforce the channel gate on the Mini App only (TZ 5.1).
+  if (typeof window !== 'undefined' && currentTelegramWebApp()?.initData) {
+    headers['X-Davra-Surface'] = 'miniapp';
+  }
   const res = await fetch(`${BASE}${path}`, {
     method,
     headers,

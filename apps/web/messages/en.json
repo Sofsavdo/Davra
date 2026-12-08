@@ -67,7 +67,8 @@
     "UNLOCK_DATE_INVALID": "Pick a date in the future.",
     "LETTER_NOT_FOUND": "Letter not found.",
     "USER_NOT_FOUND": "User not found.",
-    "CANNOT_BLOCK_SELF": "You can’t block yourself."
+    "CANNOT_BLOCK_SELF": "You can’t block yourself.",
+    "GATE_REQUIRED": "Please subscribe to the sponsor channel first."
   },
   "create": {
     "nameTitle": "What’s your name?",
@@ -342,5 +343,13 @@
       "action": "Action",
       "target": "Target"
     }
+  },
+  "gate": {
+    "title": "One small step",
+    "hint": "Before creating a quiz, subscribe to the sponsor channel, then tap “Check”.",
+    "open": "Open {channel}",
+    "check": "Check",
+    "notYet": "No subscription yet. Subscribe and tap again.",
+    "free": "Free. No sign-up needed."
   }
 }

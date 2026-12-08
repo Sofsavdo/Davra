@@ -38,6 +38,7 @@ import { SPONSOR_ROLE_CODES } from '../admin/admin.constants';
 import { type AdminPrincipal, type AdminRequest } from '../admin/admin.types';
 import { AuditService } from '../admin/audit.service';
 import { hashPassword, passwordProblem } from '../admin/password';
+import { GateService } from '../gate/gate.service';
 import { CampaignsService } from './campaigns.service';
 import { FORMATS, SponsorProfileDto } from './dto';
 
@@ -89,6 +90,7 @@ export class AdminSponsorsController {
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
     private readonly campaigns: CampaignsService,
+    private readonly gate: GateService,
   ) {}
 
   // ------------------------------------------------------------------ sponsors
@@ -312,6 +314,12 @@ export class AdminSponsorsController {
     if (!campaign)
       throw new NotFoundException({ code: 'CAMPAIGN_NOT_FOUND', message: 'Not found' });
     return campaign;
+  }
+
+  @Get('campaigns/:id/gate-report')
+  @Permissions('campaigns.read')
+  gateReport(@Param('id', ParseUUIDPipe) id: string) {
+    return this.gate.report(id);
   }
 
   @Post('campaigns/:id/decide')

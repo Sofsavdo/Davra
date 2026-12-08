@@ -19,6 +19,7 @@ import { PrismaService } from '../../prisma/prisma.service';
 import { AdminGuard, CurrentAdmin, Permissions } from '../admin/admin.guard';
 import { type AdminPrincipal, type AdminRequest } from '../admin/admin.types';
 import { AuditService } from '../admin/audit.service';
+import { GateService } from '../gate/gate.service';
 import { CabinetService } from './cabinet.service';
 import { CampaignDto, CampaignPatchDto, FORMATS } from './dto';
 
@@ -38,6 +39,7 @@ export class CabinetController {
     private readonly cabinet: CabinetService,
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
+    private readonly gate: GateService,
   ) {}
 
   @Get('me')
@@ -115,6 +117,14 @@ export class CabinetController {
   @Permissions('cabinet.read')
   one(@Param('id', ParseUUIDPipe) id: string, @CurrentAdmin() admin: AdminPrincipal) {
     return this.cabinet.get(admin, id);
+  }
+
+  /** Channel gate report: passed, stayed after 24 h and 7 days, net subscribers (TZ 5.1). */
+  @Get('campaigns/:id/gate-report')
+  @Permissions('cabinet.read')
+  async gateReport(@Param('id', ParseUUIDPipe) id: string, @CurrentAdmin() admin: AdminPrincipal) {
+    await this.cabinet.get(admin, id); // 404 unless it is this sponsor's campaign
+    return this.gate.report(id);
   }
 
   @Post('campaigns')

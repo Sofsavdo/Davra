@@ -42,22 +42,23 @@ model User {
   createdAt          DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt          DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  guestIdentity    GuestIdentity?
-  telegramIdentity TelegramIdentity?
-  settings         UserSettings?
-  consents         UserConsent[]
-  sessions         UserSession[]
-  devices          UserDevice[]
-  statusHistory    UserStatusHistory[]
-  quizzes          Quiz[]
-  quizAnswers      QuizAnswer[]
-  letterBox        LetterBox?
-  lettersWritten   Letter[]
-  reports          Report[]
-  blocksMade       UserBlock[]         @relation("BlocksMade")
-  blocksReceived   UserBlock[]         @relation("BlocksReceived")
-  restrictions     UserRestriction[]
-  dataRequests     DataRequest[]
+  guestIdentity        GuestIdentity?
+  telegramIdentity     TelegramIdentity?
+  settings             UserSettings?
+  consents             UserConsent[]
+  sessions             UserSession[]
+  devices              UserDevice[]
+  statusHistory        UserStatusHistory[]
+  quizzes              Quiz[]
+  quizAnswers          QuizAnswer[]
+  letterBox            LetterBox?
+  lettersWritten       Letter[]
+  reports              Report[]
+  blocksMade           UserBlock[]           @relation("BlocksMade")
+  blocksReceived       UserBlock[]           @relation("BlocksReceived")
+  restrictions         UserRestriction[]
+  dataRequests         DataRequest[]
+  channelSubscriptions ChannelSubscription[]
 
   @@index([status])
   @@map("users")
@@ -899,8 +900,9 @@ model Campaign {
   createdAt   DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt   DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  sponsor Sponsor         @relation(fields: [sponsorId], references: [id], onDelete: Restrict)
-  events  CampaignEvent[]
+  sponsor       Sponsor               @relation(fields: [sponsorId], references: [id], onDelete: Restrict)
+  events        CampaignEvent[]
+  subscriptions ChannelSubscription[]
 
   @@index([sponsorId, status])
   @@index([status, startsAt])
@@ -923,4 +925,38 @@ model CampaignEvent {
 
   @@index([campaignId, createdAt])
   @@map("campaign_events")
+}
+
+enum SubscriptionState {
+  /// `getChatMember` says the person is a member.
+  verified
+  /// A closed channel: the join request was sent and is accepted as passed (TZ 5.1).
+  join_requested
+  /// The check itself failed technically; the person was let through but is not billable.
+  skipped
+}
+
+/// One person passing one channel gate (TZ 5.1). Re-checked 24 h and 7 d later; the sponsor pays only
+/// for people still subscribed after 7 days (net subscribers).
+model ChannelSubscription {
+  id               String            @id @default(uuid()) @db.Uuid
+  campaignId       String            @map("campaign_id") @db.Uuid
+  userId           String            @map("user_id") @db.Uuid
+  channel          String            @db.VarChar(40)
+  state            SubscriptionState
+  passedAt         DateTime          @default(now()) @map("passed_at") @db.Timestamptz(3)
+  recheck24At      DateTime?         @map("recheck_24h_at") @db.Timestamptz(3)
+  stillIn24        Boolean?          @map("still_in_24h")
+  recheck7dAt      DateTime?         @map("recheck_7d_at") @db.Timestamptz(3)
+  stillIn7d        Boolean?          @map("still_in_7d")
+  /// Set when the person created own content after passing the gate (abandonment tracking).
+  createdContentAt DateTime?         @map("created_content_at") @db.Timestamptz(3)
+
+  campaign Campaign @relation(fields: [campaignId], references: [id], onDelete: Restrict)
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([campaignId, userId])
+  @@index([campaignId, state])
+  @@index([passedAt])
+  @@map("channel_subscriptions")
 }

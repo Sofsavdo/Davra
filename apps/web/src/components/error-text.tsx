@@ -31,6 +31,7 @@ const KNOWN = new Set([
   'LETTER_NOT_FOUND',
   'USER_NOT_FOUND',
   'CANNOT_BLOCK_SELF',
+  'GATE_REQUIRED',
 ]);
 
 /** Translates an API error code; unknown codes get the generic message. */

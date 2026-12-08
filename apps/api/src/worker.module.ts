@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { validateEnv } from './config/env';
 import { BizModule } from './modules/biz/biz.module';
+import { GateModule } from './modules/gate/gate.module';
 import { LettersModule } from './modules/letters/letters.module';
 import { CampaignsModule } from './modules/sponsors/campaigns.module';
 import { ModerationModule } from './modules/moderation/moderation.module';
@@ -24,6 +25,7 @@ import { WorkersService } from './workers.service';
     ModerationModule,
     BizModule,
     LettersModule,
+    GateModule,
     CampaignsModule,
   ],
   providers: [WorkersService],

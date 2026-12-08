@@ -3,6 +3,7 @@ import { Injectable, Logger, type OnModuleInit } from '@nestjs/common';
 import { type Context, InlineKeyboard } from 'grammy';
 import type { InlineQueryResultArticle } from 'grammy/types';
 import { PrismaService } from '../../prisma/prisma.service';
+import { GateService } from '../gate/gate.service';
 import { AuthService } from '../auth/auth.service';
 import { type TelegramUserData } from '../auth/telegram-auth';
 import { miniAppLink, webAppUrl } from './bot-links';
@@ -42,6 +43,7 @@ export class BotUpdatesService implements OnModuleInit {
     private readonly bots: BotService,
     private readonly prisma: PrismaService,
     private readonly auth: AuthService,
+    private readonly gate: GateService,
   ) {}
 
   onModuleInit(): void {
@@ -51,6 +53,7 @@ export class BotUpdatesService implements OnModuleInit {
     bot.callbackQuery(/^lang:(uz|ru|en)$/, (ctx) => this.onLangChosen(ctx));
     bot.on('inline_query', (ctx) => this.onInlineQuery(ctx));
     bot.on('my_chat_member', (ctx) => this.onMyChatMember(ctx));
+    bot.on('chat_join_request', (ctx) => this.onJoinRequest(ctx));
   }
 
   private async localeFor(telegramId: number, fallback?: string): Promise<BotLocale> {
@@ -137,6 +140,14 @@ export class BotUpdatesService implements OnModuleInit {
     kb.row();
     for (const { locale: code, label } of LANGUAGE_BUTTONS) kb.text(label, `lang:${code}`);
     return kb;
+  }
+
+  /** A request to join a closed sponsor channel counts as passing its gate (TZ 5.1). */
+  async onJoinRequest(ctx: Context): Promise<void> {
+    const request = ctx.chatJoinRequest;
+    const username = request?.chat.username;
+    if (!request || !username) return;
+    await this.gate.recordJoinRequest(username, request.from.id);
   }
 
   async onLangMenu(ctx: Context): Promise<void> {

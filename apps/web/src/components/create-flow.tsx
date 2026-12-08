@@ -5,16 +5,18 @@ import { useTranslations } from 'next-intl';
 import { type FormEvent, useState } from 'react';
 import { ApiError } from '@/lib/api';
 import { type AuthorQuiz, bizApi, skinElements } from '@/lib/biz';
+import { type GateChannel, gateApi } from '@/lib/gate';
 import { AgeStep, ConsentStep } from './age-consent-step';
 import { ConnectTelegram } from './connect-telegram';
 import { ErrorText } from './error-text';
+import { GateStep } from './gate-step';
 import { NameStep } from './name-step';
 import { QuestionCard } from './question-card';
 import { RecoveryCodeCard } from './recovery-code-card';
 import { useSession } from './session-provider';
 import { ShareView } from './share-view';
 
-type Step = 'count' | 'age' | 'consent' | 'questions' | 'publishing' | 'share';
+type Step = 'count' | 'age' | 'consent' | 'gate' | 'questions' | 'publishing' | 'share';
 
 /**
  * Create flow (TZ 4.1): name → number of questions → one tap per question → share. The age group
@@ -31,6 +33,7 @@ export function CreateFlow() {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<unknown>(null);
   const [recoveryCode, setRecoveryCode] = useState<string | null>(null);
+  const [gateChannels, setGateChannels] = useState<GateChannel[]>([]);
 
   async function create(questionCount = count) {
     setPending(true);
@@ -42,9 +45,22 @@ export function CreateFlow() {
     } catch (e) {
       if (e instanceof ApiError && e.code === 'AGE_GROUP_REQUIRED') setStep('age');
       else if (e instanceof ApiError && e.code === 'CONSENT_REQUIRED') setStep('consent');
+      else if (e instanceof ApiError && e.code === 'GATE_REQUIRED') await showGate(e);
       else setError(e);
     } finally {
       setPending(false);
+    }
+  }
+
+  async function showGate(cause: ApiError) {
+    try {
+      const status = await gateApi.status();
+      const open = status.channels.filter((c) => !c.passed);
+      if (!status.required || open.length === 0) throw cause;
+      setGateChannels(open);
+      setStep('gate');
+    } catch {
+      setError(cause);
     }
   }
 
@@ -107,6 +123,7 @@ export function CreateFlow() {
 
   if (step === 'age') return <AgeStep onDone={() => void create()} />;
   if (step === 'consent') return <ConsentStep onDone={() => void create()} />;
+  if (step === 'gate') return <GateStep channels={gateChannels} onDone={() => void create()} />;
 
   if (step === 'share' && quiz) {
     return (

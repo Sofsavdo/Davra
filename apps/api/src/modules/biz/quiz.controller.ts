@@ -3,6 +3,7 @@ import {
   Controller,
   Delete,
   Get,
+  Headers,
   HttpCode,
   Param,
   ParseIntPipe,
@@ -32,6 +33,7 @@ import {
 } from './biz.dto';
 import { ModerationService } from '../moderation/moderation.service';
 import { ReportDto } from '../letters/letters.dto';
+import { GateService } from '../gate/gate.service';
 import { QuizService } from './quiz.service';
 
 @ApiTags('biz')
@@ -40,6 +42,7 @@ export class QuizController {
   constructor(
     private readonly quizzes: QuizService,
     private readonly moderation: ModerationService,
+    private readonly gate: GateService,
   ) {}
 
   @Post(':publicId/report')
@@ -62,8 +65,16 @@ export class QuizController {
   @RateLimit({ name: 'quiz.create', limit: 30, windowSec: 3600, by: 'user' })
   @ApiBearerAuth()
   @ApiOkResponse({ type: AuthorQuizDto })
-  create(@CurrentUser() user: AuthUser, @Body() dto: CreateQuizDto): Promise<AuthorQuizDto> {
-    return this.quizzes.create(user.id, dto.questionCount);
+  async create(
+    @CurrentUser() user: AuthUser,
+    @Body() dto: CreateQuizDto,
+    @Headers('x-davra-surface') surface?: string,
+  ): Promise<AuthorQuizDto> {
+    // The channel gate stands only before creating own content, and only inside the Mini App (TZ 5.1).
+    await this.gate.assertPassed(user.id, surface);
+    const quiz = await this.quizzes.create(user.id, dto.questionCount);
+    await this.gate.markCreated(user.id).catch(() => undefined);
+    return quiz;
   }
 
   @Get(':publicId')
