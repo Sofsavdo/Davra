@@ -725,3 +725,21 @@ Tablets now use the same shell as desktop in compact form: a 76 px icon rail (ho
 - Prizes as tickets with a code stub; predictions as poll bars; daily parts as game rows; profile header
   with Telegram status and a settings list.
 - Research: `docs/design-research.md`.
+
+## M13.14 — No white flash, back works, mountains, premium cards
+
+- First paint is dark: inline `html,body` background, `color-scheme: dark` and `theme-color` in `<head>`;
+  the Telegram SDK is injected early from an inline script only inside the Mini App; home hero and tile art
+  are preloaded; fonts use `display: block`. Filmstrip on slow 4G: dark skeleton → full page at once.
+- Leaving a round: the play-stage exit always goes to `/play` (word-top and memory exits used to point at
+  their own page and did nothing); the Telegram BackButton is shown on inner screens and presses the exit.
+- BIZ create/answer: compact options and mountain on short screens; the Mini App uses
+  `--tg-viewport-stable-height`.
+- "My mountain": 4 generated scenes (picked by the owner's name), 12 generated landmark props instead of
+  emoji, friends shown as names only, placed by rank with a no-overlap layout (`lib/mountain-layout.ts`).
+- Game tiles: art and name only.
+- Language pill moved into the home header (logo · language · avatar); home has no empty top row.
+- Card maker: every template is a framed art thumbnail (`public/art/cards`), locked ones dimmed with a lock.
+- Share cards (quiz, greeting/result/recap, milestone): drawn over generated art (`assets/cards`) with a
+  "link here" zone; rendered PNGs are kept in a 64 MB in-memory LRU (Q109).
+- Fixes: 10 tier dots no longer widen the page on a 360 px phone; bottom-nav labels stay on one line.

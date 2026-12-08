@@ -131,3 +131,11 @@ TZ 4.2 lets the box owner pick when letters open (birthday, a date, N friends). 
 ## Q108 — REAKSIYA removed (TZ 4.7)
 
 The owner asked to remove the REAKSIYA game. Its web page, API module, game definition and result card are gone; MEMORY stays. Old `reaction` rows in game sessions/journals are left untouched (append-only). TZ 4.7 still lists REAKSIYA: owner to update the TZ.
+
+## Q109 — Share card render time over photo art (TZ 13.1.5)
+
+Share cards now draw over generated art. A Story is a 2–4 MB PNG, and its first draw takes about 0.5–0.8 s
+on a dev machine, which is over the 300 ms target. The same card is then served from an in-memory cache
+(64 MB, keyed by everything the card shows) in about 20 ms, and the CDN caches it for a day
+(`s-maxage=86400`). Owner: accept "first draw ≈ 0.7 s, repeat ≤ 300 ms", or ask for lighter art
+(fewer details → smaller PNG) or a JPEG output (needs an image library → approval).

@@ -12,6 +12,9 @@ export function TopBar() {
   const router = useRouter();
   const inner =
     pathname !== '/' && !pathname.startsWith('/admin') && !pathname.startsWith('/sponsor');
+  // Home carries the language pill in its own header (logo · language · avatar), so the whole
+  // row would be empty space there.
+  if (pathname === '/') return null;
   return (
     <div className="top-bar">
       {inner && (

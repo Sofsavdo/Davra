@@ -58,7 +58,7 @@ export function LettersRound({
   };
 
   return (
-    <PlayStage testId="wordtop-letters" exitHref="/word-top">
+    <PlayStage testId="wordtop-letters">
       <div className="play-head stack-tight">
         <p aria-live="polite">
           <b>{t('timeLeft', { seconds: left })}</b>

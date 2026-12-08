@@ -114,7 +114,7 @@ export function MemoryView() {
 
   if (session) {
     return (
-      <PlayStage testId="memory-board" exitHref="/memory">
+      <PlayStage testId="memory-board">
         <p className="play-head">
           {t('progress', { done: matched.length / 2, total: session.state.symbols.length / 2 })}
         </p>
