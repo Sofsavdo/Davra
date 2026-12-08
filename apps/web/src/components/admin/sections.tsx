@@ -19,6 +19,7 @@ import { Audit } from './views/audit';
 import { Broadcasts } from './views/broadcasts';
 import { Finance } from './views/finance';
 import { Prizes } from './views/prizes';
+import { Recommend } from './views/recommend';
 
 export function SectionView({ section }: { section: SectionId }) {
   switch (section) {
@@ -40,6 +41,8 @@ export function SectionView({ section }: { section: SectionId }) {
       return <Content />;
     case 'prizes':
       return <Prizes />;
+    case 'recommend':
+      return <Recommend />;
     case 'finance':
       return <Finance />;
     case 'invoices':

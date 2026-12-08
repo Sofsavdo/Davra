@@ -131,3 +131,19 @@ TZ 4.2 lets the box owner pick when letters open (birthday, a date, N friends). 
 ## Q108 — REAKSIYA removed (TZ 4.7)
 
 The owner asked to remove the REAKSIYA game. Its web page, API module, game definition and result card are gone; MEMORY stays. Old `reaction` rows in game sessions/journals are left untouched (append-only). TZ 4.7 still lists REAKSIYA: owner to update the TZ.
+
+## Q109 — "Recommended for a prize" lists (TZ 6, 8.2.8, owner decision 2026-12-08)
+
+The owner decided: prizes (Sellzen Starter / Premium / VIP) go only to people who bring real value, never from a mini-game win alone, and an admin approves each one by hand. Built as the admin section "Sovringa tavsiya" (`apps/api/src/modules/recommendations`).
+
+How it works (answers the owner gave, plus the conservative choices made where the owner did not specify — all editable in the section's Settings tab or in `settings`):
+
+- For every **closed day and week** (Tashkent time, week = Mon–Sun) points and friends are counted **from zero for that period** from the append-only XP journal and the signup journal. The user's lifetime rating is not touched.
+- A person is listed only if: Telegram-verified, active, not merged, no `prizes`/`suspicious` restriction, **subscribed to every active channel gate** (mandatory and sponsor channels, still a member at the 24 h and 7 d rechecks), has at least `rec.min_invites` friends and `rec.min_xp` points in the period, and has **never won through these lists**.
+- Ranking = points + counted friends × `rec.invite_weight` (default 50; owner to confirm the weight). Top places are cut into **VIP, then Premium, then Starter** lists, sized per period type (`rec.day_*`, `rec.week_*`; defaults 0/1/3 per day and 1/3/10 per week — owner to confirm, VIP costs the sponsor the most).
+- A counted friend is Telegram-verified, active, not restricted and **not on a device the inviter uses**. The stricter TZ 7.5 rule (played on 2+ days) is shown as "faol" but not required, because a friend who joined today cannot yet have played on two days.
+- The list of a period is **frozen once** (`prize_recommendation_runs`). Giving the prize empties the slot; **nobody from below moves up**. The winner is removed from all other waiting lists, appears in "Sovg'a berilganlar", and the database allows one `awarded` row per person (partial unique index).
+- Day and week lists are independent. Admin can give a prize one by one or to a selected group; needs a fresh 2FA code. Each award re-checks channel membership live (a failed check lets the person through, Q54), runs the usual prize anti-fraud, and goes through the voucher flow with idempotency key `rec:<user>`.
+- Lists are created lazily when staff open the page (last 7 days and last 2 weeks if missing).
+
+Open for the owner: slot sizes and defaults; the friend weight; whether a returned-to-stock voucher (7-day claim window missed) lets the person be listed again (now: no, they stay a winner); whether to add a scheduled job and a push to admins when a new list appears; Sellzen prize rows (Starter / Premium / VIP) must exist with stock before awards work.

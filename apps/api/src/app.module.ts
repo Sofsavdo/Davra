@@ -9,6 +9,7 @@ import { BizModule } from './modules/biz/biz.module';
 import { BotUpdatesModule } from './modules/bot/bot-updates.module';
 import { GameEngineModule } from './modules/game-engine/game-engine.module';
 import { PrizesModule } from './modules/prizes/prizes.module';
+import { RecommendationsModule } from './modules/recommendations/recommendations.module';
 import { FinanceModule } from './modules/finance/finance.module';
 import { AdsModule } from './modules/ads/ads.module';
 import { BroadcastsModule } from './modules/broadcast/broadcasts.module';
@@ -83,6 +84,7 @@ import { RedisModule } from './redis/redis.module';
     AdsModule,
     FinanceModule,
     PrizesModule,
+    RecommendationsModule,
     GameEngineModule,
     SponsorsModule,
     NotificationsModule,

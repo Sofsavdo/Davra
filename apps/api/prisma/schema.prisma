@@ -82,6 +82,7 @@ model User {
   leagueMemberships    LeagueMember[]
   leagueResults        LeagueResult[]
   xpTransactions       XpTransaction[]
+  prizeRecommendations PrizeRecommendation[]
   level                UserLevel?
 
   @@index([status])
@@ -1917,4 +1918,68 @@ model AnalyticsEvent {
   @@index([name, createdAt])
   @@index([userId, createdAt])
   @@map("analytics_events")
+}
+
+enum RecPeriod {
+  day
+  week
+}
+
+enum RecTier {
+  starter
+  premium
+  vip
+}
+
+enum RecStatus {
+  pending
+  awarded
+  dismissed
+  /// The same person won elsewhere: removed from every other list, nobody takes the slot.
+  withdrawn
+}
+
+/// One frozen "recommended for a prize" row of a closed day or week (admin approves by hand).
+/// Freed slots are never refilled: a snapshot is written once per period (TZ 6, Q109).
+model PrizeRecommendation {
+  id               String    @id @default(uuid()) @db.Uuid
+  periodType       RecPeriod @map("period_type")
+  /// Local (Tashkent) date of the first day of the period: the day itself, or the Monday of the week.
+  periodKey        String    @map("period_key") @db.VarChar(10)
+  tier             RecTier
+  userId           String    @map("user_id") @db.Uuid
+  rank             Int
+  xp               Int
+  /// Friends who joined in the period and count (Telegram-verified, active, not on the inviter's device).
+  invites          Int
+  /// Of those, friends who already played on enough different days (TZ 7.5 rule), for information.
+  invitesActive    Int       @map("invites_active")
+  games            Int
+  channelsPassed   Int       @map("channels_passed")
+  channelsRequired Int       @map("channels_required")
+  score            Int
+  status           RecStatus @default(pending)
+  prizeId          String?   @map("prize_id") @db.Uuid
+  voucherId        String?   @map("voucher_id") @db.Uuid
+  decidedBy        String?   @map("decided_by") @db.Uuid
+  decidedAt        DateTime? @map("decided_at") @db.Timestamptz(3)
+  note             String?   @db.VarChar(200)
+  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@unique([periodType, periodKey, userId])
+  @@index([status, periodType, periodKey])
+  @@index([userId])
+  @@map("prize_recommendations")
+}
+
+/// Marks a period as already snapshotted (also when nobody qualified), so it is never recomputed.
+model PrizeRecommendationRun {
+  periodType RecPeriod @map("period_type")
+  periodKey  String    @map("period_key") @db.VarChar(10)
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@id([periodType, periodKey])
+  @@map("prize_recommendation_runs")
 }

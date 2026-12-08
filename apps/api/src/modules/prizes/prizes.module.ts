@@ -28,6 +28,7 @@ import { VoucherAssignmentService } from './voucher-assignment.service';
     PrizesService,
     PrizeAwardService,
     ReferralService,
+    PrizeFraudService,
     PrizeLifecycleModule,
   ],
 })

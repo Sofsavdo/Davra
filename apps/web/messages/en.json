@@ -395,7 +395,8 @@
       "invoices": "Invoices",
       "prizes": "Prizes",
       "myPrizes": "My prizes",
-      "analytics": "Analytics"
+      "analytics": "Analytics",
+      "recommend": "Prize picks"
     },
     "reauth": {
       "label": "2FA code for critical actions"
@@ -828,6 +829,88 @@
       "prev": "Previous",
       "next": "Next",
       "page": "{page} / {pages}"
+    },
+    "recommend": {
+      "title": "Prize picks",
+      "intro": "When each day and week ends, the people who earned the most points in that period, are subscribed to the required and sponsor channels and invited friends land here. Points and friends are counted from zero in every period (a user’s overall rating is untouched). You approve each prize by hand. Whoever gets a prize leaves the list and nobody from below takes the place. Someone who has already won is never recommended again.",
+      "tabs": {
+        "day": "Daily",
+        "week": "Weekly",
+        "live": "Current period",
+        "given": "Prizes given",
+        "settings": "Settings"
+      },
+      "tiers": {
+        "vip": "VIP",
+        "premium": "Premium",
+        "starter": "Starter"
+      },
+      "dayLabel": "Day {date}",
+      "weekLabel": "Week {from} — {to}",
+      "empty": "No picks yet. When a period ends, the people who qualify appear here.",
+      "rank": "Rank",
+      "person": "User",
+      "points": "Points",
+      "friends": "Friends",
+      "activeFriends": "(active: {count})",
+      "games": "Games",
+      "channels": "Channels",
+      "score": "Total",
+      "fit": "Fit",
+      "fits": "Qualifies",
+      "give": "Give prize",
+      "giveSelected": "Give to selected ({count})",
+      "dismiss": "Dismiss",
+      "dismissReason": "Reason",
+      "cancel": "Cancel",
+      "given": "Prize given to {count} people",
+      "needsCode": "To give a prize, first enter a fresh 2FA code in the field above.",
+      "codes": {
+        "generic": "Prize not given ({code}).",
+        "NOT_PENDING": "This person has already left the list.",
+        "NOT_FOUND": "Not found.",
+        "ALREADY_WINNER": "This person already won a prize.",
+        "PRIZE_NOT_SET": "No prize is chosen for this level (choose one in Settings).",
+        "NOT_VERIFIED": "Not verified with Telegram.",
+        "LEFT_CHANNEL": "This person has left a required channel.",
+        "PRIZE_NOT_ELIGIBLE": "This account cannot get a prize right now (suspicious or restricted).",
+        "PRIZE_SPONSOR_LIMIT": "This sponsor’s prize limit is reached."
+      },
+      "liveHint": "This period is not over yet: you see who is ahead and which rule holds someone back. No prizes are given from here; the list forms by itself when the period ends.",
+      "liveOf": "Period type",
+      "liveFrom": "Period starts: {date}",
+      "reasons": {
+        "not_verified": "Not verified with Telegram",
+        "not_active": "Account not active",
+        "restricted": "Restricted",
+        "previous_winner": "Already won",
+        "channels_missing": "Not subscribed to every channel",
+        "few_invites": "Too few friends",
+        "few_points": "Too few points"
+      },
+      "noneGiven": "No prizes given yet.",
+      "tier": "Level",
+      "prize": "Prize",
+      "period": "Period",
+      "when": "Date",
+      "rankHint": "Order: points + friends × {weight}. Only people who meet every rule get on a list.",
+      "slots": {
+        "dayVip": "Daily: places for VIP",
+        "dayPremium": "Daily: places for Premium",
+        "dayStarter": "Daily: places for Starter",
+        "weekVip": "Weekly: places for VIP",
+        "weekPremium": "Weekly: places for Premium",
+        "weekStarter": "Weekly: places for Starter"
+      },
+      "rules": {
+        "minInvites": "Minimum friends",
+        "minXp": "Minimum points",
+        "inviteWeight": "Points one friend is worth"
+      },
+      "prizesTitle": "Which level gives which prize",
+      "noPrize": "— not chosen —",
+      "save": "Save",
+      "saved": "Saved"
     }
   },
   "gate": {

@@ -395,7 +395,8 @@
       "invoices": "Hisob-fakturalar",
       "prizes": "Sovrinlar",
       "myPrizes": "Sovrinlarim",
-      "analytics": "Analitika"
+      "analytics": "Analitika",
+      "recommend": "Sovringa tavsiya"
     },
     "reauth": {
       "label": "Muhim amallar uchun 2FA kodi"
@@ -828,6 +829,88 @@
       "prev": "Oldingi",
       "next": "Keyingi",
       "page": "{page} / {pages}"
+    },
+    "recommend": {
+      "title": "Sovringa tavsiya",
+      "intro": "Har kun va har hafta tugagach, shu davrda eng ko‘p ball yig‘gan, majburiy va homiy kanallarga obuna bo‘lgan hamda do‘st taklif qilgan foydalanuvchilar shu yerga tushadi. Ball va do‘stlar har davrda noldan hisoblanadi (foydalanuvchining umumiy reytingi o‘zgarmaydi). Sovg‘ani siz o‘zingiz tasdiqlab berasiz. Sovg‘a berilgan odam ro‘yxatdan chiqadi, uning o‘rniga pastdan boshqa odam chiqmaydi. Bir marta yutgan odam qayta tavsiya qilinmaydi.",
+      "tabs": {
+        "day": "Kunlik",
+        "week": "Haftalik",
+        "live": "Hozirgi holat",
+        "given": "Sovg‘a berilganlar",
+        "settings": "Sozlamalar"
+      },
+      "tiers": {
+        "vip": "VIP",
+        "premium": "Premium",
+        "starter": "Starter"
+      },
+      "dayLabel": "{date} kuni",
+      "weekLabel": "{from} — {to} haftasi",
+      "empty": "Hozircha tavsiya yo‘q. Davr tugagach, shartlarga mos odamlar shu yerda paydo bo‘ladi.",
+      "rank": "O‘rin",
+      "person": "Foydalanuvchi",
+      "points": "Ball",
+      "friends": "Do‘stlar",
+      "activeFriends": "(faol: {count})",
+      "games": "O‘yinlar",
+      "channels": "Kanallar",
+      "score": "Jami hisob",
+      "fit": "Mosligi",
+      "fits": "Shartlarga mos",
+      "give": "Sovg‘a berish",
+      "giveSelected": "Tanlanganlarga sovg‘a berish ({count})",
+      "dismiss": "Rad etish",
+      "dismissReason": "Rad etish sababi",
+      "cancel": "Bekor qilish",
+      "given": "Sovg‘a berildi: {count} kishi",
+      "needsCode": "Sovg‘a berish uchun avval yuqoridagi maydonga yangi 2FA kodini kiriting.",
+      "codes": {
+        "generic": "Sovg‘a berilmadi ({code}).",
+        "NOT_PENDING": "Bu odam allaqachon ro‘yxatdan chiqqan.",
+        "NOT_FOUND": "Yozuv topilmadi.",
+        "ALREADY_WINNER": "Bu odam avval sovg‘a olgan.",
+        "PRIZE_NOT_SET": "Bu daraja uchun sovrin tanlanmagan (Sozlamalar bo‘limida tanlang).",
+        "NOT_VERIFIED": "Telegram bilan tasdiqlanmagan.",
+        "LEFT_CHANNEL": "Bu odam kanaldan chiqib ketgan.",
+        "PRIZE_NOT_ELIGIBLE": "Hisob hozir sovrin ololmaydi (shubhali yoki cheklangan).",
+        "PRIZE_SPONSOR_LIMIT": "Bu homiyning sovrin chegarasi to‘lgan."
+      },
+      "liveHint": "Bu hali tugamagan davr: kim oldinda ekani va kimga qaysi shart yetmayotgani ko‘rinadi. Bu yerdan sovg‘a berilmaydi; davr tugagach ro‘yxat o‘zi shakllanadi.",
+      "liveOf": "Davr turi",
+      "liveFrom": "Davr boshi: {date}",
+      "reasons": {
+        "not_verified": "Telegram bilan tasdiqlanmagan",
+        "not_active": "Hisob faol emas",
+        "restricted": "Cheklangan",
+        "previous_winner": "Avval sovg‘a olgan",
+        "channels_missing": "Kanallarga to‘liq obuna emas",
+        "few_invites": "Do‘st yetarli emas",
+        "few_points": "Ball yetarli emas"
+      },
+      "noneGiven": "Hozircha sovg‘a berilmagan.",
+      "tier": "Daraja",
+      "prize": "Sovrin",
+      "period": "Davr",
+      "when": "Sana",
+      "rankHint": "Tartib: ball + do‘stlar soni × {weight}. Ro‘yxatga faqat barcha shartlarga mos odamlar tushadi.",
+      "slots": {
+        "dayVip": "Kunlik: VIP uchun o‘rinlar",
+        "dayPremium": "Kunlik: Premium uchun o‘rinlar",
+        "dayStarter": "Kunlik: Starter uchun o‘rinlar",
+        "weekVip": "Haftalik: VIP uchun o‘rinlar",
+        "weekPremium": "Haftalik: Premium uchun o‘rinlar",
+        "weekStarter": "Haftalik: Starter uchun o‘rinlar"
+      },
+      "rules": {
+        "minInvites": "Kamida nechta do‘st",
+        "minXp": "Kamida nechta ball",
+        "inviteWeight": "Bitta do‘st necha ball hisoblanadi"
+      },
+      "prizesTitle": "Qaysi daraja qaysi sovrinni beradi",
+      "noPrize": "— tanlanmagan —",
+      "save": "Saqlash",
+      "saved": "Saqlandi"
     }
   },
   "gate": {

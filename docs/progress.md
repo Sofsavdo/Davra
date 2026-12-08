@@ -725,3 +725,10 @@ Tablets now use the same shell as desktop in compact form: a 76 px icon rail (ho
 - Prizes as tickets with a code stub; predictions as poll bars; daily parts as game rows; profile header
   with Telegram status and a settings list.
 - Research: `docs/design-research.md`.
+
+## Prize recommendations (Q109, 2026-12-08)
+
+- Admin section "Sovringa tavsiya": daily and weekly lists (VIP / Premium / Starter), current-period standings with the rule that holds each person back, "given" list, settings (slots, rules, prize per level).
+- Backend: `recommendations` module, migration `20261208240000_recommendations` (frozen snapshots, one win per person enforced by a partial unique index), settings `rec.*`, permissions `recommendations.read` / `recommendations.award` (Prize Manager role; re-run the admin seed to add them to existing roles).
+- Tests: `test/recommendations.test.ts` (ranking, rule filters, period isolation, no backfill, one win, left-channel refusal, group award, 2FA and permissions), `rec-periods.test.ts`.
+- Audit of admin clarity and Sellzen integration plan: `docs/audit-admin-sellzen.md`.
