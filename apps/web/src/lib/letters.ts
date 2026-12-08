@@ -45,16 +45,14 @@ export interface InboxLetter {
 
 export interface Inbox {
   unlockRule: UnlockRule;
+  /** Next letter day: every waiting letter opens at this moment (app-wide). */
+  nextOpenAt: string;
   friendsPlayed: number;
   friendsNeeded: number;
   letters: InboxLetter[];
 }
 
 export interface UpdateBox {
-  unlockRule: UnlockRule;
-  unlockAt?: string;
-  birthdayMonth?: number;
-  birthdayDay?: number;
   signedOnly: boolean;
   telegramOnly: boolean;
 }

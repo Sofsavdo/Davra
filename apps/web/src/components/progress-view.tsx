@@ -1,40 +1,22 @@
 'use client';
 
-import { Flame } from 'lucide-react';
+import { BadgeCheck, ChevronRight, Flame, Gift, Mail, MapPin, Sparkles } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useEffect, useState } from 'react';
 import { Link } from '@/i18n/navigation';
-import { api } from '@/lib/api';
-import { type Progress } from '@/lib/progress';
+import { useProgressQuery } from '@/lib/queries';
+import { ConnectTelegram } from './connect-telegram';
 import { ErrorText } from './error-text';
+import { PageSkeleton } from './page-skeleton';
 import { useSession } from './session-provider';
 
 /** Level and XP, streak and the weekly league on one screen (TZ 2.3). */
 export function ProgressView() {
   const t = useTranslations('progress');
   const tl = useTranslations('legal');
-  const { status } = useSession();
-  const [data, setData] = useState<Progress | null>(null);
-  const [error, setError] = useState<unknown>(null);
+  const { status, me, isMiniApp } = useSession();
+  const { data, error } = useProgressQuery();
 
-  useEffect(() => {
-    if (status !== 'signed-in') return;
-    let alive = true;
-    api<Progress>('GET', '/progress').then(
-      (d) => alive && setData(d),
-      (e) => alive && setError(e),
-    );
-    return () => {
-      alive = false;
-    };
-  }, [status]);
-
-  if (status === 'loading')
-    return (
-      <p aria-busy="true" className="loading-block">
-        {t('loading')}
-      </p>
-    );
+  if (status === 'loading') return <PageSkeleton row />;
   if (status !== 'signed-in') {
     return (
       <div className="stack">
@@ -46,15 +28,7 @@ export function ProgressView() {
       </div>
     );
   }
-  if (!data) {
-    return error ? (
-      <ErrorText error={error} />
-    ) : (
-      <p aria-busy="true" className="loading-block">
-        {t('loading')}
-      </p>
-    );
-  }
+  if (!data) return error ? <ErrorText error={error} /> : <PageSkeleton row />;
 
   const { xp, streak, league } = data;
   const span = Math.max(1, xp.nextLevelXp - xp.levelStartXp);
@@ -62,7 +36,23 @@ export function ProgressView() {
 
   return (
     <div className="stack" data-testid="progress">
-      <h1>{t('title')}</h1>
+      <header className="profile-head" data-testid="profile-head">
+        <span className="profile-avatar" aria-hidden="true">
+          {(me?.displayName ?? '?').trim().charAt(0).toUpperCase()}
+        </span>
+        <div className="profile-who">
+          <h1>{me?.displayName ?? t('title')}</h1>
+          <p className="hint">
+            {me?.isTelegramVerified ? (
+              <>
+                <BadgeCheck size={14} aria-hidden="true" /> {t('telegramVerified')}
+              </>
+            ) : (
+              t('telegramNot')
+            )}
+          </p>
+        </div>
+      </header>
 
       <div className="stat-pair">
         <section className="card stack stat-card" data-testid="progress-level">
@@ -145,6 +135,24 @@ export function ProgressView() {
             ))}
           </ol>
         )}
+      </section>
+      {!isMiniApp && me && !me.isTelegramVerified && <ConnectTelegram />}
+      <section className="card settings-list" data-testid="profile-settings">
+        <h2>{t('settings')}</h2>
+        {(
+          [
+            ['/regions', MapPin, 'settingsRegion'],
+            ['/letters', Mail, 'settingsLetters'],
+            ['/prizes', Gift, 'settingsPrizes'],
+            ['/cards', Sparkles, 'settingsCards'],
+          ] as const
+        ).map(([href, Icon, key]) => (
+          <Link key={href} className="settings-row" href={href}>
+            <Icon size={20} aria-hidden="true" />
+            <span>{t(key)}</span>
+            <ChevronRight size={18} aria-hidden="true" />
+          </Link>
+        ))}
       </section>
       <nav className="hint legal-inline" aria-label={tl('terms.title')} data-testid="legal-inline">
         <Link href="/legal/terms">{tl('terms.title')}</Link> ·{' '}

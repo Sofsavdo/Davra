@@ -1,5 +1,6 @@
 'use client';
 
+import { Lock } from 'lucide-react';
 import { pickName } from '@/lib/names';
 import { useLocale, useTranslations } from 'next-intl';
 import { useSearchParams } from 'next/navigation';
@@ -10,6 +11,7 @@ import { cardsApi, cardWebLink, type CardTemplate, type PublicCard } from '@/lib
 import { currentTelegramWebApp } from '@/lib/telegram';
 import { ErrorText } from './error-text';
 import { useSession } from './session-provider';
+import { PageSkeleton } from './page-skeleton';
 
 const NAME_MAX = 40;
 const WISH_MAX = 150;
@@ -49,12 +51,7 @@ export function CardMaker() {
     };
   }, [status, kind]);
 
-  if (status === 'loading')
-    return (
-      <p aria-busy="true" className="loading-block">
-        {t('loading')}
-      </p>
-    );
+  if (status === 'loading') return <PageSkeleton />;
   if (status !== 'signed-in') {
     return (
       <div className="stack">
@@ -175,7 +172,6 @@ export function CardMaker() {
     return (
       <section className="card stack" data-testid="card-made" data-public-id={made.publicId}>
         <h1>{t('ready')}</h1>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={`/card/card/${made.publicId}/preview`}
           alt={t('ready')}
@@ -265,7 +261,7 @@ export function CardMaker() {
             {tpl.requirement && (
               <span className="hint" data-testid={`tpl-hint-${tpl.code}`}>
                 {' '}
-                🔒{' '}
+                <Lock size={12} aria-hidden="true" />{' '}
                 {t(`unlock.${tpl.requirement.type}`, {
                   have: tpl.requirement.have,
                   need: tpl.requirement.need,

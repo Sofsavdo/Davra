@@ -17,7 +17,6 @@ export function MilestoneView({ publicId }: { publicId: string }) {
   return (
     <section className="card stack" data-testid="milestone">
       {/* The picture is drawn by the server (Satori). */}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={`/card/milestone/${publicId}/preview`}
         alt={t('alt')}

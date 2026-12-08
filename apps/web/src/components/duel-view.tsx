@@ -11,6 +11,7 @@ import { LettersRound } from './letters-round';
 import { NameStep } from './name-step';
 import { QuizRound, type RoundAnswer, type RoundQuestion } from './quiz-round';
 import { useSession } from './session-provider';
+import { PageSkeleton } from './page-skeleton';
 
 type Started = {
   sessionId: string;
@@ -128,12 +129,7 @@ export function DuelView({ publicId }: { publicId: string }) {
   };
 
   if (missing) return <p className="card">{t('notFound')}</p>;
-  if (!duel)
-    return (
-      <p aria-busy="true" className="loading-block">
-        {t('loading')}
-      </p>
-    );
+  if (!duel) return <PageSkeleton />;
 
   if (round && duel.game === 'blitz' && round.state.questions) {
     return (

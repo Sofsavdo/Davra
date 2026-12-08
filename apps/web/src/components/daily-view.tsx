@@ -1,10 +1,14 @@
 'use client';
 
 import { useLocale, useTranslations } from 'next-intl';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Link } from '@/i18n/navigation';
 import { api } from '@/lib/api';
+import { KEYS, useViewerReady } from '@/lib/queries';
+import { fetchQuery, invalidate, setQueryData, useQuery } from '@/lib/query';
 import { ErrorText } from './error-text';
+import { GameIcon } from './game-icon';
+import { PageSkeleton } from './page-skeleton';
 import { LettersRound } from './letters-round';
 import { QuizRound, type RoundAnswer, type RoundQuestion } from './quiz-round';
 import { useSession } from './session-provider';
@@ -36,29 +40,14 @@ export function DailyView() {
   const t = useTranslations('daily');
   const locale = useLocale();
   const { status } = useSession();
-  const [daily, setDaily] = useState<Daily | null>(null);
+  const key = `daily.${locale}`;
+  const fetcher = () => api<Daily>('GET', `/daily?lang=${locale}`);
+  const { data: daily, error: loadError } = useQuery<Daily>(key, fetcher, {
+    enabled: useViewerReady() && status === 'signed-in',
+  });
   const [round, setRound] = useState<Started | null>(null);
   const [error, setError] = useState<unknown>(null);
-
-  useEffect(() => {
-    if (status !== 'signed-in') return;
-    let alive = true;
-    api<Daily>('GET', `/daily?lang=${locale}`).then(
-      (d) => alive && setDaily(d),
-      (e) => alive && setError(e),
-    );
-    return () => {
-      alive = false;
-    };
-  }, [status, locale]);
-
-  const reload = async () => {
-    try {
-      setDaily(await api<Daily>('GET', `/daily?lang=${locale}`));
-    } catch (e) {
-      setError(e);
-    }
-  };
+  const reload = () => fetchQuery(key, fetcher).catch(setError);
 
   const play = async (game: Part['game']) => {
     setError(null);
@@ -66,7 +55,7 @@ export function DailyView() {
       const res = await api<{ session: Started; view: Daily }>('POST', `/daily/${game}/play`, {
         lang: locale,
       });
-      setDaily(res.view);
+      setQueryData(key, res.view);
       setRound(res.session);
     } catch (e) {
       setError(e);
@@ -85,15 +74,11 @@ export function DailyView() {
       setError(e);
     }
     setRound(null);
+    invalidate(KEYS.progress);
     await reload();
   };
 
-  if (status === 'loading')
-    return (
-      <p aria-busy="true" className="loading-block">
-        {t('loading')}
-      </p>
-    );
+  if (status === 'loading') return <PageSkeleton />;
   if (status !== 'signed-in') {
     return (
       <div className="stack">
@@ -132,46 +117,63 @@ export function DailyView() {
     );
   }
 
+  if (!daily) return loadError ? <ErrorText error={loadError} /> : <PageSkeleton />;
+
   return (
-    <section className="card stack" data-testid="daily">
+    <div className="stack" data-testid="daily">
       <h1>{t('title')}</h1>
       <p className="hint">{t('intro')}</p>
       <ErrorText error={error} />
-      {!daily && !error && (
-        <p aria-busy="true" className="loading-block">
-          {t('loading')}
+      {daily.parts.length === 0 && <p className="empty-state">{t('empty')}</p>}
+      <ul className="daily-parts">
+        {daily.parts.map((p) => (
+          <li
+            key={p.game}
+            className={`card daily-part status-${p.status}`}
+            data-testid={`daily-${p.game}`}
+            data-status={p.status}
+          >
+            <GameIcon look={p.game === 'blitz' ? 'blitz' : 'wordTop'} size="lg" />
+            <div className="dp-body">
+              <h2>{t(`games.${p.game}`)}</h2>
+              {p.status === 'playing' && <p className="hint">{t('playing')}</p>}
+              {p.status === 'missed' && <p className="hint">{t('missed')}</p>}
+              {p.status === 'done' && (
+                <p className="dp-score">{t('score', { score: p.score ?? 0 })}</p>
+              )}
+            </div>
+            {p.status === 'todo' && (
+              <button type="button" className="button primary" onClick={() => void play(p.game)}>
+                {t('start')}
+              </button>
+            )}
+          </li>
+        ))}
+      </ul>
+      {daily.me && (
+        <p className="daily-me" data-testid="daily-me">
+          {t('myPlace', { rank: daily.me.rank, score: daily.me.score })}
         </p>
       )}
-      {daily?.parts.length === 0 && <p>{t('empty')}</p>}
-      {daily?.parts.map((p) => (
-        <div key={p.game} className="stack" data-testid={`daily-${p.game}`} data-status={p.status}>
-          <h2>{t(`games.${p.game}`)}</h2>
-          {p.status === 'todo' && (
-            <button type="button" className="button primary" onClick={() => void play(p.game)}>
-              {t('start')}
-            </button>
-          )}
-          {p.status === 'playing' && <p>{t('playing')}</p>}
-          {p.status === 'missed' && <p>{t('missed')}</p>}
-          {p.status === 'done' && <p>{t('score', { score: p.score ?? 0 })}</p>}
-        </div>
-      ))}
-      {daily?.me && (
-        <p data-testid="daily-me">{t('myPlace', { rank: daily.me.rank, score: daily.me.score })}</p>
-      )}
-      {daily && daily.leaderboard.length > 0 && (
-        <div className="stack">
+      {daily.leaderboard.length > 0 && (
+        <section className="card stack">
           <h2>{t('top')}</h2>
-          <ol>
-            {daily.leaderboard.map((r) => (
-              <li key={r.rank}>
-                {r.name} — {r.score}
+          <ol className="rank-board">
+            {daily.leaderboard.map((r, i) => (
+              <li key={r.rank} className={i < 3 ? `top top${i + 1}` : undefined}>
+                <span className="rb-rank">{r.rank}</span>
+                <span className="rb-main">
+                  <span className="rb-name">{r.name}</span>
+                </span>
+                <span className="rb-stats">
+                  <b>{r.score}</b>
+                </span>
               </li>
             ))}
           </ol>
-        </div>
+        </section>
       )}
       <p className="hint">{t('comeBack')}</p>
-    </section>
+    </div>
   );
 }

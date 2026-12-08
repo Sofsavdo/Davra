@@ -1,7 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { api } from './api';
+import { useProgressQuery } from './queries';
 
 export type Progress = {
   xp: { xpTotal: number; level: number; levelStartXp: number; nextLevelXp: number };
@@ -27,31 +26,9 @@ export type Progress = {
   };
 };
 
-// One request shared by every widget on a screen (home header, side panel); refreshed after 30 s.
-let cached: { at: number; promise: Promise<Progress> } | null = null;
-
-export function loadProgress(force = false): Promise<Progress> {
-  if (!force && cached && Date.now() - cached.at < 30_000) return cached.promise;
-  const promise = api<Progress>('GET', '/progress');
-  cached = { at: Date.now(), promise };
-  promise.catch(() => (cached = null));
-  return promise;
-}
-
 /** Progress for the signed-in person; undefined while loading, null on error or when signed out. */
 export function useProgress(enabled: boolean): Progress | null | undefined {
-  const [data, setData] = useState<Progress | null | undefined>(undefined);
-  useEffect(() => {
-    if (!enabled) return;
-    let alive = true;
-    loadProgress().then(
-      (d) => alive && setData(d),
-      () => alive && setData(null),
-    );
-    return () => {
-      alive = false;
-    };
-  }, [enabled]);
+  const data = useProgressQuery().data;
   return enabled ? data : null;
 }
 

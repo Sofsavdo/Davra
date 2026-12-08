@@ -3,6 +3,8 @@
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 import { QuestionProgress } from './question-progress';
+import { PlayStage } from './play-stage';
+import { haptic } from '@/lib/telegram';
 
 const RING = 2 * Math.PI * 19;
 
@@ -67,6 +69,7 @@ export function QuizRound({
   const choose = (choice: number) => {
     const question = questions[index];
     if (!question) return;
+    haptic('tap');
     answers.current.push({
       q: question.id,
       choice,
@@ -79,8 +82,8 @@ export function QuizRound({
 
   const question = questions[index];
   return (
-    <div className="stack" data-testid="blitz-play">
-      <div className="timer">
+    <PlayStage testId="blitz-play">
+      <div className="timer play-head">
         <svg viewBox="0 0 44 44" width="64" height="64" aria-hidden="true">
           <circle cx="22" cy="22" r="19" className="timer-track" />
           <circle
@@ -103,7 +106,7 @@ export function QuizRound({
       </div>
       {question && (
         <>
-          <h2>{question.text}</h2>
+          <h2 className="play-question">{question.text}</h2>
           <div className="answers">
             {question.options.map((option, i) => (
               <button
@@ -118,6 +121,6 @@ export function QuizRound({
           </div>
         </>
       )}
-    </div>
+    </PlayStage>
   );
 }

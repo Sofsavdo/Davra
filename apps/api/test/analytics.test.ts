@@ -71,7 +71,7 @@ describe('analytics (TZ 11)', () => {
     await http().post('/api/v1/analytics/events').send({ name: 'game_completed' }).expect(400);
 
     const engine = app.get(GameEngineService);
-    await engine.start(userId, 'reaction', {});
+    await engine.start(userId, 'memory', {});
     await eventually(() =>
       prisma.analyticsEvent.findFirst({ where: { name: 'game_started', userId } }),
     );

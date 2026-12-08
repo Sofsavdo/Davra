@@ -24,6 +24,14 @@ export const SETTING_DEFS = {
     max: 50,
     description: 'Letters one person may send to one box per day (Q40)',
   },
+  'letters.open_every_weeks': {
+    type: 'int',
+    default: 1,
+    min: 1,
+    max: 4,
+    description:
+      'Letter day: every letter opens together on Sunday 21:00 Tashkent every N weeks (1 = weekly, 2 = every two weeks, 4 = monthly)',
+  },
   'moderation.auto_hide_reports': {
     type: 'int',
     default: 3,
@@ -173,7 +181,6 @@ export const GAME_DEFS = {
   letters: { live: true },
   blitz: { live: true },
   word_top: { live: true },
-  reaction: { live: true },
   memory: { live: true },
   taxmin: { live: true },
   external: { live: true },

@@ -27,7 +27,6 @@
     "regions": "Viloyatlar bellashuvi",
     "cards": "Karta yasash",
     "rooms": "DAVRA xonasi",
-    "reaction": "REAKSIYA o‘ynash",
     "memory": "MEMORY o‘ynash",
     "predictions": "TAXMIN",
     "externalGames": "Hamkor o‘yinlar",
@@ -322,7 +321,7 @@
     "rejected": "Boshqacha yozib ko‘r: matn mos emas (so‘kinish, havola, telefon yoki spam).",
     "nameTitle": "Isming nima?",
     "sentTitle": "Maktub yuborildi!",
-    "sentHint": "Egasi uni shartlari bajarilgach ochadi.",
+    "sentHint": "Maktub Maktublar kunida ochiladi. Ungacha egasi har kuni bitta so‘zni ko‘radi.",
     "createYours": "Endi sen ham test yarat",
     "ownBox": "Bu sening maktub qutingning havolasi.",
     "openInbox": "Qutini ochish",
@@ -336,26 +335,28 @@
     "fromAnonymous": "Anonim",
     "fromName": "{name}dan",
     "opensAt": "Ochiladi: {date}",
-    "friendsProgress": "{done} / {needed} do‘st test o‘ynasa ochiladi",
     "locked": "Hali yopiq. Har kuni bitta so‘z ochiladi.",
     "remove": "Maktubni o‘chirish",
     "settings": "Sozlamalar",
-    "ruleTitle": "Maktublar qachon ochiladi?",
-    "rules": {
-      "weekly": "Har yakshanba 09:00",
-      "date": "Belgilangan sanada",
-      "friends": "3 do‘st testimni o‘ynasa",
-      "birthday": "Tug‘ilgan kunimda"
-    },
-    "month": "Oy",
-    "day": "Kun",
     "signedOnly": "Faqat ismli maktublar",
     "telegramOnly": "Faqat Telegram ulanganlar yozsin",
-    "save": "Saqlash",
     "saved": "Saqlandi",
     "heroCount": "{open} ochiq · {locked} qulflangan",
     "tipTitle": "Bugungi maslahat",
-    "tip": "Havolani hikoyangizga joylang — do‘stlar anonim maktub yozadi."
+    "tip": "Havolani hikoyangizga joylang — do‘stlar anonim maktub yozadi.",
+    "dayTitle": "Maktublar kuni",
+    "dayText": "Barcha maktublar bir vaqtda ochiladi — {date}",
+    "waiting": "{count, plural, =0 {Hali maktub yo‘q} other {# ta maktub kutyapti}}",
+    "units": {
+      "d": "kun",
+      "h": "soat",
+      "m": "daq",
+      "s": "son"
+    },
+    "openNow": "Maktublar ochildi!",
+    "wordsOpen": "{open} / {total} so‘z ochildi",
+    "guessHint": "Har kuni bitta so‘z ochiladi. Kim yozganini top!",
+    "whoMayWrite": "Kim yoza oladi?"
   },
   "moderation": {
     "open": "Shikoyat / bloklash",
@@ -861,7 +862,9 @@
     },
     "back": "Bosh sahifa",
     "open": "Sovrinlarim",
-    "activate": "Sovg‘ani faollashtirish"
+    "activate": "Sovg‘ani faollashtirish",
+    "emptyCta": "O‘yinlarga o‘tish",
+    "signInCta": "Profil yaratish"
   },
   "daily": {
     "title": "Kunlik chellenj",
@@ -916,7 +919,14 @@
       "8": "Marvarid",
       "9": "Obsidian",
       "10": "Olmos"
-    }
+    },
+    "telegramVerified": "Telegram bilan tasdiqlangan",
+    "telegramNot": "Telegram ulanmagan: sovrinlar uchun ulang",
+    "settings": "Sozlamalar",
+    "settingsRegion": "Viloyatim",
+    "settingsLetters": "Maktublar: kim yoza oladi",
+    "settingsPrizes": "Sovrinlarim",
+    "settingsCards": "Kartalarim"
   },
   "regions": {
     "title": "Viloyatlar bellashuvi",
@@ -984,7 +994,6 @@
     "games": {
       "blitz": "BLITZ",
       "word_top": "SO‘Z TOP",
-      "reaction": "REAKSIYA",
       "memory": "MEMORY"
     },
     "resultScore": "{score} ball",
@@ -1093,27 +1102,6 @@
     "closed": "Bu xona yopilgan.",
     "finished": "O‘yin tugadi!",
     "leave": "Xonadan chiqish"
-  },
-  "reaction": {
-    "loading": "Yuklanmoqda…",
-    "needName": "O‘ynash uchun avval ismingizni kiriting.",
-    "signIn": "Boshlash",
-    "notCounted": "Bu o‘yin reytingga qo‘shilmadi.",
-    "xp": "+{xp} XP",
-    "again": "Yana o‘ynash",
-    "makeCard": "Natija kartasini yasash",
-    "resultTitle": "Natija",
-    "score": "Ball: {score}",
-    "start": "Boshlash",
-    "title": "REAKSIYA",
-    "intro": "Signal paydo bo‘lishi bilan imkon qadar tez bosing. 5 urinish; o‘rtacha vaqt millisekundda hisoblanadi.",
-    "trial": "Urinish {n} / {total}",
-    "wait": "Kuting…",
-    "press": "BOSING!",
-    "falseStart": "Erta bosdingiz",
-    "lastTime": "{ms} ms",
-    "average": "O‘rtacha: {ms} ms",
-    "best": "Eng yaxshi: {ms} ms"
   },
   "memory": {
     "loading": "Yuklanmoqda…",
@@ -1233,7 +1221,6 @@
       "daily": "Kunlik chellenj",
       "blitz": "BLITZ",
       "wordTop": "SO‘Z TOP",
-      "reaction": "Reaksiya",
       "memory": "Memory",
       "predictions": "Taxmin",
       "rooms": "DAVRA xonasi",
@@ -1248,7 +1235,6 @@
       "daily": "Bugungi savollar hamma uchun bir xil",
       "blitz": "60 soniya, iloji boricha ko‘p javob",
       "wordTop": "Harflardan so‘z yasang",
-      "reaction": "Kim tezroq bosadi?",
       "memory": "Juftlarni toping",
       "predictions": "Natijani oldindan ayting",
       "rooms": "Do‘stlar bilan jonli o‘yin",
@@ -1258,7 +1244,8 @@
       "progress": "Daraja, seriya va liga",
       "prizes": "Yutgan sovrinlaring",
       "externalGames": "Hamkorlarimiz o‘yinlari"
-    }
+    },
+    "exit": "O‘yindan chiqish"
   },
   "myTest": {
     "loading": "Yuklanmoqda…",

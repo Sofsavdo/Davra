@@ -7,6 +7,7 @@ import { api } from '@/lib/api';
 import { ErrorText } from './error-text';
 import { NameStep } from './name-step';
 import { useSession } from './session-provider';
+import { PageSkeleton } from './page-skeleton';
 
 /** DAVRA rooms (TZ 4.6): open a room for BLITZ or SO'Z TOP, or enter a code. */
 export function RoomLobby() {
@@ -18,12 +19,7 @@ export function RoomLobby() {
   const [error, setError] = useState<unknown>(null);
   const [pending, setPending] = useState(false);
 
-  if (status === 'loading')
-    return (
-      <p aria-busy="true" className="loading-block">
-        {t('loading')}
-      </p>
-    );
+  if (status === 'loading') return <PageSkeleton />;
   if (status === 'anonymous') {
     return (
       <NameStep title={t('nameTitle')} submitLabel={t('nameSubmit')} onDone={() => undefined} />

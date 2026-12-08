@@ -18,7 +18,6 @@ type TagKey =
   | 'daily'
   | 'blitz'
   | 'wordTop'
-  | 'reaction'
   | 'memory'
   | 'predictions'
   | 'rooms'
@@ -35,7 +34,6 @@ const SECTIONS: { key: 'quick' | 'friends' | 'contest'; tiles: Tile[] }[] = [
     tiles: [
       { key: 'blitz', href: '/blitz', testid: 'blitz-link' },
       { key: 'wordTop', href: '/word-top', testid: 'wordtop-link' },
-      { key: 'reaction', href: '/reaction', testid: 'reaction-link' },
       { key: 'memory', href: '/memory', testid: 'memory-link' },
       { key: 'predictions', href: '/predictions', testid: 'predictions-link' },
     ],

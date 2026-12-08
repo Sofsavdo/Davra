@@ -1,29 +1,12 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { useEffect, useState } from 'react';
+import { usePublicStats } from '@/lib/queries';
 
-interface PublicStats {
-  players: number;
-  fromInstagram: number;
-  recent: { name: string; at: string }[];
-}
-
-/** Home-page social proof (TZ 2.2). Best effort: renders nothing while loading or on any error. */
+/** Home-page social proof (TZ 2.2). Best effort: renders nothing while loading or on any error (shared cache). */
 export function SocialProof() {
   const t = useTranslations('home');
-  const [stats, setStats] = useState<PublicStats | null>(null);
-
-  useEffect(() => {
-    let alive = true;
-    fetch('/api/v1/stats/public')
-      .then((r) => (r.ok ? (r.json() as Promise<PublicStats>) : null))
-      .then((s) => alive && setStats(s))
-      .catch(() => undefined);
-    return () => {
-      alive = false;
-    };
-  }, []);
+  const stats = usePublicStats().data;
 
   if (!stats || stats.players === 0) return null;
   return (

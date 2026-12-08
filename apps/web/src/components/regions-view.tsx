@@ -2,9 +2,12 @@
 
 import { REGION_CODES } from '@davra/shared';
 import { useTranslations } from 'next-intl';
-import { useCallback, useEffect, useState } from 'react';
+import { useState } from 'react';
 import { api, meApi } from '@/lib/api';
+import { KEYS, useViewerReady } from '@/lib/queries';
+import { fetchQuery, useQuery } from '@/lib/query';
 import { ErrorText } from './error-text';
+import { PageSkeleton } from './page-skeleton';
 import { useSession } from './session-provider';
 
 type Board = {
@@ -19,48 +22,25 @@ type Board = {
 export function RegionsView() {
   const t = useTranslations('regions');
   const { status } = useSession();
-  const [data, setData] = useState<Board | null>(null);
+  const ready = useViewerReady();
+  const { data, error: loadError } = useQuery<Board>(
+    KEYS.regions,
+    () => api<Board>('GET', '/regions'),
+    { enabled: ready },
+  );
   const [error, setError] = useState<unknown>(null);
-
-  const load = useCallback(async () => {
-    try {
-      setData(await api<Board>('GET', '/regions'));
-    } catch (e) {
-      setError(e);
-    }
-  }, []);
-
-  // The answer depends on who is looking, so wait until the session is known.
-  useEffect(() => {
-    if (status === 'loading') return;
-    let alive = true;
-    api<Board>('GET', '/regions').then(
-      (d) => alive && setData(d),
-      (e) => alive && setError(e),
-    );
-    return () => {
-      alive = false;
-    };
-  }, [status]);
 
   const choose = async (regionCode: string) => {
     setError(null);
     try {
       await meApi.update({ regionCode });
-      await load();
+      await fetchQuery(KEYS.regions, () => api<Board>('GET', '/regions'));
     } catch (e) {
       setError(e);
     }
   };
 
-  if (!data)
-    return error ? (
-      <ErrorText error={error} />
-    ) : (
-      <p aria-busy="true" className="loading-block">
-        {t('loading')}
-      </p>
-    );
+  if (!data) return loadError ? <ErrorText error={loadError} /> : <PageSkeleton tiles={3} />;
 
   return (
     <section className="card stack" data-testid="regions">

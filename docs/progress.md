@@ -709,3 +709,19 @@ Tablets now use the same shell as desktop in compact form: a 76 px icon rail (ho
   (advisory lock, idempotent) — production had no BLITZ questions. Daily challenge re-deals a day
   stored empty before content existed. More Uzbek and Russian SO'Z TOP letter clusters.
 - Tests: new `content-sync`, daily re-deal, word-top uz round, `dates` unit tests; e2e 43 pass.
+
+## M13.13 — Smooth screens, letter day, play stage, real art
+
+- No more pop-in: `lib/query.ts` (shared stale-while-revalidate cache in memory + localStorage per user)
+  and `useScreenReady` render each screen in one frame; whole-screen `PageSkeleton` while loading.
+  The optimistic session shows a returning person at once and API calls wait for the server's confirmation.
+  Converted: home and its widgets, progress, regions, prizes, predictions, daily, letters.
+- Play stage: a running round (BLITZ, SO'Z TOP, MEMORY, BIZ answer/create, letters) fills the screen;
+  route art, bars, footer and ads hide; no page scroll; an exit button. Telegram haptics and swipe-down lock.
+- Letters: the app sets the letter day (setting `letters.open_every_weeks`, Q107); countdown hero,
+  sealed preview with one word a day, "who may write" switches that save instantly.
+- REAKSIYA removed from web, API and settings (Q108).
+- Generated 3D art (`public/art/*.webp`) for every game tile, route hero, home hero and result trophy.
+- Prizes as tickets with a code stub; predictions as poll bars; daily parts as game rows; profile header
+  with Telegram status and a settings list.
+- Research: `docs/design-research.md`.

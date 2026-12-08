@@ -32,7 +32,7 @@ import {
   type BoxRule,
   FRIENDS_TO_UNLOCK,
   isOpen,
-  opensAtFor,
+  nextLetterDay as letterDayAfter,
   revealedWords,
 } from './letter-unlock';
 
@@ -45,12 +45,6 @@ const INBOX_LIMIT = 200;
 
 function notFound(code: string, message: string): NotFoundException {
   return new NotFoundException({ code, message });
-}
-
-/** Valid calendar day in a leap year, so 29 February is allowed. */
-function isValidDay(month: number, day: number): boolean {
-  const d = new Date(Date.UTC(2024, month - 1, day));
-  return d.getUTCMonth() === month - 1 && d.getUTCDate() === day;
 }
 
 function toRule(box: {
@@ -118,37 +112,17 @@ export class LettersService implements OnModuleInit {
       telegramOnly: settings?.lettersTelegramOnly ?? false,
       filteredMode: this.isMinorUser(user.ageGroup),
       letterCount,
+      nextOpenAt: (await this.nextLetterDay()).toISOString(),
     };
   }
 
-  async updateBox(
-    userId: string,
-    dto: UpdateLetterBoxDto,
-    now = new Date(),
-  ): Promise<LetterBoxDto> {
-    const unlockAt = dto.unlockRule === 'date' ? this.parseFutureDate(dto.unlockAt, now) : null;
-    let month: number | null = null;
-    let day: number | null = null;
-    if (dto.unlockRule === 'birthday') {
-      if (
-        !dto.birthdayMonth ||
-        !dto.birthdayDay ||
-        !isValidDay(dto.birthdayMonth, dto.birthdayDay)
-      ) {
-        throw new BadRequestException({
-          code: 'BIRTHDAY_INVALID',
-          message: 'Choose a valid day and month',
-        });
-      }
-      month = dto.birthdayMonth;
-      day = dto.birthdayDay;
-    }
+  /**
+   * The owner's box settings. When letters open is no longer the owner's choice: every letter opens
+   * on the app's letter day (`letters.open_every_weeks`); legacy rule fields are ignored.
+   */
+  async updateBox(userId: string, dto: UpdateLetterBoxDto): Promise<LetterBoxDto> {
     await this.prisma.$transaction(async (tx) => {
-      const box = await this.ensureBox(tx, userId);
-      await tx.letterBox.update({
-        where: { id: box.id },
-        data: { unlockRule: dto.unlockRule, unlockAt, birthdayMonth: month, birthdayDay: day },
-      });
+      await this.ensureBox(tx, userId);
       await tx.userSettings.upsert({
         where: { userId },
         create: {
@@ -158,36 +132,13 @@ export class LettersService implements OnModuleInit {
         },
         update: { lettersSignedOnly: dto.signedOnly, lettersTelegramOnly: dto.telegramOnly },
       });
-      await this.recomputeOpensAt(tx, box.id);
     });
     return this.getMyBox(userId);
   }
 
-  private parseFutureDate(value: string | undefined, now: Date): Date {
-    const at = value ? new Date(value) : null;
-    if (!at || Number.isNaN(at.getTime()) || at.getTime() <= now.getTime()) {
-      throw new BadRequestException({
-        code: 'UNLOCK_DATE_INVALID',
-        message: 'Choose a date in the future',
-      });
-    }
-    return at;
-  }
-
-  /** After a rule change every waiting letter follows the owner's new rule. */
-  private async recomputeOpensAt(tx: Tx, boxId: string): Promise<void> {
-    const box = await tx.letterBox.findUniqueOrThrow({ where: { id: boxId } });
-    const rule = toRule(box);
-    const letters = await tx.letter.findMany({
-      where: { boxId, status: { in: ['visible', 'held'] } },
-      select: { id: true, createdAt: true },
-    });
-    for (const letter of letters) {
-      await tx.letter.update({
-        where: { id: letter.id },
-        data: { opensAt: opensAtFor(rule, letter.createdAt) },
-      });
-    }
+  /** The next moment every waiting letter opens together. */
+  async nextLetterDay(now = new Date()): Promise<Date> {
+    return letterDayAfter(now, await this.settings.get('letters.open_every_weeks'));
   }
 
   /** Public data for the write screen; reveals nothing about blocks or restrictions. */
@@ -313,7 +264,7 @@ export class LettersService implements OnModuleInit {
           status: held ? 'held' : 'visible',
           risk: verdict.risk,
           bodyHash,
-          opensAt: opensAtFor(toRule(box), now),
+          opensAt: await this.nextLetterDay(now),
         },
       });
       if (held) {
@@ -355,6 +306,7 @@ export class LettersService implements OnModuleInit {
     });
     return {
       unlockRule: box.unlockRule,
+      nextOpenAt: (await this.nextLetterDay(now)).toISOString(),
       friendsPlayed,
       friendsNeeded: FRIENDS_TO_UNLOCK,
       letters: letters.map((l) => {
@@ -434,7 +386,6 @@ export class LettersService implements OnModuleInit {
         await tx.letter.updateMany({ where: { boxId: fromBox.id }, data: { boxId: toBox.id } })
       ).count;
       await tx.letterBox.delete({ where: { id: fromBox.id } });
-      await this.recomputeOpensAt(tx, toBox.id);
     } else if (fromBox) {
       await tx.letterBox.update({ where: { id: fromBox.id }, data: { ownerId: to } });
     }

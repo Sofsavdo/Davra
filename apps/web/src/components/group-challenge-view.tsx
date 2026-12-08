@@ -9,6 +9,7 @@ import { LettersRound } from './letters-round';
 import { NameStep } from './name-step';
 import { QuizRound, type RoundAnswer, type RoundQuestion } from './quiz-round';
 import { useSession } from './session-provider';
+import { PageSkeleton } from './page-skeleton';
 
 type Challenge = {
   publicId: string;
@@ -90,12 +91,7 @@ export function GroupChallengeView({ publicId }: { publicId: string }) {
   };
 
   if (missing) return <p className="card">{t('notFound')}</p>;
-  if (!challenge)
-    return (
-      <p aria-busy="true" className="loading-block">
-        {t('loading')}
-      </p>
-    );
+  if (!challenge) return <PageSkeleton />;
 
   if (round?.state.questions) {
     return (

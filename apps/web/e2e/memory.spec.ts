@@ -2,26 +2,7 @@ import { expect, test } from '@playwright/test';
 
 const uniqueName = (prefix: string) => `${prefix}${Math.floor(Math.random() * 1e6)}`;
 
-test.describe('REAKSIYA and MEMORY (TZ 4.7)', () => {
-  test('a guest plays five reaction trials and gets a server score', async ({ page }) => {
-    await page.goto('/start');
-    await page.getByPlaceholder('Ismingni yoz').fill(uniqueName('React'));
-    await page.getByRole('button', { name: 'Davom etish' }).click();
-    await page.getByRole('button', { name: 'Saqlab qo‘ydim' }).click();
-
-    await page.getByTestId('nav-play').click();
-
-    await page.getByTestId('reaction-link').click();
-    await page.getByTestId('reaction-start').click();
-    for (let i = 0; i < 5; i += 1) {
-      const pad = page.getByTestId('reaction-pad');
-      await expect(pad).toHaveAttribute('data-phase', 'go', { timeout: 6_000 });
-      await page.waitForTimeout(150);
-      await pad.dispatchEvent('pointerdown');
-    }
-    await expect(page.getByTestId('reaction-result')).toBeVisible();
-  });
-
+test.describe('MEMORY (TZ 4.7)', () => {
   test('a guest finds every pair and the server returns the score', async ({ page }) => {
     await page.goto('/start');
     await page.getByPlaceholder('Ismingni yoz').fill(uniqueName('Mem'));

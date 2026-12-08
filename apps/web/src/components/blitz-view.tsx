@@ -9,6 +9,7 @@ import { challenge } from '@/lib/duel';
 import { ErrorText } from './error-text';
 import { QuizRound, type RoundAnswer, type RoundQuestion } from './quiz-round';
 import { useSession } from './session-provider';
+import { PageSkeleton } from './page-skeleton';
 
 /** Categories with questions shipped today; CEFR, IELTS and Russian join as content is imported. */
 const CATEGORIES = ['general', 'logic', 'english'] as const;
@@ -65,12 +66,7 @@ export function BlitzView() {
     }
   };
 
-  if (status === 'loading')
-    return (
-      <p aria-busy="true" className="loading-block">
-        {t('loading')}
-      </p>
-    );
+  if (status === 'loading') return <PageSkeleton />;
   if (status === 'anonymous') {
     return (
       <div className="stack">

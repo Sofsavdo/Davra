@@ -324,45 +324,6 @@ html[data-session='loading'] .boot-skeleton {
   }
 }
 
-/* Content arrives with one soft rise instead of a jump. */
-@keyframes rise {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-.app-main > main > *,
-.home-main > *,
-.home-side > *,
-.game-grid > li,
-.quick-strip > li,
-.rank-board > li {
-  animation: rise 0.42s cubic-bezier(0.2, 0.8, 0.2, 1) both;
-}
-.app-main > main > :nth-child(2),
-.game-grid > li:nth-child(2),
-.quick-strip > li:nth-child(2) {
-  animation-delay: 40ms;
-}
-.app-main > main > :nth-child(3),
-.game-grid > li:nth-child(3),
-.quick-strip > li:nth-child(3) {
-  animation-delay: 80ms;
-}
-.app-main > main > :nth-child(4),
-.game-grid > li:nth-child(4),
-.quick-strip > li:nth-child(4) {
-  animation-delay: 120ms;
-}
-.app-main > main > :nth-child(n + 5),
-.game-grid > li:nth-child(n + 5),
-.quick-strip > li:nth-child(n + 5) {
-  animation-delay: 160ms;
-}
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -687,7 +648,40 @@ body:has(.bottom-nav) {
   opacity: 0.7;
 }
 .hero-card .hero-art {
-  display: none;
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 72% 50%;
+  border-radius: inherit;
+}
+/* readable text over the sky, and the season's colours as a soft tint */
+.hero-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(90deg, rgb(24 14 74 / 78%) 0%, rgb(24 14 74 / 40%) 45%, transparent 75%),
+    linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--skin-from, transparent) 30%, transparent),
+      color-mix(in srgb, var(--skin-to, transparent) 18%, transparent)
+    );
+}
+.hero-card {
+  background: #3a2a8f;
+}
+.hero-card h2,
+.hero-card p {
+  max-width: 62%;
+  text-shadow: 0 2px 12px rgb(0 0 0 / 35%);
+}
+.hero-card.compact .hero-art {
+  display: block;
 }
 
 .section-head {
@@ -1396,7 +1390,7 @@ progress::-moz-progress-bar {
 }
 @media (min-width: 1024px) {
   .home .quick-strip {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
   .play-hub .game-grid:has(> li:nth-child(3):last-child),
   .play-hub .game-grid:has(> li:nth-child(2):last-child) {
@@ -1461,7 +1455,6 @@ progress::-moz-progress-bar {
 :is(
   [data-testid='blitz-result'],
   [data-testid='memory-result'],
-  [data-testid='reaction-result'],
   [data-testid='wordtop-result'],
   [data-testid='duel-result']
 ) {
@@ -1473,8 +1466,7 @@ progress::-moz-progress-bar {
 body:has(.q-progress) .bottom-nav,
 body:has([data-testid='blitz-play']) .bottom-nav,
 body:has([data-testid='wordtop-play']) .bottom-nav,
-body:has([data-testid='memory-play']) .bottom-nav,
-body:has([data-testid='reaction-play']) .bottom-nav {
+body:has([data-testid='memory-play']) .bottom-nav {
   display: none;
 }
 body:has(.q-progress),
@@ -1483,7 +1475,8 @@ body:has([data-testid='blitz-play']) {
 }
 
 /* Letters has its own envelope hero; don't stack the route art above it. */
-body:has(.envelope-hero) .route-art {
+body:has(.envelope-hero) .route-art,
+body:has(.letter-day) .route-art {
   display: none;
 }
 
@@ -1511,4 +1504,605 @@ body:has(.envelope-hero) .route-art {
   .home .quick-card strong {
     font-size: 0.78rem;
   }
+}
+
+/* Page skeletons keep the real layout's shape so the switch to content does not move anything. */
+.home-skeleton,
+.page-skeleton {
+  display: grid;
+  gap: 16px;
+}
+.home-skeleton .sk-row,
+.page-skeleton .sk-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+/* ---------- Play stage: a running round fills the screen, nothing scrolls ---------- */
+html[data-playing] .route-art,
+html[data-playing] .top-bar,
+html[data-playing] .bottom-nav,
+html[data-playing] .legal-links,
+html[data-playing] .ad-slot {
+  display: none !important;
+}
+html[data-playing] body {
+  overflow: hidden;
+  padding-bottom: 0;
+}
+html[data-playing] .app-main > main {
+  height: 100dvh;
+  min-height: 0;
+  max-width: 560px;
+  margin: 0 auto;
+  padding: calc(env(safe-area-inset-top) + 10px) 16px calc(env(safe-area-inset-bottom) + 14px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+html[data-playing] .app-main > main > :not(.play-stage) {
+  flex: 0 0 auto;
+}
+.play-stage {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  text-align: center;
+}
+.play-stage > * {
+  margin: 0;
+}
+.play-exit {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 14px;
+  background: var(--glass-2);
+  border: 1px solid var(--line);
+  color: var(--fg);
+}
+/* the head row (timer / progress) leaves room for the exit button */
+.play-stage > .play-head {
+  padding-left: 52px;
+  min-height: 40px;
+}
+
+/* BLITZ / daily round: timer row, question, four answers filling the rest */
+.play-stage .timer {
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  justify-items: start;
+  column-gap: 12px;
+  text-align: left;
+}
+.play-stage .timer svg {
+  width: 44px;
+  height: 44px;
+  grid-row: 1 / 3;
+}
+.play-stage .timer .q-progress {
+  grid-column: 2;
+}
+.play-stage .play-question {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  min-height: 18dvh;
+  padding: 8px 4px;
+  font-size: clamp(1.15rem, 5.2vw, 1.6rem);
+  line-height: 1.25;
+}
+.play-stage .answers {
+  flex: 1 1 auto;
+  min-height: 0;
+  grid-template-rows: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+.play-stage .option.answer {
+  min-height: 0;
+  height: 100%;
+  font-size: clamp(1rem, 4.4vw, 1.25rem);
+  font-weight: 700;
+  border-radius: 20px;
+}
+
+/* BIZ (friend answers / author picks): the mountain shrinks to fit, options fill the rest */
+.play-stage .mountain {
+  flex: 0 0 auto;
+  height: 28dvh;
+  width: auto;
+  max-width: 100%;
+  aspect-ratio: 360 / 300;
+  align-self: center;
+}
+.play-stage > .card {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 14px;
+}
+.play-stage > .card .options {
+  flex: 1 1 auto;
+  min-height: 0;
+  grid-auto-rows: minmax(0, 1fr);
+}
+.play-stage > .card .option {
+  min-height: 0;
+}
+.play-stage .q-progress {
+  margin: 0;
+}
+
+/* MEMORY: a square-ish 4x4 board that fits the remaining height */
+.play-stage .memory-grid {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-content: center;
+  gap: 10px;
+}
+.memory-card {
+  aspect-ratio: 3 / 4;
+  max-height: 20dvh;
+  border-radius: 16px;
+  font-size: clamp(1.4rem, 8vw, 2.2rem);
+  border: 1px solid var(--line);
+  background: linear-gradient(160deg, #3a2e8f, #24195e);
+  color: #fff;
+  transition: transform 0.18s ease;
+}
+.memory-card.open {
+  background: linear-gradient(160deg, #fff, #ece8ff);
+  color: #1b1440;
+  transform: rotateY(0);
+}
+.memory-card.matched {
+  background: linear-gradient(160deg, #3ee0a1, #19a874);
+  color: #fff;
+}
+
+/* SO'Z TOP letters round: tiles and input at the top, found words scroll inside their box */
+.play-stage .tiles {
+  justify-content: center;
+}
+.play-stage .found-words {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 8px;
+  padding: 0;
+  list-style: none;
+}
+.play-stage .found-words li {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--glass-2);
+  border: 1px solid var(--line);
+  font-weight: 600;
+}
+@media (min-width: 1024px) {
+  html[data-playing] .app-main > main {
+    height: 100dvh;
+    padding-top: 28px;
+  }
+}
+html[data-playing] .app-main > main :has(> .play-stage) {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ---------- Letter day: one countdown for everyone ---------- */
+.letter-day {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 22px 18px 20px;
+  border-radius: var(--radius-hero);
+  background:
+    radial-gradient(80% 60% at 50% 0%, rgb(255 181 71 / 35%), transparent 70%),
+    linear-gradient(160deg, #3b2a9a 0%, #6b3fc4 55%, #c2477f 100%);
+  color: #fff;
+  text-align: center;
+  box-shadow: var(--shadow-lift);
+}
+.letter-day h1 {
+  margin: 0;
+  font-size: 1.6rem;
+  color: #fff;
+}
+.ld-seal img {
+  display: block;
+  width: 132px;
+  height: 132px;
+  object-fit: contain;
+  filter: drop-shadow(0 14px 24px rgb(0 0 0 / 35%));
+}
+.ld-date {
+  margin: 0;
+  color: rgb(255 255 255 / 85%);
+  font-size: 0.92rem;
+}
+.ld-count {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 64px));
+  gap: 8px;
+  margin-top: 6px;
+}
+.ld-count span {
+  display: grid;
+  gap: 2px;
+  padding: 10px 4px 8px;
+  border-radius: 16px;
+  background: rgb(255 255 255 / 14%);
+  border: 1px solid rgb(255 255 255 / 22%);
+  backdrop-filter: blur(6px);
+}
+.ld-count b {
+  font-family: var(--font-display);
+  font-size: 1.45rem;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.ld-count small {
+  font-size: 0.7rem;
+  color: rgb(255 255 255 / 75%);
+}
+.ld-waiting {
+  margin: 4px 0 0;
+  font-weight: 700;
+}
+.letter-card {
+  display: grid;
+  gap: 10px;
+  padding: 16px;
+  border-radius: var(--radius);
+  background: linear-gradient(180deg, var(--glass-2), var(--glass));
+  border: 1px solid var(--line);
+  text-align: left;
+}
+.letter-card.locked {
+  background:
+    linear-gradient(180deg, rgb(255 236 200 / 8%), rgb(255 236 200 / 3%)),
+    linear-gradient(180deg, var(--glass-2), var(--glass));
+  border-color: rgb(255 210 140 / 25%);
+}
+.letter-card .hint svg {
+  vertical-align: -2px;
+}
+.sealed-words {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+}
+.sealed-words .revealed {
+  padding: 3px 9px;
+  border-radius: 8px;
+  background: rgb(255 210 140 / 18%);
+  color: #ffd58c;
+  font-weight: 700;
+}
+.sealed-words .sealed {
+  width: 46px;
+  height: 26px;
+  border-radius: 8px;
+  background: repeating-linear-gradient(
+    -45deg,
+    rgb(255 255 255 / 10%) 0 6px,
+    rgb(255 255 255 / 4%) 6px 12px
+  );
+  border: 1px solid var(--line);
+}
+.sealed-words .sealed:nth-child(3n) {
+  width: 62px;
+}
+.sealed-words .sealed:nth-child(4n + 1) {
+  width: 34px;
+}
+.letter-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.letter-actions .link {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.switch-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 0;
+  text-align: left;
+  cursor: pointer;
+}
+.switch-row input[role='switch'] {
+  appearance: none;
+  flex: 0 0 auto;
+  width: 48px;
+  height: 28px;
+  margin: 0;
+  border-radius: 999px;
+  background: var(--glass-2);
+  border: 1px solid var(--line-strong);
+  position: relative;
+  transition: background 0.2s ease;
+  cursor: pointer;
+}
+.switch-row input[role='switch']::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 0.2s ease;
+}
+.switch-row input[role='switch']:checked {
+  background: var(--brand);
+  border-color: transparent;
+}
+.switch-row input[role='switch']:checked::after {
+  transform: translateX(20px);
+}
+.settings-card h2 {
+  margin: 0;
+  font-size: 1.05rem;
+  text-align: left;
+}
+
+/* ---------- Generated 3D art ---------- */
+.g-icon.g-art {
+  overflow: hidden;
+  padding: 0;
+}
+.g-icon.g-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.route-art .ra-art {
+  position: relative;
+  z-index: 1;
+  width: 96px;
+  height: 96px;
+  border-radius: 28%;
+  transform: translateY(-6px);
+  box-shadow: 0 18px 34px -14px rgb(0 0 0 / 55%);
+  animation: float 5s ease-in-out infinite;
+}
+.ld-seal img {
+  border-radius: 28%;
+}
+
+/* ---------- Prizes: each prize is a ticket with a perforated code stub ---------- */
+.prize-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+.prize-ticket {
+  display: grid;
+  gap: 6px;
+  padding: 16px;
+  position: relative;
+  border-left: 4px solid var(--gold, #ffc94d);
+}
+.prize-ticket.status-expired {
+  opacity: 0.55;
+  border-left-color: var(--line);
+}
+.prize-ticket.status-redeemed {
+  border-left-color: var(--accent);
+}
+.pt-head {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 10px;
+}
+.pt-status {
+  flex: none;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--glass-2);
+  border: 1px solid var(--line);
+}
+.pt-when {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.pt-code {
+  margin-top: 6px;
+  padding-top: 12px;
+  border-top: 2px dashed var(--line);
+}
+.pt-code code {
+  font-size: 1.3rem;
+  letter-spacing: 0.12em;
+  font-weight: 800;
+  user-select: all;
+}
+.pt-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* ---------- Predictions: options read like a story poll, the bar shows how people picked ---------- */
+.poll {
+  display: grid;
+  gap: 8px;
+}
+.poll-option {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 50px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--glass);
+  color: var(--text);
+  font: 700 0.95rem var(--font-ui);
+  text-align: left;
+  cursor: pointer;
+}
+.poll-option:disabled {
+  cursor: default;
+  opacity: 1;
+}
+.poll-option:not(:disabled):active {
+  transform: scale(0.98);
+}
+.poll-option.mine {
+  border-color: var(--accent);
+}
+.poll-option.right {
+  border-color: #3ddc97;
+}
+.poll-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: linear-gradient(90deg, rgba(143, 123, 255, 0.35), rgba(143, 123, 255, 0.12));
+  transition: width 0.5s ease;
+}
+.poll-option.right .poll-fill {
+  background: linear-gradient(90deg, rgba(61, 220, 151, 0.35), rgba(61, 220, 151, 0.12));
+}
+.poll-label,
+.poll-share {
+  position: relative;
+}
+
+/* ---------- Daily challenge: one row per part, art + status + action ---------- */
+.daily-parts {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+.daily-part {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+}
+.daily-part h2 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+.daily-part .dp-body p {
+  margin: 2px 0 0;
+}
+.daily-part.status-done {
+  border-color: rgba(61, 220, 151, 0.45);
+}
+.dp-score {
+  font-weight: 800;
+  color: #3ddc97;
+}
+.daily-me {
+  text-align: center;
+  font-weight: 700;
+}
+
+/* ---------- Profile: who you are, then your numbers, then your settings ---------- */
+.profile-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.profile-avatar {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  font: 800 1.6rem var(--font-display);
+  color: #fff;
+  background: linear-gradient(135deg, var(--accent), #ff7ab6);
+  box-shadow:
+    0 0 0 3px var(--bg, #0d0b1f),
+    0 0 0 5px rgba(143, 123, 255, 0.55);
+}
+.profile-who {
+  min-width: 0;
+  text-align: left;
+}
+.profile-who h1 {
+  margin: 0;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.profile-who p {
+  margin: 2px 0 0;
+  justify-content: flex-start;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.settings-list {
+  display: grid;
+  padding: 8px 6px;
+  text-align: left;
+}
+.settings-list h2 {
+  margin: 8px 12px 4px;
+  font-size: 0.95rem;
+  color: var(--muted);
+}
+.settings-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  color: var(--text);
+  text-decoration: none;
+  font-weight: 600;
+}
+.settings-row:hover,
+.settings-row:focus-visible {
+  background: var(--glass-2);
+}
+.settings-row + .settings-row {
+  border-top: 1px solid var(--line);
 }

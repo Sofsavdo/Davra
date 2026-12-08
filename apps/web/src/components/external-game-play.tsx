@@ -6,6 +6,7 @@ import { Link } from '@/i18n/navigation';
 import { api } from '@/lib/api';
 import { ErrorText } from './error-text';
 import { useSession } from './session-provider';
+import { PageSkeleton } from './page-skeleton';
 
 interface Started {
   sessionId: string;
@@ -73,12 +74,7 @@ export function ExternalGamePlay({ code }: { code: string }) {
     };
   }, [started, check]);
 
-  if (auth === 'loading')
-    return (
-      <p aria-busy="true" className="loading-block">
-        {t('loading')}
-      </p>
-    );
+  if (auth === 'loading') return <PageSkeleton />;
   if (auth === 'anonymous') {
     return (
       <div className="stack">

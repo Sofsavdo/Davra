@@ -3,6 +3,7 @@ import {
   type BoxRule,
   isOpen,
   nextBirthday,
+  nextLetterDay,
   nextSundayNine,
   opensAtFor,
   revealedWords,
@@ -100,5 +101,38 @@ describe('daily word reveal (TZ 4.2, Q6)', () => {
     const day2 = revealedWords('letter-1', body, created, at(2));
     const day3 = revealedWords('letter-1', body, created, at(3));
     day2.forEach((w, i) => w !== null && expect(day3[i]).toBe(w));
+  });
+});
+
+describe('letter day (app-wide schedule)', () => {
+  it('opens every letter together on Sunday 21:00 Tashkent', () => {
+    // Wednesday 2026-12-09 -> Sunday 2026-12-13 21:00 Tashkent (16:00 UTC)
+    expect(nextLetterDay(new Date('2026-12-09T12:00:00Z'), 1).toISOString()).toBe(
+      '2026-12-13T16:00:00.000Z',
+    );
+    // exactly at the moment -> the following one
+    expect(nextLetterDay(new Date('2026-12-13T16:00:00Z'), 1).toISOString()).toBe(
+      '2026-12-20T16:00:00.000Z',
+    );
+  });
+
+  it('every two or four weeks shares one anchor, so all boxes agree', () => {
+    const a = nextLetterDay(new Date('2026-12-09T12:00:00Z'), 2);
+    const b = nextLetterDay(new Date('2026-12-15T12:00:00Z'), 2);
+    expect(a.getTime()).toBe(b.getTime());
+    expect(new Date(a.getTime() + 5 * 3600_000).getUTCDay()).toBe(0);
+    const m = nextLetterDay(new Date('2026-12-09T12:00:00Z'), 4);
+    expect((m.getTime() - Date.UTC(2026, 0, 4, 16)) % (28 * 86_400_000)).toBe(0);
+  });
+
+  it('a letter with a fixed opening time ignores the legacy friends rule', () => {
+    const friends = {
+      unlockRule: 'friends' as const,
+      unlockAt: null,
+      birthdayMonth: null,
+      birthdayDay: null,
+    };
+    const now = new Date('2026-12-10T00:00:00Z');
+    expect(isOpen(friends, { opensAt: new Date('2026-12-13T16:00:00Z') }, 9, now)).toBe(false);
   });
 });

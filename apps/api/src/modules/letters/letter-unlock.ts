@@ -24,6 +24,22 @@ export function nextSundayNine(after: Date): Date {
   return new Date(candidate - TZ_OFFSET);
 }
 
+// A fixed Sunday (2026-01-04, Tashkent) anchors the "every N weeks" letter days, so every box
+// shares the same letter day.
+const LETTER_DAY_ANCHOR = Date.UTC(2026, 0, 4, 21) - TZ_OFFSET;
+const WEEK = 7 * DAY;
+
+/**
+ * The next letter day strictly after `after`: Sunday 21:00 Tashkent every `everyWeeks` weeks,
+ * the same moment for everyone (owner, 2026-12: the app sets the rule, not the user).
+ */
+export function nextLetterDay(after: Date, everyWeeks = 1): Date {
+  const period = Math.max(1, Math.floor(everyWeeks)) * WEEK;
+  const since = after.getTime() - LETTER_DAY_ANCHOR;
+  const n = Math.floor(since / period) + 1;
+  return new Date(LETTER_DAY_ANCHOR + n * period);
+}
+
 /**
  * Next birthday 00:00 Tashkent strictly after `after`. A 29 February birthday opens on 1 March
  * in years without a leap day.
@@ -73,8 +89,9 @@ export function isOpen(
   friendsPlayed: number,
   now: Date,
 ): boolean {
-  if (box.unlockRule === 'friends') return friendsPlayed >= FRIENDS_TO_UNLOCK;
-  return letter.opensAt !== null && letter.opensAt.getTime() <= now.getTime();
+  if (letter.opensAt !== null) return letter.opensAt.getTime() <= now.getTime();
+  // letters written before letter days existed under the old "3 friends" rule
+  return box.unlockRule === 'friends' && friendsPlayed >= FRIENDS_TO_UNLOCK;
 }
 
 /** Words of a letter that count for the reveal game: tokens with at least one letter or digit (Q6). */

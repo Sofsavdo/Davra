@@ -124,27 +124,12 @@ describe('Secret letters and moderation (TZ 4.2, 7.1, 7.2)', () => {
       expect(revealed.length).toBe(2);
     });
 
-    it('opens a date-rule letter once the date passes', async () => {
+    it('every letter opens on the app-wide letter day; the owner cannot pick a date', async () => {
       const owner = await guest('Owner');
       const friend = await guest('Friend');
       const box = await boxOf(owner);
-      const soon = new Date(Date.now() + 3_600_000).toISOString();
+      // a legacy client still sending a rule is accepted and ignored
       await http()
-        .put('/api/v1/letter-boxes/me')
-        .set(auth(owner))
-        .send({ unlockRule: 'date', unlockAt: soon, signedOnly: false, telegramOnly: false })
-        .expect(200);
-      await write(friend, box, 'Happy birthday dear friend').expect(201);
-      await prisma.letterBox.updateMany({ data: { unlockAt: new Date(Date.now() - 1000) } });
-      await prisma.letter.updateMany({ data: { opensAt: new Date(Date.now() - 1000) } });
-      const inbox = await http().get('/api/v1/me/letters').set(auth(owner)).expect(200);
-      expect(inbox.body.letters[0].state).toBe('open');
-      expect(inbox.body.letters[0].body).toBe('Happy birthday dear friend');
-    });
-
-    it('rejects a date in the past', async () => {
-      const owner = await guest('Owner');
-      const res = await http()
         .put('/api/v1/letter-boxes/me')
         .set(auth(owner))
         .send({
@@ -153,8 +138,21 @@ describe('Secret letters and moderation (TZ 4.2, 7.1, 7.2)', () => {
           signedOnly: false,
           telegramOnly: false,
         })
-        .expect(400);
-      expect(res.body.error.code).toBe('UNLOCK_DATE_INVALID');
+        .expect(200);
+      await write(friend, box, 'Happy birthday dear friend').expect(201);
+      const locked = await http().get('/api/v1/me/letters').set(auth(owner)).expect(200);
+      const day = new Date(locked.body.nextOpenAt);
+      expect(day.getTime()).toBeGreaterThan(Date.now());
+      // Sunday 21:00 Tashkent
+      expect(new Date(day.getTime() + 5 * 3600_000).getUTCDay()).toBe(0);
+      expect(new Date(day.getTime() + 5 * 3600_000).getUTCHours()).toBe(21);
+      expect(locked.body.letters[0].state).toBe('locked');
+      expect(locked.body.letters[0].opensAt).toBe(locked.body.nextOpenAt);
+
+      await prisma.letter.updateMany({ data: { opensAt: new Date(Date.now() - 1000) } });
+      const inbox = await http().get('/api/v1/me/letters').set(auth(owner)).expect(200);
+      expect(inbox.body.letters[0].state).toBe('open');
+      expect(inbox.body.letters[0].body).toBe('Happy birthday dear friend');
     });
 
     it('notifies owners with waiting locked letters in the daily job', async () => {

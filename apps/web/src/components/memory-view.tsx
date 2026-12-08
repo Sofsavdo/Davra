@@ -6,6 +6,9 @@ import { Link } from '@/i18n/navigation';
 import { api } from '@/lib/api';
 import { ErrorText } from './error-text';
 import { useSession } from './session-provider';
+import { PlayStage } from './play-stage';
+import { haptic } from '@/lib/telegram';
+import { PageSkeleton } from './page-skeleton';
 
 /** Plain glyphs; the design pass (M12) replaces them with illustrated cards. */
 const GLYPHS = ['★', '♥', '♦', '♣', '●', '▲', '■', '☀'];
@@ -76,29 +79,27 @@ export function MemoryView() {
     if (!session || busy.current || open.includes(index) || matched.includes(index)) return;
     const now = [...open, index];
     setOpen(now);
+    haptic('select');
     if (now.length < 2) return;
     flips.current.push(now[0]!, now[1]!);
     const [a, b] = now as [number, number];
     if (session.state.symbols[a] === session.state.symbols[b]) {
       const all = [...matched, a, b];
+      haptic('success');
       setMatched(all);
       setOpen([]);
       if (all.length === session.state.symbols.length) void finish(session);
       return;
     }
     busy.current = true;
+    haptic('error');
     timer.current = setTimeout(() => {
       setOpen([]);
       busy.current = false;
     }, 700);
   };
 
-  if (status === 'loading')
-    return (
-      <p aria-busy="true" className="loading-block">
-        {t('loading')}
-      </p>
-    );
+  if (status === 'loading') return <PageSkeleton />;
   if (status === 'anonymous') {
     return (
       <div className="stack">
@@ -113,19 +114,18 @@ export function MemoryView() {
 
   if (session) {
     return (
-      <div className="stack" data-testid="memory-board">
-        <p>
+      <PlayStage testId="memory-board" exitHref="/memory">
+        <p className="play-head">
           {t('progress', { done: matched.length / 2, total: session.state.symbols.length / 2 })}
         </p>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 8 }}>
+        <div className="memory-grid">
           {session.state.symbols.map((sym, i) => {
             const shown = open.includes(i) || matched.includes(i);
             return (
               <button
                 key={i}
                 type="button"
-                className={shown ? 'button primary' : 'button secondary'}
-                style={{ minHeight: 64, fontSize: 28 }}
+                className={`memory-card${shown ? ' open' : ''}${matched.includes(i) ? ' matched' : ''}`}
                 aria-label={shown ? GLYPHS[sym] : t('hidden')}
                 data-testid={`memory-card-${i}`}
                 onClick={() => flip(i)}
@@ -135,7 +135,7 @@ export function MemoryView() {
             );
           })}
         </div>
-      </div>
+      </PlayStage>
     );
   }
 

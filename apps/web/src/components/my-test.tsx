@@ -1,11 +1,12 @@
 'use client';
 
-import { Crown, Share2 } from 'lucide-react';
+import { Crown, PartyPopper, Share2 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useCallback, useEffect, useState } from 'react';
-import { api } from '@/lib/api';
 import { Link } from '@/i18n/navigation';
 import { bizApi, type Leaderboard, quizWebLink, type QuizSummary } from '@/lib/biz';
+import { boardQueryKey, useProgressQuery } from '@/lib/queries';
+import { fetchQuery, useQuery } from '@/lib/query';
 import { MountainScene } from './mountain-scene';
 import { useSession } from './session-provider';
 
@@ -21,21 +22,18 @@ export function MyTest({ quiz }: { quiz: QuizSummary }) {
   const locale = useLocale();
   const tiers = useTranslations('tiers');
   const { me } = useSession();
-  const [board, setBoard] = useState<Leaderboard | null>(null);
+  const boardKey = boardQueryKey(quiz.publicId);
+  const board = useQuery<Leaderboard>(boardKey, () => bizApi.leaderboard(quiz.publicId)).data;
   const [notice, setNotice] = useState<string | null>(null);
 
   const publicId = quiz.publicId;
   const refresh = useCallback(() => {
-    bizApi.leaderboard(publicId).then(setBoard, () => undefined);
-  }, [publicId]);
+    void fetchQuery(boardKey, () => bizApi.leaderboard(publicId)).catch(() => undefined);
+  }, [boardKey, publicId]);
 
   useEffect(() => {
-    const first = setTimeout(refresh, 0);
     const timer = setInterval(refresh, REFRESH_MS);
-    return () => {
-      clearTimeout(first);
-      clearInterval(timer);
-    };
+    return () => clearInterval(timer);
   }, [publicId, refresh]);
 
   async function share() {
@@ -53,14 +51,8 @@ export function MyTest({ quiz }: { quiz: QuizSummary }) {
   }
 
   // Retention: the streak, and how many friends climbed since the last visit (kept on this device).
-  const [streak, setStreak] = useState<{ current: number; playedToday: boolean } | null>(null);
   const [fresh, setFresh] = useState(0);
-  useEffect(() => {
-    api<{ streak: { current: number; playedToday: boolean } }>('GET', '/progress').then(
-      (p) => setStreak(p.streak),
-      () => undefined,
-    );
-  }, []);
+  const streak = useProgressQuery().data?.streak;
   const total = board?.total;
   useEffect(() => {
     if (total === undefined) return;
@@ -94,7 +86,7 @@ export function MyTest({ quiz }: { quiz: QuizSummary }) {
       </div>
       {fresh > 0 && (
         <p className="fresh-friends" role="status" data-testid="fresh-friends">
-          🎉 {t('newFriends', { count: fresh })}
+          <PartyPopper size={16} aria-hidden="true" /> {t('newFriends', { count: fresh })}
         </p>
       )}
       {streak && streak.current > 0 && (

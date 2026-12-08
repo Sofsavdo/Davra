@@ -24,7 +24,6 @@ import { ExternalGamesModule } from './modules/external-games/external-games.mod
 import { AnalyticsModule } from './modules/analytics/analytics.module';
 import { MetricsModule } from './metrics/metrics.module';
 import { PredictionsModule } from './modules/predictions/predictions.module';
-import { ReactionModule } from './modules/reaction/reaction.module';
 import { WordTopModule } from './modules/word-top/word-top.module';
 import { DailyModule } from './modules/daily/daily.module';
 import { ChannelPostsModule } from './modules/channel-posts/channel-posts.module';
@@ -59,7 +58,6 @@ import { RedisModule } from './redis/redis.module';
     StatsModule,
     BlitzModule,
     WordTopModule,
-    ReactionModule,
     MemoryModule,
     PredictionsModule,
     MetricsModule,

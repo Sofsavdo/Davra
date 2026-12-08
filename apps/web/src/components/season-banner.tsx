@@ -2,24 +2,13 @@
 
 import { pickName } from '@/lib/names';
 import { useLocale, useTranslations } from 'next-intl';
-import { useEffect, useState } from 'react';
 import { Link } from '@/i18n/navigation';
-import { HERO_ROUTES, type Season, seasonsApi } from '@/lib/seasons';
+import { useSeasonQuery } from '@/lib/queries';
+import { HERO_ROUTES, type Season } from '@/lib/seasons';
 
-/** Loads the running season once; a failure just means "no season" (never blocks a page). */
+/** The running season from the shared cache; a failure just means "no season" (never blocks a page). */
 export function useSeason(): Season | null {
-  const [season, setSeason] = useState<Season | null>(null);
-  useEffect(() => {
-    let alive = true;
-    seasonsApi.current().then(
-      (r) => alive && setSeason(r.season),
-      () => undefined,
-    );
-    return () => {
-      alive = false;
-    };
-  }, []);
-  return season;
+  return useSeasonQuery().data ?? null;
 }
 
 /** Home banner: the running season, its skin and its hero mechanic (TZ 2.3). */

@@ -8,6 +8,7 @@ import { cardsApi } from '@/lib/cards';
 import { type Recap, seasonsApi } from '@/lib/seasons';
 import { ErrorText } from './error-text';
 import { useSession } from './session-provider';
+import { PageSkeleton } from './page-skeleton';
 
 /** Season-end recap (TZ 2.3): the numbers come from the server's journals, never from the client. */
 export function RecapView({ code }: { code: string }) {
@@ -30,12 +31,7 @@ export function RecapView({ code }: { code: string }) {
     };
   }, [status, code]);
 
-  if (status === 'loading')
-    return (
-      <p aria-busy="true" className="loading-block">
-        {t('loading')}
-      </p>
-    );
+  if (status === 'loading') return <PageSkeleton />;
   if (status !== 'signed-in') {
     return (
       <div className="stack">
@@ -47,14 +43,7 @@ export function RecapView({ code }: { code: string }) {
       </div>
     );
   }
-  if (!recap)
-    return error ? (
-      <ErrorText error={error} />
-    ) : (
-      <p aria-busy="true" className="loading-block">
-        {t('loading')}
-      </p>
-    );
+  if (!recap) return error ? <ErrorText error={error} /> : <PageSkeleton />;
 
   const name = pickName(recap.season.names, locale);
   const makeCard = async () => {
