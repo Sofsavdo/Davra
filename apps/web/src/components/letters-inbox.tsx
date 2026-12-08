@@ -109,7 +109,23 @@ export function LettersInbox() {
   const fmt = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' });
   return (
     <div className="stack" data-testid="letters-inbox">
-      <h1>{t('inboxTitle')}</h1>
+      <section className="envelope-hero" data-testid="letters-hero">
+        <span className="envelope" aria-hidden="true">
+          <Mail size={44} />
+        </span>
+        <h1>{t('inboxTitle')}</h1>
+        {inbox && (
+          <p>
+            {t('heroCount', {
+              open: inbox.letters.filter((l) => l.state === 'open').length,
+              locked: inbox.letters.filter((l) => l.state !== 'open').length,
+            })}
+          </p>
+        )}
+      </section>
+      <p className="tip-card">
+        <strong>{t('tipTitle')}</strong> {t('tip')}
+      </p>
       {box && (
         <button type="button" className="primary" onClick={() => void copyLink()}>
           {copied ? t('linkCopied') : t('copyLink')}
@@ -118,7 +134,13 @@ export function LettersInbox() {
       {box?.filteredMode && <p className="hint">{t('filteredMode')}</p>}
 
       <section className="stack">
-        {inbox?.letters.length === 0 && <p className="hint">{t('empty')}</p>}
+        {inbox?.letters.length === 0 && (
+          <div className="empty-state" data-testid="letters-empty">
+            <MailOpen size={36} aria-hidden="true" />
+            <strong>{t('emptyTitle')}</strong>
+            <p className="hint">{t('empty')}</p>
+          </div>
+        )}
         {inbox?.letters.map((letter) => (
           <article
             key={letter.id}

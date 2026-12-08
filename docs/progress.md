@@ -554,3 +554,7 @@ Home hero now follows the running season (skin gradient, name, hero game and rec
 ## M12.2 (part 6) — app shell, route art, admin/sponsor KPI (2026-12-08)
 
 Top bar with back chevron + language switcher; route art band (emoji on gradient) per game route; admin sidebar shell with Lucide icons, header with avatar/2FA/logout; dashboard KPI cards (DAU/WAU/MAU, new users, Telegram share, activity, moderation, sources); sponsor KPI cards summed from ad/gate reports; room member rows with avatars and leaderboard rows; staircase tier ladder. Screenshots reviewed for mobile and desktop (see `docs/status-audit.md` for what is still open: envelope hero for letters, loading/empty/error states, BIZ preview step, admin charts/pagination, 360/430 px + tablet checks, real illustrations).
+
+## M12.2 (part 7) — letters envelope hero, tip card, empty state (2026-12-08)
+
+Letters inbox: gradient envelope hero with open/locked counts, "tip of the day" card, styled empty state (new `letters.heroCount/tipTitle/tip/emptyTitle` strings in uz/ru/en). verify + build + 38 e2e green.

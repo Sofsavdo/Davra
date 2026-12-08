@@ -334,7 +334,11 @@
     "signedOnly": "Faqat ismli maktublar",
     "telegramOnly": "Faqat Telegram ulanganlar yozsin",
     "save": "Saqlash",
-    "saved": "Saqlandi"
+    "saved": "Saqlandi",
+    "heroCount": "{open} ochiq · {locked} qulflangan",
+    "tipTitle": "Bugungi maslahat",
+    "tip": "Havolani hikoyangizga joylang — do‘stlar anonim maktub yozadi.",
+    "emptyTitle": "Hozircha maktub yo‘q"
   },
   "moderation": {
     "open": "Shikoyat / bloklash",

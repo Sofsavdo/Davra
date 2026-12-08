@@ -334,7 +334,11 @@
     "signedOnly": "Signed letters only",
     "telegramOnly": "Only people with Telegram can write",
     "save": "Save",
-    "saved": "Saved"
+    "saved": "Saved",
+    "heroCount": "{open} open · {locked} locked",
+    "tipTitle": "Tip of the day",
+    "tip": "Put the link in your story — friends will write anonymous letters.",
+    "emptyTitle": "No letters yet"
   },
   "moderation": {
     "open": "Report / block",
