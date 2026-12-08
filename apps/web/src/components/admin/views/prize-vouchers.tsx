@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { can } from '@/lib/admin';
 import { useAdmin } from '../admin-context';
-import { Table, useAction, useLoad } from '../admin-hooks';
+import { Pager, Table, useAction, useLoad, usePaged } from '../admin-hooks';
 import { AdminError } from '../admin-error';
 
 interface VoucherRow {
@@ -27,6 +27,7 @@ export function PrizeVouchers({ prizeId, onChanged }: { prizeId: string; onChang
   const list = useLoad<{ items: VoucherRow[] }>(
     `/prizes/${prizeId}/vouchers${status ? `?status=${status}` : ''}`,
   );
+  const vouchersPaged = usePaged(list.data?.items ?? []);
   const { run, error } = useAction(() => {
     list.reload();
     onChanged();
@@ -50,7 +51,7 @@ export function PrizeVouchers({ prizeId, onChanged }: { prizeId: string; onChang
         </select>
       </label>
       <Table head={[t('status'), t('holder'), t('claimBy'), t('expires'), '']}>
-        {(list.data?.items ?? []).map((v) => (
+        {vouchersPaged.rows.map((v) => (
           <tr key={v.id}>
             <td>{t(`voucherStatuses.${v.status}`)}</td>
             <td>{v.user ? `${v.user.displayName} (${v.user.publicId})` : '—'}</td>
@@ -77,6 +78,7 @@ export function PrizeVouchers({ prizeId, onChanged }: { prizeId: string; onChang
           </tr>
         ))}
       </Table>
+      <Pager {...vouchersPaged.pager} />
       {revoking && (
         <form
           className="stack"

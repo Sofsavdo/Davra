@@ -754,3 +754,9 @@ Tablets now use the same shell as desktop in compact form: a 76 px icon rail (ho
 - Download as Excel (`exceljs`, approved by the owner) or CSV, headers in the staff member's language. Each report needs the permission of its section (`prizes.read`, `analytics.read`, `finance.read`). Aggregates only, no personal data.
 - API: `GET admin/reports/:kind`, `.../export.xlsx`, `.../export.csv` (`modules/reports`). Tests: `test/reports.test.ts`.
 - Still open from P1: pagination of long tables, role editing UI, alerts centre, other reports (moderation, question quality, growth impact, level/region).
+
+## Admin P1: staff and role editing, paging (2026-12-08)
+
+- Staff page: add a staff member (temporary password, roles), change a person's roles, create a role, edit or delete a role's permissions. Permissions are shown as plain sentences grouped by area (uz/ru/en); Super Admin stays locked; sponsor cabinet roles are hidden from the staff picker. All changes need the 2FA code and are audited (API existed already).
+- Paging (20 per page) added to the staff, roles, prizes, vouchers, moderation queue and word list, broadcasts, debtors and invoices tables. Question list is capped server-side at 25 (no paging yet).
+- Test: `permission-labels.test.ts` fails if a new permission has no label in any language.
