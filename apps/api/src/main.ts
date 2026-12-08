@@ -5,11 +5,13 @@ import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { configureApp } from './app.setup';
 import { type EnvVars } from './config/env';
+import { RedisIoAdapter } from './modules/rooms/redis-io.adapter';
 import { BotService } from './modules/bot/bot.service';
 
 async function bootstrap(): Promise<void> {
   const app = await NestFactory.create(AppModule);
   configureApp(app);
+  app.useWebSocketAdapter(new RedisIoAdapter(app));
   app.enableShutdownHooks();
   const config = app.get<ConfigService<EnvVars, true>>(ConfigService);
   const port = config.get('PORT', { infer: true });

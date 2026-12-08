@@ -62,6 +62,15 @@ const KNOWN = new Set([
   'MILESTONE_NOT_FOUND',
   'CHALLENGE_NOT_FOUND',
   'CHALLENGE_ENDED',
+  'ROOM_NOT_FOUND',
+  'ROOM_CLOSED',
+  'ROOM_STARTED',
+  'ROOM_FULL',
+  'ROOM_TOO_SMALL',
+  'ROOM_NOT_OWNER',
+  'ROOM_NOT_RUNNING',
+  'ROOM_COUNTDOWN',
+  'ROOM_GAME',
 ]);
 
 /** Translates an API error code; unknown codes get the generic message. */

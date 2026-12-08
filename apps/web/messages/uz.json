@@ -25,7 +25,8 @@
     "daily": "Kunlik chellenj",
     "progress": "Yutuqlarim",
     "regions": "Viloyatlar bellashuvi",
-    "cards": "Karta yasash"
+    "cards": "Karta yasash",
+    "rooms": "DAVRA xonasi"
   },
   "start": {
     "title": "Isming nima?",
@@ -188,7 +189,16 @@
     "SEASON_NOT_FOUND": "Bunday mavsum yo‘q.",
     "MILESTONE_NOT_FOUND": "Karta topilmadi.",
     "CHALLENGE_NOT_FOUND": "Chellenj topilmadi.",
-    "CHALLENGE_ENDED": "Bu chellenj tugagan."
+    "CHALLENGE_ENDED": "Bu chellenj tugagan.",
+    "ROOM_NOT_FOUND": "Xona topilmadi.",
+    "ROOM_CLOSED": "Bu xona yopilgan.",
+    "ROOM_STARTED": "O‘yin allaqachon boshlangan.",
+    "ROOM_FULL": "Xona to‘lgan.",
+    "ROOM_TOO_SMALL": "Boshlash uchun kamida 2 kishi kerak.",
+    "ROOM_NOT_OWNER": "Faqat xona egasi boshlay oladi.",
+    "ROOM_NOT_RUNNING": "O‘yin hali boshlanmagan.",
+    "ROOM_COUNTDOWN": "Sanoq tugashini kuting.",
+    "ROOM_GAME": "Bu o‘yin uchun xona yo‘q."
   },
   "create": {
     "nameTitle": "Isming nima?",
@@ -944,5 +954,37 @@
     "nameTitle": "Ismingizni yozing",
     "nameSubmit": "Davom etish",
     "play": "O‘ynash"
+  },
+  "room": {
+    "loading": "Yuklanmoqda…",
+    "title": "DAVRA xonasi",
+    "createTitle": "Xona ochish",
+    "joinTitle": "Kod bilan kirish",
+    "codePlaceholder": "Xona kodi (6 belgi)",
+    "open": "Ochish",
+    "games": {
+      "blitz": "BLITZ QUIZ",
+      "word_top": "SO‘Z TOP"
+    },
+    "nameTitle": "Ismingizni yozing",
+    "nameSubmit": "Davom etish",
+    "notFound": "Xona topilmadi.",
+    "roomTitle": "Xona {code}",
+    "join": "Xonaga qo‘shilish",
+    "rejoin": "Qaytib kirish",
+    "members": "Ishtirokchilar: {count} / {max}",
+    "state": {
+      "waiting": "kutmoqda",
+      "playing": "o‘ynamoqda",
+      "done": "tugatdi"
+    },
+    "start": "Boshlash",
+    "needTwo": "Boshlash uchun kamida 2 kishi kerak",
+    "waitingOwner": "Xona egasi boshlashini kuting…",
+    "countdown": "Boshlanishiga {seconds} soniya",
+    "waitingOthers": "Boshqalar tugatishini kuting…",
+    "closed": "Bu xona yopilgan.",
+    "finished": "O‘yin tugadi!",
+    "leave": "Xonadan chiqish"
   }
 }

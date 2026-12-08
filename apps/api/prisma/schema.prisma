@@ -72,6 +72,8 @@ model User {
   milestones           MilestoneAward[]
   instagramOffer       InstagramOffer?
   groupChallenges      GroupChallenge[]
+  rooms                Room[]
+  roomMembers          RoomMember[]
   groupChallengeMembers GroupChallengeMember[]
   cardUnlocks          CardUnlock[]
   streakRewards        StreakReward[]
@@ -1344,6 +1346,7 @@ model GameSession {
   @@map("game_sessions")
   duelPlay DuelPlay?
   groupChallengeMember GroupChallengeMember?
+  roomMember RoomMember?
   dailyPlay DailyPlay?
 }
 
@@ -1777,4 +1780,44 @@ model GroupChallengeMember {
 
   @@unique([challengeId, userId])
   @@map("group_challenge_members")
+}
+
+/// A real-time room (TZ 4.6): the owner picks a game, people join with a code, everybody plays the
+/// same pinned round at the same moment and the leaderboard updates live.
+model Room {
+  id             String    @id @default(uuid()) @db.Uuid
+  code           String    @unique @db.VarChar(6)
+  ownerId        String    @map("owner_id") @db.Uuid
+  game           String    @db.VarChar(32)
+  params         Json
+  spec           Json
+  state          String    @default("lobby") @db.VarChar(10)
+  maxPlayers     Int       @map("max_players")
+  startsAt       DateTime? @map("starts_at") @db.Timestamptz(3)
+  finishedAt     DateTime? @map("finished_at") @db.Timestamptz(3)
+  lastActivityAt DateTime  @default(now()) @map("last_activity_at") @db.Timestamptz(3)
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  owner   User         @relation(fields: [ownerId], references: [id])
+  members RoomMember[]
+
+  @@index([state, lastActivityAt])
+  @@map("rooms")
+}
+
+/// One seat per person; `leftAt` keeps the row so a person can come back (rejoin).
+model RoomMember {
+  id        String    @id @default(uuid()) @db.Uuid
+  roomId    String    @map("room_id") @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  sessionId String?   @unique @map("session_id") @db.Uuid
+  joinedAt  DateTime  @default(now()) @map("joined_at") @db.Timestamptz(3)
+  leftAt    DateTime? @map("left_at") @db.Timestamptz(3)
+
+  room    Room         @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  user    User         @relation(fields: [userId], references: [id])
+  session GameSession? @relation(fields: [sessionId], references: [id])
+
+  @@unique([roomId, userId])
+  @@map("room_members")
 }

@@ -70,6 +70,11 @@ export async function api<T>(method: string, path: string, body?: unknown): Prom
   }
 }
 
+/** The current access token, for the Socket.IO handshake of live rooms. */
+export function currentAccessToken(): string | null {
+  return accessToken;
+}
+
 export function applyAuth(result: AuthResponse): Me {
   accessToken = result.accessToken;
   writeStorage(STORAGE_KEYS.refreshToken, result.refreshToken);

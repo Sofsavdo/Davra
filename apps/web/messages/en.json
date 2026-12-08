@@ -25,7 +25,8 @@
     "daily": "Daily challenge",
     "progress": "My progress",
     "regions": "Regions contest",
-    "cards": "Make a card"
+    "cards": "Make a card",
+    "rooms": "DAVRA room"
   },
   "start": {
     "title": "What is your name?",
@@ -188,7 +189,16 @@
     "SEASON_NOT_FOUND": "No such season.",
     "MILESTONE_NOT_FOUND": "Card not found.",
     "CHALLENGE_NOT_FOUND": "Challenge not found.",
-    "CHALLENGE_ENDED": "This challenge is over."
+    "CHALLENGE_ENDED": "This challenge is over.",
+    "ROOM_NOT_FOUND": "Room not found.",
+    "ROOM_CLOSED": "This room is closed.",
+    "ROOM_STARTED": "The game has already started.",
+    "ROOM_FULL": "The room is full.",
+    "ROOM_TOO_SMALL": "At least two players are needed.",
+    "ROOM_NOT_OWNER": "Only the owner can start.",
+    "ROOM_NOT_RUNNING": "The game has not started.",
+    "ROOM_COUNTDOWN": "Wait for the countdown.",
+    "ROOM_GAME": "This game has no rooms."
   },
   "create": {
     "nameTitle": "What’s your name?",
@@ -944,5 +954,37 @@
     "nameTitle": "Enter your name",
     "nameSubmit": "Continue",
     "play": "Play"
+  },
+  "room": {
+    "loading": "Loading…",
+    "title": "DAVRA room",
+    "createTitle": "Open a room",
+    "joinTitle": "Join with a code",
+    "codePlaceholder": "Room code (6 characters)",
+    "open": "Open",
+    "games": {
+      "blitz": "BLITZ QUIZ",
+      "word_top": "SO‘Z TOP"
+    },
+    "nameTitle": "Enter your name",
+    "nameSubmit": "Continue",
+    "notFound": "Room not found.",
+    "roomTitle": "Room {code}",
+    "join": "Join the room",
+    "rejoin": "Come back",
+    "members": "Players: {count} / {max}",
+    "state": {
+      "waiting": "waiting",
+      "playing": "playing",
+      "done": "done"
+    },
+    "start": "Start",
+    "needTwo": "At least 2 players are needed to start",
+    "waitingOwner": "Waiting for the owner to start…",
+    "countdown": "Starting in {seconds} s",
+    "waitingOthers": "Waiting for the others…",
+    "closed": "This room is closed.",
+    "finished": "The game is over!",
+    "leave": "Leave the room"
   }
 }

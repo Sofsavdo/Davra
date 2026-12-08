@@ -1,0 +1,23 @@
+import { expect, test } from '@playwright/test';
+
+const uniqueName = (prefix: string) => `${prefix}${Math.floor(Math.random() * 1e6)}`;
+
+test.describe('DAVRA live room (TZ 4.6)', () => {
+  test('an owner opens a room and sees the lobby with a locked start button', async ({ page }) => {
+    await page.goto('/start');
+    await page.getByPlaceholder('Ismingni yoz').fill(uniqueName('Room'));
+    await page.getByRole('button', { name: 'Davom etish' }).click();
+    await page.getByRole('button', { name: 'Saqlab qo‘ydim' }).click();
+
+    await page.getByTestId('room-link').click();
+    await page.getByTestId('room-create-blitz').click();
+    await expect(page.getByTestId('room')).toHaveAttribute('data-phase', 'lobby');
+    await expect(page.getByTestId('room-members').locator('li')).toHaveCount(1);
+    await expect(page.getByTestId('room-start')).toBeDisabled();
+  });
+
+  test('an unknown room code shows a friendly message', async ({ page }) => {
+    await page.goto('/room/ZZZZZZ');
+    await expect(page.getByText('Xona topilmadi.')).toBeVisible();
+  });
+});

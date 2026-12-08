@@ -2,6 +2,19 @@
 
 Newest first. Each entry: what was done, what is left, which TZ §13 criteria were closed.
 
+## M9.2 — DAVRA live room (2026-12-08) ✅
+
+- Done: `rooms` + `room_members` (migration `20261208200000_rooms`). REST for actions (`POST /rooms`, `GET /rooms/:code`,
+  `join|leave|start|play`), Socket.IO namespace `/rooms` (path `/api/socket.io`, Redis adapter) for push only: the client emits
+  `room:join {code, token}` and receives the `room:state` snapshot (members, state, scores, leaderboard, countdown `startsAt`).
+  Owner starts (min 2 players, max `rooms.max_players`), a countdown runs, everybody plays the same pinned BLITZ / SO'Z TOP round
+  and scores come from the engine on the server only. Web `/room` (open or enter a code) and `/room/:code` (lobby, countdown,
+  play, live board, rejoin after a drop; polling every 4 s while the socket is down). uz/ru/en strings and error codes.
+- Design notes: the room tick is a `setInterval` in the API process (not a worker job); no `room_events` table, the snapshot is
+  recomputed from the DB (Q96).
+- Left: DAVRA load test (50 players per room, 1000 rooms) — TZ 13.2 — deferred to M11; real Telegram share of a room link.
+- TZ §13 criteria closed: none yet (load criterion open).
+
 ## M9.1 — Group challenge (2026-12-08) ✅
 
 - Done: `group_challenges` + `group_challenge_members` (migration `20261208190000_group_challenges`: status/period CHECKs and a partial

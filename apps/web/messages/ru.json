@@ -25,7 +25,8 @@
     "daily": "Ежедневный челлендж",
     "progress": "Мои достижения",
     "regions": "Битва регионов",
-    "cards": "Создать открытку"
+    "cards": "Создать открытку",
+    "rooms": "Комната DAVRA"
   },
   "start": {
     "title": "Как тебя зовут?",
@@ -188,7 +189,16 @@
     "SEASON_NOT_FOUND": "Такого сезона нет.",
     "MILESTONE_NOT_FOUND": "Карточка не найдена.",
     "CHALLENGE_NOT_FOUND": "Челлендж не найден.",
-    "CHALLENGE_ENDED": "Этот челлендж завершён."
+    "CHALLENGE_ENDED": "Этот челлендж завершён.",
+    "ROOM_NOT_FOUND": "Комната не найдена.",
+    "ROOM_CLOSED": "Эта комната закрыта.",
+    "ROOM_STARTED": "Игра уже началась.",
+    "ROOM_FULL": "Комната заполнена.",
+    "ROOM_TOO_SMALL": "Нужно минимум 2 человека.",
+    "ROOM_NOT_OWNER": "Начать может только хозяин.",
+    "ROOM_NOT_RUNNING": "Игра ещё не началась.",
+    "ROOM_COUNTDOWN": "Дождитесь конца отсчёта.",
+    "ROOM_GAME": "Для этой игры нет комнат."
   },
   "create": {
     "nameTitle": "Как тебя зовут?",
@@ -944,5 +954,37 @@
     "nameTitle": "Введите своё имя",
     "nameSubmit": "Продолжить",
     "play": "Играть"
+  },
+  "room": {
+    "loading": "Загрузка…",
+    "title": "Комната DAVRA",
+    "createTitle": "Открыть комнату",
+    "joinTitle": "Войти по коду",
+    "codePlaceholder": "Код комнаты (6 символов)",
+    "open": "Открыть",
+    "games": {
+      "blitz": "BLITZ QUIZ",
+      "word_top": "SO‘Z TOP"
+    },
+    "nameTitle": "Введите своё имя",
+    "nameSubmit": "Продолжить",
+    "notFound": "Комната не найдена.",
+    "roomTitle": "Комната {code}",
+    "join": "Войти в комнату",
+    "rejoin": "Вернуться",
+    "members": "Участников: {count} / {max}",
+    "state": {
+      "waiting": "ждёт",
+      "playing": "играет",
+      "done": "закончил"
+    },
+    "start": "Начать",
+    "needTwo": "Для старта нужно минимум 2 человека",
+    "waitingOwner": "Ждём, пока хозяин начнёт…",
+    "countdown": "До старта {seconds} с",
+    "waitingOthers": "Ждём остальных…",
+    "closed": "Комната закрыта.",
+    "finished": "Игра окончена!",
+    "leave": "Выйти из комнаты"
   }
 }

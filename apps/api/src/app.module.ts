@@ -24,6 +24,7 @@ import { ChannelPostsModule } from './modules/channel-posts/channel-posts.module
 import { GroupChallengesModule } from './modules/group-challenges/group-challenges.module';
 import { InstagramModule } from './modules/instagram/instagram.module';
 import { MilestonesModule } from './modules/milestones/milestones.module';
+import { RoomsModule } from './modules/rooms/rooms.module';
 import { SeasonsModule } from './modules/seasons/seasons.module';
 import { CardsModule } from './modules/cards/cards.module';
 import { RegionsModule } from './modules/regions/regions.module';
@@ -60,6 +61,7 @@ import { RedisModule } from './redis/redis.module';
     MilestonesModule,
     InstagramModule,
     GroupChallengesModule,
+    RoomsModule,
     SettingsModule,
     ModerationModule,
     BizModule,

@@ -119,6 +119,13 @@ export const SETTING_DEFS = {
     max: 1000,
     description: 'Region points for each quiz a person creates (TZ 2.1)',
   },
+  'rooms.max_players': {
+    type: 'int',
+    default: 50,
+    min: 2,
+    max: 200,
+    description: 'Most people in one live room (TZ 4.6: 50 until the load test confirms more)',
+  },
   'instagram.follow_url': {
     type: 'string',
     default: '',
@@ -168,7 +175,7 @@ export const GAME_DEFS = {
   word_top: { live: true },
   duel: { live: true },
   group_challenge: { live: true },
-  live_room: { live: false },
+  live_room: { live: true },
 } as const;
 
 export type GameCode = keyof typeof GAME_DEFS;
