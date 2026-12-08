@@ -21,6 +21,7 @@ import { Finance } from './views/finance';
 import { Prizes } from './views/prizes';
 import { Recommend } from './views/recommend';
 import { Health } from './views/health';
+import { Reports } from './views/reports';
 
 export function SectionView({ section }: { section: SectionId }) {
   switch (section) {
@@ -32,6 +33,8 @@ export function SectionView({ section }: { section: SectionId }) {
       return <SponsorNewOrder />;
     case 'dashboard':
       return <Dashboard />;
+    case 'reports':
+      return <Reports />;
     case 'health':
       return <Health />;
     case 'analytics':

@@ -74,6 +74,7 @@ export const SECTIONS = [
   { id: 'dashboard', permission: 'dashboard.read' },
   { id: 'health', permission: 'dashboard.read' },
   { id: 'analytics', permission: 'analytics.read' },
+  { id: 'reports', permission: 'analytics.read' },
   { id: 'users', permission: 'users.read' },
   { id: 'moderation', permission: 'moderation.read' },
   { id: 'content', permission: 'content.read' },

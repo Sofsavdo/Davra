@@ -329,6 +329,8 @@ Proposed, to be confirmed by the owner (see open-questions Q20): `pino`/`nestjs-
 `csv-parse`, `pdfkit` (PDF reports), `@aws-sdk/client-s3` (S3 storage), `zod` (shared env/schema validation),
 `k6` (load testing, a dev tool).
 
+Approved by the owner 2026-12-08: `exceljs`, used only on the server to write `.xlsx` report downloads (`modules/reports`).
+
 ## 8. Admin panel notes (M5)
 
 - All staff endpoints live under `/api/v1/admin` (cookie `davra_admin`, `Path=/api/v1/admin`, httpOnly, SameSite=Strict) and are guarded by `AdminGuard`: session → CSRF header `X-Davra-Admin: 1` on mutations → permission check → optional `@RequireReauth()`.

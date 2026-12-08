@@ -397,7 +397,8 @@
       "myPrizes": "My prizes",
       "analytics": "Analytics",
       "recommend": "Prize picks",
-      "health": "System health"
+      "health": "System health",
+      "reports": "Reports"
     },
     "reauth": {
       "label": "2FA code for critical actions"
@@ -1013,6 +1014,83 @@
       },
       "batches": "Successful orders: {imported}, failed: {failed}",
       "uptime": "Server has been running without a break for {minutes} min."
+    },
+    "reports": {
+      "title": "Reports",
+      "period": "Period",
+      "lastDays": "Last {days} days",
+      "excel": "Download Excel",
+      "csv": "Download CSV",
+      "empty": "No data for this period.",
+      "total": "Total",
+      "kinds": {
+        "prizes": "Prizes",
+        "ads": "Advertising",
+        "finance": "Finance"
+      },
+      "about": {
+        "prizes": "How many of each prize are in stock, given, used or expired. The chart shows codes given and used per day.",
+        "ads": "How many times each ad campaign was shown and clicked. Click share is clicks divided by views.",
+        "finance": "Per sponsor: how much was invoiced, paid and is still owed. The chart shows invoices issued and money received per day."
+      },
+      "chartTitle": {
+        "prizes": "Prizes per day",
+        "ads": "Advertising per day",
+        "finance": "Money per day"
+      },
+      "series": {
+        "given": "Given",
+        "redeemed": "Used",
+        "impressions": "Shown",
+        "clicks": "Clicked",
+        "invoicedDaily": "Invoiced, UZS",
+        "receivedDaily": "Received, UZS"
+      },
+      "cols": {
+        "prize": "Prize",
+        "sponsor": "Sponsor",
+        "stock": "In stock",
+        "handed": "Given (not used)",
+        "redeemed": "Used",
+        "expired": "Expired",
+        "revoked": "Revoked",
+        "usedRate": "Used share",
+        "campaign": "Campaign",
+        "format": "Format",
+        "status": "Status",
+        "impressions": "Shown",
+        "clicks": "Clicked",
+        "ctr": "Click share",
+        "priceUzs": "Price, UZS",
+        "invoiced": "Invoiced, UZS",
+        "paid": "Paid, UZS",
+        "debt": "Debt, UZS",
+        "overdue": "Overdue, UZS"
+      },
+      "values": {
+        "format": {
+          "channel_gate": "Channel subscription",
+          "broadcast": "Bot message",
+          "sponsor_unlock": "Sponsor unlock",
+          "ad_slot": "Ad slot",
+          "branded_test": "Branded test",
+          "branded_skin": "Branded skin",
+          "result_card": "Result card",
+          "region_sponsorship": "Region sponsorship",
+          "prize_campaign": "Prize campaign",
+          "web_network": "Web ad network"
+        },
+        "status": {
+          "draft": "Draft",
+          "submitted": "Submitted",
+          "returned": "Returned",
+          "approved": "Approved",
+          "active": "Active",
+          "paused": "Paused",
+          "finished": "Finished",
+          "rejected": "Rejected"
+        }
+      }
     }
   },
   "gate": {

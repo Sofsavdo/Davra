@@ -747,3 +747,10 @@ Tablets now use the same shell as desktop in compact form: a 76 px icon rail (ho
 - Jargon removed in uz/ru/en: DAU/WAU/MAU, North Star, K-factor, funnel object/event codes (translated, unknown codes shown raw), prize limit formula and webhook text.
 - Tests: `test/admin-ops.test.ts`.
 - Still open from P0: winner confirmation queue (Q71), explicit revoke/"used" buttons are in the voucher list already; P1 reports, Excel export, role editing.
+
+## Admin P1: reports with charts and Excel (2026-12-08)
+
+- New section "Hisobotlar": Prizes (stock, given, used, expired, used share, per-day chart), Advertising (shown, clicked, click share per campaign, per-day chart), Finance (invoiced, paid, debt, overdue per sponsor, per-day money chart). Period 7/30/90 days.
+- Download as Excel (`exceljs`, approved by the owner) or CSV, headers in the staff member's language. Each report needs the permission of its section (`prizes.read`, `analytics.read`, `finance.read`). Aggregates only, no personal data.
+- API: `GET admin/reports/:kind`, `.../export.xlsx`, `.../export.csv` (`modules/reports`). Tests: `test/reports.test.ts`.
+- Still open from P1: pagination of long tables, role editing UI, alerts centre, other reports (moderation, question quality, growth impact, level/region).

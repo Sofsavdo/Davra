@@ -397,7 +397,8 @@
       "myPrizes": "Sovrinlarim",
       "analytics": "Analitika",
       "recommend": "Sovringa tavsiya",
-      "health": "Tizim salomatligi"
+      "health": "Tizim salomatligi",
+      "reports": "Hisobotlar"
     },
     "reauth": {
       "label": "Muhim amallar uchun 2FA kodi"
@@ -1013,6 +1014,83 @@
       },
       "batches": "Muvaffaqiyatli buyurtmalar: {imported}, xatolar: {failed}",
       "uptime": "Server {minutes} daqiqadan beri uzluksiz ishlayapti."
+    },
+    "reports": {
+      "title": "Hisobotlar",
+      "period": "Davr",
+      "lastDays": "So‘nggi {days} kun",
+      "excel": "Excel yuklab olish",
+      "csv": "CSV yuklab olish",
+      "empty": "Bu davr uchun ma’lumot yo‘q.",
+      "total": "Jami",
+      "kinds": {
+        "prizes": "Sovrinlar",
+        "ads": "Reklama",
+        "finance": "Moliya"
+      },
+      "about": {
+        "prizes": "Har bir sovrin nechta omborda, nechta berilgan, nechtasi ishlatilgan yoki muddati o‘tgan. Grafikda kunlik berilgan va ishlatilgan kodlar.",
+        "ads": "Har bir reklama kampaniyasi necha marta ko‘rsatilgan va bosilgan. Bosilish ulushi — bosganlar / ko‘rganlar.",
+        "finance": "Homiylar bo‘yicha: qancha hisob-faktura chiqarilgan, qancha to‘langan, qancha qarz. Grafikda kunlik chiqarilgan va kelgan pul."
+      },
+      "chartTitle": {
+        "prizes": "Kunlik sovrinlar",
+        "ads": "Kunlik reklama",
+        "finance": "Kunlik pul harakati"
+      },
+      "series": {
+        "given": "Berilgan",
+        "redeemed": "Ishlatilgan",
+        "impressions": "Ko‘rsatildi",
+        "clicks": "Bosildi",
+        "invoicedDaily": "Chiqarilgan hisob-faktura, so‘m",
+        "receivedDaily": "Kelgan to‘lov, so‘m"
+      },
+      "cols": {
+        "prize": "Sovrin",
+        "sponsor": "Homiy",
+        "stock": "Omborda",
+        "handed": "Berilgan (ishlatilmagan)",
+        "redeemed": "Ishlatilgan",
+        "expired": "Muddati o‘tgan",
+        "revoked": "Bekor qilingan",
+        "usedRate": "Ishlatilish ulushi",
+        "campaign": "Kampaniya",
+        "format": "Format",
+        "status": "Holat",
+        "impressions": "Ko‘rsatildi",
+        "clicks": "Bosildi",
+        "ctr": "Bosilish ulushi",
+        "priceUzs": "Narxi, so‘m",
+        "invoiced": "Hisob-faktura, so‘m",
+        "paid": "To‘langan, so‘m",
+        "debt": "Qarz, so‘m",
+        "overdue": "Muddati o‘tgan qarz, so‘m"
+      },
+      "values": {
+        "format": {
+          "channel_gate": "Kanalga obuna",
+          "broadcast": "Bot xabari",
+          "sponsor_unlock": "Homiy orqali qulf ochish",
+          "ad_slot": "Reklama joyi",
+          "branded_test": "Brendli test",
+          "branded_skin": "Brendli skin",
+          "result_card": "Natija kartasi",
+          "region_sponsorship": "Viloyat homiyligi",
+          "prize_campaign": "Sovrinli kampaniya",
+          "web_network": "Web reklama tarmog‘i"
+        },
+        "status": {
+          "draft": "Qoralama",
+          "submitted": "Yuborilgan",
+          "returned": "Qaytarilgan",
+          "approved": "Tasdiqlangan",
+          "active": "Faol",
+          "paused": "To‘xtatilgan",
+          "finished": "Tugagan",
+          "rejected": "Rad etilgan"
+        }
+      }
     }
   },
   "gate": {

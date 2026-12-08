@@ -11,6 +11,7 @@ import { GameEngineModule } from './modules/game-engine/game-engine.module';
 import { PrizesModule } from './modules/prizes/prizes.module';
 import { RecommendationsModule } from './modules/recommendations/recommendations.module';
 import { FinanceModule } from './modules/finance/finance.module';
+import { ReportsModule } from './modules/reports/reports.module';
 import { AdsModule } from './modules/ads/ads.module';
 import { BroadcastsModule } from './modules/broadcast/broadcasts.module';
 import { GateModule } from './modules/gate/gate.module';
@@ -83,6 +84,7 @@ import { RedisModule } from './redis/redis.module';
     BroadcastsModule,
     AdsModule,
     FinanceModule,
+    ReportsModule,
     PrizesModule,
     RecommendationsModule,
     GameEngineModule,

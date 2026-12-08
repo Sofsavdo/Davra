@@ -20,6 +20,7 @@ import {
   Users,
   Wallet,
   HeartPulse,
+  FileSpreadsheet,
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { type FormEvent, useCallback, useEffect, useState } from 'react';
@@ -40,6 +41,7 @@ const SECTION_ICONS: Record<SectionId, LucideIcon> = {
   dashboard: LayoutDashboard,
   health: HeartPulse,
   analytics: BarChart3,
+  reports: FileSpreadsheet,
   users: Users,
   moderation: ShieldCheck,
   content: Gamepad2,
