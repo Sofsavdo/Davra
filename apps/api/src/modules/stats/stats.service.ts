@@ -19,11 +19,33 @@ const RECENT_LIMIT = 10;
 @Injectable()
 export class StatsService {
   private cache: { at: number; value: PublicStats } | null = null;
+  private inflight: Promise<PublicStats> | null = null;
 
   constructor(private readonly prisma: PrismaService) {}
 
+  /**
+   * Counting millions of users takes a few hundred milliseconds, so the counts never run on a
+   * request's path once there is a value: a stale value is served while one refresh runs in the
+   * background, and concurrent misses share that one refresh instead of each starting a count.
+   */
   async publicStats(now = Date.now()): Promise<PublicStats> {
     if (this.cache && now - this.cache.at < TTL_MS) return this.cache.value;
+    const refresh = this.refresh(now);
+    if (this.cache) {
+      refresh.catch(() => undefined);
+      return this.cache.value;
+    }
+    return refresh;
+  }
+
+  private refresh(now: number): Promise<PublicStats> {
+    this.inflight ??= this.load(now).finally(() => {
+      this.inflight = null;
+    });
+    return this.inflight;
+  }
+
+  private async load(now: number): Promise<PublicStats> {
     const [players, fromInstagram, recent] = await Promise.all([
       this.prisma.user.count({ where: { status: 'active' } }),
       this.prisma.user.count({ where: { status: 'active', signupSrc: 'instagram' } }),
@@ -47,5 +69,6 @@ export class StatsService {
   /** Test hook: drop the cache. */
   invalidate(): void {
     this.cache = null;
+    this.inflight = null;
   }
 }

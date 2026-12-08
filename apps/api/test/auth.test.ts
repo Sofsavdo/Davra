@@ -109,6 +109,16 @@ describe('auth (TZ 3, 7.3)', () => {
         .expect(200);
       expect(res.body.user.id).toBe(guest.user.id);
     });
+    it('limits sign-ups per device, not per shared carrier IP (Q35)', async () => {
+      const deviceId = randomUUID();
+      for (let i = 0; i < 60; i++) await newGuest('Ali', deviceId);
+      const limited = await http()
+        .post('/api/v1/auth/guest')
+        .send({ name: 'Ali', acceptTerms: true, deviceId });
+      expect(limited.status).toBe(429);
+      // Someone else behind the same IP is not affected.
+      await newGuest('Vali');
+    });
   });
 
   describe('recovery code (TZ 3.1)', () => {

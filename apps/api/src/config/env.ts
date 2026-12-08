@@ -37,6 +37,13 @@ export class EnvVars {
   @IsNotEmpty()
   DATABASE_URL!: string;
 
+  /** Postgres connections per API or worker process (node-postgres pool size). */
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(200)
+  DB_POOL_MAX: number = 10;
+
   @IsString()
   @IsNotEmpty()
   REDIS_URL!: string;

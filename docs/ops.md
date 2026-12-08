@@ -26,3 +26,33 @@
 
 - `main` deploys to Railway; the pre-deploy command applies migrations (`db:deploy`). A migration must be backward compatible with the previous build for one deploy.
 - Partitions: the worker job `analytics-partitions` creates the next 3 months of `analytics_events` and `share_events` every night. If it fails, rows land in the `_default` partition and the next month's partition cannot be created until they are moved.
+
+## Scaling (2–3 M registered users)
+
+Region: everything runs in Railway Europe-West (Amsterdam). Keep Postgres, Redis, api, worker and web in one
+region; cross-region hops add 80+ ms to every query.
+
+**What scales by adding replicas:** `api` and `web` are stateless. Rate limits, the Socket.IO room feed
+(Redis adapter), daily boards and league seats live in Redis; the browser uses WebSocket only, so no sticky
+sessions are needed. Keep `worker` at 1 replica (its ticks assume one runner; BullMQ jobs are safe either way).
+
+**Connections:** each api/worker process opens up to `DB_POOL_MAX` (default 10) Postgres connections.
+`(api replicas + worker replicas) × DB_POOL_MAX` must stay below Postgres `max_connections` (100 by default,
+leave ~10 for admin and migrations). Example: 8 api + 1 worker at 10 = 90. Beyond that, put PgBouncer
+(Railway offers it on its Postgres) in front, or raise `max_connections` with the database's memory.
+
+**Rough capacity:** one api process served about 430 req/s of mixed user flows in the local load test
+(`infra/load/flows.mjs`). A busy evening with 30 000 people online, each making a request every few seconds,
+is 5 000–10 000 req/s: plan 10–20 api replicas and 4–8 web replicas at that point, and give Postgres
+8 vCPU / 8 GB or more. Those sizes need the Railway Pro plan. Grow step by step and watch the p95 alert.
+
+**Proxy hops:** `TRUST_PROXY_HOPS=1` on the api. The web app reaches the api over the private network and
+passes the edge's `X-Forwarded-For` through unchanged, so one hop gives the real client IP. With `0` every
+person would share the web server's IP and the per-IP limits would lock everyone out at once.
+
+**Big-table changes:** create indexes on large tables with `CREATE INDEX CONCURRENTLY` in a raw migration
+(Prisma writes a plain `CREATE INDEX`, which blocks writes while it builds). The `20261209000000_scale_indexes`
+migration ran before launch, on small tables.
+
+**Load test:** `node infra/load/flows.mjs <base-url> <concurrency> <seconds>` against staging only; it creates
+guests and answers one quiz. The API under test needs `TRUST_PROXY_HOPS=1`.

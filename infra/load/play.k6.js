@@ -48,16 +48,16 @@ export default function () {
   };
 
   const started = http.post(
-    `${BASE}/api/v1/games/reaction/sessions`,
-    JSON.stringify({ params: {} }),
+    `${BASE}/api/v1/games/blitz/sessions`,
+    JSON.stringify({ params: { category: 'logic', lang: 'uz' } }),
     auth,
   );
   if (!check(started, { 'start 201': (r) => r.status === 201 || r.status === 200 })) return;
-  sleep(7); // the shortest believable reaction round
+  sleep(7); // a short but believable BLITZ round (faster ones are flagged too_fast)
   const s = started.json();
   const done = http.post(
     `${BASE}/api/v1/games/sessions/${s.sessionId}/complete`,
-    JSON.stringify({ token: s.token, submission: { times: [300, 280, 310, 290, 305] } }),
+    JSON.stringify({ token: s.token, submission: { answers: [0, 1, 2, 3, 0] } }),
     auth,
   );
   check(done, { 'complete 200': (r) => r.status === 200 || r.status === 201 });

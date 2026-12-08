@@ -50,8 +50,12 @@ export class AuthController {
 
   @Post('guest')
   @HttpCode(200)
-  // TODO(TZ 7.3): Q35 — mobile carriers share IPs (CGNAT); add a per-device limit with anti-fraud (M9).
-  @RateLimit({ name: 'auth.guest', limit: 300, windowSec: 3600, by: 'ip' })
+  // Q35: carriers put thousands of people behind one IP (CGNAT), so the IP limit only stops a
+  // single host flooding sign-ups; the tight limit is per device.
+  @RateLimit(
+    { name: 'auth.guest', limit: 3000, windowSec: 3600, by: 'ip' },
+    { name: 'auth.guest-device', limit: 60, windowSec: 3600, by: 'device' },
+  )
   @ApiOkResponse({ type: AuthResponseDto, description: 'Resumed or created guest profile' })
   async guest(
     @Body() dto: GuestAuthDto,
@@ -69,7 +73,8 @@ export class AuthController {
 
   @Post('telegram')
   @HttpCode(200)
-  @RateLimit({ name: 'auth.telegram', limit: 60, windowSec: 600, by: 'ip' })
+  // initData is HMAC-checked; the limit only guards CPU, and must survive CGNAT (Q35).
+  @RateLimit({ name: 'auth.telegram', limit: 1200, windowSec: 600, by: 'ip' })
   @ApiOkResponse({ type: AuthResponseDto, description: 'Signed in with Mini App initData' })
   async telegram(
     @Body() dto: TelegramAuthDto,
@@ -145,7 +150,7 @@ export class AuthController {
 
   @Post('refresh')
   @HttpCode(200)
-  @RateLimit({ name: 'auth.refresh', limit: 120, windowSec: 600, by: 'ip' })
+  @RateLimit({ name: 'auth.refresh', limit: 2400, windowSec: 600, by: 'ip' })
   @ApiOkResponse({ type: AuthResponseDto })
   async refresh(
     @Body() dto: RefreshDto,

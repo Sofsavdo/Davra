@@ -23,6 +23,8 @@ import {
 const GRANT_BATCH = 200;
 /** Resolved events stay on the page this long. */
 const RECENT_DAYS = 14;
+/** Closed events' counts barely move (only profile merges drop a pick); re-read now and then. */
+const COUNTS_TTL_MS = 10 * 60_000;
 
 export interface PredictionView {
   publicId: string;
@@ -45,6 +47,8 @@ export interface CreateInput {
 /** TAXMIN (TZ 4.7): admin events, one pick per person, XP for the right pick. No money, no stakes. */
 @Injectable()
 export class PredictionsService implements OnModuleInit {
+  private readonly countCache = new Map<string, { at: number; byOption: Map<string, number> }>();
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly settings: SettingsService,
@@ -93,12 +97,10 @@ export class PredictionsService implements OnModuleInit {
         })
       : [];
     const mineBy = new Map(mine.map((p) => [p.eventId, p.optionId]));
-    const counts = await this.prisma.predictionPick.groupBy({
-      by: ['optionId'],
-      where: { eventId: { in: events.map((e) => e.id) } },
-      _count: { _all: true },
-    });
-    const countBy = new Map(counts.map((c) => [c.optionId, c._count._all]));
+    const countBy = await this.closedCounts(
+      events.filter((e) => phaseOf(e.status, e.closesAt, now) !== 'open').map((e) => e.id),
+      now.getTime(),
+    );
     return events.map((e) => {
       const phase = phaseOf(e.status, e.closesAt, now);
       return {
@@ -117,6 +119,31 @@ export class PredictionsService implements OnModuleInit {
         correctOptionId: phase === 'resolved' ? e.correctOptionId : null,
       };
     });
+  }
+
+  /**
+   * Pick counts per option, only for events whose picks are closed (open ones show none). Those
+   * counts no longer move, so they are cached: a popular event has hundreds of thousands of picks
+   * and counting them on every page view would scan them all each time.
+   */
+  private async closedCounts(eventIds: string[], now: number): Promise<Map<string, number>> {
+    const missing = eventIds.filter((id) => {
+      const hit = this.countCache.get(id);
+      return !hit || now - hit.at > COUNTS_TTL_MS;
+    });
+    if (missing.length > 0) {
+      const rows = await this.prisma.predictionPick.groupBy({
+        by: ['eventId', 'optionId'],
+        where: { eventId: { in: missing } },
+        _count: { _all: true },
+      });
+      for (const id of missing) this.countCache.set(id, { at: now, byOption: new Map() });
+      for (const r of rows) this.countCache.get(r.eventId)!.byOption.set(r.optionId, r._count._all);
+    }
+    const out = new Map<string, number>();
+    for (const id of eventIds)
+      for (const [k, v] of this.countCache.get(id)!.byOption) out.set(k, v);
+    return out;
   }
 
   async pick(userId: string, publicId: string, optionId: string, now = new Date()) {

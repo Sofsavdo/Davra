@@ -757,3 +757,36 @@ Tablets now use the same shell as desktop in compact form: a 76 px icon rail (ho
 - Share cards (quiz, greeting/result/recap, milestone): drawn over generated art (`assets/cards`) with a
   "link here" zone; rendered PNGs are kept in a 64 MB in-memory LRU (Q109).
 - Fixes: 10 tier dots no longer widen the page on a 360 px phone; bottom-nav labels stay on one line.
+
+## M13.16 — Amsterdam region and load for millions (TZ 7.3, 9.5)
+
+- Production moved from Railway US-East to Europe-West (Amsterdam): Postgres and Redis volumes migrated,
+  then api, worker and web. Data kept (content sync found the existing rows), Telegram webhook re-registered.
+  No manual backup was possible first: volume backups need Railway Pro (Q110).
+- Load test on 2 M users, 6 M games, 6 M XP rows, 1.2 M quiz answers, 300 k daily players and 500 k league
+  members (`infra/load/flows.mjs`, plain Node). Freezes found and fixed:
+  - **Weekly league join** counted every member of the tier under one lock on each player's first game of the
+    week (109 ms with 500 k members → about 9 joins/s for the whole platform; game completions timed out
+    at 5 s). Now a Redis seat counter (seat n → group ⌈n/30⌉), no lock, no scan; database path kept as the
+    fallback when Redis is down.
+  - **Daily challenge** read and sorted all of the day's players on every `GET /daily` (1.5 s at 300 k). Now
+    a Redis sorted set per challenge (total and earliest finish packed in the score), kept current as parts
+    finish, rebuilt once if lost; the viewer's own entry is rewritten on each view.
+  - **BIZ answers**: every answer locked the quiz row for the whole transaction and updated the shared
+    question statistics inside it, so answers to a viral quiz (and, through the shared question rows, all
+    answers) queued. Now `FOR KEY SHARE` + counter update last; statistics and rank after commit.
+  - **Home social proof** counted 2 M users on the request path whenever the cache expired, several
+    requests at once. Now one refresh at a time, stale value served meanwhile.
+  - **TAXMIN** counted all picks on every view; counts are shown only after picks close, so only closed
+    events are counted, cached for 10 minutes.
+  - **Indexes** for every per-user lookup and profile merge that scanned a table (`quiz_answers.user_id`,
+    `league_members.user_id`, …) and for the social-proof queries (migration `20261209000000_scale_indexes`).
+- CGNAT (Q35): sign-in limits per IP raised (guest 3000/h, Telegram 1200/10 min, refresh 2400/10 min) with a
+  tight per-device guest limit (60/h).
+- Live rooms never got their real-time feed in production: Socket.IO asked for `/api/socket.io/`, Next.js
+  redirected away the trailing slash and the API answered 404. Both sides now use the path without the slash;
+  the client is WebSocket-only so API replicas need no sticky sessions. The room e2e now checks the socket.
+- `DB_POOL_MAX` (default 10) sets Postgres connections per process; `docs/ops.md` → "Scaling" has the
+  numbers for adding replicas.
+- Result (one local API process on a shared 4-core box, 50 virtual users walking all flows): about 430 req/s,
+  0 errors, no lock waits in the database log. Gates: `pnpm verify` (442 API tests + web tests), 42 e2e (the room test now checks the live socket).
