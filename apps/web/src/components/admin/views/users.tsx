@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { type FormEvent, useState } from 'react';
 import { can } from '@/lib/admin';
-import { Table, useAction, useLoad } from '../admin-hooks';
+import { Pager, Table, useAction, useLoad, usePaged } from '../admin-hooks';
 import { useAdmin } from '../admin-context';
 import { AdminError } from '../admin-error';
 
@@ -26,6 +26,7 @@ export function Users() {
   const { data, error, reload } = useLoad<UserRow[]>(`/users?q=${encodeURIComponent(applied)}`);
   const { run, error: actionError } = useAction(reload);
   const writable = can(me, 'users.write');
+  const { rows, pager } = usePaged(data ?? []);
 
   return (
     <section className="stack">
@@ -48,7 +49,7 @@ export function Users() {
       <AdminError error={error ?? actionError} />
       {writable ? <p className="hint">{t('blockHint')}</p> : null}
       <Table head={[t('name'), t('publicId'), t('status'), t('lang'), t('telegram'), '']}>
-        {(data ?? []).map((u) => (
+        {rows.map((u) => (
           <tr key={u.id}>
             <td>{u.displayName}</td>
             <td>{u.publicId}</td>
@@ -86,6 +87,7 @@ export function Users() {
           </tr>
         ))}
       </Table>
+      <Pager {...pager} />
       {me.permissions.includes('users.data_requests') ? <DataRequests /> : null}
     </section>
   );

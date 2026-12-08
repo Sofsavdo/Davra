@@ -111,3 +111,7 @@ Status legend: 🟡 open (working on the recommendation) · ✅ decided · ⛔ b
 ## Q101 — UI/UX spec v1.0: font and illustrations (M12.2)
 
 The spec asks for Inter. We use the font stack `Inter, system-ui, …` without loading a file; self-hosting Inter (e.g. `@fontsource-variable/inter`) or `next/font` is a new dependency → owner approval needed. Illustrations/3D icons in the mockups are not in the repo; emoji are used as placeholders until the design agent supplies assets. Muted text colour is #5F667D (not the spec's #747B91) because the spec value is below WCAG AA on #F7F8FC.
+
+## Q102 — Admin time-series charts (design spec 5)
+
+The spec shows line charts on the admin dashboard, but the API returns only aggregates (DAU/WAU/MAU, sources). A daily series endpoint is needed. Owner: confirm the metrics and range (7/30 days) before it is built.

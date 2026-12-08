@@ -1,5 +1,7 @@
 'use client';
 
+import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { type ReactNode, useCallback, useEffect, useState } from 'react';
 import { adminApi, cabinetApi } from '@/lib/admin';
 import { useAdmin } from './admin-context';
@@ -76,5 +78,50 @@ export function Table({ head, children }: { head: string[]; children: ReactNode 
         <tbody>{children}</tbody>
       </table>
     </div>
+  );
+}
+
+/** Client-side paging over an already loaded list. */
+export function usePaged<T>(items: T[], size = 20) {
+  const [page, setPage] = useState(0);
+  const pages = Math.max(1, Math.ceil(items.length / size));
+  const current = Math.min(page, pages - 1);
+  return {
+    rows: items.slice(current * size, (current + 1) * size),
+    pager: { page: current, pages, setPage },
+  };
+}
+
+export function Pager({
+  page,
+  pages,
+  setPage,
+}: {
+  page: number;
+  pages: number;
+  setPage: (p: number) => void;
+}) {
+  const t = useTranslations('admin.pager');
+  if (pages <= 1) return null;
+  return (
+    <nav className="pager" aria-label="pagination" data-testid="pager">
+      <button
+        type="button"
+        className="secondary"
+        disabled={page === 0}
+        onClick={() => setPage(page - 1)}
+      >
+        <ChevronLeft size={16} aria-hidden="true" /> {t('prev')}
+      </button>
+      <span>{t('page', { page: page + 1, pages })}</span>
+      <button
+        type="button"
+        className="secondary"
+        disabled={page >= pages - 1}
+        onClick={() => setPage(page + 1)}
+      >
+        {t('next')} <ChevronRight size={16} aria-hidden="true" />
+      </button>
+    </nav>
   );
 }

@@ -566,3 +566,7 @@ Route error page with retry, 404 page, shimmer skeleton for every `aria-busy` lo
 ## M12.2 (part 9) — offline banner, responsive review (2026-12-08)
 
 Offline banner wired into the locale layout (`states.offline`). Screens reviewed at 360, 430, 820 (tablet) and 1280 px: home, letters, BLITZ pick, regions — no overflow, floating bottom nav on desktop. Letters empty state de-duplicated. BIZ "preview before publish" step deliberately NOT added: TZ 4.1 publishes right after the last author answer and a new step would change the flow and acceptance tests (kept as open design question). verify + build + e2e green.
+
+## M12.2 (part 10) — admin table paging (2026-12-08)
+
+`usePaged` + `Pager` (20 rows per page, prev/next, `admin.pager.*` in uz/ru/en) on the audit log and users tables. Admin line charts NOT built: the API exposes no time series, and adding one is a new backend feature the TZ does not specify (recorded as open). verify + build + 38 e2e green.

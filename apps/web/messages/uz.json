@@ -804,6 +804,11 @@
       "day": "Kun",
       "referred": "Referal orqali kelgan",
       "active": "Faol foydalanuvchi"
+    },
+    "pager": {
+      "prev": "Oldingi",
+      "next": "Keyingi",
+      "page": "{page} / {pages}"
     }
   },
   "gate": {

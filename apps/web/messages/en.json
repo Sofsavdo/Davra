@@ -804,6 +804,11 @@
       "day": "Day",
       "referred": "Joined by link",
       "active": "Active users"
+    },
+    "pager": {
+      "prev": "Previous",
+      "next": "Next",
+      "page": "{page} / {pages}"
     }
   },
   "gate": {
