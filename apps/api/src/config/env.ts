@@ -123,6 +123,22 @@ export class EnvVars {
   @MinLength(16)
   METRICS_TOKEN?: string;
 
+  /** Sellzen partner API base, e.g. https://sellzen.uz. The connector is off while this or the key is empty. */
+  @IsOptional()
+  @IsString()
+  SELLZEN_API_URL?: string;
+
+  /** Key sent as `x-partner-key` to Sellzen (the same value is DAVRA_PARTNER_KEY on Sellzen's side). */
+  @IsOptional()
+  @IsString()
+  @MinLength(24)
+  SELLZEN_PARTNER_KEY?: string;
+
+  /** Public base of this API (https, reachable by Sellzen) used for the "redeemed" callback; defaults to WEB_BASE_URL/api/v1. */
+  @IsOptional()
+  @IsString()
+  API_PUBLIC_URL?: string;
+
   /** PostHog project key; analytics events are also forwarded there when set (TZ 11). */
   @IsOptional()
   @IsString()

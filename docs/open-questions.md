@@ -147,3 +147,10 @@ How it works (answers the owner gave, plus the conservative choices made where t
 - Lists are created lazily when staff open the page (last 7 days and last 2 weeks if missing).
 
 Open for the owner: slot sizes and defaults; the friend weight; whether a returned-to-stock voucher (7-day claim window missed) lets the person be listed again (now: no, they stay a winner); whether to add a scheduled job and a push to admins when a new list appears; Sellzen prize rows (Starter / Premium / VIP) must exist with stock before awards work.
+
+## Q110 — Sellzen connector (TZ 6.2)
+
+- Sellzen issues the promo codes; Davra orders a batch (`POST {SELLZEN_API_URL}/api/partner/davra/codes`, key `SELLZEN_PARTNER_KEY`) with a batch id (idempotent: a failed order is retried with the same id, never double-imported), the prize's `validityDays`, a callback URL and a per-prize webhook secret. Codes go into stock through the normal CSV import (sealed, deduped).
+- A prize is connected in the admin prize page ("Sellzen bilan ulanish"): plan (Starter/Premium/VIP), minimum stock and batch size. The `prize-lifecycle` job (every 10 min) tops up stock below the minimum, at most once an hour per prize. Manual order needs a fresh 2FA code.
+- Activation link: `{SELLZEN_API_URL}/?promo={code}&utm_source=davra&utm_campaign={tier}#/pricing`. Redemption at Sellzen calls Davra's signed webhook, the voucher becomes `redeemed`.
+- Open for the owner: set `SELLZEN_API_URL`, `SELLZEN_PARTNER_KEY`, `API_PUBLIC_URL` (Davra) and `DAVRA_PARTNER_KEY` (Sellzen, Railway); a reconcile job (Davra vs Sellzen statuses) and a "paid conversion" event are not built yet.

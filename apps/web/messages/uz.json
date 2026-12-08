@@ -799,7 +799,33 @@
         "expired": "Muddati tugagan",
         "revoked": "Bekor qilingan"
       },
-      "save": "Saqlash"
+      "save": "Saqlash",
+      "sellzen": {
+        "title": "Sellzen bilan ulanish",
+        "hint": "Promo kodlarni Sellzen beradi, Davra faqat buyurtma qiladi. Kod muddati: {days} kun (sovrin amal qilish muddatidan).",
+        "off": "Sellzen manzili va kaliti serverda kiritilmagan — ulanish o‘chiq.",
+        "tier": "Sellzen tarifi",
+        "tiers": {
+          "starter": "Starter",
+          "premium": "Premium",
+          "vip": "VIP"
+        },
+        "minStock": "Omborda shundan kam qolsa, avtomatik buyurtma (0 = o‘chiq)",
+        "batchSize": "Bir buyurtmadagi kodlar soni",
+        "connect": "Ulash",
+        "save": "Saqlash",
+        "orderCount": "Hozir buyurtma qilinadigan kodlar soni",
+        "order": "Sellzen'dan kod buyurtma qilish",
+        "when": "Vaqt",
+        "asked": "So‘ralgan",
+        "received": "Olingan",
+        "state": "Holat",
+        "states": {
+          "requested": "Kutilmoqda",
+          "imported": "Omborga qo‘shildi",
+          "failed": "Xato (qayta uriniladi)"
+        }
+      }
     },
     "analytics": {
       "title": "Analitika",

@@ -732,3 +732,10 @@ Tablets now use the same shell as desktop in compact form: a 76 px icon rail (ho
 - Backend: `recommendations` module, migration `20261208240000_recommendations` (frozen snapshots, one win per person enforced by a partial unique index), settings `rec.*`, permissions `recommendations.read` / `recommendations.award` (Prize Manager role; re-run the admin seed to add them to existing roles).
 - Tests: `test/recommendations.test.ts` (ranking, rule filters, period isolation, no backfill, one win, left-channel refusal, group award, 2FA and permissions), `rec-periods.test.ts`.
 - Audit of admin clarity and Sellzen integration plan: `docs/audit-admin-sellzen.md`.
+
+## Sellzen connector, Davra side (Q110, 2026-12-08)
+
+- Prize fields `connector*`, table `connector_batches`, migration `20261208250000_sellzen_connector`; `SellzenConnectorService` (configure, replenish, autoReplenish), admin endpoints `admin/prizes/:id/sellzen[/replenish]`, worker top-up in the `prize-lifecycle` job.
+- Admin UI: "Sellzen bilan ulanish" block on the prize page (uz/ru/en).
+- Tests: `test/sellzen-connector.test.ts` (order, import, retry without double import, wrong duration, signed webhook, auto top-up and cooldown).
+- Env: `SELLZEN_API_URL`, `SELLZEN_PARTNER_KEY`, `API_PUBLIC_URL` (see `.env.example`).

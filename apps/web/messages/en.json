@@ -799,7 +799,33 @@
         "expired": "Expired",
         "revoked": "Revoked"
       },
-      "save": "Save"
+      "save": "Save",
+      "sellzen": {
+        "title": "Sellzen connection",
+        "hint": "Sellzen issues the promo codes; Davra only orders them. Code validity: {days} days (from the prize validity).",
+        "off": "Sellzen address and key are not set on the server — the connection is off.",
+        "tier": "Sellzen plan",
+        "tiers": {
+          "starter": "Starter",
+          "premium": "Premium",
+          "vip": "VIP"
+        },
+        "minStock": "Order automatically when stock drops below (0 = off)",
+        "batchSize": "Codes per order",
+        "connect": "Connect",
+        "save": "Save",
+        "orderCount": "Codes to order now",
+        "order": "Order codes from Sellzen",
+        "when": "When",
+        "asked": "Requested",
+        "received": "Received",
+        "state": "Status",
+        "states": {
+          "requested": "Pending",
+          "imported": "Added to stock",
+          "failed": "Failed (will retry)"
+        }
+      }
     },
     "analytics": {
       "title": "Analytics",

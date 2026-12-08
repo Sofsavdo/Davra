@@ -9,12 +9,19 @@ import { PrizeLifecycleModule } from './prize-lifecycle.module';
 import { PrizeWebhookController } from './prize-webhook.controller';
 import { NotificationsModule } from '../notifications/notifications.module';
 import { PrizesController } from './prizes.controller';
+import { SellzenConnectorController } from './sellzen-connector.controller';
+import { SellzenConnectorModule } from './sellzen-connector.module';
 import { PrizesService } from './prizes.service';
 import { VoucherAssignmentService } from './voucher-assignment.service';
 
 @Module({
-  imports: [PrizeLifecycleModule, NotificationsModule, SettingsModule],
-  controllers: [PrizesController, MyPrizesController, PrizeWebhookController],
+  imports: [PrizeLifecycleModule, NotificationsModule, SettingsModule, SellzenConnectorModule],
+  controllers: [
+    PrizesController,
+    SellzenConnectorController,
+    MyPrizesController,
+    PrizeWebhookController,
+  ],
   providers: [
     PrizesService,
     VoucherAssignmentService,

@@ -7,6 +7,7 @@ import { Table, useAction, useLoad } from '../admin-hooks';
 import { useAdmin } from '../admin-context';
 import { AdminError } from '../admin-error';
 import { PrizeEdit } from './prize-edit';
+import { PrizeSellzen } from './prize-sellzen';
 import { PrizeVouchers } from './prize-vouchers';
 
 // prizes (TZ 6, 8.2.9)
@@ -103,6 +104,7 @@ export function Prizes() {
         <div className="card stack">
           <h3>{t('manage')}</h3>
           {canWrite && <PrizeEdit prizeId={selected} onSaved={prizes.reload} />}
+          {canWrite && <PrizeSellzen prizeId={selected} onChanged={prizes.reload} />}
           <PrizeVouchers
             // Reload the list whenever the stock changes (import, return, revoke).
             key={`${selected}-${stockOf(prizes.data?.items, selected)}`}

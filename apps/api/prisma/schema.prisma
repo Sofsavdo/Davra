@@ -42,48 +42,48 @@ model User {
   createdAt          DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt          DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  guestIdentity        GuestIdentity?
-  telegramIdentity     TelegramIdentity?
-  settings             UserSettings?
-  consents             UserConsent[]
-  sessions             UserSession[]
-  devices              UserDevice[]
-  statusHistory        UserStatusHistory[]
-  quizzes              Quiz[]
-  quizAnswers          QuizAnswer[]
-  letterBox            LetterBox?
-  lettersWritten       Letter[]
-  reports              Report[]
-  blocksMade           UserBlock[]           @relation("BlocksMade")
-  blocksReceived       UserBlock[]           @relation("BlocksReceived")
-  restrictions         UserRestriction[]
-  dataRequests         DataRequest[]
-  channelSubscriptions ChannelSubscription[]
-  broadcastDeliveries  BroadcastDelivery[]
-  vouchers             Voucher[]
-  gameSessions         GameSession[]
-  duelsCreated         Duel[]              @relation("DuelCreator")
-  duelPlays            DuelPlay[]          @relation("DuelPlayer")
-  dailyPlays           DailyPlay[]
-  streak               Streak?
-  regionPoints         RegionPoint[]
-  cards                UserCard[]
-  channelPosts         ChannelPost[]
-  milestones           MilestoneAward[]
-  instagramOffer       InstagramOffer?
-  groupChallenges      GroupChallenge[]
-  rooms                Room[]
-  roomMembers          RoomMember[]
-  predictionPicks      PredictionPick[]
+  guestIdentity         GuestIdentity?
+  telegramIdentity      TelegramIdentity?
+  settings              UserSettings?
+  consents              UserConsent[]
+  sessions              UserSession[]
+  devices               UserDevice[]
+  statusHistory         UserStatusHistory[]
+  quizzes               Quiz[]
+  quizAnswers           QuizAnswer[]
+  letterBox             LetterBox?
+  lettersWritten        Letter[]
+  reports               Report[]
+  blocksMade            UserBlock[]            @relation("BlocksMade")
+  blocksReceived        UserBlock[]            @relation("BlocksReceived")
+  restrictions          UserRestriction[]
+  dataRequests          DataRequest[]
+  channelSubscriptions  ChannelSubscription[]
+  broadcastDeliveries   BroadcastDelivery[]
+  vouchers              Voucher[]
+  gameSessions          GameSession[]
+  duelsCreated          Duel[]                 @relation("DuelCreator")
+  duelPlays             DuelPlay[]             @relation("DuelPlayer")
+  dailyPlays            DailyPlay[]
+  streak                Streak?
+  regionPoints          RegionPoint[]
+  cards                 UserCard[]
+  channelPosts          ChannelPost[]
+  milestones            MilestoneAward[]
+  instagramOffer        InstagramOffer?
+  groupChallenges       GroupChallenge[]
+  rooms                 Room[]
+  roomMembers           RoomMember[]
+  predictionPicks       PredictionPick[]
   groupChallengeMembers GroupChallengeMember[]
-  cardUnlocks          CardUnlock[]
-  streakRewards        StreakReward[]
-  league               UserLeague?
-  leagueMemberships    LeagueMember[]
-  leagueResults        LeagueResult[]
-  xpTransactions       XpTransaction[]
-  prizeRecommendations PrizeRecommendation[]
-  level                UserLevel?
+  cardUnlocks           CardUnlock[]
+  streakRewards         StreakReward[]
+  league                UserLeague?
+  leagueMemberships     LeagueMember[]
+  leagueResults         LeagueResult[]
+  xpTransactions        XpTransaction[]
+  prizeRecommendations  PrizeRecommendation[]
+  level                 UserLevel?
 
   @@index([status])
   @@map("users")
@@ -1186,34 +1186,42 @@ enum VoucherStatus {
 
 /// A prize type of one sponsor (TZ 6.1, 6.2): e.g. Sellzen "Starter", valid 30 days.
 model Prize {
-  id               String    @id @default(uuid()) @db.Uuid
-  sponsorId        String    @map("sponsor_id") @db.Uuid
+  id                 String    @id @default(uuid()) @db.Uuid
+  sponsorId          String    @map("sponsor_id") @db.Uuid
   /// Short stable key, e.g. `starter`; unique per sponsor.
-  code             String    @db.VarChar(32)
-  name             String    @db.VarChar(120)
-  kind             PrizeKind @default(voucher_code)
+  code               String    @db.VarChar(32)
+  name               String    @db.VarChar(120)
+  kind               PrizeKind @default(voucher_code)
   /// How long a voucher is valid after it is assigned (Starter 30, Premium 7, VIP 7).
-  validityDays     Int       @default(7) @map("validity_days")
+  validityDays       Int       @default(7) @map("validity_days")
   /// Generic deep link, e.g. `https://sellzen.uz/activate?code={code}` (TZ 6.2 adapter).
-  deepLinkTemplate String?   @map("deep_link_template") @db.VarChar(300)
+  deepLinkTemplate   String?   @map("deep_link_template") @db.VarChar(300)
   /// AES-256-GCM secret the sponsor signs its "redeemed" webhook with (TZ 6.2, 6.7).
-  webhookSecretEnc String?   @map("webhook_secret_enc")
-  active           Boolean   @default(true)
+  webhookSecretEnc   String?   @map("webhook_secret_enc")
+  /// Sponsor connector that issues the codes itself (`sellzen`), or null for CSV-imported codes.
+  connector          String?   @db.VarChar(16)
+  /// The sponsor's own name for the level: `starter`, `premium` or `vip`.
+  connectorTier      String?   @map("connector_tier") @db.VarChar(16)
+  /// Order a new batch automatically when the stock drops below this (0 = manual only).
+  connectorMinStock  Int       @default(0) @map("connector_min_stock")
+  connectorBatchSize Int       @default(20) @map("connector_batch_size")
+  active             Boolean   @default(true)
   /// Daily limit settings (TZ 6.6): min(active players × k, remaining / days left, max).
-  limitMode        LimitMode @default(auto) @map("limit_mode")
-  kCoef            Float     @default(0.02) @map("k_coef")
-  dailyMin         Int       @default(0) @map("daily_min")
-  dailyMax         Int       @default(50) @map("daily_max")
+  limitMode          LimitMode @default(auto) @map("limit_mode")
+  kCoef              Float     @default(0.02) @map("k_coef")
+  dailyMin           Int       @default(0) @map("daily_min")
+  dailyMax           Int       @default(50) @map("daily_max")
   /// Last day of the prize period; the "remaining days" in the daily limit count to it.
-  endsOn           DateTime? @map("ends_on") @db.Date
-  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt        DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  endsOn             DateTime? @map("ends_on") @db.Date
+  createdAt          DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt          DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  sponsor     Sponsor           @relation(fields: [sponsorId], references: [id], onDelete: Restrict)
-  inventory   PrizeInventory?
-  batches     VoucherBatch[]
-  vouchers    Voucher[]
-  dailyLimits PrizeDailyLimit[]
+  sponsor          Sponsor           @relation(fields: [sponsorId], references: [id], onDelete: Restrict)
+  inventory        PrizeInventory?
+  batches          VoucherBatch[]
+  vouchers         Voucher[]
+  dailyLimits      PrizeDailyLimit[]
+  connectorBatches ConnectorBatch[]
 
   @@unique([sponsorId, code])
   @@map("prizes")
@@ -1341,15 +1349,15 @@ model GameSession {
   createdAt    DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt    DateTime          @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  user User @relation(fields: [userId], references: [id])
+  user                 User                  @relation(fields: [userId], references: [id])
+  duelPlay             DuelPlay?
+  groupChallengeMember GroupChallengeMember?
+  roomMember           RoomMember?
+  dailyPlay            DailyPlay?
 
   @@index([userId, game, startedAt])
   @@index([game, status, expiresAt])
   @@map("game_sessions")
-  duelPlay DuelPlay?
-  groupChallengeMember GroupChallengeMember?
-  roomMember RoomMember?
-  dailyPlay DailyPlay?
 }
 
 /// Append-only XP journal (trigger in the migration). Balances are derived from it (TZ 9.4).
@@ -1439,18 +1447,18 @@ model WordPair {
 /// An asynchronous duel: one pinned set of questions, played by two people at different times.
 /// `spec` holds only what pins the content (question ids, seed word), never an answer key.
 model Duel {
-  id           String   @id @default(uuid()) @db.Uuid
-  publicId     String   @unique @map("public_id") @db.VarChar(10)
-  game         String   @db.VarChar(32)
-  params       Json
-  spec         Json
-  creatorId    String   @map("creator_id") @db.Uuid
+  id          String   @id @default(uuid()) @db.Uuid
+  publicId    String   @unique @map("public_id") @db.VarChar(10)
+  game        String   @db.VarChar(32)
+  params      Json
+  spec        Json
+  creatorId   String   @map("creator_id") @db.Uuid
   /// Set on a rematch: only this person (and the creator) may play it.
-  inviteeId    String?  @map("invitee_id") @db.Uuid
-  rematchOfId  String?  @map("rematch_of_id") @db.Uuid
-  expiresAt    DateTime @map("expires_at") @db.Timestamptz(3)
-  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  inviteeId   String?  @map("invitee_id") @db.Uuid
+  rematchOfId String?  @map("rematch_of_id") @db.Uuid
+  expiresAt   DateTime @map("expires_at") @db.Timestamptz(3)
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   creator User       @relation("DuelCreator", fields: [creatorId], references: [id])
   plays   DuelPlay[]
@@ -1572,14 +1580,14 @@ model LeagueMember {
 
 /// The final standing of a closed week, written once. Prizes for places will read these rows.
 model LeagueResult {
-  id       String   @id @default(uuid()) @db.Uuid
-  week     DateTime @db.Date
-  tier     Int
-  groupNo  Int      @map("group_no")
-  userId   String   @map("user_id") @db.Uuid
-  rank     Int
-  xp       Int
-  promoted Boolean
+  id        String   @id @default(uuid()) @db.Uuid
+  week      DateTime @db.Date
+  tier      Int
+  groupNo   Int      @map("group_no")
+  userId    String   @map("user_id") @db.Uuid
+  rank      Int
+  xp        Int
+  promoted  Boolean
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
 
   user User @relation(fields: [userId], references: [id])
@@ -1760,7 +1768,7 @@ model GroupChallenge {
   finishedAt    DateTime? @map("finished_at") @db.Timestamptz(3)
   createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
 
-  creator User                    @relation(fields: [creatorId], references: [id])
+  creator User                   @relation(fields: [creatorId], references: [id])
   members GroupChallengeMember[]
 
   @@index([status, endsAt])
@@ -1982,4 +1990,29 @@ model PrizeRecommendationRun {
 
   @@id([periodType, periodKey])
   @@map("prize_recommendation_runs")
+}
+
+enum ConnectorBatchStatus {
+  requested
+  imported
+  failed
+}
+
+/// One order of codes from a sponsor system. The id is the idempotency key sent to the sponsor,
+/// so a retry after a network failure returns the same codes instead of ordering new ones.
+model ConnectorBatch {
+  id        String               @id @default(uuid()) @db.Uuid
+  prizeId   String               @map("prize_id") @db.Uuid
+  requested Int
+  status    ConnectorBatchStatus @default(requested)
+  imported  Int                  @default(0)
+  error     String?              @db.VarChar(200)
+  createdBy String?              @map("created_by") @db.Uuid
+  createdAt DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime             @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  prize Prize @relation(fields: [prizeId], references: [id], onDelete: Restrict)
+
+  @@index([prizeId, createdAt])
+  @@map("connector_batches")
 }

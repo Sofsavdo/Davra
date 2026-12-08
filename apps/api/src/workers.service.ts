@@ -19,6 +19,7 @@ import { GroupChallengesService } from './modules/group-challenges/group-challen
 import { RegionsService } from './modules/regions/regions.service';
 import { StreaksService } from './modules/streaks/streaks.service';
 import { PrizeLifecycleService } from './modules/prizes/prize-lifecycle.service';
+import { SellzenConnectorService } from './modules/prizes/sellzen-connector.service';
 import { GateRecheckService } from './modules/gate/gate-recheck.service';
 import { CampaignsService } from './modules/sponsors/campaigns.service';
 import {
@@ -67,6 +68,7 @@ export class WorkersService implements OnApplicationBootstrap, OnApplicationShut
     private readonly gateRecheck: GateRecheckService,
     private readonly broadcasts: BroadcastEngineService,
     private readonly prizeLifecycle: PrizeLifecycleService,
+    private readonly sellzen: SellzenConnectorService,
     private readonly streaks: StreaksService,
     private readonly leagues: LeaguesService,
     private readonly regions: RegionsService,
@@ -104,7 +106,11 @@ export class WorkersService implements OnApplicationBootstrap, OnApplicationShut
         if (job.name === 'letters-daily') return this.lettersDaily.run();
         if (job.name === 'campaign-lifecycle') return this.campaigns.tick();
         if (job.name === 'gate-recheck') return this.gateRecheck.run();
-        if (job.name === 'prize-lifecycle') return this.prizeLifecycle.tick();
+        if (job.name === 'prize-lifecycle') {
+          const result = await this.prizeLifecycle.tick();
+          await this.sellzen.autoReplenish();
+          return result;
+        }
         if (job.name === 'group-challenges') return this.groupChallenges.refresh();
         if (job.name === 'milestones') return this.milestones.check();
         if (job.name === 'analytics-partitions') return this.analytics.ensurePartitions();
