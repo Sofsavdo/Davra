@@ -39,3 +39,9 @@ test('pages carry baseline security headers (M11.2)', async ({ request }) => {
   expect(h['content-security-policy']).toContain("frame-ancestors 'self' https://web.telegram.org");
   expect(h['referrer-policy']).toBe('strict-origin-when-cross-origin');
 });
+
+test('an unknown path shows the translated 404 state (design spec 6)', async ({ page }) => {
+  const res = await page.goto('/no-such-page');
+  expect(res?.status()).toBe(404);
+  await expect(page.getByTestId('not-found-state')).toContainText('Sahifa topilmadi');
+});

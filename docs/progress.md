@@ -578,3 +578,7 @@ Owner feedback: the home screen was crowded (13 game tiles of different sizes) a
 - Home (signed in) = my test with the **live ranking of friends who know me best** (top 10, #1 highlighted, refreshes every 20 s, share button), **my place in each friend's ranking** (new `GET /api/v1/me/quizzes/answered`: author, score, rank, total), a slim season strip and one "All games" button.
 - All games and extras moved to the new **O'yinlar** tab (`/play`), grouped as Quick games / With friends / Contests, same-size tiles. Bottom nav: Home, Games, Create, Messages, Profile.
 - Social-proof chips only for guests. Strings in uz/ru/en; OpenAPI DTO `AnsweredQuizDto`; e2e extended (friend's rank on home, author's board shows the friend). verify + build + 38 e2e green.
+
+## M12.4 — full user walk-through and fixes (2026-12-08)
+
+A scripted user journey (guest A creates a test, friend B answers from an Instagram link, B creates their own, A answers B's, every game screen, 3 languages at 360 px) found: no overflow, no raw translation keys, no Cyrillic in EN, no unexpected 4xx (the NAME_REQUIRED / AGE_GROUP_REQUIRED 4xx are the designed negotiation steps). Fixed: unknown URLs showed Next's English 404 (now a translated 404 for every path, tested), the guest landing had two competing CTAs (one primary "Boshlash" now). verify + build + 39 e2e green.

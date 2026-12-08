@@ -16,7 +16,7 @@ import { useSession } from './session-provider';
 import { SocialProof } from './social-proof';
 
 /** The home hero: the running season's hero mechanic (TZ 2.3) or the BIZ test when no season runs. */
-function HeroCard({ compact = false }: { compact?: boolean }) {
+function HeroCard({ compact = false, cta = true }: { compact?: boolean; cta?: boolean }) {
   const t = useTranslations('home');
   const ts = useTranslations('season');
   const locale = useLocale();
@@ -40,7 +40,7 @@ function HeroCard({ compact = false }: { compact?: boolean }) {
           : t('heroTitle')}
       </h2>
       <p>{season?.skin ? season.skin.elements.join(' ') : t('heroText')}</p>
-      {!compact && (
+      {!compact && cta && (
         <Link className="button primary" href="/create">
           {t('create')}
         </Link>
@@ -101,8 +101,8 @@ export function HomeView() {
       {status === 'loading' && <p aria-busy="true">{t('loading')}</p>}
       {status === 'anonymous' && (
         <div className="stack">
-          <HeroCard />
-          <Link className="button secondary" href="/start">
+          <HeroCard cta={false} />
+          <Link className="button primary" href="/start">
             {t('start')}
           </Link>
           <Link className="link" href="/recover">
