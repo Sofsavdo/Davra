@@ -1190,5 +1190,14 @@
     "inbox": "Messages",
     "profile": "Profile",
     "back": "Back"
+  },
+  "states": {
+    "errorTitle": "Something went wrong",
+    "errorText": "Please try again. If it keeps happening, come back later.",
+    "retry": "Try again",
+    "notFoundTitle": "Page not found",
+    "notFoundText": "This link is outdated or wrong.",
+    "goHome": "Go home",
+    "offline": "You are offline. We will continue when the connection is back."
   }
 }

@@ -1707,3 +1707,22 @@ body:has(.admin) .route-art {
   text-align: center;
   color: var(--muted, #6b7090);
 }
+
+[aria-busy='true'] {
+  min-height: 72px;
+  border-radius: var(--radius);
+  color: transparent;
+  background: linear-gradient(90deg, #eceefa 25%, #f6f7fd 50%, #eceefa 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.2s linear infinite;
+}
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [aria-busy='true'] {
+    animation: none;
+  }
+}

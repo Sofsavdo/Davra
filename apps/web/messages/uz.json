@@ -1190,5 +1190,14 @@
     "inbox": "Xabarlar",
     "profile": "Profil",
     "back": "Orqaga"
+  },
+  "states": {
+    "errorTitle": "Nimadir xato ketdi",
+    "errorText": "Qayta urinib ko‘ring. Muammo davom etsa, keyinroq kiring.",
+    "retry": "Qayta urinish",
+    "notFoundTitle": "Sahifa topilmadi",
+    "notFoundText": "Bu havola eskirgan yoki noto‘g‘ri.",
+    "goHome": "Bosh sahifaga",
+    "offline": "Internet yo‘q. Ulanish tiklanganda davom etamiz."
   }
 }

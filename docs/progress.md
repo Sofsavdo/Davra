@@ -558,3 +558,7 @@ Top bar with back chevron + language switcher; route art band (emoji on gradient
 ## M12.2 (part 7) — letters envelope hero, tip card, empty state (2026-12-08)
 
 Letters inbox: gradient envelope hero with open/locked counts, "tip of the day" card, styled empty state (new `letters.heroCount/tipTitle/tip/emptyTitle` strings in uz/ru/en). verify + build + 38 e2e green.
+
+## M12.2 (part 8) — error, 404 and loading states (2026-12-08)
+
+Route error page with retry, 404 page, shimmer skeleton for every `aria-busy` loading block (reduced-motion aware); new `states.*` strings in uz/ru/en. verify + build + 39 e2e green. Still open: offline banner (string `states.offline` added, not wired), BIZ preview step, admin charts/pagination, 360/430/tablet checks.
