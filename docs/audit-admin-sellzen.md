@@ -110,3 +110,15 @@ Bor va yaxshi: audit, 2FA, rollar/permission, CSV import/eksport, broadcast hiso
 3. `exceljs` kutubxonasini tasdiqlaysizmi?
 4. Sellzen'dan kunlik/umumiy bepul foydalanish limiti (xarajat qopqog‘i).
 5. Boshqa Claude Code sessiyasi bilan kelishuv: P0 ishlar `claude/busy-euler-o1maa1` da bajariladimi yoki shu filialdami (konfliktni oldini olish uchun).
+
+## 6. Egasining qarorlari (2026-12-08) va holat
+
+1. Sellzen'da Starter, Premium va VIP tariflari bor; faqat muddatlar to'g'ri berilishi kerak. Ichki nomlar: Starter=`general`, Premium=`all`, VIP=`premium`.
+2. Sellzen.ai ga o'zgartirish kiritishga ruxsat berildi.
+3. `exceljs` tasdiqlandi (faqat server eksport uchun).
+4. Sellzen tariflarida kunlik/oylik chegaralar bor, kod olgan foydalanuvchi shu tarif chegarasida ishlaydi. Davra'dan **istalgan** foydalanuvchiga kod berilmaydi: faqat platformaga munosib foyda keltirgan foydalanuvchiga. Faqat mini-o'yin yutug'i kod olish uchun yetarli emas. Kimga va qanday shartda berilishi alohida o'ylab chiqiladi (ochiq savol).
+5. Boshqa Claude sessiyasi admin panel va integratsiya bilan ishlamaydi, to'qnashuv yo'q.
+
+**Bajarildi (Sellzen.ai, draft PR #316):** partner API, tarif kodlari, imzolangan webhook, `?promo=` havolasi, kunlik qopqoq. Tafsilot: Sellzen repo `docs/DAVRA_PARTNER.md`.
+
+**Qoldi (Davra tomoni, S2/S3):** `SponsorConnector` + Sellzen adapteri (partiya olish, avto-to'ldirish), `deepLinkTemplate` = `https://sellzen.uz/?promo={code}&utm_source=davra#/pricing`, webhook sirini sovringa o'rnatish, reconcile kartasi, **sovrin berish siyosati** (kim va qachon kod oladi — mini-o'yin yutug'idan alohida qoidalar).
