@@ -1,137 +1,201 @@
-import { readFile } from 'node:fs/promises';
-import { join } from 'node:path';
 import { getTranslations } from 'next-intl/server';
 import { ImageResponse } from 'next/og';
+import { CARD_SIZES, type CardVariant, loadArt, loadFont, cachedPng } from '@/lib/og';
 import { fetchPublicQuiz } from '@/lib/server-api';
 
 // Share cards (TZ 2.2, 13.1.5): Story 1080×1920 with a "link here" frame, preview 1200×630.
-// Rendered by Satori + resvg (bundled in next/og). Inter covers Latin, Uzbek and Cyrillic.
+// Rendered by Satori + resvg (bundled in next/og) over generated art (assets/cards/quiz-story.jpg).
 
-const SIZES = {
-  story: { width: 1080, height: 1920 },
-  preview: { width: 1200, height: 630 },
-} as const;
-type Variant = keyof typeof SIZES;
-
-let font: Promise<Buffer> | null = null;
-const loadFont = () => (font ??= readFile(join(process.cwd(), 'assets/fonts/Inter-Bold.otf')));
-
-const BG = 'linear-gradient(160deg, #1e3a8a 0%, #2563eb 55%, #7c3aed 100%)';
+const SHADOW = '0 6px 24px rgba(20, 6, 60, 0.65)';
 
 export async function GET(
   _req: Request,
   { params }: { params: Promise<{ publicId: string; variant: string }> },
 ) {
   const { publicId, variant } = await params;
-  if (!(variant in SIZES)) return new Response('Not found', { status: 404 });
+  if (!(variant in CARD_SIZES)) return new Response('Not found', { status: 404 });
   const quiz = await fetchPublicQuiz(publicId);
   if (!quiz) return new Response('Not found', { status: 404 });
 
   const t = await getTranslations({ locale: quiz.lang, namespace: 'card' });
   const title = t('title', { name: quiz.authorName });
   const subtitle = t('subtitle', { count: quiz.questionCount });
-  const size = SIZES[variant as Variant];
+  const size = CARD_SIZES[variant as CardVariant];
   const story = variant === 'story';
+  const bg = await loadArt('quiz-story');
 
-  const body = (
+  const brand = (
+    <div
+      style={{
+        display: 'flex',
+        alignItems: 'center',
+        gap: 14,
+        padding: story ? '14px 34px' : '10px 24px',
+        borderRadius: 999,
+        background: 'rgba(255,255,255,0.16)',
+        border: '2px solid rgba(255,255,255,0.4)',
+        fontSize: story ? 44 : 28,
+        letterSpacing: 2,
+      }}
+    >
+      DAVRA
+    </div>
+  );
+
+  const body = story ? (
     <div
       style={{
         width: '100%',
         height: '100%',
         display: 'flex',
         flexDirection: 'column',
-        justifyContent: story ? 'space-between' : 'center',
         alignItems: 'center',
-        background: BG,
         color: '#ffffff',
-        padding: story ? '160px 90px' : '60px 80px',
-        textAlign: 'center',
         fontFamily: 'Inter',
+        position: 'relative',
+        background: '#271071',
       }}
     >
-      <div style={{ display: 'flex', fontSize: story ? 56 : 36, opacity: 0.85 }}>Davra</div>
+      {/* The art is lowered so a long three-line title stays in clear sky above the peak. */}
+      <img
+        alt=""
+        src={bg}
+        width={1080}
+        height={1920}
+        style={{ position: 'absolute', top: 280, left: 0 }}
+      />
       <div
         style={{
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
-          gap: story ? 40 : 24,
+          gap: 34,
+          marginTop: 100,
+          padding: '0 80px',
+          textAlign: 'center',
         }}
       >
-        <svg
-          width={story ? 720 : 340}
-          height={story ? 600 : 283}
-          viewBox="0 0 360 300"
-          style={{ display: 'flex' }}
-        >
-          <rect width="360" height="300" rx="28" fill="#bfe6ff" />
-          <circle cx="318" cy="46" r="18" fill="#fff3b0" />
-          <ellipse cx="70" cy="112" rx="38" ry="14" fill="#ffffff" />
-          <ellipse cx="300" cy="126" rx="30" ry="11" fill="#ffffff" />
-          <path
-            d="M-10 270 L58 168 L96 146 L168 270 Z"
-            fill="#8a5a8e"
-            stroke="#2b2140"
-            strokeWidth="2.4"
-          />
-          <path
-            d="M190 270 L262 156 L300 138 L372 270 Z"
-            fill="#8a5a8e"
-            stroke="#2b2140"
-            strokeWidth="2.4"
-          />
-          <path
-            d="M180 84 L150 126 L132 150 L98 210 L40 270 L330 270 L268 214 L240 170 L214 128 Z"
-            fill="#8a5a8e"
-            stroke="#2b2140"
-            strokeWidth="2.8"
-          />
-          <path
-            d="M180 84 L150 126 L132 150 L98 210 L40 270 L152 270 L170 196 L176 132 Z"
-            fill="#e8996a"
-            stroke="#2b2140"
-            strokeWidth="2.8"
-          />
-          <path
-            d="M180 84 L150 126 L163 120 L171 138 L181 122 L192 142 L203 122 L214 128 Z"
-            fill="#ffffff"
-            stroke="#2b2140"
-            strokeWidth="2.2"
-          />
-          <path
-            d="M0 268 Q60 250 120 262 T240 262 T360 256 L360 300 L0 300 Z"
-            fill="#6bb44a"
-            stroke="#2b2140"
-            strokeWidth="2.4"
-          />
-        </svg>
-        <div style={{ display: 'flex', fontSize: story ? 96 : 64, lineHeight: 1.15 }}>{title}</div>
-        <div style={{ display: 'flex', fontSize: story ? 48 : 32, opacity: 0.85 }}>{subtitle}</div>
-      </div>
-      {story ? (
+        {brand}
+        <div style={{ display: 'flex', fontSize: 84, lineHeight: 1.08, textShadow: SHADOW }}>
+          {title}
+        </div>
         <div
           style={{
             display: 'flex',
-            width: 760,
-            height: 220,
-            border: '8px dashed rgba(255,255,255,0.9)',
-            borderRadius: 48,
-            alignItems: 'center',
-            justifyContent: 'center',
-            fontSize: 56,
+            padding: '14px 36px',
+            borderRadius: 999,
+            background: 'linear-gradient(90deg, #ffb020, #ff6b8b)',
+            fontSize: 42,
+            boxShadow: '0 10px 30px rgba(255, 107, 139, 0.45)',
           }}
         >
-          {t('linkHere')}
+          {subtitle}
         </div>
-      ) : (
-        <div style={{ display: 'flex', marginTop: 40, fontSize: 32, opacity: 0.9 }}>{t('cta')}</div>
-      )}
+      </div>
+      <div
+        style={{
+          position: 'absolute',
+          bottom: 150,
+          left: 160,
+          width: 760,
+          height: 230,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          borderRadius: 60,
+          border: '8px dashed rgba(255,255,255,0.95)',
+          background: 'rgba(255,255,255,0.12)',
+          fontSize: 58,
+          textShadow: SHADOW,
+        }}
+      >
+        {t('linkHere')}
+      </div>
+      <div
+        style={{
+          position: 'absolute',
+          bottom: 70,
+          display: 'flex',
+          width: '100%',
+          justifyContent: 'center',
+          fontSize: 34,
+          opacity: 0.85,
+        }}
+      >
+        {t('cta')}
+      </div>
+    </div>
+  ) : (
+    <div
+      style={{
+        width: '100%',
+        height: '100%',
+        display: 'flex',
+        color: '#ffffff',
+        fontFamily: 'Inter',
+        position: 'relative',
+        background: '#1a0f3d',
+      }}
+    >
+      <img
+        alt=""
+        src={bg}
+        width={720}
+        height={1280}
+        style={{ position: 'absolute', top: -150, left: 480 }}
+      />
+      <div
+        style={{
+          position: 'absolute',
+          top: 0,
+          left: 0,
+          width: '100%',
+          height: '100%',
+          display: 'flex',
+          background:
+            'linear-gradient(90deg, rgba(26,15,61,1) 0%, rgba(26,15,61,1) 40%, rgba(26,15,61,0) 75%)',
+        }}
+      />
+      <div
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          justifyContent: 'center',
+          alignItems: 'flex-start',
+          gap: 26,
+          padding: '0 70px',
+          width: 760,
+          height: '100%',
+        }}
+      >
+        {brand}
+        <div style={{ display: 'flex', fontSize: 66, lineHeight: 1.08, textShadow: SHADOW }}>
+          {title}
+        </div>
+        <div style={{ display: 'flex', fontSize: 32, color: '#ffd27a' }}>{subtitle}</div>
+        <div
+          style={{
+            display: 'flex',
+            alignSelf: 'flex-start',
+            padding: '14px 30px',
+            borderRadius: 999,
+            background: 'linear-gradient(90deg, #8f7bff, #ff6b8b)',
+            fontSize: 30,
+          }}
+        >
+          {t('cta')}
+        </div>
+      </div>
     </div>
   );
 
-  return new ImageResponse(body, {
-    ...size,
-    fonts: [{ name: 'Inter', data: await loadFont(), weight: 700, style: 'normal' }],
-    headers: { 'Cache-Control': 'public, max-age=300, s-maxage=86400' },
-  });
+  const font = await loadFont();
+  return cachedPng(
+    `quiz:${variant}:${JSON.stringify(quiz)}`,
+    () =>
+      new ImageResponse(body, {
+        ...size,
+        fonts: [{ name: 'Inter', data: font, weight: 700, style: 'normal' }],
+      }),
+  );
 }

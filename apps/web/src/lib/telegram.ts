@@ -24,6 +24,13 @@ export interface TelegramWebApp {
   setBottomBarColor?(color: string): void;
   /** Bot API 6.9+: asks the user to let the bot write to them. */
   requestWriteAccess?(callback?: (granted: boolean) => void): void;
+  /** Bot API 6.1+: the back arrow in Telegram's own header. */
+  BackButton?: {
+    show(): void;
+    hide(): void;
+    onClick(cb: () => void): void;
+    offClick(cb: () => void): void;
+  };
   /** Bot API 6.1+: native taptic feedback. */
   HapticFeedback?: {
     impactOccurred(style: 'light' | 'medium' | 'heavy' | 'rigid' | 'soft'): void;
@@ -61,10 +68,16 @@ export function loadTelegramWebApp(): Promise<TelegramWebApp | null> {
   if (!isTelegramMiniApp()) return Promise.resolve(null);
   if (window.Telegram?.WebApp) return Promise.resolve(window.Telegram.WebApp);
   loading ??= new Promise((resolve) => {
-    const script = document.createElement('script');
-    script.src = SCRIPT_URL;
-    script.async = true;
-    script.onload = () => {
+    // the layout's boot script may already be fetching it
+    const existing = document.getElementById('tg-sdk') as HTMLScriptElement | null;
+    const script = existing ?? document.createElement('script');
+    if (!existing) {
+      script.src = SCRIPT_URL;
+      script.async = true;
+    }
+    // a load/error that fired before we listened must not hang the session
+    window.setTimeout(() => resolve(window.Telegram?.WebApp ?? null), 6000);
+    script.addEventListener('load', () => {
       const webApp = window.Telegram?.WebApp ?? null;
       webApp?.ready();
       webApp?.expand();
@@ -77,9 +90,9 @@ export function loadTelegramWebApp(): Promise<TelegramWebApp | null> {
         // old clients: keep Telegram's colours
       }
       resolve(webApp);
-    };
-    script.onerror = () => resolve(null);
-    document.head.appendChild(script);
+    });
+    script.addEventListener('error', () => resolve(null));
+    if (!existing) document.head.appendChild(script);
   });
   return loading;
 }

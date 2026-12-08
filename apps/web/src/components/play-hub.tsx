@@ -69,7 +69,6 @@ export function PlayHub() {
         <GameIcon look="daily" size="lg" />
         <span className="fc-text">
           <strong>{t('names.daily')}</strong>
-          <span>{t('tags.daily')}</span>
         </span>
         <span className="fc-go">
           {th('playNow')} <ChevronRight size={18} aria-hidden="true" />
@@ -84,9 +83,8 @@ export function PlayHub() {
               .map((g) => (
                 <li key={g.key}>
                   <Link className="game-card" href={g.href} data-testid={g.testid}>
-                    <GameIcon look={g.key} />
+                    <GameIcon look={g.key} size="xl" />
                     <span className="gc-name">{t(`names.${g.key}`)}</span>
-                    <span className="gc-tag">{t(`tags.${g.key}`)}</span>
                   </Link>
                 </li>
               ))}

@@ -7,6 +7,7 @@ import { useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { Link } from '@/i18n/navigation';
 import { bizApi } from '@/lib/biz';
+import { cardThumb } from '@/lib/card-art';
 import { cardsApi, cardWebLink, type CardTemplate, type PublicCard } from '@/lib/cards';
 import { currentTelegramWebApp } from '@/lib/telegram';
 import { ErrorText } from './error-text';
@@ -245,18 +246,25 @@ export function CardMaker() {
             data-state={tpl.state}
             aria-current={picked === tpl.code ? 'true' : undefined}
             className="tpl"
+            data-kind={kind}
             style={{
-              background: `linear-gradient(135deg, ${tpl.style.from}, ${tpl.style.to})`,
-              color: tpl.style.accent,
+              ['--tpl-from' as string]: tpl.style.from,
+              ['--tpl-to' as string]: tpl.style.to,
             }}
           >
             <button
               type="button"
-              className="button secondary"
+              className="tpl-pick"
               disabled={tpl.state === 'locked'}
               onClick={() => pick(tpl)}
             >
-              {tpl.style.emoji} {pickName(tpl.names, locale)}
+              <img src={cardThumb(tpl.code, kind)} alt="" width={240} height={360} loading="lazy" />
+              {tpl.state === 'locked' && (
+                <span className="tpl-lock" aria-hidden="true">
+                  <Lock size={18} />
+                </span>
+              )}
+              <span className="tpl-name">{pickName(tpl.names, locale)}</span>
             </button>
             {tpl.requirement && (
               <span className="hint" data-testid={`tpl-hint-${tpl.code}`}>

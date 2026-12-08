@@ -3,7 +3,7 @@
 import { X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { type ReactNode, useEffect } from 'react';
-import { Link } from '@/i18n/navigation';
+import { Link, usePathname } from '@/i18n/navigation';
 import { setRoundSwipeLock } from '@/lib/telegram';
 
 /**
@@ -22,6 +22,7 @@ export function PlayStage({
   className?: string;
 }) {
   const t = useTranslations('play');
+  const pathname = usePathname();
   useEffect(() => {
     const root = document.documentElement;
     root.dataset.playing = '1';
@@ -34,7 +35,19 @@ export function PlayStage({
   }, []);
   return (
     <div className={`play-stage ${className}`.trim()} data-testid={testId}>
-      <Link className="play-exit" href={exitHref} aria-label={t('exit')} title={t('exit')}>
+      <Link
+        className="play-exit"
+        href={exitHref}
+        aria-label={t('exit')}
+        title={t('exit')}
+        data-testid="play-exit"
+        onClick={(e) => {
+          // A round that lives on the page it would exit to must still end: load that page afresh.
+          if (pathname !== exitHref) return;
+          e.preventDefault();
+          window.location.reload();
+        }}
+      >
         <X size={20} aria-hidden="true" />
       </Link>
       {children}

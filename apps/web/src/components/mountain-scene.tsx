@@ -1,10 +1,31 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { MountainArt, variantFor } from './mountain-art';
+import { BOX, FOOT_Y, layoutNames, SUMMIT_Y } from '@/lib/mountain-layout';
 
-/** Landmarks that appear on the mountain, one per answer, from the foot to the summit. */
-const LANDMARKS = ['⛺', '🌲', '🏮', '🌉', '🐐', '🛖', '⛲', '🦅', '❄️', '🚩', '🌟', '🌈'];
+/** Four generated mountain scenes; each owner always gets the same one. */
+const SCENES = [
+  '/art/mountain-1.webp',
+  '/art/mountain-2.webp',
+  '/art/mountain-3.webp',
+  '/art/mountain-4.webp',
+];
+
+/** 3D props that appear on the mountain, one per answer, from the foot to the summit. */
+const PROPS = [
+  'tent',
+  'campfire',
+  'pine',
+  'apricot',
+  'yurt',
+  'teapot',
+  'bridge',
+  'goat',
+  'crystal',
+  'eagle',
+  'star',
+  'flag',
+] as const;
 
 export interface Climber {
   name: string;
@@ -13,28 +34,26 @@ export interface Climber {
   isMe?: boolean;
 }
 
-const TOP_Y = 78;
-const BASE_Y = 268;
-const SLOPE = 0.98;
-
-/** Horizontal position on the slope at height `y`; lane -1..1 spreads items across the width. */
-function slopeX(y: number, lane: number): number {
-  const half = (y - TOP_Y) * SLOPE;
-  return 180 + lane * half * 0.78;
+export function sceneFor(owner: string): string {
+  let h = 0;
+  for (const ch of owner) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return SCENES[h % SCENES.length]!;
 }
 
-/** Deterministic spread so neighbours do not overlap and the layout never jumps between renders. */
-function lane(index: number): number {
-  return ((index * 0.618033) % 1) * 2 - 1;
+/** Props zig-zag up the winding path: left, right, left… and narrower near the summit. */
+function propSpot(i: number, steps: number): { x: number; y: number } {
+  const t = steps <= 0 ? 0 : i / steps;
+  const y = FOOT_Y + 18 - t * (FOOT_Y + 18 - SUMMIT_Y - 14);
+  const spread = (1 - t) * 92 + 18;
+  const side = i % 2 === 0 ? -1 : 1;
+  return { x: BOX.w / 2 + side * spread * (0.55 + 0.45 * ((i * 0.618) % 1)), y };
 }
 
-function initial(name: string): string {
-  return Array.from(name.trim())[0]?.toUpperCase() ?? '?';
-}
+const pct = (v: number, of: number) => `${(v / of) * 100}%`;
 
 /**
- * The product's central picture (TZ 4.1): my mountain. Every answer adds a landmark; friends are
- * climbers placed by how well they know me, the best at the very top. Pure SVG, emoji art for now.
+ * The product's central picture (TZ 4.1): my mountain. Every answer adds a prop on the way up;
+ * friends' names stand by how well they know me, the best at the top, never covering each other.
  */
 export function MountainScene({
   owner,
@@ -43,45 +62,44 @@ export function MountainScene({
   climbers = [],
 }: {
   owner: string;
-  /** How many landmarks are already on the mountain. */
+  /** How many props are already on the mountain. */
   placed: number;
   total: number;
   climbers?: Climber[];
 }) {
   const t = useTranslations('mountain');
-  const count = Math.min(placed, LANDMARKS.length);
-  const steps = Math.max(1, Math.min(total, LANDMARKS.length) - 1);
-  const shown = [...climbers].sort((a, b) => b.ratio - a.ratio).slice(0, 12);
+  const count = Math.min(placed, PROPS.length);
+  const steps = Math.max(1, Math.min(total, PROPS.length) - 1);
+  const names = layoutNames(climbers);
+  const topIndex = names.length > 1 ? names[0]!.index : -1;
 
   return (
     <figure className="mountain" data-testid="mountain" aria-label={t('label', { name: owner })}>
-      <MountainArt variant={variantFor(owner)} />
-      {LANDMARKS.slice(0, count).map((emoji, i) => {
-        const y = BASE_Y - 8 - (i / steps) * (BASE_Y - TOP_Y - 70);
-        const x = slopeX(y, lane(i + 3));
+      <img className="mt-scene" src={sceneFor(owner)} alt="" width={720} height={600} />
+      {PROPS.slice(0, count).map((prop, i) => {
+        const { x, y } = propSpot(i, steps);
         return (
-          <span
-            key={emoji + i}
+          <img
+            key={prop}
             className={`mt-item${i === count - 1 ? ' fresh' : ''}`}
-            style={{ left: `${(x / 360) * 100}%`, top: `${(y / 300) * 100}%` }}
-            aria-hidden="true"
-          >
-            {emoji}
-          </span>
+            src={`/art/props/${prop}.webp`}
+            alt=""
+            width={64}
+            height={64}
+            style={{ left: pct(x, BOX.w), top: pct(y, BOX.h) }}
+          />
         );
       })}
-      {shown.map((c, i) => {
-        const y = BASE_Y - 10 - c.ratio * (BASE_Y - TOP_Y - 24);
-        const x = slopeX(y, lane(i + 1) * 0.9);
+      {names.map((n) => {
+        const c = climbers[n.index]!;
         return (
           <span
-            key={`${c.name}-${i}`}
-            className={`mt-climber${c.isMe ? ' me' : ''}${i === 0 && shown.length > 1 ? ' top' : ''}`}
-            style={{ left: `${(x / 360) * 100}%`, top: `${(y / 300) * 100}%` }}
+            key={`${c.name}-${n.index}`}
+            className={`mt-climber${c.isMe ? ' me' : ''}${n.index === topIndex ? ' top' : ''}`}
+            style={{ left: pct(n.x, BOX.w), top: pct(n.y, BOX.h) }}
             title={c.name}
           >
-            <b>{initial(c.name)}</b>
-            <em>{c.name.length > 9 ? `${c.name.slice(0, 8)}…` : c.name}</em>
+            {n.label}
           </span>
         );
       })}

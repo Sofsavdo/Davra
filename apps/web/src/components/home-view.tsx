@@ -28,6 +28,7 @@ import { useQuery, useScreenReady } from '@/lib/query';
 import { useSession } from './session-provider';
 import { SocialProof } from './social-proof';
 import { BrandMark } from './brand-mark';
+import { LanguageSwitcher } from './language-switcher';
 import { GameIcon, type GameLook } from './game-icon';
 import { levelRatio, useProgress } from '@/lib/progress';
 
@@ -111,7 +112,6 @@ function QuickGames() {
             <Link className="quick-card" href={g.href}>
               <GameIcon look={g.key} size="lg" />
               <strong>{tp(`names.${g.key}` as never)}</strong>
-              <span>{tp(`tags.${g.key}` as never)}</span>
             </Link>
           </li>
         ))}
@@ -227,11 +227,15 @@ export function HomeView() {
           <BrandMark id="bm-home" />
           {t('title')}
         </h1>
-        {signedIn && (
-          <Link className="avatar" href="/progress" aria-label={me.displayName}>
-            {me.displayName.trim().charAt(0).toUpperCase()}
-          </Link>
-        )}
+        {/* Home has no top bar: the language pill sits here, next to the avatar (one row less). */}
+        <div className="app-header-end">
+          <LanguageSwitcher />
+          {signedIn && (
+            <Link className="avatar" href="/progress" aria-label={me.displayName}>
+              {me.displayName.trim().charAt(0).toUpperCase()}
+            </Link>
+          )}
+        </div>
       </header>
       <MilestoneNotice />
       {status === 'anonymous' && (
