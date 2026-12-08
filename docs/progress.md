@@ -2,6 +2,16 @@
 
 Newest first. Each entry: what was done, what is left, which TZ §13 criteria were closed.
 
+## M6d — Ad slots (2026-12-08) ✅
+
+- Done (M6.6, part 1; TZ 5, 5.5):
+  - `ad_stats` (daily impressions/clicks per campaign, aggregates only; migration `20261208020000_ad_slots`).
+  - Public `GET /ads/slot` (no login, rate-limited): least-delivered running `ad_slot` campaign first, audience language filter, at most 2 ads per session (Redis), the campaign finishes itself when the ordered impressions are delivered; `GET /ads/c/:id` counts one click per visitor per minute and redirects to the sponsor link (https only).
+  - Reports: `GET /cabinet/campaigns/:id/ad-report`, `GET /admin/campaigns/:id/ad-report` (impressions, clicks, CTR, daily series).
+  - Web: `AdSlot` on the home page, always labelled "Advertisement" (uz/ru/en); any failure renders nothing.
+- Tests: API 221 (ads integration 6).
+- Left in M6.6: sponsor unlocks (CPA) need the card constructor (4.3), branded skin/test/result card and region sponsorship need seasons and regions (M7+); they stay on the plan until those exist. Then M6.7 web ad network, M6.8 cabinet UI, M6.9 finance.
+
 ## M6c — Broadcast center (2026-12-08) ✅
 
 - Done (M6.5, TZ 5.2):

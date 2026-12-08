@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { AdsModule } from '../ads/ads.module';
 import { GateModule } from '../gate/gate.module';
 import { ModerationModule } from '../moderation/moderation.module';
 import { AdminSponsorsController } from './admin-sponsors.controller';
@@ -8,7 +9,7 @@ import { CampaignsModule } from './campaigns.module';
 import { SponsorApplicationController } from './sponsor-application.controller';
 
 @Module({
-  imports: [ModerationModule, CampaignsModule, GateModule],
+  imports: [ModerationModule, CampaignsModule, GateModule, AdsModule],
   controllers: [AdminSponsorsController, CabinetController, SponsorApplicationController],
   providers: [CabinetService],
 })

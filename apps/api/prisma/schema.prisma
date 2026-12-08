@@ -905,6 +905,7 @@ model Campaign {
   events        CampaignEvent[]
   subscriptions ChannelSubscription[]
   broadcasts    Broadcast[]
+  adStats       AdStat[]
 
   @@index([sponsorId, status])
   @@index([status, startsAt])
@@ -1031,4 +1032,19 @@ model BroadcastDelivery {
   @@index([broadcastId, status])
   @@index([userId, sentAt])
   @@map("broadcast_deliveries")
+}
+
+// ------------------------------------------------------------------ ad slots (TZ 5, 5.5)
+
+/// Daily impressions and clicks of an ad-slot campaign. Aggregates only: no person is stored.
+model AdStat {
+  campaignId  String   @map("campaign_id") @db.Uuid
+  day         DateTime @db.Date
+  impressions Int      @default(0)
+  clicks      Int      @default(0)
+
+  campaign Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+
+  @@id([campaignId, day])
+  @@map("ad_stats")
 }

@@ -403,5 +403,9 @@
     "check": "Check",
     "notYet": "No subscription yet. Subscribe and tap again.",
     "free": "Free. No sign-up needed."
+  },
+  "ads": {
+    "label": "Advertisement",
+    "open": "Learn more"
   }
 }

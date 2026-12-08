@@ -38,6 +38,7 @@ import { SPONSOR_ROLE_CODES } from '../admin/admin.constants';
 import { type AdminPrincipal, type AdminRequest } from '../admin/admin.types';
 import { AuditService } from '../admin/audit.service';
 import { hashPassword, passwordProblem } from '../admin/password';
+import { AdsService } from '../ads/ads.service';
 import { GateService } from '../gate/gate.service';
 import { CampaignsService } from './campaigns.service';
 import { FORMATS, SponsorProfileDto } from './dto';
@@ -91,6 +92,7 @@ export class AdminSponsorsController {
     private readonly audit: AuditService,
     private readonly campaigns: CampaignsService,
     private readonly gate: GateService,
+    private readonly ads: AdsService,
   ) {}
 
   // ------------------------------------------------------------------ sponsors
@@ -320,6 +322,12 @@ export class AdminSponsorsController {
   @Permissions('campaigns.read')
   gateReport(@Param('id', ParseUUIDPipe) id: string) {
     return this.gate.report(id);
+  }
+
+  @Get('campaigns/:id/ad-report')
+  @Permissions('campaigns.read')
+  adReport(@Param('id', ParseUUIDPipe) id: string) {
+    return this.ads.report(id);
   }
 
   @Post('campaigns/:id/decide')

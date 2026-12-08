@@ -415,3 +415,13 @@ button.link {
   margin: 0;
   font-weight: 600;
 }
+
+.ad-slot {
+  display: grid;
+  gap: 0.25rem;
+}
+.ad-label {
+  font-size: 0.75rem;
+  opacity: 0.7;
+  text-transform: uppercase;
+}

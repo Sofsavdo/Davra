@@ -1,5 +1,6 @@
 'use client';
 
+import { AdSlot } from './ad-slot';
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { ConnectTelegram } from './connect-telegram';
@@ -45,6 +46,7 @@ export function HomeView() {
           )}
         </div>
       )}
+      <AdSlot placement="home" />
     </main>
   );
 }

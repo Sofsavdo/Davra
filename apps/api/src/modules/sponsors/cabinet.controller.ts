@@ -19,6 +19,7 @@ import { PrismaService } from '../../prisma/prisma.service';
 import { AdminGuard, CurrentAdmin, Permissions } from '../admin/admin.guard';
 import { type AdminPrincipal, type AdminRequest } from '../admin/admin.types';
 import { AuditService } from '../admin/audit.service';
+import { AdsService } from '../ads/ads.service';
 import { GateService } from '../gate/gate.service';
 import { CabinetService } from './cabinet.service';
 import { CampaignDto, CampaignPatchDto, FORMATS } from './dto';
@@ -40,6 +41,7 @@ export class CabinetController {
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
     private readonly gate: GateService,
+    private readonly ads: AdsService,
   ) {}
 
   @Get('me')
@@ -125,6 +127,14 @@ export class CabinetController {
   async gateReport(@Param('id', ParseUUIDPipe) id: string, @CurrentAdmin() admin: AdminPrincipal) {
     await this.cabinet.get(admin, id); // 404 unless it is this sponsor's campaign
     return this.gate.report(id);
+  }
+
+  /** Ad slot report: impressions, clicks, CTR and a daily series — aggregates only. */
+  @Get('campaigns/:id/ad-report')
+  @Permissions('cabinet.read')
+  async adReport(@Param('id', ParseUUIDPipe) id: string, @CurrentAdmin() admin: AdminPrincipal) {
+    await this.cabinet.get(admin, id);
+    return this.ads.report(id);
   }
 
   @Post('campaigns')

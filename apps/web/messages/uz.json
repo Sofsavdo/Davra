@@ -403,5 +403,9 @@
     "check": "Tekshirish",
     "notYet": "Hali obuna ko‘rinmayapti. Obuna bo‘lib, qaytadan bos.",
     "free": "Bepul. Ro‘yxatdan o‘tish shart emas."
+  },
+  "ads": {
+    "label": "Reklama",
+    "open": "Batafsil"
   }
 }
