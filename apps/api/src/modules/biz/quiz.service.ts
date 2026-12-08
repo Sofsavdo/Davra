@@ -82,7 +82,7 @@ export class QuizService implements OnModuleInit {
 
   // ------------------------------------------------------------------ author
 
-  async create(userId: string, questionCount: number): Promise<AuthorQuizDto> {
+  async create(userId: string, questionCount: number, lang?: string): Promise<AuthorQuizDto> {
     await this.settings.assertGameEnabled('biz');
     const user = await this.prisma.user.findUniqueOrThrow({
       where: { id: userId },
@@ -90,8 +90,10 @@ export class QuizService implements OnModuleInit {
     });
     await this.assertCanCreate(userId, user.ageGroup);
 
+    // The page language wins over the saved profile language, so the UI and the questions never mix.
+    const quizLang = lang ?? user.lang;
     const season = await this.activeSeason();
-    const candidates = await this.candidates(user.lang, season?.id ?? null);
+    const candidates = await this.candidates(quizLang, season?.id ?? null);
     let picked: CandidateQuestion[];
     try {
       picked = selectQuestions(questionCount, candidates, Math.random);
@@ -109,7 +111,7 @@ export class QuizService implements OnModuleInit {
       data: {
         publicId: newPublicId(),
         authorId: userId,
-        lang: user.lang,
+        lang: quizLang,
         seasonId: season?.id ?? null,
         questionCount,
         questions: {

@@ -1226,5 +1226,10 @@
     "title": "Моё место в тестах друзей",
     "inTest": "В тесте {name}",
     "of": "из {total}"
+  },
+  "mountain": {
+    "label": "Гора: {name}",
+    "title": "Гора: {name}",
+    "progress": "{placed}/{total} отметок"
   }
 }

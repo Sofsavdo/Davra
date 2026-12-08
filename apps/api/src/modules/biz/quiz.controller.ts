@@ -73,7 +73,7 @@ export class QuizController {
   ): Promise<AuthorQuizDto> {
     // The channel gate stands only before creating own content, and only inside the Mini App (TZ 5.1).
     await this.gate.assertPassed(user.id, surface);
-    const quiz = await this.quizzes.create(user.id, dto.questionCount);
+    const quiz = await this.quizzes.create(user.id, dto.questionCount, dto.lang);
     await this.gate.markCreated(user.id).catch(() => undefined);
     return quiz;
   }

@@ -24,7 +24,8 @@ export function LanguageSwitcher() {
   const applied = useRef(false);
 
   useEffect(() => {
-    if (applied.current || !me) return;
+    // A shared test opens in its own language; the saved profile language must not fight that.
+    if (applied.current || !me || pathname.startsWith('/q/')) return;
     applied.current = true;
     const saved = LANGUAGES.find((l) => l.locale === me.lang)?.locale;
     if (saved && saved !== current) router.replace(pathname, { locale: saved });

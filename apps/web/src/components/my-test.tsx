@@ -1,10 +1,11 @@
 'use client';
 
 import { Crown, Share2 } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from '@/i18n/navigation';
 import { bizApi, type Leaderboard, quizWebLink, type QuizSummary } from '@/lib/biz';
+import { MountainScene } from './mountain-scene';
 import { useSession } from './session-provider';
 
 const REFRESH_MS = 20_000;
@@ -16,6 +17,7 @@ const TOP = 10;
  */
 export function MyTest({ quiz }: { quiz: QuizSummary }) {
   const t = useTranslations('myTest');
+  const locale = useLocale();
   const tiers = useTranslations('tiers');
   const { me } = useSession();
   const [board, setBoard] = useState<Leaderboard | null>(null);
@@ -36,7 +38,7 @@ export function MyTest({ quiz }: { quiz: QuizSummary }) {
   }, [publicId, refresh]);
 
   async function share() {
-    const link = quizWebLink(window.location.origin, publicId, me?.publicId, 'other');
+    const link = quizWebLink(window.location.origin, publicId, me?.publicId, 'other', locale);
     if (navigator.share) {
       try {
         await navigator.share({ url: link });
@@ -68,6 +70,16 @@ export function MyTest({ quiz }: { quiz: QuizSummary }) {
           {notice}
         </p>
       )}
+      <MountainScene
+        owner={me?.displayName ?? ''}
+        placed={board?.questionCount ?? 10}
+        total={board?.questionCount ?? 10}
+        climbers={entries.map((e) => ({
+          name: e.displayName,
+          ratio: board && board.questionCount > 0 ? e.score / board.questionCount : 0,
+          isMe: e.isMe,
+        }))}
+      />
       {entries.length === 0 ? (
         <p className="empty-state" data-testid="my-test-empty">
           {t('empty')}

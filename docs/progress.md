@@ -598,3 +598,19 @@ Card maker: segmented switch (greeting / result) and a 2-column (3 on desktop) t
 ## M12.8 — tablet layout (768–1023 px) (2026-12-08)
 
 Tablets now use the same shell as desktop in compact form: a 76 px icon rail (home, games, messages, profile, round create button), the language switch stays in the top bar, 3-column games grid, content column up to 640/900 px. Phones (<768) keep the bottom bar, desktop (≥1024) the full sidebar. verify + build + 42 e2e green.
+
+## M13.1 — Mountain scene, language fix, funnier questions (TZ 4.1)
+
+- New `MountainScene` (SVG + emoji art, temporary until real illustrations): every answer adds a landmark
+  on the author's mountain; friends are climbers placed by score, the best at the summit. Used in the
+  create flow, the friend flow, the result screen (replaces the step ladder) and the home "my test" card.
+- Language mixing root cause: quiz questions followed the saved profile language while the page followed
+  the URL locale, and shared links had no locale. Fixed: `POST /quizzes` accepts optional `lang` (page
+  language wins), share links carry the locale prefix, a friend's page opens once in the quiz language,
+  and the profile-language redirect is skipped on `/q/*`.
+- 8 new light, funny habit questions per language (bank: 44 non-seasonal + seasonal).
+- "Games do not play": production runs migrate + seed in the API pre-deploy command, so the question
+  banks exist; BLITZ has only 10 questions per category/language (the minimum), so a round ends fast.
+  Not reproduced locally; needs a real-device report and a bigger question pool (content, Q103).
+- Still open: sound, per-answer micro-animations beyond the pop, own-mountain sharing card, retention
+  loop (daily streak on the mountain), more landmark sets.

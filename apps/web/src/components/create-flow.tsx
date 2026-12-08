@@ -1,17 +1,17 @@
 'use client';
 
 import { QUIZ_MAX_QUESTIONS, QUIZ_MIN_QUESTIONS, QUIZ_QUESTION_COUNTS } from '@davra/shared';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { type FormEvent, useEffect, useState } from 'react';
 import { api, ApiError } from '@/lib/api';
-import { type AuthorQuiz, bizApi, skinElements } from '@/lib/biz';
-import { useSeason } from './season-banner';
+import { type AuthorQuiz, bizApi } from '@/lib/biz';
 import { type GateChannel, gateApi } from '@/lib/gate';
 import { AgeStep, ConsentStep } from './age-consent-step';
 import { ConnectTelegram } from './connect-telegram';
 import { ErrorText } from './error-text';
 import { GateStep } from './gate-step';
 import { InstagramStep } from './instagram-step';
+import { MountainScene } from './mountain-scene';
 import { NameStep } from './name-step';
 import { QuestionCard } from './question-card';
 import { QuestionProgress } from './question-progress';
@@ -29,8 +29,8 @@ type Step =
  */
 export function CreateFlow() {
   const t = useTranslations('create');
+  const locale = useLocale();
   const { status, me, isMiniApp } = useSession();
-  const season = useSeason();
   const [step, setStep] = useState<Step>('count');
   const [count, setCount] = useState(QUIZ_QUESTION_COUNTS[0] as number);
   const [custom, setCustom] = useState('');
@@ -89,7 +89,7 @@ export function CreateFlow() {
     setPending(true);
     setError(null);
     try {
-      setQuiz(await bizApi.create(questionCount));
+      setQuiz(await bizApi.create(questionCount, locale));
       setCurrent(0);
       setStep('questions');
     } catch (e) {
@@ -194,13 +194,11 @@ export function CreateFlow() {
     const question = quiz.questions[current]!;
     return (
       <div className="stack">
-        <p className="skin" aria-hidden="true" data-testid="skin">
-          {skinElements(
-            quiz.seasonCode,
-            quiz.questions.filter((q) => q.authorChoice !== null).length,
-            season?.skin?.elements,
-          ).join(' ')}
-        </p>
+        <MountainScene
+          owner={me?.displayName ?? ''}
+          placed={quiz.questions.filter((q) => q.authorChoice !== null).length}
+          total={quiz.questions.length}
+        />
         <QuestionProgress
           label={t('progress', { current: current + 1, total: quiz.questions.length })}
           current={current + 1}

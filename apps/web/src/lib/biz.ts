@@ -86,7 +86,8 @@ export interface Leaderboard {
 const q = (publicId: string) => `/quizzes/${encodeURIComponent(publicId)}`;
 
 export const bizApi = {
-  create: (questionCount: number) => api<AuthorQuiz>('POST', '/quizzes', { questionCount }),
+  create: (questionCount: number, lang?: string) =>
+    api<AuthorQuiz>('POST', '/quizzes', { questionCount, lang }),
   edit: (publicId: string) => api<AuthorQuiz>('GET', `${q(publicId)}/edit`),
   replace: (publicId: string, position: number) =>
     api<AuthorQuiz>('POST', `${q(publicId)}/questions/${position}/replace`),
@@ -117,8 +118,11 @@ export function quizWebLink(
   publicId: string,
   ref: string | undefined,
   src: ShareSource,
+  lang?: string,
 ): string {
-  const url = new URL(`/q/${publicId}`, origin);
+  // The link opens in the quiz language (uz has no prefix), so the screen and questions match.
+  const prefix = lang && lang !== 'uz' ? `/${lang}` : '';
+  const url = new URL(`${prefix}/q/${publicId}`, origin);
   if (ref) url.searchParams.set('ref', ref);
   url.searchParams.set('src', src);
   return url.toString();

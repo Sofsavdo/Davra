@@ -1226,5 +1226,10 @@
     "title": "Do‘stlar testlarida o‘rnim",
     "inTest": "{name} testida",
     "of": "{total} kishidan"
+  },
+  "mountain": {
+    "label": "{name}ning tog‘i",
+    "title": "{name}ning tog‘i",
+    "progress": "{placed}/{total} belgi"
   }
 }

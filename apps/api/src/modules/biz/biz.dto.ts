@@ -1,9 +1,10 @@
-import { QUIZ_MAX_QUESTIONS, QUIZ_MIN_QUESTIONS, QUIZ_OPTION_COUNT } from '@davra/shared';
+import { LOCALES, QUIZ_MAX_QUESTIONS, QUIZ_MIN_QUESTIONS, QUIZ_OPTION_COUNT } from '@davra/shared';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import {
   ArrayMaxSize,
   ArrayMinSize,
   IsArray,
+  IsIn,
   IsInt,
   IsOptional,
   Matches,
@@ -21,6 +22,14 @@ export class CreateQuizDto {
   @Min(QUIZ_MIN_QUESTIONS)
   @Max(QUIZ_MAX_QUESTIONS)
   questionCount!: number;
+
+  @ApiPropertyOptional({
+    enum: LOCALES,
+    description: 'Language of the questions; defaults to the profile language',
+  })
+  @IsOptional()
+  @IsIn(LOCALES)
+  lang?: string;
 }
 
 export class SetChoiceDto {
