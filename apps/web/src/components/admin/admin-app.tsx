@@ -1,5 +1,24 @@
 'use client';
 
+import {
+  BarChart3,
+  ClipboardList,
+  FileText,
+  Gamepad2,
+  Gift,
+  LayoutDashboard,
+  type LucideIcon,
+  LogOut,
+  Megaphone,
+  PlusCircle,
+  ScrollText,
+  Settings,
+  ShieldCheck,
+  Sparkles,
+  UserCog,
+  Users,
+  Wallet,
+} from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { type FormEvent, useCallback, useEffect, useState } from 'react';
 import { ApiError } from '@/lib/api';
@@ -14,6 +33,25 @@ import {
 import { AdminContext } from './admin-context';
 import { AdminError } from './admin-error';
 import { SectionView } from './sections';
+
+const SECTION_ICONS: Record<SectionId, LucideIcon> = {
+  dashboard: LayoutDashboard,
+  analytics: BarChart3,
+  users: Users,
+  moderation: ShieldCheck,
+  content: Gamepad2,
+  broadcasts: Megaphone,
+  prizes: Gift,
+  finance: Wallet,
+  settings: Settings,
+  staff: UserCog,
+  audit: ScrollText,
+  overview: LayoutDashboard,
+  orders: ClipboardList,
+  invoices: FileText,
+  myPrizes: Gift,
+  newOrder: PlusCircle,
+};
 
 type Phase =
   | { kind: 'loading' }
@@ -74,51 +112,69 @@ export function AdminApp({ mode = 'admin' }: { mode?: 'admin' | 'sponsor' }) {
   const allowed = SECTION_LIST.filter((s) => can(me, s.permission));
   return (
     <AdminContext.Provider value={{ me, totp, takeTotp: () => setTotp('') }}>
-      <div className="admin">
-        <header className="admin-bar">
-          <strong>Davra · {mode === 'sponsor' ? t('sponsorTitle') : t('title')}</strong>
-          <span className="hint">
-            {me.displayName} · {me.roles.join(', ')}
-          </span>
-          <label className="admin-totp">
-            <span className="hint">{t('reauth.label')}</span>
-            <input
-              inputMode="numeric"
-              autoComplete="one-time-code"
-              maxLength={6}
-              value={totp}
-              onChange={(e) => setTotp(e.target.value.replace(/\D/g, ''))}
-              aria-label={t('reauth.label')}
-            />
-          </label>
-          <button
-            className="link-button"
-            onClick={async () => {
-              await adminApi('POST', '/auth/logout').catch(() => undefined);
-              setPhase({ kind: 'login' });
-            }}
-          >
-            {t('logout')}
-          </button>
-        </header>
-        <nav className="admin-nav" aria-label={t('nav.label')}>
-          {allowed.map((s) => (
+      <div className={`admin admin-${mode}`}>
+        <aside className="admin-side">
+          <div className="admin-brand">
+            <Sparkles size={22} aria-hidden="true" />
+            <strong>Davra</strong>
+            <span className="chip muted">
+              {mode === 'sponsor' ? t('sponsorTitle') : t('title')}
+            </span>
+          </div>
+          <nav className="admin-nav" aria-label={t('nav.label')}>
+            {allowed.map((s) => {
+              const Icon = SECTION_ICONS[s.id];
+              return (
+                <button
+                  key={s.id}
+                  className={s.id === section ? 'tab on' : 'tab'}
+                  onClick={() => setSection(s.id)}
+                >
+                  <Icon size={18} aria-hidden="true" />
+                  <span>{t(`nav.${s.id}`)}</span>
+                </button>
+              );
+            })}
+          </nav>
+        </aside>
+        <div className="admin-content">
+          <header className="admin-bar">
+            <span className="avatar" aria-hidden="true">
+              {me.displayName.trim().charAt(0).toUpperCase()}
+            </span>
+            <span className="admin-who">
+              <strong>{me.displayName}</strong>
+              <span className="hint">{me.roles.join(', ')}</span>
+            </span>
+            <label className="admin-totp">
+              <span className="hint">{t('reauth.label')}</span>
+              <input
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                maxLength={6}
+                value={totp}
+                onChange={(e) => setTotp(e.target.value.replace(/\D/g, ''))}
+                aria-label={t('reauth.label')}
+              />
+            </label>
             <button
-              key={s.id}
-              className={s.id === section ? 'tab on' : 'tab'}
-              onClick={() => setSection(s.id)}
+              className="link-button"
+              onClick={async () => {
+                await adminApi('POST', '/auth/logout').catch(() => undefined);
+                setPhase({ kind: 'login' });
+              }}
             >
-              {t(`nav.${s.id}`)}
+              <LogOut size={16} aria-hidden="true" /> {t('logout')}
             </button>
-          ))}
-        </nav>
-        <main className="admin-main">
-          {allowed.some((s) => s.id === section) ? (
-            <SectionView section={section} />
-          ) : (
-            <p className="hint">{t('noAccess')}</p>
-          )}
-        </main>
+          </header>
+          <main className="admin-main">
+            {allowed.some((s) => s.id === section) ? (
+              <SectionView section={section} />
+            ) : (
+              <p className="hint">{t('noAccess')}</p>
+            )}
+          </main>
+        </div>
       </div>
     </AdminContext.Provider>
   );

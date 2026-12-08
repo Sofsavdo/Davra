@@ -12,6 +12,8 @@ import { useSession } from './session-provider';
 /** Categories with questions shipped today; CEFR, IELTS and Russian join as content is imported. */
 const CATEGORIES = ['general', 'logic', 'english'] as const;
 
+const CATEGORY_ICONS = { general: '🌍', logic: '🧩', english: '🇬🇧' } as const;
+
 interface Started {
   sessionId: string;
   token: string;
@@ -132,17 +134,22 @@ export function BlitzView() {
       <h1>{t('title')}</h1>
       <p>{t('intro')}</p>
       <ErrorText error={error} />
-      {CATEGORIES.map((c) => (
-        <button
-          key={c}
-          type="button"
-          className="button secondary"
-          data-testid={`blitz-cat-${c}`}
-          onClick={() => void start(c)}
-        >
-          {t(`categories.${c}`)}
-        </button>
-      ))}
+      <div className="choice-grid">
+        {CATEGORIES.map((c) => (
+          <button
+            key={c}
+            type="button"
+            className="choice"
+            data-testid={`blitz-cat-${c}`}
+            onClick={() => void start(c)}
+          >
+            <span className="icon" aria-hidden="true">
+              {CATEGORY_ICONS[c]}
+            </span>
+            {t(`categories.${c}`)}
+          </button>
+        ))}
+      </div>
     </div>
   );
 }

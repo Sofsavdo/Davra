@@ -36,6 +36,8 @@ function directionFor(locale: string): { from: string; to: string } {
 }
 
 /** SO'Z TOP (TZ 4.4): make words from letters, or find the translation. The server checks every word. */
+const LANG_FLAGS: Record<string, string> = { en: '🇬🇧', ru: '🇷🇺', uz: '🇺🇿' };
+
 export function WordTopView() {
   const t = useTranslations('wordTop');
   const locale = useLocale();
@@ -169,21 +171,26 @@ export function WordTopView() {
       <p>{t('intro')}</p>
       <ErrorText error={error} />
       <h2>{t('lettersMode')}</h2>
-      {LETTER_LANGS.map((lang) => (
-        <button
-          key={lang}
-          type="button"
-          className="button secondary"
-          data-testid={`wordtop-letters-${lang}`}
-          onClick={() => void startLetters(lang)}
-        >
-          {t(`langs.${lang}`)}
-        </button>
-      ))}
+      <div className="choice-grid">
+        {LETTER_LANGS.map((lang) => (
+          <button
+            key={lang}
+            type="button"
+            className="choice"
+            data-testid={`wordtop-letters-${lang}`}
+            onClick={() => void startLetters(lang)}
+          >
+            <span className="icon" aria-hidden="true">
+              {LANG_FLAGS[lang] ?? '🔤'}
+            </span>
+            {t(`langs.${lang}`)}
+          </button>
+        ))}
+      </div>
       <h2>{t('translateMode')}</h2>
       <button
         type="button"
-        className="button secondary"
+        className="choice wide"
         data-testid="wordtop-translate"
         onClick={() => void startTranslate()}
       >

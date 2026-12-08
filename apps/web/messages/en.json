@@ -433,7 +433,22 @@
       "CAMPAIGN_NOT_FOUND": "Campaign not found."
     },
     "dashboard": {
-      "title": "Dashboard"
+      "title": "Dashboard",
+      "dau": "Daily active (DAU)",
+      "wau": "Weekly active (WAU)",
+      "mau": "Monthly active (MAU)",
+      "newUsers": "New users ({days} d)",
+      "referred": "{share} from a friend link",
+      "total": "Total users",
+      "telegram": "Telegram linked",
+      "web": "Web only: {share}",
+      "quizzes": "New tests",
+      "answers": "Answers",
+      "letters": "Letters",
+      "held": "Letters on review",
+      "hidden": "Hidden tests: {count}",
+      "reports": "Reports (7 d)",
+      "sources": "Traffic sources"
     },
     "users": {
       "title": "Users",
@@ -1169,6 +1184,7 @@
     "rating": "Rating",
     "create": "Create",
     "inbox": "Messages",
-    "profile": "Profile"
+    "profile": "Profile",
+    "back": "Back"
   }
 }

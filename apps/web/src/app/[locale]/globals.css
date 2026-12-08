@@ -1164,3 +1164,452 @@ label:has(input[type='radio']) {
   padding: 0;
   margin: 0;
 }
+
+/* ---- Shell: top bar, desktop widths (M12.2 part 6) ---- */
+.top-bar {
+  display: flex;
+  align-items: center;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 8px 12px 0;
+}
+.top-bar .lang-switcher {
+  margin-left: auto;
+  padding: 0;
+  max-width: none;
+}
+.back-button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  min-height: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--fg);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+}
+
+@media (min-width: 900px) {
+  .top-bar,
+  .page,
+  .lang-switcher {
+    max-width: 560px;
+  }
+  .page.wide {
+    max-width: 1100px;
+  }
+  .top-bar {
+    max-width: 1100px;
+  }
+  .page.wide .game-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .page.wide .hero-card {
+    min-height: 240px;
+  }
+  .page.wide .hero-card h2 {
+    font-size: 2rem;
+  }
+  .bottom-nav {
+    left: 50%;
+    right: auto;
+    bottom: 12px;
+    width: 560px;
+    transform: translateX(-50%);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    box-shadow: var(--shadow);
+  }
+}
+
+/* ---- Admin and sponsor shell (spec 5): dark sidebar 248 px, 64 px header, KPI cards ---- */
+body:has(.admin) .top-bar,
+body:has(.admin) .legal-links {
+  display: none;
+}
+body:has(.admin) {
+  background: var(--bg);
+}
+.page.admin-page {
+  display: block;
+  max-width: none;
+  min-height: 100dvh;
+  padding: 0;
+  text-align: left;
+}
+.admin {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 100dvh;
+}
+.admin-side {
+  background: #11131d;
+  color: #f4f5fa;
+  padding: 10px 12px 0;
+}
+.admin-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 4px 10px;
+  color: #fff;
+  font-size: 1.15rem;
+}
+.admin-brand svg {
+  color: #7a6af2;
+}
+.admin-brand .chip {
+  margin-left: auto;
+}
+.admin-nav {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 10px;
+  margin: 0;
+}
+.admin-nav .tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: #c4c8dc;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.admin-nav .tab:hover {
+  background: rgb(255 255 255 / 6%);
+}
+.admin-nav .tab.on {
+  background: var(--accent);
+  color: #fff;
+}
+.admin-sponsor .admin-side {
+  background: var(--card);
+  color: var(--fg);
+  border-bottom: 1px solid var(--line);
+}
+.admin-sponsor .admin-brand {
+  color: var(--accent);
+}
+.admin-sponsor .admin-nav .tab {
+  color: var(--muted);
+}
+.admin-sponsor .admin-nav .tab.on {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.admin-content {
+  min-width: 0;
+}
+.admin-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--line);
+}
+.admin-who {
+  display: grid;
+  line-height: 1.2;
+}
+.admin-totp {
+  margin-left: auto;
+}
+.admin-totp input {
+  min-height: 40px;
+  padding: 6px 8px;
+  width: 8ch;
+}
+.admin-main {
+  padding: 16px;
+}
+.admin-section h2 {
+  font-size: 1.5rem;
+}
+.admin-section h3,
+.admin-main h3 {
+  font-size: 1.05rem;
+}
+.admin-main .card {
+  text-align: left;
+}
+.admin-main form,
+.admin-main label {
+  text-align: left;
+}
+.admin-main input,
+.admin-main select,
+.admin-main textarea {
+  text-align: left;
+}
+.admin-login {
+  margin: 24px 16px;
+}
+
+@media (min-width: 900px) {
+  .admin {
+    grid-template-columns: 248px minmax(0, 1fr);
+  }
+  .admin-side {
+    position: sticky;
+    top: 0;
+    height: 100dvh;
+    padding: 20px 14px;
+    overflow-y: auto;
+  }
+  .admin-nav {
+    flex-direction: column;
+    overflow: visible;
+  }
+  .admin-main {
+    padding: 24px;
+    max-width: 1280px;
+  }
+  .admin-login {
+    margin: 80px auto;
+  }
+}
+
+.kpi-grid,
+.admin-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px;
+}
+.kpi,
+.admin-tile {
+  display: grid;
+  gap: 4px;
+  align-content: start;
+  padding: 14px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  min-width: 0;
+}
+.kpi-icon {
+  color: var(--accent);
+}
+.kpi-label,
+.admin-tile .hint {
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+.kpi-value,
+.admin-tile strong {
+  font-size: 1.6rem;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+.kpi-sub {
+  font-size: 0.75rem;
+  color: var(--success);
+}
+
+.bars {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.bars li {
+  display: grid;
+  grid-template-columns: 90px 1fr auto;
+  align-items: center;
+  gap: 10px;
+}
+.bar-track {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  overflow: hidden;
+}
+.bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--accent);
+}
+
+.admin-table {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--card);
+}
+.admin-table table {
+  min-width: 100%;
+  border-collapse: collapse;
+}
+.admin-table th {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.admin-table th,
+.admin-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line);
+}
+.admin-table tr:last-child td {
+  border-bottom: 0;
+}
+
+.admin-nav {
+  flex-wrap: nowrap;
+  margin-bottom: 0;
+}
+@media (min-width: 900px) {
+  .admin-nav {
+    flex-wrap: nowrap;
+  }
+}
+@media (max-width: 599px) {
+  .admin-totp .hint {
+    display: none;
+  }
+  .admin-bar {
+    gap: 8px;
+  }
+}
+
+/* ---- Route art (placeholder illustrations) ---- */
+.route-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 112px;
+  width: min(448px, calc(100% - 32px));
+  margin: 8px auto 0;
+  border-radius: var(--radius-hero);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+@media (min-width: 900px) {
+  .route-art {
+    width: 528px;
+  }
+}
+.route-art .art-icon {
+  font-size: 4rem;
+  line-height: 1;
+  filter: drop-shadow(0 6px 10px rgb(0 0 0 / 25%));
+}
+.route-art .spark {
+  position: absolute;
+  font-size: 1.4rem;
+  opacity: 0.85;
+}
+.route-art .s1 {
+  left: 12%;
+  top: 22%;
+}
+.route-art .s2 {
+  right: 14%;
+  top: 14%;
+}
+.route-art .s3 {
+  right: 26%;
+  bottom: 14%;
+}
+body:has(.q-progress) .route-art,
+body:has([data-testid='blitz-play']) .route-art,
+body:has(.admin) .route-art {
+  display: none;
+}
+
+.choice-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.choice {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 8px;
+  min-height: 108px;
+  padding: 14px;
+  background: var(--card);
+  color: var(--fg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.choice .icon {
+  font-size: 2.2rem;
+  line-height: 1;
+}
+.choice.wide {
+  grid-column: 1 / -1;
+  min-height: 56px;
+  display: flex;
+  justify-content: center;
+}
+
+/* ---- Result cards of the games ---- */
+:is(
+  [data-testid='blitz-result'],
+  [data-testid='memory-result'],
+  [data-testid='reaction-result'],
+  [data-testid='wordtop-result'],
+  [data-testid='duel-result']
+) {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-hero);
+  padding: 24px 20px;
+  box-shadow: var(--shadow);
+  text-align: center;
+}
+:is(
+  [data-testid='blitz-result'],
+  [data-testid='memory-result'],
+  [data-testid='reaction-result'],
+  [data-testid='wordtop-result']
+)::before {
+  content: '🏆';
+  display: block;
+  font-size: 3.2rem;
+  line-height: 1;
+}
+:is(
+    [data-testid='blitz-result'],
+    [data-testid='memory-result'],
+    [data-testid='reaction-result'],
+    [data-testid='wordtop-result']
+  )
+  > h1 {
+  font-size: 1.1rem;
+  color: var(--muted);
+}
+:is(
+    [data-testid='blitz-result'],
+    [data-testid='memory-result'],
+    [data-testid='reaction-result'],
+    [data-testid='wordtop-result']
+  )
+  > h1
+  + p {
+  margin: 0;
+  font-size: 2.4rem;
+  font-weight: 800;
+  color: var(--gold);
+}

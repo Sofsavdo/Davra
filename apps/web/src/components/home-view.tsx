@@ -58,15 +58,22 @@ export function HomeView() {
           </span>
         )}
       </header>
-      {status !== 'signed-in' && <p className="tagline">{t('tagline')}</p>}
+      {status === 'loading' && <p className="tagline">{t('tagline')}</p>}
       {status !== 'signed-in' && <SeasonBanner />}
       <MilestoneNotice />
       {status === 'loading' && <p aria-busy="true">{t('loading')}</p>}
       {status === 'anonymous' && (
         <div className="stack">
-          <Link className="button primary" href="/create">
-            {t('create')}
-          </Link>
+          <section className="hero-card">
+            <h2>{t('tagline')}</h2>
+            <p>{t('heroText')}</p>
+            <Link className="button primary" href="/create">
+              {t('create')}
+            </Link>
+            <span className="hero-art" aria-hidden="true">
+              💜
+            </span>
+          </section>
           <Link className="button secondary" href="/start">
             {t('start')}
           </Link>

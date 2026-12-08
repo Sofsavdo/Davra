@@ -433,7 +433,22 @@
       "CAMPAIGN_NOT_FOUND": "Kampaniya topilmadi."
     },
     "dashboard": {
-      "title": "Boshqaruv paneli"
+      "title": "Boshqaruv paneli",
+      "dau": "Kunlik faol (DAU)",
+      "wau": "Haftalik faol (WAU)",
+      "mau": "Oylik faol (MAU)",
+      "newUsers": "Yangi foydalanuvchilar ({days} kun)",
+      "referred": "{share} do‘st havolasidan",
+      "total": "Jami foydalanuvchilar",
+      "telegram": "Telegram ulangan",
+      "web": "Faqat Web: {share}",
+      "quizzes": "Yangi testlar",
+      "answers": "Javoblar",
+      "letters": "Maktublar",
+      "held": "Tekshiruvdagi maktublar",
+      "hidden": "Yashirilgan testlar: {count}",
+      "reports": "Shikoyatlar (7 kun)",
+      "sources": "Kelish manbalari"
     },
     "users": {
       "title": "Foydalanuvchilar",
@@ -1169,6 +1184,7 @@
     "rating": "Reyting",
     "create": "Yaratish",
     "inbox": "Xabarlar",
-    "profile": "Profil"
+    "profile": "Profil",
+    "back": "Orqaga"
   }
 }

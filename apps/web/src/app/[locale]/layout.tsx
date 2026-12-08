@@ -4,7 +4,8 @@ import { notFound } from 'next/navigation';
 import { type ReactNode } from 'react';
 import { BottomNav } from '@/components/bottom-nav';
 import { LegalLinks } from '@/components/legal-links';
-import { LanguageSwitcher } from '@/components/language-switcher';
+import { RouteArt } from '@/components/route-art';
+import { TopBar } from '@/components/top-bar';
 import { SessionProvider } from '@/components/session-provider';
 import { StartParamRouter } from '@/components/start-param-router';
 import { routing } from '@/i18n/routing';
@@ -42,7 +43,8 @@ export default async function LocaleLayout({
         <NextIntlClientProvider>
           <SessionProvider>
             <StartParamRouter />
-            <LanguageSwitcher />
+            <TopBar />
+            <RouteArt />
             {children}
             <LegalLinks />
             <BottomNav />
