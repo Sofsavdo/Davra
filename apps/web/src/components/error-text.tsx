@@ -49,6 +49,16 @@ const KNOWN = new Set([
   'DUEL_GAME',
   'WORD_MODE',
   'WORD_LANG',
+  'CHANNEL_INVALID',
+  'CHANNEL_NOT_FOUND',
+  'NOT_A_CHANNEL',
+  'BOT_NOT_ADMIN',
+  'NOT_CHANNEL_ADMIN',
+  'CHANNEL_POST_LIMIT',
+  'ALREADY_POSTED',
+  'POST_FAILED',
+  'POST_NOT_FOUND',
+  'SEASON_NOT_FOUND',
 ]);
 
 /** Translates an API error code; unknown codes get the generic message. */

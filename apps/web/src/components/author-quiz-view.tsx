@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from '@/i18n/navigation';
 import { type AuthorQuiz, bizApi } from '@/lib/biz';
 import { AdSlot } from './ad-slot';
+import { ChannelPostForm } from './channel-post-form';
 import { ConnectTelegram } from './connect-telegram';
 import { ErrorText } from './error-text';
 import { QuestionCard } from './question-card';
@@ -57,6 +58,7 @@ export function AuthorQuizView({ publicId }: { publicId: string }) {
     <div className="stack">
       <ShareView publicId={publicId} progress={quiz.progress} />
       {!isMiniApp && me && !me.isTelegramVerified && <ConnectTelegram purpose="notifications" />}
+      <ChannelPostForm publicId={publicId} />
       <p>{t('friends', { count: quiz.progress.friendsAnswered })}</p>
       <LeaderboardList publicId={publicId} />
       <AdSlot placement="author_return" />

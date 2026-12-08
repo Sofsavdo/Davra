@@ -175,7 +175,17 @@
     "GATE_REQUIRED": "Please subscribe to the sponsor channel first.",
     "CLAIM_WINDOW_CLOSED": "The claim window has closed.",
     "VOUCHER_EXPIRED": "This prize has expired.",
-    "VOUCHER_NOT_FOUND": "Prize not found."
+    "VOUCHER_NOT_FOUND": "Prize not found.",
+    "CHANNEL_INVALID": "Enter the channel as @name.",
+    "CHANNEL_NOT_FOUND": "Channel not found.",
+    "NOT_A_CHANNEL": "That is not a channel. Enter a public channel name.",
+    "BOT_NOT_ADMIN": "Make the bot an admin of the channel (with the right to post and edit).",
+    "NOT_CHANNEL_ADMIN": "You are not an admin of this channel.",
+    "CHANNEL_POST_LIMIT": "You have reached the limit of live posts.",
+    "ALREADY_POSTED": "This quiz is already posted in that channel.",
+    "POST_FAILED": "Telegram did not accept the post.",
+    "POST_NOT_FOUND": "Post not found.",
+    "SEASON_NOT_FOUND": "No such season."
   },
   "create": {
     "nameTitle": "What’s your name?",
@@ -881,5 +891,18 @@
     "xp": "XP earned: {count}",
     "makeCard": "Make a recap card",
     "openCard": "Open the card"
+  },
+  "channelPost": {
+    "title": "Post to my channel",
+    "intro": "Make the bot an admin of your channel and enter its name — the bot posts the quiz and keeps the results up to date.",
+    "placeholder": "@channel_name",
+    "post": "Post to channel",
+    "stop": "Stop",
+    "needTelegram": "Connect Telegram to post to a channel.",
+    "status": {
+      "active": "updating",
+      "stopped": "stopped",
+      "broken": "error (bot removed or post deleted)"
+    }
   }
 }

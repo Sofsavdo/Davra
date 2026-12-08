@@ -2,6 +2,18 @@
 
 Newest first. Each entry: what was done, what is left, which TZ §13 criteria were closed.
 
+## M8.10 — Post to my channel (2026-12-08) ✅
+
+- Done: `channel_posts` (migration `20261208160000_channel_posts`, status CHECK active/stopped/broken); `POST /channel-posts`
+  (public `@name` only; author must be Telegram-verified and own a published quiz; the bot must be an admin that can post and edit;
+  the author must be creator/admin of the channel; at most 3 live posts, setting `channel_posts.max_active_per_user`), `GET /channel-posts`,
+  `DELETE /channel-posts/:id`. The post is plain text in the quiz language with a "start" button (`src=channel` link) showing friends
+  answered and the top 3. Worker job `channel-posts` (every minute) edits a post only when the text changed and 30 s have passed,
+  20 posts per run, a 429 ends the run, a removed bot/deleted message marks the post `broken`; posts stop after 30 days.
+  Web: "Post to my channel" card on the author's quiz page, uz/ru/en strings and error codes.
+- Left: no e2e (needs a real Telegram channel; covered by `test/channel-posts.test.ts` with a mocked Bot API); other objects than quizzes (BLITZ result, duel) can reuse the table (Q92).
+- TZ §13 criteria closed: none new (2.1 loop built).
+
 ## M8.9 — Seasons: calendar, skins, recap (2026-12-08) ✅
 
 - Done: seasons carry `names` (uz/ru/en), a `skin` (colours + elements), a `heroGame` and an `enabled` flag; user cards get `stats`

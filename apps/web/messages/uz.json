@@ -175,7 +175,17 @@
     "GATE_REQUIRED": "Avval homiy kanaliga obuna bo‘l.",
     "CLAIM_WINDOW_CLOSED": "Olish muddati tugagan.",
     "VOUCHER_EXPIRED": "Sovrin muddati tugagan.",
-    "VOUCHER_NOT_FOUND": "Sovrin topilmadi."
+    "VOUCHER_NOT_FOUND": "Sovrin topilmadi.",
+    "CHANNEL_INVALID": "Kanalni @nom ko‘rinishida yozing.",
+    "CHANNEL_NOT_FOUND": "Kanal topilmadi.",
+    "NOT_A_CHANNEL": "Bu kanal emas. Ommaviy kanal nomini yozing.",
+    "BOT_NOT_ADMIN": "Botni kanalga admin qiling (xabar yuborish va tahrirlash huquqi bilan).",
+    "NOT_CHANNEL_ADMIN": "Siz bu kanalning admini emassiz.",
+    "CHANNEL_POST_LIMIT": "Faol postlar soni cheklovga yetdi.",
+    "ALREADY_POSTED": "Bu test shu kanalga allaqachon joylangan.",
+    "POST_FAILED": "Telegram postni qabul qilmadi.",
+    "POST_NOT_FOUND": "Post topilmadi.",
+    "SEASON_NOT_FOUND": "Bunday mavsum yo‘q."
   },
   "create": {
     "nameTitle": "Isming nima?",
@@ -881,5 +891,18 @@
     "xp": "Yig‘ilgan XP: {count}",
     "makeCard": "Yakun kartasini yasash",
     "openCard": "Kartani ochish"
+  },
+  "channelPost": {
+    "title": "Kanalimga joylash",
+    "intro": "Botni o‘z kanalingizga admin qiling, kanal nomini yozing — bot testni joylaydi va natijalarni o‘zi yangilab turadi.",
+    "placeholder": "@kanal_nomi",
+    "post": "Kanalga joylash",
+    "stop": "To‘xtatish",
+    "needTelegram": "Kanalga joylash uchun Telegram’ni ulang.",
+    "status": {
+      "active": "yangilanib turadi",
+      "stopped": "to‘xtatilgan",
+      "broken": "xato (bot olib tashlangan yoki post o‘chirilgan)"
+    }
   }
 }

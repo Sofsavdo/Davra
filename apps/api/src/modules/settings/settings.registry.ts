@@ -119,6 +119,13 @@ export const SETTING_DEFS = {
     max: 1000,
     description: 'Region points for each quiz a person creates (TZ 2.1)',
   },
+  'channel_posts.max_active_per_user': {
+    type: 'int',
+    default: 3,
+    min: 1,
+    max: 20,
+    description: 'Most live "post to my channel" posts one person may keep at a time (TZ 2.1)',
+  },
   'regions.user_daily_cap': {
     type: 'int',
     default: 200,

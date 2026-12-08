@@ -39,6 +39,10 @@ const uz = {
   languageChanged: 'Til o‘zgartirildi: o‘zbekcha.',
   adsTag: '📢 Reklama',
   adsOptOutButton: 'Reklamani o‘chirish',
+  channelPostTitle: '🎯 {name} seni qanchalik yaxshi biladi? Testni yech!',
+  channelPostCount: '{count} ta do‘st javob berdi',
+  channelPostTop: '🏆 Eng yaxshi bilganlar:',
+  channelPostButton: 'Testni boshlash',
   adsOptedOut: 'Tushunarli, endi reklama xabarlari yuborilmaydi.',
 } as const;
 
@@ -76,6 +80,10 @@ const ru: Record<BotMessageKey, string> = {
   languageChanged: 'Язык изменён: русский.',
   adsTag: '📢 Реклама',
   adsOptOutButton: 'Отключить рекламу',
+  channelPostTitle: '🎯 Как хорошо тебя знает {name}? Пройди тест!',
+  channelPostCount: 'Друзей ответило: {count}',
+  channelPostTop: '🏆 Знают лучше всех:',
+  channelPostButton: 'Начать тест',
   adsOptedOut: 'Готово, рекламные сообщения больше не придут.',
 };
 
@@ -111,6 +119,10 @@ const en: Record<BotMessageKey, string> = {
   languageChanged: 'Language changed: English.',
   adsTag: '📢 Advertisement',
   adsOptOutButton: 'Turn off ads',
+  channelPostTitle: '🎯 How well do you know {name}? Take the quiz!',
+  channelPostCount: 'Friends who answered: {count}',
+  channelPostTop: '🏆 Know them best:',
+  channelPostButton: 'Start the quiz',
   adsOptedOut: 'Done — you will not get ad messages any more.',
 };
 

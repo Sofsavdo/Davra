@@ -68,6 +68,7 @@ model User {
   streak               Streak?
   regionPoints         RegionPoint[]
   cards                UserCard[]
+  channelPosts         ChannelPost[]
   cardUnlocks          CardUnlock[]
   streakRewards        StreakReward[]
   league               UserLeague?
@@ -343,6 +344,7 @@ model Quiz {
   season    Season?        @relation(fields: [seasonId], references: [id])
   questions QuizQuestion[]
   answers   QuizAnswer[]
+  posts     ChannelPost[]
 
   @@index([authorId, createdAt])
   @@map("quizzes")
@@ -1671,4 +1673,31 @@ model CardUnlock {
 
   @@unique([userId, templateCode])
   @@map("card_unlocks")
+}
+
+/// A quiz post the bot keeps up to date in the author's own Telegram channel (TZ 2.1 "post to my channel").
+/// `contentHash` is the last text sent, so an unchanged leaderboard never causes an edit.
+model ChannelPost {
+  id            String    @id @default(uuid()) @db.Uuid
+  userId        String    @map("user_id") @db.Uuid
+  quizId        String    @map("quiz_id") @db.Uuid
+  chatId        BigInt    @map("chat_id")
+  channelName   String    @map("channel_name") @db.VarChar(64)
+  channelTitle  String?   @map("channel_title") @db.VarChar(255)
+  messageId     Int       @map("message_id")
+  lang          String    @db.VarChar(8)
+  status        String    @default("active") @db.VarChar(12)
+  contentHash   String    @map("content_hash") @db.VarChar(64)
+  lastEditedAt  DateTime? @map("last_edited_at") @db.Timestamptz(3)
+  lastCheckedAt DateTime? @map("last_checked_at") @db.Timestamptz(3)
+  lastError     String?   @map("last_error") @db.VarChar(255)
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id])
+  quiz Quiz @relation(fields: [quizId], references: [id])
+
+  @@unique([chatId, quizId])
+  @@index([status, lastCheckedAt])
+  @@index([userId, status])
+  @@map("channel_posts")
 }

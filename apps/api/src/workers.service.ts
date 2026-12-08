@@ -12,6 +12,7 @@ import { QuestionQualityService } from './modules/biz/question-quality.service';
 import { LettersDailyService } from './modules/letters/letters-daily.service';
 import { BroadcastEngineService } from './modules/broadcast/broadcast-engine.service';
 import { LeaguesService } from './modules/leagues/leagues.service';
+import { ChannelPostsService } from './modules/channel-posts/channel-posts.service';
 import { RegionsService } from './modules/regions/regions.service';
 import { StreaksService } from './modules/streaks/streaks.service';
 import { PrizeLifecycleService } from './modules/prizes/prize-lifecycle.service';
@@ -33,6 +34,7 @@ import {
 const QUALITY_CRON = '10 3 * * *';
 /** Daily "a new word is open" reminder at 10:00 Tashkent time (TZ 4.2). */
 const LETTERS_DAILY_CRON = '0 10 * * *';
+const CHANNEL_POSTS_CRON = '* * * * *';
 const CAMPAIGN_LIFECYCLE_CRON = '*/5 * * * *';
 /** Evening nudge for runs that are still alive today (TZ 2.3). */
 const STREAK_REMINDER_CRON = '0 19 * * *';
@@ -63,6 +65,7 @@ export class WorkersService implements OnApplicationBootstrap, OnApplicationShut
     private readonly streaks: StreaksService,
     private readonly leagues: LeaguesService,
     private readonly regions: RegionsService,
+    private readonly channelPosts: ChannelPostsService,
     @Inject(MAINTENANCE) private readonly maintenance: Queue,
     @Inject(BROADCAST) private readonly broadcastQueue: Queue,
   ) {}
@@ -94,6 +97,7 @@ export class WorkersService implements OnApplicationBootstrap, OnApplicationShut
         if (job.name === 'campaign-lifecycle') return this.campaigns.tick();
         if (job.name === 'gate-recheck') return this.gateRecheck.run();
         if (job.name === 'prize-lifecycle') return this.prizeLifecycle.tick();
+        if (job.name === 'channel-posts') return this.channelPosts.refresh();
         if (job.name === 'streak-reminder') return this.streaks.remindBurning();
         if (job.name === 'league-close') {
           await this.regions.closeFinishedSeasons();
@@ -138,6 +142,12 @@ export class WorkersService implements OnApplicationBootstrap, OnApplicationShut
       'league-close',
       { pattern: LEAGUE_CLOSE_CRON, tz: 'Asia/Tashkent' },
       { name: 'league-close' },
+    );
+
+    await this.maintenance.upsertJobScheduler(
+      'channel-posts',
+      { pattern: CHANNEL_POSTS_CRON, tz: 'Asia/Tashkent' },
+      { name: 'channel-posts' },
     );
 
     await this.maintenance.upsertJobScheduler(
