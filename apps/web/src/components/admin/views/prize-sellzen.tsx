@@ -12,8 +12,11 @@ const TIERS: Tier[] = ['starter', 'premium', 'vip'];
 
 interface Batch {
   id: string;
-  count: number;
+  requested: number;
   imported: number;
+  reconcileState: 'ok' | 'mismatch' | null;
+  partnerRedeemed: number | null;
+  partnerConverted: number | null;
   status: 'requested' | 'imported' | 'failed';
   error: string | null;
   createdAt: string;
@@ -128,15 +131,21 @@ function SellzenForm({
                   <th>{t('asked')}</th>
                   <th>{t('received')}</th>
                   <th>{t('state')}</th>
+                  <th>{t('sync')}</th>
+                  <th>{t('usedAtSellzen')}</th>
+                  <th>{t('converted')}</th>
                 </tr>
               </thead>
               <tbody>
                 {data.batches.map((b) => (
                   <tr key={b.id}>
                     <td>{new Date(b.createdAt).toLocaleString()}</td>
-                    <td>{b.count}</td>
+                    <td>{b.requested}</td>
                     <td>{b.imported}</td>
                     <td title={b.error ?? undefined}>{t(`states.${b.status}`)}</td>
+                    <td>{b.reconcileState ? t(`syncStates.${b.reconcileState}`) : '—'}</td>
+                    <td>{b.partnerRedeemed ?? '—'}</td>
+                    <td>{b.partnerConverted ?? '—'}</td>
                   </tr>
                 ))}
               </tbody>

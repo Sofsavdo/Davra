@@ -933,6 +933,13 @@
           "requested": "Kutilmoqda",
           "imported": "Omborga qo‘shildi",
           "failed": "Xato (qayta uriniladi)"
+        },
+        "sync": "Sinxron",
+        "usedAtSellzen": "Sellzen’da ishlatilgan",
+        "converted": "Keyin pul to‘lagan",
+        "syncStates": {
+          "ok": "Mos",
+          "mismatch": "Farq bor — tekshiring"
         }
       },
       "reviewRequired": "Qimmat sovrin: har g‘olib avval tasdiqlanadi"

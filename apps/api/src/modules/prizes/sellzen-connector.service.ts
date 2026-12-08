@@ -205,9 +205,19 @@ export class SellzenConnectorService {
         ['code', ...reply.codes].join('\n'),
         actorId,
       );
+      const voucherBatch = await this.prisma.voucherBatch.findFirst({
+        where: { prizeId, filename: `sellzen:${batch.id.slice(0, 8)}` },
+        orderBy: { createdAt: 'desc' },
+        select: { id: true },
+      });
       await this.prisma.connectorBatch.update({
         where: { id: batch.id },
-        data: { status: 'imported', imported: result.imported, error: null },
+        data: {
+          status: 'imported',
+          imported: result.imported,
+          error: null,
+          voucherBatchId: voucherBatch?.id ?? null,
+        },
       });
       return { ...result, connectorBatchId: batch.id, replay: reply.replay };
     } catch (error) {
@@ -223,6 +233,61 @@ export class SellzenConnectorService {
       where: { id },
       data: { status: 'failed', error: message },
     });
+  }
+
+  /**
+   * Compares every imported order with what Sellzen reports (issued, used, paid afterwards). A difference
+   * in the used count means a redeem webhook was lost or never sent: `mismatch` feeds the alerts centre.
+   * Sellzen being unreachable changes nothing (the previous state stays).
+   */
+  async reconcile(now = new Date()): Promise<{ checked: number; mismatched: number }> {
+    if (!this.isConfigured()) return { checked: 0, mismatched: 0 };
+    const { url, key } = this.settings();
+    const batches = await this.prisma.connectorBatch.findMany({
+      where: { status: 'imported', voucherBatchId: { not: null } },
+      select: { id: true, voucherBatchId: true },
+      orderBy: { createdAt: 'desc' },
+      take: 200,
+    });
+    if (batches.length === 0) return { checked: 0, mismatched: 0 };
+    let theirs: Map<string, { issued: number; redeemed: number; converted: number }>;
+    try {
+      const res = await fetch(`${url}/api/partner/davra/reconcile`, {
+        headers: { 'x-partner-key': key },
+        signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+      });
+      if (!res.ok) throw new Error(`Sellzen ${res.status}`);
+      const body = (await res.json()) as {
+        batches?: { batchId: string; issued: number; redeemed: number; converted: number }[];
+      };
+      theirs = new Map((body.batches ?? []).map((b) => [b.batchId, b]));
+    } catch (error) {
+      this.logger.warn(`sellzen reconcile failed: ${String(error)}`);
+      return { checked: 0, mismatched: 0 };
+    }
+    let checked = 0;
+    let mismatched = 0;
+    for (const b of batches) {
+      const t = theirs.get(b.id);
+      if (!t) continue;
+      const ours = await this.prisma.voucher.count({
+        where: { batchId: b.voucherBatchId!, status: 'redeemed' },
+      });
+      const state = ours === t.redeemed ? 'ok' : 'mismatch';
+      checked += 1;
+      if (state === 'mismatch') mismatched += 1;
+      await this.prisma.connectorBatch.update({
+        where: { id: b.id },
+        data: {
+          reconcileState: state,
+          reconciledAt: now,
+          partnerIssued: t.issued,
+          partnerRedeemed: t.redeemed,
+          partnerConverted: t.converted,
+        },
+      });
+    }
+    return { checked, mismatched };
   }
 
   /** Worker job: orders a new batch for every Sellzen prize that runs low. Never throws for one prize. */

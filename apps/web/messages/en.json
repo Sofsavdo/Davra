@@ -933,6 +933,13 @@
           "requested": "Pending",
           "imported": "Added to stock",
           "failed": "Failed (will retry)"
+        },
+        "sync": "Sync",
+        "usedAtSellzen": "Used at Sellzen",
+        "converted": "Paid afterwards",
+        "syncStates": {
+          "ok": "Matches",
+          "mismatch": "Mismatch — check"
         }
       },
       "reviewRequired": "High-value prize: every winner is approved first"

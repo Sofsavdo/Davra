@@ -231,6 +231,40 @@ describe('Sellzen connector (TZ 6.2)', () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
+  it('compares used codes with Sellzen: a lost webhook shows as a mismatch, a match as ok', async () => {
+    const p = await connected();
+    fetchMock.mockResolvedValueOnce(reply(codes(2), 30));
+    await connector.replenish(p.id, 2, null);
+    const batch = await prisma.connectorBatch.findFirstOrThrow({ where: { prizeId: p.id } });
+    expect(batch.voucherBatchId).not.toBeNull();
+
+    const theirs = (redeemed: number) => ({
+      ok: true,
+      json: async () => ({
+        batches: [{ batchId: batch.id, issued: 2, redeemed, converted: 1 }],
+      }),
+    });
+    // Sellzen says one code was used, Davra never heard about it.
+    fetchMock.mockResolvedValueOnce(theirs(1));
+    expect(await connector.reconcile()).toEqual({ checked: 1, mismatched: 1 });
+    expect(
+      await prisma.connectorBatch.findUniqueOrThrow({ where: { id: batch.id } }),
+    ).toMatchObject({
+      reconcileState: 'mismatch',
+      partnerRedeemed: 1,
+      partnerConverted: 1,
+    });
+    // Sellzen unreachable: the state stays as it was.
+    fetchMock.mockRejectedValueOnce(new Error('down'));
+    expect(await connector.reconcile()).toEqual({ checked: 0, mismatched: 0 });
+    // Numbers agree again.
+    fetchMock.mockResolvedValueOnce(theirs(0));
+    await connector.reconcile();
+    expect(
+      (await prisma.connectorBatch.findUniqueOrThrow({ where: { id: batch.id } })).reconcileState,
+    ).toBe('ok');
+  });
+
   it('a prize that is not connected cannot order codes', async () => {
     const p = await prize();
     await expect(connector.replenish(p.id, 1, null)).rejects.toMatchObject({

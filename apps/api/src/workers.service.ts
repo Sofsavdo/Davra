@@ -111,6 +111,7 @@ export class WorkersService implements OnApplicationBootstrap, OnApplicationShut
         if (job.name === 'prize-lifecycle') {
           const result = await this.prizeLifecycle.tick();
           await this.sellzen.autoReplenish();
+          await this.sellzen.reconcile();
           await this.alerts.scan();
           return result;
         }
