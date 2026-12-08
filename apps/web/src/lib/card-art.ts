@@ -30,3 +30,6 @@ export function artName(templateCode: string | undefined, kind: string): string 
 /** The template's thumbnail in the card maker. */
 export const cardThumb = (templateCode: string, kind: string) =>
   `/art/cards/${artName(templateCode, kind)}.webp`;
+
+/** Every thumbnail the card maker can show (both tabs), for preloading. */
+export const ALL_CARD_THUMBS = [...TEMPLATE_ART, 'result'].map((name) => `/art/cards/${name}.webp`);

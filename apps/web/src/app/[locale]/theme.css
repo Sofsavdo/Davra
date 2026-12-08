@@ -2383,3 +2383,19 @@ html[data-playing] .app-main > main :has(> .play-stage) {
   font-size: 0.64rem;
   letter-spacing: -0.01em;
 }
+
+/* Loading states: the old light-theme rule painted every aria-busy element with a near-white
+   shimmer, so a page waiting for its data flashed a big white box. Small busy blocks get the night
+   shimmer; whole-screen skeletons draw their own blocks and stay transparent. */
+[aria-busy='true'] {
+  background: linear-gradient(100deg, var(--glass) 20%, var(--glass-2) 40%, var(--glass) 60%);
+  background-size: 220% 100%;
+}
+main[aria-busy='true'],
+.page-skeleton[aria-busy='true'],
+.boot-skeleton[aria-busy='true'],
+.home-skeleton[aria-busy='true'] {
+  min-height: 0;
+  background: none;
+  animation: none;
+}

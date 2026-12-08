@@ -14,12 +14,31 @@ import { readStorage, writeStorage } from './storage';
 
 type Entry = { data: unknown; at: number; error?: boolean; cause?: unknown };
 
-const PREFIX = 'davra.q.';
-const MAX_AGE_MS = 24 * 3600_000;
+const ROOT = 'davra.q.';
+/** Keys of this build only: what an older version stored may hold parts that no longer exist. */
+const PREFIX = `${ROOT}${process.env.NEXT_PUBLIC_BUILD_ID ?? 'dev'}.`;
+/**
+ * Stored data is shown at once only while it is this fresh. Older data would be visibly replaced
+ * a moment later (the "old screen, then the new one" jump), so the screen waits for the server
+ * instead and appears once, complete (with `useScreenReady`'s time limit as the fallback).
+ */
+const SHOW_STORED_MS = 30 * 60_000;
 const memory = new Map<string, Entry>();
 const inflight = new Map<string, Promise<unknown>>();
 const listeners = new Set<() => void>();
 let scope = 'anon';
+
+// Drop what older builds left behind (once per page load).
+if (typeof window !== 'undefined') {
+  try {
+    for (let i = localStorage.length - 1; i >= 0; i--) {
+      const k = localStorage.key(i);
+      if (k?.startsWith(ROOT) && !k.startsWith(PREFIX)) localStorage.removeItem(k);
+    }
+  } catch {
+    // storage unavailable
+  }
+}
 
 function emit() {
   for (const l of listeners) l();
@@ -43,7 +62,7 @@ export function clearQueryCache() {
   try {
     for (let i = localStorage.length - 1; i >= 0; i--) {
       const k = localStorage.key(i);
-      if (k?.startsWith(PREFIX)) localStorage.removeItem(k);
+      if (k?.startsWith(ROOT)) localStorage.removeItem(k);
     }
   } catch {
     // storage unavailable
@@ -59,7 +78,7 @@ export function peek<T>(key: string): T | undefined {
   if (!raw) return undefined;
   try {
     const entry = JSON.parse(raw) as Entry;
-    if (Date.now() - entry.at > MAX_AGE_MS) return undefined;
+    if (Date.now() - entry.at > SHOW_STORED_MS) return undefined;
     memory.set(key, entry);
     return entry.data as T;
   } catch {

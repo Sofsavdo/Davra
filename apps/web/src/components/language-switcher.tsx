@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 import { Link, usePathname, useRouter } from '@/i18n/navigation';
 import { meApi } from '@/lib/api';
+import { pickedLangThisVisit, rememberPickedLang, rememberProfileLang } from '@/lib/lang-pref';
 import { useSession } from './session-provider';
 
 const LANGUAGES = [
@@ -30,10 +31,13 @@ export function LanguageSwitcher() {
 
   useEffect(() => {
     // A shared test opens in its own language; the saved profile language must not fight that.
-    if (applied.current || !me || pathname.startsWith('/q/')) return;
+    // Nor may it fight a pick made during this visit (the profile update may still be on its way).
+    if (applied.current || !me || pathname.startsWith('/q/') || pickedLangThisVisit()) return;
     applied.current = true;
     const saved = LANGUAGES.find((l) => l.locale === me.lang)?.locale;
-    if (saved && saved !== current) router.replace(pathname, { locale: saved });
+    if (!saved) return;
+    rememberProfileLang(saved);
+    if (saved !== current) router.replace(pathname, { locale: saved });
   }, [me, current, pathname, router]);
 
   useEffect(() => {
@@ -80,6 +84,7 @@ export function LanguageSwitcher() {
                 onClick={() => {
                   applied.current = true;
                   setOpen(false);
+                  rememberPickedLang(locale);
                   if (locale !== current)
                     void meApi.update({ lang: locale }).catch(() => undefined);
                 }}
