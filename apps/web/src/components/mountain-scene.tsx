@@ -13,9 +13,9 @@ export interface Climber {
   isMe?: boolean;
 }
 
-const TOP_Y = 84;
+const TOP_Y = 78;
 const BASE_Y = 268;
-const SLOPE = 0.95;
+const SLOPE = 0.98;
 
 /** Horizontal position on the slope at height `y`; lane -1..1 spreads items across the width. */
 function slopeX(y: number, lane: number): number {

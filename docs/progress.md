@@ -645,3 +645,10 @@ Tablets now use the same shell as desktop in compact form: a 76 px icon rail (ho
   different; the share cards use the alpine one. Still hand-drawn SVG: real illustrations from the owner
   (or generated art) can replace `mountain-art.tsx` without touching the scene logic.
 - Banner is one line and no longer covers the peak.
+
+## M13.6 — Mountain art, second pass
+
+- Broader massif with notched ridges, gradient lit/shade faces, snow fingers, boulders, pines; the
+  scene geometry (`TOP_Y`, `SLOPE`) was retuned so landmarks and climbers sit on the slopes.
+- ElevenLabs image generation was tried for pro-quality art but the account has 0 credits left, so the
+  art stays hand-written SVG. Open: replace `mountain-art.tsx` with real illustrations (Q104).
