@@ -23,6 +23,7 @@ export const PERMISSIONS = {
   'notifications.write': 'Edit service message templates and triggers',
   'prizes.read': 'See prizes and vouchers',
   'prizes.write': 'Edit prizes, revoke and reissue',
+  'prizes.review': 'Approve or refuse winners held for review',
   'vouchers.import': 'Import vouchers',
   'recommendations.read': 'See prize recommendations and winners',
   'recommendations.award': 'Approve prize recommendations and give prizes',

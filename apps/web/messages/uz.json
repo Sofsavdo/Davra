@@ -398,7 +398,9 @@
       "analytics": "Analitika",
       "recommend": "Sovringa tavsiya",
       "health": "Tizim salomatligi",
-      "reports": "Hisobotlar"
+      "reports": "Hisobotlar",
+      "alerts": "Ogohlantirishlar",
+      "reviews": "G‘oliblarni tasdiqlash"
     },
     "reauth": {
       "label": "Muhim amallar uchun 2FA kodi"
@@ -488,7 +490,9 @@
           "lowStock": "ta sovrinning vaucheri tugayapti (10 tadan kam qolgan)",
           "overdueInvoices": "ta hisob-faktura muddati o‘tib to‘lanmagan",
           "sellzenFailed": "ta Sellzen buyurtmasi bajarilmadi",
-          "failedJobs": "ta fon vazifasi xato bilan tugadi"
+          "failedJobs": "ta fon vazifasi xato bilan tugadi",
+          "reviewsPending": "ta g‘olib tasdiqlashni kutyapti",
+          "sellzenMismatch": "ta Sellzen buyurtmasida hisob mos kelmayapti"
         }
       },
       "filters": {
@@ -648,7 +652,8 @@
         "roles_write": "Rol yaratish va ruxsatlarini o‘zgartirish",
         "audit_read": "Audit jurnalini ko‘rish",
         "cabinet_read": "Homiy kabineti: o‘z kampaniyalarini ko‘rish",
-        "cabinet_orders": "Homiy kabineti: buyurtma berish"
+        "cabinet_orders": "Homiy kabineti: buyurtma berish",
+        "prizes_review": "G‘oliblarni tasdiqlash yoki rad etish"
       },
       "groups": {
         "dashboard": "Boshqaruv paneli",
@@ -929,7 +934,8 @@
           "imported": "Omborga qo‘shildi",
           "failed": "Xato (qayta uriniladi)"
         }
-      }
+      },
+      "reviewRequired": "Qimmat sovrin: har g‘olib avval tasdiqlanadi"
     },
     "analytics": {
       "title": "Analitika",
@@ -1023,7 +1029,8 @@
         "NOT_VERIFIED": "Telegram bilan tasdiqlanmagan.",
         "LEFT_CHANNEL": "Bu odam kanaldan chiqib ketgan.",
         "PRIZE_NOT_ELIGIBLE": "Hisob hozir sovrin ololmaydi (shubhali yoki cheklangan).",
-        "PRIZE_SPONSOR_LIMIT": "Bu homiyning sovrin chegarasi to‘lgan."
+        "PRIZE_SPONSOR_LIMIT": "Bu homiyning sovrin chegarasi to‘lgan.",
+        "IN_REVIEW": "G‘olib yangi Telegram akkaunt sifatida tasdiqlash navbatiga tushdi. Tasdiqlangach, qayta «Sovg‘a berish» ni bosing."
       },
       "liveHint": "Bu hali tugamagan davr: kim oldinda ekani va kimga qaysi shart yetmayotgani ko‘rinadi. Bu yerdan sovg‘a berilmaydi; davr tugagach ro‘yxat o‘zi shakllanadi.",
       "liveOf": "Davr turi",
@@ -1170,6 +1177,61 @@
           "rejected": "Rad etilgan"
         }
       }
+    },
+    "alerts": {
+      "title": "Ogohlantirishlar",
+      "hint": "Platformada e’tibor talab qiladigan hamma narsa shu yerda. «Ko‘rdim» bosilsa, belgi o‘chadi; holat yomonlashsa, yana chiqadi. Muammo hal bo‘lsa, o‘zi yopiladi. Ro‘yxat har 10 daqiqada yangilanadi.",
+      "refresh": "Hozir tekshirish",
+      "ackAll": "Hammasini ko‘rdim",
+      "showResolved": "Yopilganlarni ko‘rsatish",
+      "none": "Hozir hech narsa kutmayapti — hammasi joyida.",
+      "noneResolved": "Yopilgan ogohlantirishlar yo‘q.",
+      "open": "Ochish",
+      "ack": "Ko‘rdim",
+      "acked": "ko‘rilgan",
+      "severity": {
+        "info": "Ma’lumot",
+        "warn": "Diqqat",
+        "bad": "Muhim"
+      },
+      "kinds": {
+        "generic": "Hodisa: {kind}",
+        "reviewsPending": "{count} ta g‘olib tasdiqlashni kutyapti",
+        "heldLetters": "{count} ta maktub tekshiruvni kutyapti",
+        "reports24h": "Oxirgi 24 soatda {count} ta shikoyat tushdi",
+        "lowStock": "{count} ta sovrinning vaucheri tugayapti (10 tadan kam qolgan)",
+        "overdueInvoices": "{count} ta hisob-faktura muddati o‘tib to‘lanmagan",
+        "sellzenFailed": "{count} ta Sellzen buyurtmasi bajarilmadi",
+        "sellzenMismatch": "{count} ta Sellzen buyurtmasida Davra va Sellzen hisobi mos kelmayapti",
+        "failedJobs": "{count} ta fon vazifasi xato bilan tugadi",
+        "gateAbandonment": "«{campaign}» kanal sharti: {abandoned} / {sample} odam obunadan keyin chiqib ketdi"
+      }
+    },
+    "reviews": {
+      "title": "G‘oliblarni tasdiqlash",
+      "hint": "Qimmat sovrin yoki yangi Telegram akkaunt bo‘lsa, sovrin darhol berilmaydi — avval siz ko‘rib chiqasiz. Tasdiqlansa, g‘olibga sovrin beriladi va xabar boradi. Rad etilsa, hech narsa berilmaydi va odamga sabab aytilmaydi.",
+      "confirmNote": "Tasdiqlash va rad etish uchun yuqoridagi 2FA kodini kiriting.",
+      "tabs": {
+        "pending": "Kutayotganlar",
+        "approved": "Tasdiqlanganlar",
+        "rejected": "Rad etilganlar"
+      },
+      "empty": "Bu yerda hozircha hech narsa yo‘q.",
+      "person": "Odam",
+      "prize": "Sovrin",
+      "why": "Nega ushlab turildi",
+      "reasons": {
+        "high_value": "Qimmat sovrin",
+        "new_account": "Yangi Telegram akkaunt"
+      },
+      "facts": "Ma’lumot",
+      "age": "Hisob yoshi: {days} kun",
+      "friends": "Taklif qilgan do‘stlari: {count}",
+      "when": "Qachon",
+      "note": "Izoh",
+      "notePlaceholder": "Izoh (ixtiyoriy)",
+      "approve": "Tasdiqlash",
+      "reject": "Rad etish"
     }
   },
   "gate": {

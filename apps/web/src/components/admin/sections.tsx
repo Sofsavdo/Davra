@@ -21,6 +21,8 @@ import { Finance } from './views/finance';
 import { Prizes } from './views/prizes';
 import { Recommend } from './views/recommend';
 import { Health } from './views/health';
+import { Alerts } from './views/alerts';
+import { Reviews } from './views/reviews';
 import { Reports } from './views/reports';
 
 export function SectionView({ section }: { section: SectionId }) {
@@ -35,6 +37,10 @@ export function SectionView({ section }: { section: SectionId }) {
       return <Dashboard />;
     case 'reports':
       return <Reports />;
+    case 'alerts':
+      return <Alerts />;
+    case 'reviews':
+      return <Reviews />;
     case 'health':
       return <Health />;
     case 'analytics':

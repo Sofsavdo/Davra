@@ -7,6 +7,7 @@ import {
   IsNotEmpty,
   IsOptional,
   IsString,
+  IsUrl,
   Matches,
   Max,
   Min,
@@ -138,6 +139,11 @@ export class EnvVars {
   @IsOptional()
   @IsString()
   API_PUBLIC_URL?: string;
+
+  /** New admin alerts are also POSTed here as JSON (chat or incident tool); optional. */
+  @IsOptional()
+  @IsUrl({ require_tld: false })
+  ALERTS_WEBHOOK_URL?: string;
 
   /** PostHog project key; analytics events are also forwarded there when set (TZ 11). */
   @IsOptional()

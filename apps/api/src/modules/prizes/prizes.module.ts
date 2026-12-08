@@ -1,3 +1,4 @@
+import { PrizeReviewsController } from './prize-reviews.controller';
 import { Module } from '@nestjs/common';
 import { AuthGuard } from '../../common/auth/auth.guard';
 import { MyPrizesController } from './my-prizes.controller';
@@ -18,6 +19,7 @@ import { VoucherAssignmentService } from './voucher-assignment.service';
   imports: [PrizeLifecycleModule, NotificationsModule, SettingsModule, SellzenConnectorModule],
   controllers: [
     PrizesController,
+    PrizeReviewsController,
     SellzenConnectorController,
     MyPrizesController,
     PrizeWebhookController,

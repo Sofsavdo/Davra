@@ -83,6 +83,7 @@ model User {
   leagueResults         LeagueResult[]
   xpTransactions        XpTransaction[]
   prizeRecommendations  PrizeRecommendation[]
+  prizeReviews          PrizeReview[]
   level                 UserLevel?
 
   @@index([status])
@@ -1222,6 +1223,9 @@ model Prize {
   vouchers         Voucher[]
   dailyLimits      PrizeDailyLimit[]
   connectorBatches ConnectorBatch[]
+  /// High-value prize: a staff member must approve each winner before a voucher is assigned (TZ 7.5, Q71).
+  reviewRequired   Boolean  @default(false) @map("review_required")
+  reviews          PrizeReview[]
 
   @@unique([sponsorId, code])
   @@map("prizes")
@@ -2010,9 +2014,84 @@ model ConnectorBatch {
   createdBy String?              @map("created_by") @db.Uuid
   createdAt DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt DateTime             @updatedAt @map("updated_at") @db.Timestamptz(3)
+  /// Daily comparison with the sponsor: `ok` or `mismatch` (their used count differs from ours).
+  reconcileState String?         @map("reconcile_state") @db.VarChar(12)
+  reconciledAt   DateTime?       @map("reconciled_at") @db.Timestamptz(3)
+  /// What the sponsor reported at the last comparison.
+  partnerIssued   Int?           @map("partner_issued")
+  partnerRedeemed Int?           @map("partner_redeemed")
+  partnerConverted Int?          @map("partner_converted")
+  /// Codes of this order live in this voucher import batch.
+  voucherBatchId String?         @map("voucher_batch_id") @db.Uuid
 
   prize Prize @relation(fields: [prizeId], references: [id], onDelete: Restrict)
 
   @@index([prizeId, createdAt])
   @@map("connector_batches")
+}
+
+enum PrizeReviewStatus {
+  pending
+  approved
+  rejected
+}
+
+/// A winner waiting for staff approval (TZ 7.5): the prize is high-value or the Telegram account is new.
+/// No voucher or stock is used until it is approved; the key is the same one the award will use.
+model PrizeReview {
+  id             String            @id @default(uuid()) @db.Uuid
+  prizeId        String            @map("prize_id") @db.Uuid
+  userId         String            @map("user_id") @db.Uuid
+  idempotencyKey String            @unique @map("idempotency_key") @db.VarChar(120)
+  source         String            @db.VarChar(32)
+  /// `high_value` or `new_account`.
+  reason         String            @db.VarChar(24)
+  status         PrizeReviewStatus @default(pending)
+  note           String?           @db.VarChar(300)
+  voucherId      String?           @map("voucher_id") @db.Uuid
+  decidedBy      String?           @map("decided_by") @db.Uuid
+  decidedAt      DateTime?         @map("decided_at") @db.Timestamptz(3)
+  createdAt      DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  prize Prize @relation(fields: [prizeId], references: [id], onDelete: Restrict)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([status, createdAt])
+  @@map("prize_reviews")
+}
+
+enum AlertSeverity {
+  info
+  warn
+  bad
+}
+
+enum AlertStatus {
+  open
+  acked
+  resolved
+}
+
+/// The alerts centre (Q55): one open row per condition (`key`); it is updated while the condition lasts
+/// and resolved when it clears. Staff acknowledge a row to take it off the badge.
+model AdminAlert {
+  id         String        @id @default(uuid()) @db.Uuid
+  /// What happened, e.g. `lowStock`; the panel turns it into a sentence.
+  kind       String        @db.VarChar(40)
+  /// Makes a repeat of the same condition update this row instead of adding another.
+  key        String        @db.VarChar(120)
+  severity   AlertSeverity @default(warn)
+  count      Int           @default(1)
+  params     Json          @default("{}")
+  /// Panel section that handles it.
+  section    String        @db.VarChar(24)
+  status     AlertStatus   @default(open)
+  ackedBy    String?       @map("acked_by") @db.Uuid
+  ackedAt    DateTime?     @map("acked_at") @db.Timestamptz(3)
+  resolvedAt DateTime?     @map("resolved_at") @db.Timestamptz(3)
+  createdAt  DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@index([status, createdAt])
+  @@map("admin_alerts")
 }

@@ -21,6 +21,8 @@ import {
   Wallet,
   HeartPulse,
   FileSpreadsheet,
+  Bell,
+  BadgeCheck,
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { type FormEvent, useCallback, useEffect, useState } from 'react';
@@ -36,10 +38,13 @@ import {
 import { AdminContext } from './admin-context';
 import { AdminError } from './admin-error';
 import { SectionView } from './sections';
+import { AlertsBadge } from './views/alerts';
 
 const SECTION_ICONS: Record<SectionId, LucideIcon> = {
   dashboard: LayoutDashboard,
   health: HeartPulse,
+  alerts: Bell,
+  reviews: BadgeCheck,
   analytics: BarChart3,
   reports: FileSpreadsheet,
   users: Users,
@@ -138,6 +143,7 @@ export function AdminApp({ mode = 'admin' }: { mode?: 'admin' | 'sponsor' }) {
                 >
                   <Icon size={18} aria-hidden="true" />
                   <span>{t(`nav.${s.id}`)}</span>
+                  {s.id === 'alerts' && <AlertsBadge />}
                 </button>
               );
             })}

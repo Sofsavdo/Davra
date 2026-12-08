@@ -1,24 +1,40 @@
-import { Controller, Get, Inject, UseGuards } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  HttpCode,
+  Inject,
+  Param,
+  ParseUUIDPipe,
+  Post,
+  Query,
+  Req,
+  UseGuards,
+} from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { type Queue } from 'bullmq';
+import { IsIn, IsOptional } from 'class-validator';
 import { PrismaService } from '../../prisma/prisma.service';
 import { BROADCAST, MAINTENANCE, NOTIFICATIONS } from '../../queues/queues.module';
-import { AdminGuard, Permissions } from './admin.guard';
+import { AlertsService } from '../alerts/alerts.service';
+import { AttentionService, LOW_STOCK } from '../alerts/attention.service';
+import { AdminGuard, CurrentAdmin, Permissions } from './admin.guard';
+import { type AdminPrincipal, type AdminRequest } from './admin.types';
+import { AuditService } from './audit.service';
 
-const DAY = 86_400_000;
-/// A prize with fewer vouchers than this left counts as "running out".
-const LOW_STOCK = 10;
+class AlertListDto {
+  @IsOptional() @IsIn(['live', 'resolved']) status?: 'live' | 'resolved';
+}
 
-export type AttentionKey =
-  'heldLetters' | 'reports24h' | 'lowStock' | 'overdueInvoices' | 'sellzenFailed' | 'failedJobs';
-
-/** What needs a human today, and the health of the machinery behind the panel (TZ 8.2.1, 8.2.13). */
+/** What needs a human today, the alerts centre, and the health of the machinery (TZ 8.2.1, 8.2.13, Q55). */
 @ApiTags('admin')
 @UseGuards(AdminGuard)
 @Controller('admin')
 export class AdminOpsController {
   constructor(
     private readonly prisma: PrismaService,
+    private readonly attention: AttentionService,
+    private readonly alerts: AlertsService,
+    private readonly audit: AuditService,
     @Inject(NOTIFICATIONS) private readonly notifications: Queue,
     @Inject(MAINTENANCE) private readonly maintenance: Queue,
     @Inject(BROADCAST) private readonly broadcast: Queue,
@@ -27,28 +43,56 @@ export class AdminOpsController {
   /** Counts only, no personal data. Each item names the section where it is handled. */
   @Get('attention')
   @Permissions('dashboard.read')
-  async attention() {
-    const now = new Date();
-    const [held, reports, lowStock, overdue, sellzen, failedJobs] = await Promise.all([
-      this.prisma.letter.count({ where: { status: 'held' } }),
-      this.prisma.report.count({ where: { createdAt: { gte: new Date(now.getTime() - DAY) } } }),
-      this.prisma.prize.count({
-        where: { active: true, inventory: { is: { remaining: { lt: LOW_STOCK } } } },
-      }),
-      this.prisma.invoice.count({ where: { status: 'issued', dueAt: { lt: now } } }),
-      this.prisma.connectorBatch.count({ where: { status: 'failed' } }),
-      this.failedJobs(),
-    ]);
-    const items: { key: AttentionKey; count: number; section: string; severity: 'warn' | 'bad' }[] =
-      [
-        { key: 'heldLetters', count: held, section: 'moderation', severity: 'warn' },
-        { key: 'reports24h', count: reports, section: 'moderation', severity: 'warn' },
-        { key: 'lowStock', count: lowStock, section: 'prizes', severity: 'bad' },
-        { key: 'overdueInvoices', count: overdue, section: 'finance', severity: 'bad' },
-        { key: 'sellzenFailed', count: sellzen, section: 'prizes', severity: 'bad' },
-        { key: 'failedJobs', count: failedJobs, section: 'health', severity: 'bad' },
-      ];
-    return { items: items.filter((i) => i.count > 0), lowStockLimit: LOW_STOCK };
+  async needed() {
+    return { items: await this.attention.needed(), lowStockLimit: LOW_STOCK };
+  }
+
+  @Get('alerts')
+  @Permissions('dashboard.read')
+  async list(@Query() q: AlertListDto) {
+    return { items: await this.alerts.list(q.status ?? 'live') };
+  }
+
+  /** The nav badge: alerts nobody has acknowledged yet. */
+  @Get('alerts/summary')
+  @Permissions('dashboard.read')
+  async summary() {
+    return { open: await this.alerts.openCount() };
+  }
+
+  @Post('alerts/:id/ack')
+  @HttpCode(200)
+  @Permissions('dashboard.read')
+  async ack(
+    @Param('id', ParseUUIDPipe) id: string,
+    @CurrentAdmin() admin: AdminPrincipal,
+    @Req() req: AdminRequest,
+  ) {
+    const ok = await this.alerts.ack(id, admin.id);
+    if (ok)
+      await this.audit.record(req, { action: 'alert.ack', targetType: 'alert', targetId: id });
+    return { ok };
+  }
+
+  @Post('alerts/ack-all')
+  @HttpCode(200)
+  @Permissions('dashboard.read')
+  async ackAll(@CurrentAdmin() admin: AdminPrincipal, @Req() req: AdminRequest) {
+    const count = await this.alerts.ackAll(admin.id);
+    await this.audit.record(req, {
+      action: 'alert.ack_all',
+      targetType: 'alert',
+      after: { count },
+    });
+    return { count };
+  }
+
+  /** Re-checks every condition now instead of waiting for the next scheduled pass. */
+  @Post('alerts/refresh')
+  @HttpCode(200)
+  @Permissions('dashboard.read')
+  async refresh() {
+    return this.alerts.scan();
   }
 
   /** Database, queues and partner connection in plain numbers. */
@@ -101,17 +145,5 @@ export class AdminOpsController {
       },
       uptimeSeconds: Math.round(process.uptime()),
     };
-  }
-
-  private async failedJobs(): Promise<number> {
-    let total = 0;
-    for (const q of [this.notifications, this.maintenance, this.broadcast]) {
-      try {
-        total += (await q.getJobCounts('failed')).failed ?? 0;
-      } catch {
-        // an unreachable queue is shown on the health page; it adds nothing here
-      }
-    }
-    return total;
   }
 }

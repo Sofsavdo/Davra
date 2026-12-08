@@ -19,6 +19,7 @@ import { GroupChallengesService } from './modules/group-challenges/group-challen
 import { RegionsService } from './modules/regions/regions.service';
 import { StreaksService } from './modules/streaks/streaks.service';
 import { PrizeLifecycleService } from './modules/prizes/prize-lifecycle.service';
+import { AlertsService } from './modules/alerts/alerts.service';
 import { SellzenConnectorService } from './modules/prizes/sellzen-connector.service';
 import { GateRecheckService } from './modules/gate/gate-recheck.service';
 import { CampaignsService } from './modules/sponsors/campaigns.service';
@@ -69,6 +70,7 @@ export class WorkersService implements OnApplicationBootstrap, OnApplicationShut
     private readonly broadcasts: BroadcastEngineService,
     private readonly prizeLifecycle: PrizeLifecycleService,
     private readonly sellzen: SellzenConnectorService,
+    private readonly alerts: AlertsService,
     private readonly streaks: StreaksService,
     private readonly leagues: LeaguesService,
     private readonly regions: RegionsService,
@@ -109,6 +111,7 @@ export class WorkersService implements OnApplicationBootstrap, OnApplicationShut
         if (job.name === 'prize-lifecycle') {
           const result = await this.prizeLifecycle.tick();
           await this.sellzen.autoReplenish();
+          await this.alerts.scan();
           return result;
         }
         if (job.name === 'group-challenges') return this.groupChallenges.refresh();

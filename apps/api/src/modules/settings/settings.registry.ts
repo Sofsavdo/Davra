@@ -89,6 +89,14 @@ export const SETTING_DEFS = {
     max: 100,
     description: 'Prizes one user may get from one sponsor in the period (TZ 7.5)',
   },
+  'prizes.new_account_tg_id_above': {
+    type: 'int',
+    default: 0,
+    min: 0,
+    max: 100_000_000_000,
+    description:
+      'Telegram IDs above this number count as new accounts and their prizes wait for staff approval; 0 = off (TZ 7.5, Q71)',
+  },
   'rec.day_vip': {
     type: 'int',
     default: 0,

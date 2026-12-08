@@ -398,7 +398,9 @@
       "analytics": "Analytics",
       "recommend": "Prize picks",
       "health": "System health",
-      "reports": "Reports"
+      "reports": "Reports",
+      "alerts": "Alerts",
+      "reviews": "Winner approval"
     },
     "reauth": {
       "label": "2FA code for critical actions"
@@ -488,7 +490,9 @@
           "lowStock": "prizes running low on vouchers (under 10)",
           "overdueInvoices": "invoices overdue and unpaid",
           "sellzenFailed": "Sellzen orders failed",
-          "failedJobs": "background jobs ended with an error"
+          "failedJobs": "background jobs ended with an error",
+          "reviewsPending": "winners are waiting for approval",
+          "sellzenMismatch": "Sellzen orders with mismatched data"
         }
       },
       "filters": {
@@ -648,7 +652,8 @@
         "roles_write": "Create roles and change their permissions",
         "audit_read": "See the audit log",
         "cabinet_read": "Sponsor cabinet: see own campaigns",
-        "cabinet_orders": "Sponsor cabinet: place orders"
+        "cabinet_orders": "Sponsor cabinet: place orders",
+        "prizes_review": "Approve or refuse held winners"
       },
       "groups": {
         "dashboard": "Dashboard",
@@ -929,7 +934,8 @@
           "imported": "Added to stock",
           "failed": "Failed (will retry)"
         }
-      }
+      },
+      "reviewRequired": "High-value prize: every winner is approved first"
     },
     "analytics": {
       "title": "Analytics",
@@ -1023,7 +1029,8 @@
         "NOT_VERIFIED": "Not verified with Telegram.",
         "LEFT_CHANNEL": "This person has left a required channel.",
         "PRIZE_NOT_ELIGIBLE": "This account cannot get a prize right now (suspicious or restricted).",
-        "PRIZE_SPONSOR_LIMIT": "This sponsor’s prize limit is reached."
+        "PRIZE_SPONSOR_LIMIT": "This sponsor’s prize limit is reached.",
+        "IN_REVIEW": "This winner went to the approval queue as a new Telegram account. After approval press «Give prize» again."
       },
       "liveHint": "This period is not over yet: you see who is ahead and which rule holds someone back. No prizes are given from here; the list forms by itself when the period ends.",
       "liveOf": "Period type",
@@ -1170,6 +1177,61 @@
           "rejected": "Rejected"
         }
       }
+    },
+    "alerts": {
+      "title": "Alerts",
+      "hint": "Everything on the platform that needs attention. «Seen» clears the badge; if it gets worse it comes back. When the problem is fixed the alert closes by itself. The list refreshes every 10 minutes.",
+      "refresh": "Check now",
+      "ackAll": "Mark all seen",
+      "showResolved": "Show closed",
+      "none": "Nothing is waiting right now — all good.",
+      "noneResolved": "No closed alerts.",
+      "open": "Open",
+      "ack": "Seen",
+      "acked": "seen",
+      "severity": {
+        "info": "Info",
+        "warn": "Attention",
+        "bad": "Important"
+      },
+      "kinds": {
+        "generic": "Event: {kind}",
+        "reviewsPending": "{count} winners are waiting for approval",
+        "heldLetters": "{count} letters are waiting for review",
+        "reports24h": "{count} reports in the last 24 hours",
+        "lowStock": "{count} prizes are running low on vouchers (under 10)",
+        "overdueInvoices": "{count} invoices are overdue and unpaid",
+        "sellzenFailed": "{count} Sellzen orders failed",
+        "sellzenMismatch": "{count} Sellzen orders where Davra and Sellzen disagree",
+        "failedJobs": "{count} background jobs ended with an error",
+        "gateAbandonment": "Channel requirement «{campaign}»: {abandoned} of {sample} left after subscribing"
+      }
+    },
+    "reviews": {
+      "title": "Winner approval",
+      "hint": "When a prize is high-value or the Telegram account is new, the prize is not given at once — you look first. If approved, the winner gets the prize and a message. If refused, nothing is given and the person is not told why.",
+      "confirmNote": "Enter the 2FA code at the top to approve or refuse.",
+      "tabs": {
+        "pending": "Waiting",
+        "approved": "Approved",
+        "rejected": "Refused"
+      },
+      "empty": "Nothing here yet.",
+      "person": "Person",
+      "prize": "Prize",
+      "why": "Why it was held",
+      "reasons": {
+        "high_value": "High-value prize",
+        "new_account": "New Telegram account"
+      },
+      "facts": "Facts",
+      "age": "Account age: {days} days",
+      "friends": "Friends invited: {count}",
+      "when": "When",
+      "note": "Note",
+      "notePlaceholder": "Note (optional)",
+      "approve": "Approve",
+      "reject": "Refuse"
     }
   },
   "gate": {

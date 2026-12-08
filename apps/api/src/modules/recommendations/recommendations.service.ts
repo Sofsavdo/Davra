@@ -415,7 +415,10 @@ export class RecommendationsService {
         userId: rec.userId,
         idempotencyKey: `rec:${rec.userId}`,
         source: 'recommendation',
+        approvedBy: adminId,
       });
+      // Held for staff review (new Telegram account): the person stays on the list until it is approved.
+      if ('pending' in given) return { id, ok: false, code: 'IN_REVIEW' };
       voucherId = given.voucherId;
     } catch (error) {
       const code = (error as { response?: { code?: string } }).response?.code;

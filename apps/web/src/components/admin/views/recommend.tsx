@@ -70,6 +70,7 @@ type AwardResult = { id: string; ok: true } | { id: string; ok: false; code: str
 
 const dateOf = (iso: string) => new Date(iso).toLocaleDateString('uz-UZ');
 const KNOWN_CODES = new Set([
+  'IN_REVIEW',
   'NOT_PENDING',
   'NOT_FOUND',
   'ALREADY_WINNER',
