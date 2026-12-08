@@ -632,3 +632,8 @@ Tablets now use the same shell as desktop in compact form: a 76 px icon rail (ho
 - Empty-state hint now invites friends to climb the mountain. e2e covers the banner.
 - Not yet: push/bot reminder when a friend climbs (needs the notification template, TZ 5.x), sound,
   shareable mountain picture.
+
+## M13.4 — Mountain on the share card (TZ 2.2)
+
+- The Story (1080×1920) and preview (1200×630) cards now show the mountain (SVG shapes; Satori has
+  no emoji font, so the art is plain shapes). Not yet: friends' climbers on the card, sound.

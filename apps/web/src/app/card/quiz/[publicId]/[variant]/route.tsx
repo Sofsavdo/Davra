@@ -58,6 +58,20 @@ export async function GET(
           gap: story ? 40 : 24,
         }}
       >
+        <svg
+          width={story ? 640 : 300}
+          height={story ? 430 : 200}
+          viewBox="0 0 320 215"
+          style={{ display: 'flex' }}
+        >
+          <path d="M0 215 L90 105 L135 160 L190 80 L320 215 Z" fill="#8f9be0" opacity="0.5" />
+          <path d="M160 14 L16 215 L304 215 Z" fill="#a9b4e8" />
+          <path d="M160 14 L128 62 L146 54 L160 70 L174 54 L192 62 Z" fill="#ffffff" />
+          <path d="M160 14 L160 -6 L184 2 L160 8 Z" fill="#ff6b6b" />
+          <circle cx="104" cy="170" r="9" fill="#ffd54a" />
+          <circle cx="212" cy="135" r="9" fill="#ffb020" />
+          <circle cx="150" cy="92" r="10" fill="#ffd54a" />
+        </svg>
         <div style={{ display: 'flex', fontSize: story ? 96 : 64, lineHeight: 1.15 }}>{title}</div>
         <div style={{ display: 'flex', fontSize: story ? 48 : 32, opacity: 0.85 }}>{subtitle}</div>
       </div>
