@@ -311,7 +311,9 @@
     "delete": "Delete test",
     "deleteWarning": "The test will be deleted and the link will stop working. Are you sure?",
     "done": "Done",
-    "tierLadder": "Tiers"
+    "tierLadder": "Tiers",
+    "lettersShare": "Ask for secret letters",
+    "lettersShareHint": "Friends can write you secret letters without taking the test. This link is for letters only."
   },
   "tiers": {
     "none": "Basic",

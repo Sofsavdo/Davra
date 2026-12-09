@@ -311,7 +311,9 @@
     "delete": "Testni o‘chirish",
     "deleteWarning": "Test o‘chiriladi va havola ishlamay qoladi. Ishonchingiz komilmi?",
     "done": "Tayyor",
-    "tierLadder": "Darajalar"
+    "tierLadder": "Darajalar",
+    "lettersShare": "Menga sirli maktub yozdirish",
+    "lettersShareHint": "Do‘stlaring testni yechgach, sirli maktub ham yozishi mumkin. Bu havola faqat maktub uchun."
   },
   "tiers": {
     "none": "Oddiy",
