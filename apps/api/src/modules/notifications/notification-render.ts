@@ -10,7 +10,13 @@ export interface RenderedMessage {
 
 /** Turns a stored notification into bot text in the user's language. Payload values are plain text. */
 /** Moments worth a picture: prizes, milestones, streak rewards and league promotions. */
-const WITH_BANNER = new Set(['prize_won', 'milestone_reached', 'streak_reward', 'league_promoted']);
+const WITH_BANNER = new Set([
+  'letter_received',
+  'prize_won',
+  'milestone_reached',
+  'streak_reward',
+  'league_promoted',
+]);
 
 export function renderNotification(
   ...args: Parameters<typeof renderPlain>
@@ -47,6 +53,14 @@ function renderPlain(
         button: {
           text: botText(locale, 'viewResults'),
           url: webAppUrl(links, localizedPath(locale, '/')),
+        },
+      };
+    case 'letter_received':
+      return {
+        text: botText(locale, 'letterReceived'),
+        button: {
+          text: botText(locale, 'openLetters'),
+          url: webAppUrl(links, localizedPath(locale, '/letters')),
         },
       };
     case 'letter_word':

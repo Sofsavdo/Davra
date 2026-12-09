@@ -219,6 +219,9 @@ describe('BIZ friendship test (TZ 4.1, 2.2)', () => {
         myResult: null,
       });
       expect(res.body.questions).toHaveLength(10);
+      // A friend can write a secret letter to the author straight after the result (TZ 4.2).
+      const box = await http().get('/api/v1/letter-boxes/me').set(auth(author)).expect(200);
+      expect(res.body.authorLetterBoxId).toBe(box.body.publicId);
       expect(res.body.questions[0].options).toHaveLength(4);
       const body = JSON.stringify(res.body);
       expect(body).not.toMatch(/authorChoice|choice|correct|authorPicks/i);

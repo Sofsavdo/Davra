@@ -109,7 +109,14 @@ export function AnswerFlow({ initial }: { initial: PublicQuiz }) {
 
   if (quiz.isAuthor) return <AuthorQuizView publicId={quiz.publicId} />;
   if (phase === 'result' && result)
-    return <ResultView publicId={quiz.publicId} result={result} authorName={quiz.authorName} />;
+    return (
+      <ResultView
+        publicId={quiz.publicId}
+        result={result}
+        authorName={quiz.authorName}
+        letterBoxId={quiz.authorLetterBoxId}
+      />
+    );
 
   if (phase === 'name') {
     const { ref, src } = linkParams();

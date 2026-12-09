@@ -27,6 +27,8 @@ export const DEFAULT_SERVICE_CAP = 2;
 // the general 2-a-day service cap.
 export const KIND_POLICIES: Record<string, KindPolicy> = {
   quiz_answer: { priority: 'service', dailyCap: 5, overflow: 'digest' },
+  // "A secret letter arrived": up to 3 a day, the rest are dropped (the inbox shows them all).
+  letter_received: { priority: 'service', dailyCap: 3, overflow: 'skip' },
   quiz_digest: { priority: 'service', dailyCap: null, overflow: 'skip' },
   // Prize messages outrank service ones and are never capped (TZ 9.2).
   prize_won: { priority: 'prize', dailyCap: null, overflow: 'skip' },
