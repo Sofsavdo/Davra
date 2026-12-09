@@ -321,7 +321,8 @@
     "lettersShare": "Ask for secret letters",
     "lettersShareHint": "Friends can write you secret letters without taking the test. This link is for letters only.",
     "inviteText": "How well do you know me? Take my test 👇",
-    "openTest": "Open the test"
+    "openTest": "Open the test",
+    "pictureFailed": "The picture could not be sent, sharing text and link instead"
   },
   "tiers": {
     "none": "Basic",

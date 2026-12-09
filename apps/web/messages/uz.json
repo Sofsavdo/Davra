@@ -321,7 +321,8 @@
     "lettersShare": "Menga sirli maktub yozdirish",
     "lettersShareHint": "Do‘stlaring testni yechgach, sirli maktub ham yozishi mumkin. Bu havola faqat maktub uchun.",
     "inviteText": "Meni qanchalik yaxshi bilasan? Testimni yechib ko‘r 👇",
-    "openTest": "Testni ochish"
+    "openTest": "Testni ochish",
+    "pictureFailed": "Rasm yuborilmadi, matn va havola bilan ulashildi"
   },
   "tiers": {
     "none": "Oddiy",
