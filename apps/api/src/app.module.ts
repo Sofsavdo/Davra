@@ -9,12 +9,15 @@ import { BizModule } from './modules/biz/biz.module';
 import { BotUpdatesModule } from './modules/bot/bot-updates.module';
 import { GameEngineModule } from './modules/game-engine/game-engine.module';
 import { PrizesModule } from './modules/prizes/prizes.module';
+import { RecommendationsModule } from './modules/recommendations/recommendations.module';
 import { FinanceModule } from './modules/finance/finance.module';
+import { ReportsModule } from './modules/reports/reports.module';
 import { AdsModule } from './modules/ads/ads.module';
 import { BroadcastsModule } from './modules/broadcast/broadcasts.module';
 import { GateModule } from './modules/gate/gate.module';
 import { LettersModule } from './modules/letters/letters.module';
 import { SponsorsModule } from './modules/sponsors/sponsors.module';
+import { UploadsModule } from './modules/uploads/uploads.module';
 import { ModerationModule } from './modules/moderation/moderation.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
 import { SettingsModule } from './modules/settings/settings.module';
@@ -82,9 +85,12 @@ import { RedisModule } from './redis/redis.module';
     BroadcastsModule,
     AdsModule,
     FinanceModule,
+    ReportsModule,
     PrizesModule,
+    RecommendationsModule,
     GameEngineModule,
     SponsorsModule,
+    UploadsModule,
     NotificationsModule,
     BotUpdatesModule,
   ],

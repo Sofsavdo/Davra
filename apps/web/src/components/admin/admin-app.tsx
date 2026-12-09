@@ -15,9 +15,15 @@ import {
   Settings,
   ShieldCheck,
   Sparkles,
+  Trophy,
   UserCog,
   Users,
   Wallet,
+  HeartPulse,
+  FileSpreadsheet,
+  Bell,
+  BadgeCheck,
+  Handshake,
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { type FormEvent, useCallback, useEffect, useState } from 'react';
@@ -33,15 +39,22 @@ import {
 import { AdminContext } from './admin-context';
 import { AdminError } from './admin-error';
 import { SectionView } from './sections';
+import { AlertsBadge } from './views/alerts';
 
 const SECTION_ICONS: Record<SectionId, LucideIcon> = {
   dashboard: LayoutDashboard,
+  health: HeartPulse,
+  alerts: Bell,
+  reviews: BadgeCheck,
+  sponsors: Handshake,
   analytics: BarChart3,
+  reports: FileSpreadsheet,
   users: Users,
   moderation: ShieldCheck,
   content: Gamepad2,
   broadcasts: Megaphone,
   prizes: Gift,
+  recommend: Trophy,
   finance: Wallet,
   settings: Settings,
   staff: UserCog,
@@ -111,7 +124,7 @@ export function AdminApp({ mode = 'admin' }: { mode?: 'admin' | 'sponsor' }) {
 
   const allowed = SECTION_LIST.filter((s) => can(me, s.permission));
   return (
-    <AdminContext.Provider value={{ me, totp, takeTotp: () => setTotp('') }}>
+    <AdminContext.Provider value={{ me, totp, takeTotp: () => setTotp(''), go: setSection }}>
       <div className={`admin admin-${mode}`}>
         <aside className="admin-side">
           <div className="admin-brand">
@@ -132,6 +145,7 @@ export function AdminApp({ mode = 'admin' }: { mode?: 'admin' | 'sponsor' }) {
                 >
                   <Icon size={18} aria-hidden="true" />
                   <span>{t(`nav.${s.id}`)}</span>
+                  {s.id === 'alerts' && <AlertsBadge />}
                 </button>
               );
             })}

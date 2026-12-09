@@ -37,17 +37,44 @@ export class InstagramService implements OnModuleInit {
     });
   }
 
-  async status(userId: string): Promise<{ url: string | null; done: boolean }> {
-    const url = offerUrl(await this.settings.get('instagram.follow_url'));
-    if (!url) return { url: null, done: true };
-    const seen = await this.prisma.instagramOffer.findUnique({ where: { userId } });
-    return { url, done: Boolean(seen) };
+  /**
+   * The Instagram page to offer: a running sponsor campaign that carries its own `instagramUrl`
+   * (a stable pick per person, so a reload shows the same page), else the platform account.
+   */
+  private async pick(userId: string): Promise<{ url: string | null; campaignId: string | null }> {
+    const now = new Date();
+    const running = await this.prisma.campaign.findMany({
+      where: { status: 'active', startsAt: { lte: now }, endsAt: { gt: now } },
+      select: { id: true, creative: true },
+      orderBy: { id: 'asc' },
+    });
+    const sponsored = running
+      .map((c) => ({
+        id: c.id,
+        url: offerUrl(String((c.creative as { instagramUrl?: string } | null)?.instagramUrl ?? '')),
+      }))
+      .filter((c): c is { id: string; url: string } => c.url !== null);
+    if (sponsored.length > 0) {
+      const index = parseInt(userId.replace(/-/g, '').slice(0, 8), 16) % sponsored.length;
+      return { url: sponsored[index]!.url, campaignId: sponsored[index]!.id };
+    }
+    return { url: offerUrl(await this.settings.get('instagram.follow_url')), campaignId: null };
   }
 
-  async click(userId: string): Promise<{ url: string | null; done: boolean }> {
+  async status(userId: string): Promise<{ url: string | null; done: boolean; sponsored: boolean }> {
+    const [offer, seen] = await Promise.all([
+      this.pick(userId),
+      this.prisma.instagramOffer.findUnique({ where: { userId } }),
+    ]);
+    if (!offer.url) return { url: null, done: true, sponsored: false };
+    return { url: offer.url, done: Boolean(seen), sponsored: offer.campaignId !== null };
+  }
+
+  async click(userId: string): Promise<{ url: string | null; done: boolean; sponsored: boolean }> {
+    const offer = await this.pick(userId);
     await this.prisma.instagramOffer.upsert({
       where: { userId },
-      create: { userId },
+      create: { userId, campaignId: offer.campaignId },
       update: {},
     });
     return this.status(userId);

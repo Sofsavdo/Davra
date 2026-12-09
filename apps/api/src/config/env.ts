@@ -7,6 +7,7 @@ import {
   IsNotEmpty,
   IsOptional,
   IsString,
+  IsUrl,
   Matches,
   Max,
   Min,
@@ -37,12 +38,16 @@ export class EnvVars {
   @IsNotEmpty()
   DATABASE_URL!: string;
 
-  /** Postgres connections per API or worker process (node-postgres pool size). */
+  /**
+   * Postgres connections per API or worker process (node-postgres pool size). Keep
+   * (processes x this) below the database limit, and at least 10: fewer than the concurrent
+   * transactions made game completions time out under load (infra/load/README.md).
+   */
   @Type(() => Number)
   @IsInt()
-  @Min(1)
+  @Min(2)
   @Max(200)
-  DB_POOL_MAX: number = 10;
+  DB_POOL_MAX: number = 20;
 
   @IsString()
   @IsNotEmpty()
@@ -124,11 +129,52 @@ export class EnvVars {
   @Matches(/^[A-Za-z0-9_-]{16,256}$/)
   TELEGRAM_WEBHOOK_SECRET?: string;
 
+  /** Directory for uploaded files (creative images, contracts). Mount a persistent volume here. */
+  @IsString()
+  UPLOAD_DIR: string = './uploads';
+
+  /** Staging only: lets k6 (header `x-load-test`) skip per-IP rate limits. Leave empty in production. */
+  @IsOptional()
+  @IsString()
+  @MinLength(24)
+  LOAD_TEST_TOKEN?: string;
+
+  /** Sentry DSN for error monitoring. Off while empty. */
+  @IsOptional()
+  @IsUrl({ require_tld: false })
+  SENTRY_DSN?: string;
+
+  /** Release label shown in Sentry (a git SHA or version). */
+  @IsOptional()
+  @IsString()
+  SENTRY_RELEASE?: string;
+
   /** Bearer token for GET /api/v1/metrics (Prometheus). The endpoint is off while this is empty. */
   @IsOptional()
   @IsString()
   @MinLength(16)
   METRICS_TOKEN?: string;
+
+  /** Sellzen partner API base, e.g. https://sellzen.uz. The connector is off while this or the key is empty. */
+  @IsOptional()
+  @IsString()
+  SELLZEN_API_URL?: string;
+
+  /** Key sent as `x-partner-key` to Sellzen (the same value is DAVRA_PARTNER_KEY on Sellzen's side). */
+  @IsOptional()
+  @IsString()
+  @MinLength(24)
+  SELLZEN_PARTNER_KEY?: string;
+
+  /** Public base of this API (https, reachable by Sellzen) used for the "redeemed" callback; defaults to WEB_BASE_URL/api/v1. */
+  @IsOptional()
+  @IsString()
+  API_PUBLIC_URL?: string;
+
+  /** New admin alerts are also POSTed here as JSON (chat or incident tool); optional. */
+  @IsOptional()
+  @IsUrl({ require_tld: false })
+  ALERTS_WEBHOOK_URL?: string;
 
   /** PostHog project key; analytics events are also forwarded there when set (TZ 11). */
   @IsOptional()

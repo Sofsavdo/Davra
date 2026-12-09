@@ -19,6 +19,12 @@ import { Audit } from './views/audit';
 import { Broadcasts } from './views/broadcasts';
 import { Finance } from './views/finance';
 import { Prizes } from './views/prizes';
+import { Recommend } from './views/recommend';
+import { Health } from './views/health';
+import { Alerts } from './views/alerts';
+import { Reviews } from './views/reviews';
+import { Sponsors } from './views/sponsors';
+import { Reports } from './views/reports';
 
 export function SectionView({ section }: { section: SectionId }) {
   switch (section) {
@@ -30,6 +36,16 @@ export function SectionView({ section }: { section: SectionId }) {
       return <SponsorNewOrder />;
     case 'dashboard':
       return <Dashboard />;
+    case 'reports':
+      return <Reports />;
+    case 'alerts':
+      return <Alerts />;
+    case 'reviews':
+      return <Reviews />;
+    case 'sponsors':
+      return <Sponsors />;
+    case 'health':
+      return <Health />;
     case 'analytics':
       return <Analytics />;
     case 'users':
@@ -40,6 +56,8 @@ export function SectionView({ section }: { section: SectionId }) {
       return <Content />;
     case 'prizes':
       return <Prizes />;
+    case 'recommend':
+      return <Recommend />;
     case 'finance':
       return <Finance />;
     case 'invoices':

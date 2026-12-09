@@ -1,3 +1,4 @@
+import { timingSafeEqual } from 'node:crypto';
 import {
   type CanActivate,
   type ExecutionContext,
@@ -69,7 +70,10 @@ export class RateLimitGuard implements CanActivate {
     const res = context.switchToHttp().getResponse<Response>();
     const nowSec = Math.floor(Date.now() / 1000);
 
+    // Load tests (infra/load) run from one IP: with the shared secret they skip the per-IP and per-device rules only.
+    const loadTest = this.isLoadTest(req);
     for (const rule of rules) {
+      if (loadTest && rule.by !== 'user') continue;
       const subject = subjectOf(rule, req);
       const windowStart = nowSec - (nowSec % rule.windowSec);
       const key = `rl:${rule.name}:${subject}:${windowStart}`;
@@ -85,5 +89,15 @@ export class RateLimitGuard implements CanActivate {
       }
     }
     return true;
+  }
+
+  /** Off unless LOAD_TEST_TOKEN (24+ chars) is set on staging; compared in constant time. */
+  private isLoadTest(req: AppRequest): boolean {
+    const secret = process.env.LOAD_TEST_TOKEN;
+    const sent = req.headers['x-load-test'];
+    if (!secret || secret.length < 24 || typeof sent !== 'string') return false;
+    const a = Buffer.from(sent);
+    const b = Buffer.from(secret);
+    return a.length === b.length && timingSafeEqual(a, b);
   }
 }

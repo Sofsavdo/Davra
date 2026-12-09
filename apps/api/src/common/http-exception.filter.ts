@@ -7,6 +7,7 @@ import {
   Logger,
 } from '@nestjs/common';
 import type { Response } from 'express';
+import { reportError } from './monitoring';
 
 /** Unified error body for every API error (docs/architecture.md §5). */
 export interface ApiErrorBody {
@@ -33,6 +34,7 @@ export class AllExceptionsFilter implements ExceptionFilter {
 
     if (exception instanceof HttpException) {
       const status = exception.getStatus();
+      if (status >= 500) reportError(exception);
       const body = exception.getResponse();
       const payload =
         typeof body === 'object' && body !== null ? (body as Record<string, unknown>) : {};
@@ -52,6 +54,7 @@ export class AllExceptionsFilter implements ExceptionFilter {
 
     // Unknown errors never leak internals to the client.
     this.logger.error(exception instanceof Error ? exception.stack : String(exception));
+    reportError(exception);
     res.status(HttpStatus.INTERNAL_SERVER_ERROR).json({
       error: { code: 'INTERNAL_ERROR', message: 'Internal server error' },
     } satisfies ApiErrorBody);

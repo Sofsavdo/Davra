@@ -1,3 +1,4 @@
+import { AdsService } from '../ads/ads.service';
 import { AnalyticsService } from '../analytics/analytics.service';
 import {
   BadRequestException,
@@ -48,6 +49,7 @@ export class AuthService {
     private readonly users: UsersService,
     private readonly merges: UserMergeService,
     private readonly analytics: AnalyticsService,
+    private readonly ads: AdsService,
   ) {}
 
   // ---------------------------------------------------------------- guest (TZ 3.1)
@@ -85,6 +87,8 @@ export class AuthService {
     }
     const displayName = moderateDisplayName(dto.name);
     const refUserId = dto.ref ? await this.existingUserId(dto.ref) : undefined;
+    // Ad network test group (Q13): never allowed to break a sign-up.
+    const adGroup = await this.ads.groupFor(dto.deviceId).catch(() => null);
     const guestToken = randomToken(32);
     const recoveryCode = generateRecoveryCode();
 
@@ -98,6 +102,7 @@ export class AuthService {
           ageGroup: dto.ageGroup,
           signupSrc: dto.src,
           signupRefUserId: refUserId,
+          adGroup,
         },
       });
       this.analytics.emit('signup', {

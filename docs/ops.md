@@ -11,7 +11,9 @@
   - `davra_queue_jobs{state="failed"}` growing, or `{queue="notifications",state="waiting"}` above 50 000 for 15 min
   - `/health/ready` failing for 2 min
 - **Dead letters:** BullMQ keeps failed jobs (`removeOnFail: 5000`); the `failed` gauge is the dead-letter count. Inspect with the Railway Redis shell or Bull Board in staging.
-- **Errors (Sentry):** not wired yet. `@sentry/node` and `@sentry/nextjs` wait for the owner's approval of Q20; add the DSN as `SENTRY_DSN` then.
+- **Errors (Sentry):** set `SENTRY_DSN` on the API and worker services and `NEXT_PUBLIC_SENTRY_DSN` on the web service (the latter is baked in at build time, so set it before the build). `SENTRY_RELEASE` is optional (the git SHA). Only 5xx errors, failed queue jobs and unhandled worker rejections are sent; cookies, headers, bodies, query strings and user data are stripped (`common/monitoring.ts`, `instrumentation*.ts`). Create a Sentry alert rule "new issue" to your Telegram or e-mail.
+- **Product analytics (PostHog):** set `POSTHOG_API_KEY` (and `POSTHOG_HOST` for the EU cloud). Events are forwarded by the server with an opaque user id only.
+- **Admin alerts:** the admin panel's "Ogohlantirishlar" page lists everything that needs a person; set `ALERTS_WEBHOOK_URL` to also push new alerts to a chat.
 
 ## Backups and restore (needs the hosting account; not testable from code)
 
@@ -36,10 +38,13 @@ region; cross-region hops add 80+ ms to every query.
 (Redis adapter), daily boards and league seats live in Redis; the browser uses WebSocket only, so no sticky
 sessions are needed. Keep `worker` at 1 replica (its ticks assume one runner; BullMQ jobs are safe either way).
 
-**Connections:** each api/worker process opens up to `DB_POOL_MAX` (default 10) Postgres connections.
+**Connections:** each api/worker process opens up to `DB_POOL_MAX` (default 20) Postgres connections.
 `(api replicas + worker replicas) × DB_POOL_MAX` must stay below Postgres `max_connections` (100 by default,
-leave ~10 for admin and migrations). Example: 8 api + 1 worker at 10 = 90. Beyond that, put PgBouncer
-(Railway offers it on its Postgres) in front, or raise `max_connections` with the database's memory.
+leave ~10 for admin and migrations). Example: 4 api + 1 worker at 20 = 100 is already too many, so set
+`DB_POOL_MAX=10` once there are more than 3 api replicas (8 api + 1 worker at 10 = 90). Do not go below 10:
+a k6 run showed that a pool smaller than the number of concurrent transactions makes game completions time
+out. Beyond that, put PgBouncer (Railway offers it on its Postgres) in front, or raise `max_connections` with
+the database's memory.
 
 **Rough capacity:** one api process served about 430 req/s of mixed user flows in the local load test
 (`infra/load/flows.mjs`). A busy evening with 30 000 people online, each making a request every few seconds,
@@ -56,3 +61,11 @@ migration ran before launch, on small tables.
 
 **Load test:** `node infra/load/flows.mjs <base-url> <concurrency> <seconds>` against staging only; it creates
 guests and answers one quiz. The API under test needs `TRUST_PROXY_HOPS=1`.
+
+## Files (uploads)
+
+Creative images and sponsor contracts are written to `UPLOAD_DIR` (default `./uploads`). **Mount a persistent volume there on Railway** (and include it in backups), otherwise files vanish at every deploy. Creative images are served publicly at `/api/v1/uploads/<id>` with a one-year cache; contracts only through the signed-in admin or cabinet.
+
+## Load scripts
+
+Load scripts and how to run them: `infra/load/README.md`. Run `smoke.k6.js` after every deploy.

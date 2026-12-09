@@ -726,6 +726,63 @@ Tablets now use the same shell as desktop in compact form: a 76 px icon rail (ho
   with Telegram status and a settings list.
 - Research: `docs/design-research.md`.
 
+## Prize recommendations (Q109, 2026-12-08)
+
+- Admin section "Sovringa tavsiya": daily and weekly lists (VIP / Premium / Starter), current-period standings with the rule that holds each person back, "given" list, settings (slots, rules, prize per level).
+- Backend: `recommendations` module, migration `20261208240000_recommendations` (frozen snapshots, one win per person enforced by a partial unique index), settings `rec.*`, permissions `recommendations.read` / `recommendations.award` (Prize Manager role; re-run the admin seed to add them to existing roles).
+- Tests: `test/recommendations.test.ts` (ranking, rule filters, period isolation, no backfill, one win, left-channel refusal, group award, 2FA and permissions), `rec-periods.test.ts`.
+- Audit of admin clarity and Sellzen integration plan: `docs/audit-admin-sellzen.md`.
+
+## Sellzen connector, Davra side (Q110, 2026-12-08)
+
+- Prize fields `connector*`, table `connector_batches`, migration `20261208250000_sellzen_connector`; `SellzenConnectorService` (configure, replenish, autoReplenish), admin endpoints `admin/prizes/:id/sellzen[/replenish]`, worker top-up in the `prize-lifecycle` job.
+- Admin UI: "Sellzen bilan ulanish" block on the prize page (uz/ru/en).
+- Tests: `test/sellzen-connector.test.ts` (order, import, retry without double import, wrong duration, signed webhook, auto top-up and cooldown).
+- Env: `SELLZEN_API_URL`, `SELLZEN_PARTNER_KEY`, `API_PUBLIC_URL` (see `.env.example`).
+
+## Admin P0: plain language, attention block, system health (2026-12-08)
+
+- Dashboard: "Diqqat talab qiladi" block (held letters, reports, low prize stock, overdue invoices, failed Sellzen orders, failed jobs) with a link to the right section; period and language filters; one-sentence hints under the activity numbers. API: `GET admin/attention`, `GET admin/system-health` (`AdminOpsController`).
+- New section "Tizim salomatligi": database, queues, Sellzen connection in plain words.
+- Jargon removed in uz/ru/en: DAU/WAU/MAU, North Star, K-factor, funnel object/event codes (translated, unknown codes shown raw), prize limit formula and webhook text.
+- Tests: `test/admin-ops.test.ts`.
+- Still open from P0: winner confirmation queue (Q71), explicit revoke/"used" buttons are in the voucher list already; P1 reports, Excel export, role editing.
+
+## Admin P1: reports with charts and Excel (2026-12-08)
+
+- New section "Hisobotlar": Prizes (stock, given, used, expired, used share, per-day chart), Advertising (shown, clicked, click share per campaign, per-day chart), Finance (invoiced, paid, debt, overdue per sponsor, per-day money chart). Period 7/30/90 days.
+- Download as Excel (`exceljs`, approved by the owner) or CSV, headers in the staff member's language. Each report needs the permission of its section (`prizes.read`, `analytics.read`, `finance.read`). Aggregates only, no personal data.
+- API: `GET admin/reports/:kind`, `.../export.xlsx`, `.../export.csv` (`modules/reports`). Tests: `test/reports.test.ts`.
+- Still open from P1: pagination of long tables, role editing UI, alerts centre, other reports (moderation, question quality, growth impact, level/region).
+
+## Admin P1: staff and role editing, paging (2026-12-08)
+
+- Staff page: add a staff member (temporary password, roles), change a person's roles, create a role, edit or delete a role's permissions. Permissions are shown as plain sentences grouped by area (uz/ru/en); Super Admin stays locked; sponsor cabinet roles are hidden from the staff picker. All changes need the 2FA code and are audited (API existed already).
+- Paging (20 per page) added to the staff, roles, prizes, vouchers, moderation queue and word list, broadcasts, debtors and invoices tables. Question list is capped server-side at 25 (no paging yet).
+- Test: `permission-labels.test.ts` fails if a new permission has no label in any language.
+
+## Admin: alerts centre, winner review, more reports, Sellzen reconcile (2026-12-08)
+
+- Alerts centre: one live alert per key (partial unique index), acknowledge hides it, a worse count re-opens it, one-off alerts auto-resolve after 3 days. Covers held letters, reports, low stock, overdue invoices, failed or mismatched Sellzen orders, pending reviews, failed jobs, gate abandonment. Section "Ogohlantirishlar" with a badge in the nav; optional `ALERTS_WEBHOOK_URL`. Tests `test/alerts.test.ts`.
+- Winner review queue (Q71): see `docs/open-questions.md`. Tests `test/prize-review.test.ts`.
+- Reports added: moderation, question quality, levels, regions, growth sources (new players by source and next-day return). Ad-network impact on groups is NOT measurable: group behaviour is not stored (Q13), so growth shows acquisition and return rate only.
+- Question list: server paging (25 per page).
+- Sellzen reconcile: Sellzen `GET /api/partner/davra/reconcile` (issued, used, paid afterwards per batch). The `prize-lifecycle` job compares with Davra vouchers, fills `connector_batches.reconcile_*`, a difference raises the `sellzenMismatch` alert. The prize page shows sync state, used at Sellzen and paid afterwards.
+- Owner decision needed (not built): PDF invoices and VAT/refunds (Q62, accountant), Sentry/PostHog (libraries and network), k6 load tests, creative file upload (Q61), Instagram offer, ad-network impact measurement (Q13).
+- Owner to-do: set `DAVRA_PARTNER_KEY` (Sellzen) and `SELLZEN_API_URL`, `SELLZEN_PARTNER_KEY`, `API_PUBLIC_URL` (Davra); create and connect the Starter/Premium/VIP prizes; re-run the admin seed; set `prizes.new_account_tg_id_above`; fix GitHub billing so CI runs.
+
+## Production pass (2026-12-08, after the owner approved the remaining libraries)
+
+- Sentry for API, worker and web (`common/monitoring.ts`, `instrumentation*.ts`), scrubbed of personal data, off without a DSN. PostHog forwarding was already built; tests added (`posthog-forward.test.ts`, `monitoring.test.ts`).
+- k6: `smoke.k6.js` added; the existing scripts had never run (bad deviceId, a game that does not exist, shared cookie jar) and are fixed. `LOAD_TEST_TOKEN` lets a single load generator skip the per-IP limits on staging. The first real run found a connection-pool deadlock on game completion (7 % of completions failed after 5 s); fixed by reading settings before the transaction and `DATABASE_POOL_MAX`.
+- Uploads (Q61): table `uploads`, `UploadsModule`, creative image upload in the sponsor order form, PDF contract upload and download for staff. Tests `uploads.test.ts`.
+- New staff section "Homiylar va reklama": sponsor applications (approve, reject, suspend), campaign review (approve, return, reject, pause), contracts, price list. The API existed, the panel did not.
+- Question editor: create in three languages, change status, CSV import with a dry run, export.
+- Instagram offer (Q94): a running sponsor campaign can carry its own Instagram page.
+- Q13: the test group is stored per new player; report "Reklama tarmog‘i ta’siri".
+- CSP: `script-src 'self'` plus Telegram; an e2e test fails on any violation on the main pages.
+- Not built on purpose: PDF invoices (owner said not needed now), refunds and VAT (Q62, accountant), S3 storage (volume is enough for now).
+
 ## M13.15 — Screens appear once: no white boxes, no old versions, language in one tap
 
 - White flash found by a filmstrip crawl of every user page (slow 4G): the old light-theme rule
@@ -755,14 +812,14 @@ Tablets now use the same shell as desktop in compact form: a 76 px icon rail (ho
 - Language pill moved into the home header (logo · language · avatar); home has no empty top row.
 - Card maker: every template is a framed art thumbnail (`public/art/cards`), locked ones dimmed with a lock.
 - Share cards (quiz, greeting/result/recap, milestone): drawn over generated art (`assets/cards`) with a
-  "link here" zone; rendered PNGs are kept in a 64 MB in-memory LRU (Q109).
+  "link here" zone; rendered PNGs are kept in a 64 MB in-memory LRU (Q111).
 - Fixes: 10 tier dots no longer widen the page on a 360 px phone; bottom-nav labels stay on one line.
 
 ## M13.16 — Amsterdam region and load for millions (TZ 7.3, 9.5)
 
 - Production moved from Railway US-East to Europe-West (Amsterdam): Postgres and Redis volumes migrated,
   then api, worker and web. Data kept (content sync found the existing rows), Telegram webhook re-registered.
-  No manual backup was possible first: volume backups need Railway Pro (Q110).
+  No manual backup was possible first: volume backups need Railway Pro (Q112).
 - Load test on 2 M users, 6 M games, 6 M XP rows, 1.2 M quiz answers, 300 k daily players and 500 k league
   members (`infra/load/flows.mjs`, plain Node). Freezes found and fixed:
   - **Weekly league join** counted every member of the tier under one lock on each player's first game of the

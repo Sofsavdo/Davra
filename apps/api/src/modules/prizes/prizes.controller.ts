@@ -60,6 +60,7 @@ class PrizeDto {
   @IsInt() @Min(1) @Max(3650) validityDays!: number;
   @IsOptional() @IsString() @MaxLength(300) @Matches(DEEP_LINK_PATTERN) deepLinkTemplate?: string;
   @IsOptional() @IsBoolean() active?: boolean;
+  @IsOptional() @IsBoolean() reviewRequired?: boolean;
   @IsOptional() @IsIn(['auto', 'manual']) limitMode?: 'auto' | 'manual';
   @IsOptional() @IsNumber() @Min(0) @Max(10) kCoef?: number;
   @IsOptional() @IsInt() @Min(0) @Max(1_000_000) dailyMin?: number;

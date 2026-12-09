@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { useCallback } from 'react';
 import { can } from '@/lib/admin';
+import { Questions } from './questions';
 import { Table, useAction, useLoad } from '../admin-hooks';
 import { useAdmin } from '../admin-context';
 import { AdminError } from '../admin-error';
@@ -27,20 +28,11 @@ interface SeasonRow {
   endsAt: string;
 }
 
-interface QuestionRow {
-  id: string;
-  lang: string;
-  section: string;
-  text: string;
-  status: string;
-}
-
 export function Content() {
   const t = useTranslations('admin.content');
   const { me } = useAdmin();
   const games = useLoad<GameRow[]>('/games');
   const seasons = useLoad<SeasonRow[]>('/seasons');
-  const questions = useLoad<{ total: number; items: QuestionRow[] }>('/questions?limit=25');
   const reloadAll = useCallback(() => {
     games.reload();
     seasons.reload();
@@ -51,7 +43,7 @@ export function Content() {
   return (
     <section className="stack">
       <h2>{t('title')}</h2>
-      <AdminError error={games.error ?? seasons.error ?? questions.error ?? error} />
+      <AdminError error={games.error ?? seasons.error ?? error} />
       <h3>{t('games')}</h3>
       <Table head={[t('game'), t('live'), t('enabled'), 'XP', t('attempts'), '']}>
         {(games.data ?? []).map((g) => (
@@ -97,17 +89,7 @@ export function Content() {
 
       <ExternalGames />
 
-      <h3>{t('questions', { count: questions.data?.total ?? 0 })}</h3>
-      <Table head={[t('lang'), t('section'), t('text'), t('status')]}>
-        {(questions.data?.items ?? []).map((q) => (
-          <tr key={q.id}>
-            <td>{q.lang}</td>
-            <td>{q.section}</td>
-            <td>{q.text}</td>
-            <td>{q.status}</td>
-          </tr>
-        ))}
-      </Table>
+      <Questions writable={writable} seasons={(seasons.data ?? []).map((x) => x.code)} />
     </section>
   );
 }

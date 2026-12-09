@@ -51,12 +51,14 @@ describe('Instagram follow offer (TZ 5.1)', () => {
     expect((await http().get('/api/v1/instagram-offer').set(a).expect(200)).body).toEqual({
       url: null,
       done: true,
+      sponsored: false,
     });
 
     await settings.set('instagram.follow_url', 'https://www.instagram.com/davra.uz/');
     expect((await http().get('/api/v1/instagram-offer').set(a).expect(200)).body).toEqual({
       url: 'https://www.instagram.com/davra.uz/',
       done: false,
+      sponsored: false,
     });
     const xpBefore = await prisma.xpTransaction.count();
     expect((await http().post('/api/v1/instagram-offer/click').set(a).expect(200)).body.done).toBe(
@@ -66,5 +68,52 @@ describe('Instagram follow offer (TZ 5.1)', () => {
     expect((await http().get('/api/v1/instagram-offer').set(a).expect(200)).body.done).toBe(true);
     expect(await prisma.instagramOffer.count()).toBe(1);
     expect(await prisma.xpTransaction.count()).toBe(xpBefore);
+  });
+  it('offers a running sponsor campaign’s own Instagram page first, and records which one', async () => {
+    await settings.set('instagram.follow_url', 'https://www.instagram.com/davra.uz/');
+    const sponsor = await prisma.sponsor.create({
+      data: {
+        name: 'S',
+        contactName: 'A',
+        phone: '+998901234567',
+        email: 's@x.test',
+        status: 'approved',
+      },
+    });
+    const campaign = await prisma.campaign.create({
+      data: {
+        sponsorId: sponsor.id,
+        format: 'ad_slot',
+        name: 'C',
+        status: 'active',
+        quantity: 1000,
+        unit: 'per_1000',
+        priceUzs: 1000,
+        startsAt: new Date(Date.now() - 3_600_000),
+        endsAt: new Date(Date.now() + 3_600_000),
+        createdBy: sponsor.id,
+        creative: {
+          title: 'T',
+          text: 'Text',
+          instagramUrl: 'https://www.instagram.com/sellzen.uz/',
+        },
+      },
+    });
+    const a = await guest();
+    expect((await http().get('/api/v1/instagram-offer').set(a).expect(200)).body).toEqual({
+      url: 'https://www.instagram.com/sellzen.uz/',
+      done: false,
+      sponsored: true,
+    });
+    await http().post('/api/v1/instagram-offer/click').set(a).expect(200);
+    expect((await prisma.instagramOffer.findFirstOrThrow()).campaignId).toBe(campaign.id);
+
+    // A paused campaign falls back to the platform page.
+    await prisma.campaign.update({ where: { id: campaign.id }, data: { status: 'paused' } });
+    const b = await guest();
+    expect((await http().get('/api/v1/instagram-offer').set(b).expect(200)).body).toMatchObject({
+      url: 'https://www.instagram.com/davra.uz/',
+      sponsored: false,
+    });
   });
 });

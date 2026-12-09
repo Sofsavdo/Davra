@@ -1,3 +1,4 @@
+import { AlertsService } from '../alerts/alerts.service';
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { Redis } from 'ioredis';
 import { PrismaService } from '../../prisma/prisma.service';
@@ -20,6 +21,7 @@ export class GateRecheckService {
     private readonly prisma: PrismaService,
     private readonly gate: GateService,
     @Inject(REDIS) private readonly redis: Redis,
+    private readonly alertsCentre: AlertsService,
   ) {}
 
   async run(now = new Date()): Promise<{ rechecked: number; alerts: number }> {
@@ -89,6 +91,13 @@ export class GateRecheckService {
           targetId: campaign.id,
           after: { name: campaign.name, sample, abandoned, share: abandoned / sample },
         },
+      });
+      await this.alertsCentre.raise({
+        kind: 'gateAbandonment',
+        key: `gate:${campaign.id}:${now.toISOString().slice(0, 10)}`,
+        severity: 'warn',
+        params: { campaign: campaign.name, sample, abandoned },
+        section: 'analytics',
       });
       this.logger.warn(`gate ${campaign.id}: ${abandoned}/${sample} abandoned after the gate`);
       alerts++;

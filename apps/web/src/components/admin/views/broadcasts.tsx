@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { type FormEvent, useState } from 'react';
 import { adminApi, can } from '@/lib/admin';
-import { Table, useAction, useLoad } from '../admin-hooks';
+import { Pager, Table, useAction, useLoad, usePaged } from '../admin-hooks';
 import { useAdmin } from '../admin-context';
 import { AdminError } from '../admin-error';
 
@@ -38,6 +38,7 @@ export function Broadcasts() {
   const { me } = useAdmin();
   const canWrite = can(me, 'broadcast.write');
   const { data, error, reload } = useLoad<{ items: BroadcastRow[] }>('/broadcasts');
+  const broadcastsPaged = usePaged(data?.items ?? []);
   const { run, error: actionError } = useAction(reload);
   const [open, setOpen] = useState<string | null>(null);
   const detail = useLoad<BroadcastDetail>(open ? `/broadcasts/${open}` : null);
@@ -92,7 +93,7 @@ export function Broadcasts() {
     <div className="stack">
       <AdminError error={error ?? actionError} />
       <Table head={[t('name'), t('status'), t('mode'), t('scheduled'), '']}>
-        {(data?.items ?? []).map((b) => (
+        {broadcastsPaged.rows.map((b) => (
           <tr key={b.id}>
             <td>
               <button className="link-button" onClick={() => setOpen(open === b.id ? null : b.id)}>
@@ -139,6 +140,7 @@ export function Broadcasts() {
           </tr>
         ))}
       </Table>
+      <Pager {...broadcastsPaged.pager} />
 
       {open && detail.data && (
         <section className="card stack" aria-label={t('report')}>

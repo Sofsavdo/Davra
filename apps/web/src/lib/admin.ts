@@ -72,12 +72,18 @@ export const can = (me: AdminMe, permission: string): boolean =>
 /** Sections of the panel and the permission that opens each one (TZ 8.1). */
 export const SECTIONS = [
   { id: 'dashboard', permission: 'dashboard.read' },
+  { id: 'alerts', permission: 'dashboard.read' },
+  { id: 'health', permission: 'dashboard.read' },
   { id: 'analytics', permission: 'analytics.read' },
+  { id: 'reports', permission: 'analytics.read' },
   { id: 'users', permission: 'users.read' },
   { id: 'moderation', permission: 'moderation.read' },
   { id: 'content', permission: 'content.read' },
   { id: 'broadcasts', permission: 'broadcast.read' },
   { id: 'prizes', permission: 'prizes.read' },
+  { id: 'sponsors', permission: 'sponsors.read' },
+  { id: 'reviews', permission: 'prizes.review' },
+  { id: 'recommend', permission: 'recommendations.read' },
   { id: 'finance', permission: 'finance.read' },
   { id: 'settings', permission: 'settings.read' },
   { id: 'staff', permission: 'admins.read' },
@@ -94,3 +100,28 @@ export const SPONSOR_SECTIONS = [
 ] as const;
 
 export type SectionId = (typeof SECTIONS)[number]['id'] | (typeof SPONSOR_SECTIONS)[number]['id'];
+
+/** Uploads one file as the raw request body (images and PDFs; the server checks the real type). */
+export async function uploadFile<T>(path: string, file: File): Promise<T> {
+  const res = await fetch(
+    `${path}${path.includes('?') ? '&' : '?'}filename=${encodeURIComponent(file.name)}`,
+    {
+      method: 'POST',
+      headers: {
+        'X-Davra-Admin': '1',
+        'Content-Type':
+          file.type === 'application/pdf' || file.type.startsWith('image/')
+            ? file.type
+            : 'application/octet-stream',
+      },
+      credentials: 'same-origin',
+      body: file,
+    },
+  );
+  const json: unknown = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const error = (json as { error?: { code?: string; details?: unknown } }).error;
+    throw new ApiError(res.status, error?.code ?? 'NETWORK_ERROR', error?.details);
+  }
+  return json as T;
+}

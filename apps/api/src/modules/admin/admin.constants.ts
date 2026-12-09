@@ -23,7 +23,10 @@ export const PERMISSIONS = {
   'notifications.write': 'Edit service message templates and triggers',
   'prizes.read': 'See prizes and vouchers',
   'prizes.write': 'Edit prizes, revoke and reissue',
+  'prizes.review': 'Approve or refuse winners held for review',
   'vouchers.import': 'Import vouchers',
+  'recommendations.read': 'See prize recommendations and winners',
+  'recommendations.award': 'Approve prize recommendations and give prizes',
   'finance.read': 'See finance',
   'finance.write': 'Edit finance',
   'settings.read': 'See platform settings',
@@ -62,7 +65,13 @@ export const SYSTEM_ROLES: Record<string, { name: string; permissions: Permissio
   },
   prize_manager: {
     name: 'Prize Manager',
-    permissions: ['dashboard.read', 'analytics.read', ...group('prizes'), 'vouchers.import'],
+    permissions: [
+      'dashboard.read',
+      'analytics.read',
+      ...group('prizes'),
+      'vouchers.import',
+      ...group('recommendations'),
+    ],
   },
   moderator: {
     name: 'Moderator',

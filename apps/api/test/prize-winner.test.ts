@@ -137,7 +137,7 @@ describe('Winner flow and voucher lifecycle (TZ 6.3, 6.7)', () => {
 
   const DAY = 86_400_000;
   const grant = (prizeId: string, userId: string, key: string) =>
-    award.award({ prizeId, userId, idempotencyKey: key, source: 'test' });
+    award.awardNow({ prizeId, userId, idempotencyKey: key, source: 'test' });
   const setup = async () => {
     const p = await prize();
     await stock(p.id, 3);

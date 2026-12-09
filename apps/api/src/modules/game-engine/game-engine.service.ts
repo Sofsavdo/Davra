@@ -174,6 +174,15 @@ export class GameEngineService {
     trusted: boolean,
   ): Promise<CompletedSession> {
     let gameCode = '';
+    // Read the game settings BEFORE the transaction: a query on another connection inside it needs a
+    // second pooled connection, and under load every connection is held by a waiting transaction
+    // (found with k6: completions timed out after 5 s).
+    const early = await this.prisma.gameSession.findUnique({
+      where: { id: sessionId },
+      select: { game: true },
+    });
+    const earlyDef = early ? this.registry.get(early.game) : undefined;
+    const earlyConfig = earlyDef ? await this.settings.game(earlyDef.code) : undefined;
     const outcome = await this.prisma.$transaction(
       async (tx): Promise<CompletedSession | 'expired'> => {
         // One completion at a time per session: a parallel duplicate waits here and then replays.
@@ -209,7 +218,7 @@ export class GameEngineService {
             message: 'This game reports its result from the provider',
           });
         }
-        const config = await this.settings.game(def.code);
+        const config = earlyConfig ?? (await this.settings.game(def.code));
         const elapsedMs = Math.max(0, now.getTime() - session.startedAt.getTime());
         const scored = await def.score({
           privateState: session.privateState as Record<string, unknown>,

@@ -13,6 +13,7 @@ interface PrizeDetail {
   kind: string;
   validityDays: number;
   active: boolean;
+  reviewRequired: boolean;
   limitMode: 'auto' | 'manual';
   kCoef: number;
   dailyMin: number;
@@ -58,6 +59,7 @@ function PrizeEditForm({ initial, onSaved }: { initial: PrizeDetail; onSaved: ()
           kind: form.kind,
           validityDays: form.validityDays,
           active: form.active,
+          reviewRequired: form.reviewRequired,
           limitMode: form.limitMode,
           kCoef: form.kCoef,
           dailyMin: form.dailyMin,
@@ -135,6 +137,14 @@ function PrizeEditForm({ initial, onSaved }: { initial: PrizeDetail; onSaved: ()
           onChange={(e) => set('active', e.target.checked)}
         />{' '}
         {t('active')}
+      </label>
+      <label>
+        <input
+          type="checkbox"
+          checked={form.reviewRequired}
+          onChange={(e) => set('reviewRequired', e.target.checked)}
+        />{' '}
+        {t('reviewRequired')}
       </label>
       <button type="submit">{t('save')}</button>
     </form>

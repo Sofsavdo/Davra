@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { can } from '@/lib/admin';
-import { Table, useAction, useLoad } from '../admin-hooks';
+import { Pager, Table, useAction, useLoad, usePaged } from '../admin-hooks';
 import { useAdmin } from '../admin-context';
 import { AdminError } from '../admin-error';
 
@@ -41,7 +41,9 @@ export function Finance() {
   const { me } = useAdmin();
   const canWrite = can(me, 'finance.write');
   const invoices = useLoad<{ items: InvoiceRow[] }>('/finance/invoices');
+  const invoicesPaged = usePaged(invoices.data?.items ?? []);
   const summary = useLoad<FinanceSummary>('/finance/summary');
+  const debtorsPaged = usePaged(summary.data?.sponsors ?? []);
   const campaigns = useLoad<{ id: string; name: string }[]>(
     can(me, 'campaigns.read') ? '/campaigns?status=approved' : null,
   );
@@ -79,7 +81,7 @@ export function Finance() {
           t('totals.overdueUzs'),
         ]}
       >
-        {(summary.data?.sponsors ?? []).map((s) => (
+        {debtorsPaged.rows.map((s) => (
           <tr key={s.sponsorId}>
             <td>{s.sponsorName}</td>
             <td>{uzs(s.invoicedUzs)}</td>
@@ -89,6 +91,7 @@ export function Finance() {
           </tr>
         ))}
       </Table>
+      <Pager {...debtorsPaged.pager} />
 
       <Table
         head={[
@@ -102,7 +105,7 @@ export function Finance() {
           '',
         ]}
       >
-        {(invoices.data?.items ?? []).map((i) => (
+        {invoicesPaged.rows.map((i) => (
           <tr key={i.id}>
             <td>{i.number}</td>
             <td>{i.sponsorName}</td>
@@ -134,6 +137,7 @@ export function Finance() {
           </tr>
         ))}
       </Table>
+      <Pager {...invoicesPaged.pager} />
 
       {canWrite && paying && (
         <form
