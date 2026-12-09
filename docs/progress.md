@@ -1035,3 +1035,8 @@ Archa went viral on "how well do you know me" and anonymous letters that open la
 - Telegram Story: a link in a story caption is not tappable (only Premium widget links are), so the caption now carries the bot's `@mention`, which is always tappable; Premium still gets the widget link.
 - Instagram Story: the share sheet was opened after a 3 s wait, so browsers had dropped the tap permission. The picture is now loaded ahead and the share sheet opens inside the tap. In the Mini App the picture is saved, then Instagram's Story camera (`instagram://story-camera`) is opened. Needs a real-phone check: Instagram has no web way to open Story with a picture.
 - Tests: `share-prepared.test.ts`, `biz.spec.ts` (open-bot link).
+
+## Picture share: failure is now visible (2026-12-09)
+
+- Production logs show `POST /share/prepared` answered 200 on real phones, so the failure happens when Telegram sends the prepared message. Likely cause: Telegram accepts only JPEG for an inline photo and the card is PNG (open: adding `sharp` as an explicit dependency would allow a JPEG card; owner to approve). The Mini App now listens for `shareMessageFailed`, tells the person, shows Telegram's error code and falls back to the text + link share.
+- JPEG card added (owner approved `sharp`): `/card/quiz/<id>/jpg` is the 1200x630 preview as JPEG; `POST /share/prepared` now sends that URL. E2E checks the JPEG.

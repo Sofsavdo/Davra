@@ -95,7 +95,7 @@ export class ShareConfigController {
       });
     }
     const base = this.env.get('WEB_BASE_URL', { infer: true });
-    const photo = `${base}/card/quiz/${dto.quizId}/preview`;
+    const photo = `${base}/card/quiz/${dto.quizId}/jpg`;
     const saved = await this.bots.bot.api.savePreparedInlineMessage(
       Number(identity.telegramId),
       {

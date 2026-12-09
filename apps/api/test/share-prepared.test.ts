@@ -49,7 +49,7 @@ describe('Mini App card share: picture + caption + link (Bot API 8.0)', () => {
     expect(ok.body).toEqual({ id: 'prep-1' });
     const [userId, result] = save.mock.calls[0] as [number, { caption: string; photo_url: string }];
     expect(userId).toBe(7001);
-    expect(result.photo_url).toContain('/card/quiz/abcDEF1234/preview');
+    expect(result.photo_url).toContain('/card/quiz/abcDEF1234/jpg');
     expect(result.caption).toMatch(/yaxshi bilasan\?\n\nhttps:\/\/t\.me\//);
 
     await http()

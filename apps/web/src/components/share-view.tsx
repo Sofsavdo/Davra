@@ -140,6 +140,19 @@ export function ShareView({ publicId, progress }: { publicId: string; progress: 
             url: link,
             button: t('openTest'),
           });
+          // Telegram reports a refused send (bad picture, expired message) as an event, not an error.
+          const done = () => {
+            webApp.offEvent?.('shareMessageFailed', onFailed);
+            webApp.offEvent?.('shareMessageSent', done);
+          };
+          const onFailed = (payload?: { error?: string }) => {
+            done();
+            if (payload?.error === 'USER_DECLINED') return;
+            setNotice(`${t('pictureFailed')} (${payload?.error ?? '?'})`);
+            webApp.openTelegramLink(telegramShareUrl(link, t('inviteText')));
+          };
+          webApp.onEvent?.('shareMessageFailed', onFailed);
+          webApp.onEvent?.('shareMessageSent', done);
           webApp.shareMessage(prepared.id);
           return;
         } catch {
