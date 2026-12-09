@@ -69,3 +69,11 @@ Creative images and sponsor contracts are written to `UPLOAD_DIR` (default `./up
 ## Load scripts
 
 Load scripts and how to run them: `infra/load/README.md`. Run `smoke.k6.js` after every deploy.
+
+## Bot look (profile, welcome picture, notifications)
+
+- On every start in webhook mode the API sets, in uz/ru/en: the bot description (shown in an empty chat), the short description (profile and share preview) and the menu button (opens the Mini App). Texts live in `apps/api/src/modules/bot/bot.messages.ts` (`welcomeAbout`, `welcomeShort`, `menuButton`).
+- Pictures are served by the web app from `apps/web/public/bot/`: `welcome.jpg` (welcome message), `banner.jpg` (prize, milestone, streak reward and league messages), `avatar.jpg` (profile picture). Telegram downloads them from `WEB_BASE_URL`, so it must be public https; otherwise messages go out as plain text.
+- Profile picture: set `BOT_PROFILE_PHOTO_SYNC=true` for one deploy (the API uploads `avatar.jpg`), then remove it. Or upload `avatar.jpg` in BotFather: `/setuserpic`.
+- The big picture shown above the description in an empty chat cannot be set through the Bot API. In BotFather: `/setdescriptionpic`, choose the bot, send `apps/web/public/bot/welcome.jpg`.
+- To change a picture, replace the file and deploy; Telegram caches by URL, so rename the file if an old one keeps showing.

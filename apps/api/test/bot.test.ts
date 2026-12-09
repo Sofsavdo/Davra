@@ -128,7 +128,7 @@ describe('Telegram bot and notifications (TZ 3.3, 9.2)', () => {
       const custom = responder(call);
       if (custom) return custom as never;
       const result =
-        method === 'sendMessage'
+        method === 'sendMessage' || method === 'sendPhoto'
           ? { message_id: calls.length, date: 0, chat: { id: 1, type: 'private' } }
           : true;
       return { ok: true, result } as never;
@@ -160,8 +160,10 @@ describe('Telegram bot and notifications (TZ 3.3, 9.2)', () => {
         data: { botBlockedAt: new Date() },
       });
       await update(startMessage(5001, '/start')).expect(200);
-      const reply = lastCall('sendMessage')!;
-      expect(reply.payload.text).toContain('Salom, Sardor!');
+      // The welcome message is a photo with the greeting as its caption.
+      const reply = lastCall('sendPhoto')!;
+      expect(reply.payload.photo).toBe('https://davra.test/bot/welcome.jpg');
+      expect(reply.payload.caption).toContain('Salom, Sardor!');
       expect(JSON.stringify(reply.payload.reply_markup)).toContain(
         '"web_app":{"url":"https://davra.test/"}',
       );
@@ -201,9 +203,9 @@ describe('Telegram bot and notifications (TZ 3.3, 9.2)', () => {
 
     it('falls back to the welcome message for an unknown or unpublished payload', async () => {
       await update(startMessage(5110, '/start t_Ab3dE5fG7h')).expect(200);
-      expect(JSON.stringify(lastCall('sendMessage')!.payload.reply_markup)).toContain('lang:');
+      expect(JSON.stringify(lastCall('sendPhoto')!.payload.reply_markup)).toContain('lang:');
       await update(startMessage(5111, '/start not-a-payload!!')).expect(200);
-      expect(JSON.stringify(lastCall('sendMessage')!.payload.reply_markup)).toContain('lang:');
+      expect(JSON.stringify(lastCall('sendPhoto')!.payload.reply_markup)).toContain('lang:');
     });
 
     it('routes a letter box payload to the box with ref and src', async () => {
@@ -390,7 +392,7 @@ describe('Telegram bot and notifications (TZ 3.3, 9.2)', () => {
         orderBy: { createdAt: 'asc' },
       });
       responder = (c) =>
-        c.method === 'sendMessage'
+        c.method === 'sendMessage' || method === 'sendPhoto'
           ? { ok: false, error_code: 403, description: 'Forbidden: bot was blocked by the user' }
           : undefined;
 
@@ -421,7 +423,7 @@ describe('Telegram bot and notifications (TZ 3.3, 9.2)', () => {
       });
       const row = await prisma.notification.findFirstOrThrow({ where: { userId: author.id } });
       responder = (c) =>
-        c.method === 'sendMessage'
+        c.method === 'sendMessage' || method === 'sendPhoto'
           ? {
               ok: false,
               error_code: 429,

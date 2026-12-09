@@ -98,10 +98,24 @@ export class NotificationProcessor {
     if (slot !== 'OK') return { status: 'retry', delayMs: PER_CHAT_INTERVAL_MS, global: false };
 
     try {
+      const markup = message.button
+        ? { reply_markup: new InlineKeyboard().webApp(message.button.text, message.button.url) }
+        : {};
+      if (message.photo) {
+        try {
+          await this.bots.bot.api.sendPhoto(chatId, message.photo, {
+            caption: message.text,
+            ...markup,
+          });
+          return this.finish(ids, { status: 'sent' });
+        } catch (error) {
+          // Flood and blocked-chat errors are handled below; a bad picture falls back to text.
+          if (error instanceof GrammyError && [403, 429].includes(error.error_code)) throw error;
+          this.logger.warn(`notification photo failed, sending text: ${String(error)}`);
+        }
+      }
       await this.bots.bot.api.sendMessage(chatId, message.text, {
-        ...(message.button
-          ? { reply_markup: new InlineKeyboard().webApp(message.button.text, message.button.url) }
-          : {}),
+        ...markup,
         link_preview_options: { is_disabled: true },
       });
     } catch (error) {
