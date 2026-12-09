@@ -264,7 +264,7 @@
     "accept": "I agree"
   },
   "quiz": {
-    "intro": "How well does {name} know you?",
+    "intro": "How well do you know {name}?",
     "introHint": "{count} questions. One attempt.",
     "start": "Start",
     "question": "What did {name} pick?",
@@ -332,6 +332,8 @@
     "question": "Where is your place on my mountain?"
   },
   "letters": {
+    "newWord": "A new word opened",
+    "justOpened": "The letter is open!",
     "loading": "Loading…",
     "notFound": "Letter box not found.",
     "writeTitle": "Write a secret letter to {name}",

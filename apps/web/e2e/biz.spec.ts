@@ -57,7 +57,7 @@ test.describe('BIZ friendship test (TZ 4.1, 2.2)', () => {
     const started = Date.now();
     await friend.goto(`/q/${publicId}?src=instagram`);
     await expect(
-      friend.getByRole('heading', { name: `${author} seni qanchalik yaxshi biladi?` }),
+      friend.getByRole('heading', { name: `Sen ${author}ni qanchalik yaxshi bilasan?` }),
     ).toBeVisible();
     await friend.getByTestId('quiz-start').click();
     await answerAll(friend, 'name');
@@ -162,7 +162,7 @@ test.describe('BIZ friendship test (TZ 4.1, 2.2)', () => {
     await friend.goto('/#tgWebAppData=1');
     await expect(friend).toHaveURL(new RegExp(`/q/${publicId}\\?src=telegram_story$`));
     await expect(
-      friend.getByRole('heading', { name: `${author} seni qanchalik yaxshi biladi?` }),
+      friend.getByRole('heading', { name: `Sen ${author}ni qanchalik yaxshi bilasan?` }),
     ).toBeVisible();
     // Already signed in through Telegram: no name step, straight to the result.
     await friend.getByTestId('quiz-start').click();
