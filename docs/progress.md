@@ -900,3 +900,8 @@ Archa went viral on "how well do you know me" and anonymous letters that open la
 ## Welcome picture with text (2026-12-09)
 
 - The welcome message picture now has the headline and the three steps written on it, one image per language (`apps/web/public/bot/welcome_{uz,ru,en}.jpg`), chosen by the user's language.
+
+## Viral loop report (2026-12-09)
+
+- Admin > Hisobotlar > "Viral halqa" (also Excel/CSV): published tests, people who answered, share who then wrote the author a letter, share who then made their own test, and the north star (authors with 3+ friends in 7 days), plus a daily chart of answers, letters and new tests. Aggregates only. Test: `reports.test.ts`.
+- Read it after launch: if "answered -> letter" is low, make the letter card on the result screen louder; if "answered -> own test" is low, shorten the create flow.

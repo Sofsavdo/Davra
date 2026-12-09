@@ -16,7 +16,8 @@ type Kind =
   | 'levels'
   | 'regions'
   | 'growth'
-  | 'adimpact';
+  | 'adimpact'
+  | 'viral';
 const KINDS: { id: Kind; permission: string }[] = [
   { id: 'prizes', permission: 'prizes.read' },
   { id: 'ads', permission: 'analytics.read' },
@@ -27,6 +28,7 @@ const KINDS: { id: Kind; permission: string }[] = [
   { id: 'regions', permission: 'analytics.read' },
   { id: 'growth', permission: 'analytics.read' },
   { id: 'adimpact', permission: 'analytics.read' },
+  { id: 'viral', permission: 'analytics.read' },
 ];
 const DAY_OPTIONS = [7, 30, 90];
 const COLORS = ['#2563eb', '#16a34a'];
@@ -122,7 +124,7 @@ export function Reports() {
   const cell = (type: string, v: string | number | undefined, col: string) => {
     if (v === undefined || v === '') return '';
     if (typeof v === 'string') {
-      const translated = ['format', 'status', 'reason', 'flag', 'source', 'group'];
+      const translated = ['format', 'status', 'reason', 'flag', 'source', 'group', 'step'];
       return translated.includes(col) && t.has(`values.${col}.${v}`) ? t(`values.${col}.${v}`) : v;
     }
     if (type === 'pct') return `${v}%`;
