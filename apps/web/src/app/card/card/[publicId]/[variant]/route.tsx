@@ -36,7 +36,9 @@ export async function GET(
       ? card.wish
       : card.kind === 'recap'
         ? t('recapLine', { friends: stats?.friends ?? 0, xp: stats?.xp ?? 0 })
-        : t('resultScore', { score: card.score ?? 0 });
+        : card.game === 'iq'
+          ? t('resultIq', { score: card.score ?? 0 })
+          : t('resultScore', { score: card.score ?? 0 });
   const author = card.kind !== 'greeting' ? card.authorName : null;
   const art = await loadArt(artName(card.templateCode, card.kind));
   // Greeting text in the middle of the frame; a result stays above the trophy in the art.

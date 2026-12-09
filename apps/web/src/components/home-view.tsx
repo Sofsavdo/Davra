@@ -94,6 +94,7 @@ const QUICK: { key: GameLook; href: string }[] = [
   { key: 'daily', href: '/daily' },
   { key: 'blitz', href: '/blitz' },
   { key: 'wordTop', href: '/word-top' },
+  { key: 'iq', href: '/iq' },
   { key: 'memory', href: '/memory' },
 ];
 

@@ -60,7 +60,7 @@ export interface CreateCardInput {
   seasonCode?: string;
 }
 
-const RESULT_GAMES = ['blitz', 'word_top', 'memory'];
+const RESULT_GAMES = ['blitz', 'word_top', 'memory', 'iq'];
 
 /** The card constructor (TZ 4.3): greeting and result cards from free or earned templates. */
 @Injectable()

@@ -1,4 +1,4 @@
-const GAME_ROUTES = new Set(['blitz', 'memory', 'word-top', 'daily', 'predictions']);
+const GAME_ROUTES = new Set(['blitz', 'memory', 'iq', 'word-top', 'daily', 'predictions']);
 const SHARE_ROUTES: Record<string, string> = {
   q: 'quiz',
   d: 'duel',

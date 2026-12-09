@@ -144,7 +144,8 @@
     "scores": "Sen: {me} · {name}: {them}",
     "games": {
       "blitz": "BLITZ",
-      "word_top": "SO‘Z TOP"
+      "word_top": "SO‘Z TOP",
+      "iq": "IQ TEST"
     },
     "result": {
       "me": "Sen yutding! 🎉",
@@ -2041,7 +2042,8 @@
     "games": {
       "blitz": "BLITZ",
       "word_top": "SO‘Z TOP",
-      "memory": "MEMORY"
+      "memory": "MEMORY",
+      "iq": "IQ TEST"
     },
     "resultScore": "{score} ball",
     "greetingTitle": "{name} uchun tabriknoma",
@@ -2050,7 +2052,8 @@
     "cta": "Sen ham o‘zingnikini yasa",
     "recapAlt": "Mavsum yakuni",
     "recapLine": "{friends} do‘st · {xp} XP",
-    "inviteText": "Senga karta tayyorladim 🎁 Och va o‘zingnikini yarat 👇"
+    "inviteText": "Senga karta tayyorladim 🎁 Och va o‘zingnikini yarat 👇",
+    "resultIq": "IQ: {score}. Mendan o‘ta olasanmi?"
   },
   "season": {
     "banner": "Mavsum: {name}",
@@ -2273,7 +2276,8 @@
       "regions": "Viloyatlar",
       "progress": "Yutuqlarim",
       "prizes": "Sovrinlar",
-      "externalGames": "Hamkor o‘yinlar"
+      "externalGames": "Hamkor o‘yinlar",
+      "iq": "IQ test"
     },
     "tags": {
       "daily": "Bugungi savollar hamma uchun bir xil",
@@ -2287,7 +2291,8 @@
       "regions": "Viloyating uchun ball yig‘",
       "progress": "Daraja, seriya va liga",
       "prizes": "Yutgan sovrinlaring",
-      "externalGames": "Hamkorlarimiz o‘yinlari"
+      "externalGames": "Hamkorlarimiz o‘yinlari",
+      "iq": "Bepul mantiq testi, 30 ta topshiriq"
     },
     "exit": "O‘yindan chiqish"
   },
@@ -2357,6 +2362,51 @@
       "revoked": "Kanaldan chiqqansiz, shuning uchun XP qaytarildi.",
       "needTelegram": "Avval Telegramni ulang.",
       "error": "Xatolik. Qayta urinib ko‘ring."
+    }
+  },
+  "iq": {
+    "title": "IQ test",
+    "needName": "Avval ismingizni kiriting.",
+    "signIn": "Boshlash",
+    "intro": "30 ta original mantiqiy topshiriq: naqshlar, shakllar, son va harf qatorlari, fazoviy aylantirish. Bepul, ro‘yxatdan o‘tish to‘sig‘i yo‘q, to‘lov yo‘q.",
+    "fact1": "Taxminan 25 daqiqa. Vaqt chegarasi yo‘q, lekin orqaga qaytib bo‘lmaydi.",
+    "fact2": "Topshiriqlar asta-sekin qiyinlashadi. O‘tkazib yuborish noto‘g‘ri javob hisoblanadi.",
+    "fact3": "Natija serverimizda hisoblanadi, topshiriqlar har safar boshqacha.",
+    "disclaimer": "Bu onlayn mantiq testi, klinik IQ tashxisi yoki sertifikat emas. Shkala: o‘rtacha 100, og‘ish 15; test topshirganlar ko‘paygani sari aniqlashtirib boriladi.",
+    "start": "Testni boshlash",
+    "resultTitle": "Natijangiz",
+    "yourIq": "Sizning IQ balingiz",
+    "range": "Ehtimoliy oraliq: {low}–{high}",
+    "percentile": "Bu shkalada siz odamlarning taxminan {percent}% idan yuqori natija ko‘rsatdingiz.",
+    "bands": {
+      "b0": "O‘rtachadan ancha past",
+      "b1": "O‘rtachadan past",
+      "b2": "O‘rtacha oraliq",
+      "b3": "O‘rtachadan yuqori",
+      "b4": "Yuqori"
+    },
+    "skills": {
+      "reasoning": "Mantiqiy fikrlash",
+      "quantitative": "Sonlar va qatorlar",
+      "spatial": "Fazoviy tafakkur"
+    },
+    "challenge": "Do‘stni chaqirish: mendan o‘ta olasanmi?",
+    "makeCard": "Natija kartasini yasash",
+    "again": "Orqaga",
+    "notCounted": "Bu test hisobga olinmadi: javoblar juda kam yoki juda tez.",
+    "next": "Keyingisi",
+    "finish": "Yakunlash",
+    "skip": "O‘tkazish",
+    "stem": "Topshiriq shakli",
+    "options": "Javoblar",
+    "option": "Javob",
+    "prompts": {
+      "matrix": "Qaysi shakl naqshni to‘ldiradi?",
+      "number": "Keyingi son qaysi?",
+      "letter": "Keyingi harf qaysi?",
+      "analogy": "Oxirgi juftlikka mos shaklni toping.",
+      "rotation": "Qaysi shakl birinchisining aynan o‘zi, faqat burilgan (aks ettirilmagan)?",
+      "odd": "Qaysi shakl boshqalarga mos kelmaydi?"
     }
   }
 }

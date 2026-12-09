@@ -144,7 +144,8 @@
     "scores": "You: {me} · {name}: {them}",
     "games": {
       "blitz": "BLITZ",
-      "word_top": "SO‘Z TOP"
+      "word_top": "SO‘Z TOP",
+      "iq": "IQ TEST"
     },
     "result": {
       "me": "You won! 🎉",
@@ -2041,7 +2042,8 @@
     "games": {
       "blitz": "BLITZ",
       "word_top": "SO‘Z TOP",
-      "memory": "MEMORY"
+      "memory": "MEMORY",
+      "iq": "IQ TEST"
     },
     "resultScore": "{score} points",
     "greetingTitle": "A greeting for {name}",
@@ -2050,7 +2052,8 @@
     "cta": "Make yours too",
     "recapAlt": "Season recap",
     "recapLine": "{friends} friends · {xp} XP",
-    "inviteText": "I made you a card 🎁 Open it and make your own 👇"
+    "inviteText": "I made you a card 🎁 Open it and make your own 👇",
+    "resultIq": "IQ: {score}. Can you beat me?"
   },
   "season": {
     "banner": "Season: {name}",
@@ -2273,7 +2276,8 @@
       "regions": "Regions",
       "progress": "Progress",
       "prizes": "Prizes",
-      "externalGames": "Partner games"
+      "externalGames": "Partner games",
+      "iq": "IQ test"
     },
     "tags": {
       "daily": "Same questions for everyone today",
@@ -2287,7 +2291,8 @@
       "regions": "Score for your region",
       "progress": "Level, streak and league",
       "prizes": "Prizes you have won",
-      "externalGames": "Games from our partners"
+      "externalGames": "Games from our partners",
+      "iq": "Free reasoning test, 30 tasks"
     },
     "exit": "Leave the game"
   },
@@ -2357,6 +2362,51 @@
       "revoked": "You left the channel, so the XP was taken back.",
       "needTelegram": "Connect Telegram first.",
       "error": "Something went wrong. Try again."
+    }
+  },
+  "iq": {
+    "title": "IQ test",
+    "needName": "Enter your name first.",
+    "signIn": "Get started",
+    "intro": "30 original reasoning tasks: patterns, shapes, number and letter series, mental rotation. Free, no sign-up wall, no payment.",
+    "fact1": "About 25 minutes. There is no time limit, but you cannot go back.",
+    "fact2": "Tasks get harder as you go. Skipping counts as a wrong answer.",
+    "fact3": "Your score is calculated on our server, tasks are different every time.",
+    "disclaimer": "This is an online reasoning test, not a clinical IQ assessment or a certificate. The scale is mean 100, SD 15; it is refined as more people take the test.",
+    "start": "Start the test",
+    "resultTitle": "Your result",
+    "yourIq": "Your IQ score",
+    "range": "Likely range: {low}–{high}",
+    "percentile": "You scored higher than about {percent}% of people on this scale.",
+    "bands": {
+      "b0": "Well below average",
+      "b1": "Below average",
+      "b2": "Average range",
+      "b3": "Above average",
+      "b4": "High"
+    },
+    "skills": {
+      "reasoning": "Logical reasoning",
+      "quantitative": "Numbers and series",
+      "spatial": "Spatial thinking"
+    },
+    "challenge": "Challenge a friend: can you beat me?",
+    "makeCard": "Make a result card",
+    "again": "Back",
+    "notCounted": "This test was not counted: too few answers or too fast.",
+    "next": "Next",
+    "finish": "Finish",
+    "skip": "Skip",
+    "stem": "Task figure",
+    "options": "Answers",
+    "option": "Answer",
+    "prompts": {
+      "matrix": "Which figure completes the pattern?",
+      "number": "Which number comes next?",
+      "letter": "Which letter comes next?",
+      "analogy": "Find the figure that fits the last pair.",
+      "rotation": "Which shape is the first one, only turned (not flipped)?",
+      "odd": "Which figure does not belong with the others?"
     }
   }
 }
