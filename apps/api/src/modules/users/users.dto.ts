@@ -1,4 +1,4 @@
-import { AGE_GROUPS, HERO_GENDERS, LOCALES, REGION_CODES } from '@davra/shared';
+import { AGE_GROUPS, LOCALES, REGION_CODES } from '@davra/shared';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { IsBoolean, IsIn, IsOptional, IsString, MaxLength } from 'class-validator';
 
@@ -16,7 +16,6 @@ export class MeDto {
   @ApiProperty({ enum: LOCALES }) lang!: string;
   @ApiPropertyOptional({ enum: REGION_CODES }) regionCode?: string;
   @ApiPropertyOptional({ enum: AGE_GROUPS }) ageGroup?: string;
-  @ApiPropertyOptional({ enum: HERO_GENDERS }) heroGender?: string;
   @ApiProperty() status!: string;
   @ApiProperty() isTelegramVerified!: boolean;
   @ApiPropertyOptional({ type: TelegramSummaryDto }) telegram?: TelegramSummaryDto;
@@ -44,11 +43,6 @@ export class UpdateMeDto {
   @IsOptional()
   @IsIn(AGE_GROUPS)
   ageGroup?: string;
-
-  @ApiPropertyOptional({ enum: HERO_GENDERS })
-  @IsOptional()
-  @IsIn(HERO_GENDERS)
-  heroGender?: string;
 }
 
 export const CONSENT_KINDS = ['terms', 'privacy', 'ads'] as const;

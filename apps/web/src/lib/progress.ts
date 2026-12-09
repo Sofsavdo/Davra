@@ -18,7 +18,6 @@ export type Progress = {
   };
   /** People who joined through this person's links. */
   invited: number;
-  heroGender: 'male' | 'female' | null;
   regionCode: string | null;
   streak: {
     current: number;

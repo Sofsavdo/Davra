@@ -17,9 +17,7 @@ test.describe('streak, level and league screen (TZ 2.3)', () => {
     await expect(page.getByTestId('progress-league')).toHaveAttribute('data-joined', 'false');
   });
 
-  test('the profile hub: rank by XP, hero choice, invites and one ranking with tabs', async ({
-    page,
-  }) => {
+  test('the profile hub: rank by XP, hero, invites and one ranking with tabs', async ({ page }) => {
     await page.goto('/start');
     await page.getByPlaceholder('Ismingni yoz').fill(uniqueName('Hub'));
     await page.getByRole('button', { name: 'Davom etish' }).click();
@@ -31,12 +29,8 @@ test.describe('streak, level and league screen (TZ 2.3)', () => {
     await expect(page.getByTestId('hub-next')).toContainText('Kumushgacha 1000 XP');
     await expect(page.getByTestId('invited-count')).toContainText('0 ta do‘st');
 
-    // The hero follows the chosen gender.
-    await expect(page.getByTestId('hero-avatar').first()).toHaveAttribute('data-gender', 'male');
-    await page.getByTestId('hero-female').click();
-    await expect(page.getByTestId('hero-avatar').first()).toHaveAttribute('data-gender', 'female');
-    await page.reload();
-    await expect(page.getByTestId('hero-avatar').first()).toHaveAttribute('data-gender', 'female');
+    // One hero per rank: bronze starts out as the explorer kid.
+    await expect(page.getByTestId('hero-avatar').first()).toHaveAttribute('data-rank', 'bronze');
 
     // One ranking: everybody, region (asks for a region first), friends.
     await expect(page.getByTestId('xp-ranking')).toBeVisible();

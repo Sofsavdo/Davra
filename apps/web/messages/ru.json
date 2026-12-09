@@ -2420,11 +2420,6 @@
     "toNext": "До ранга «{rank}» осталось {xp} XP",
     "topRank": "Высший ранг!",
     "ladder": "Ранги",
-    "pickHero": "Выберите героя",
-    "gender": {
-      "male": "Мужчина",
-      "female": "Женщина"
-    },
     "invited": "Друзей: {n}",
     "inviteCta": "Позвать друга",
     "rankingTitle": "Рейтинг (по XP)",
