@@ -64,7 +64,7 @@ guests and answers one quiz. The API under test needs `TRUST_PROXY_HOPS=1`.
 
 ## Files (uploads)
 
-Creative images and sponsor contracts are written to `UPLOAD_DIR` (default `./uploads`). **Mount a persistent volume there on Railway** (and include it in backups), otherwise files vanish at every deploy. Creative images are served publicly at `/api/v1/uploads/<id>` with a one-year cache; contracts only through the signed-in admin or cabinet.
+Creative images and sponsor contracts are written to `UPLOAD_DIR` (default `./uploads`). **Mount a persistent volume there on Railway** (and include it in backups), otherwise files vanish at every deploy. Production: volume `api-uploads` is mounted on the api service at `/data`, and `UPLOAD_DIR=/data/uploads` (since 2026-12-09). A volume pins the api to one replica on Railway; before adding api replicas, move uploads to S3-compatible storage (TZ 9.1). Creative images are served publicly at `/api/v1/uploads/<id>` with a one-year cache; contracts only through the signed-in admin or cabinet.
 
 ## Load scripts
 
