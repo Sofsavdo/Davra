@@ -7,6 +7,9 @@ export const BLITZ_CATEGORIES = [
   'ielts',
   'logic',
   'russian',
+  'math',
+  'science',
+  'uzbekistan',
 ] as const;
 export type BlitzCategory = (typeof BLITZ_CATEGORIES)[number];
 export const CEFR_LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1'] as const;

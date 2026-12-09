@@ -1040,3 +1040,11 @@ Archa went viral on "how well do you know me" and anonymous letters that open la
 
 - Production logs show `POST /share/prepared` answered 200 on real phones, so the failure happens when Telegram sends the prepared message. Likely cause: Telegram accepts only JPEG for an inline photo and the card is PNG (open: adding `sharp` as an explicit dependency would allow a JPEG card; owner to approve). The Mini App now listens for `shareMessageFailed`, tells the person, shows Telegram's error code and falls back to the text + link share.
 - JPEG card added (owner approved `sharp`): `/card/quiz/<id>/jpg` is the 1200x630 preview as JPEG; `POST /share/prepared` now sends that URL. E2E checks the JPEG.
+
+## Games: richer questions, readable rounds, sound (2026-12-09)
+
+- Blitz pool is 3–4x bigger (seed generators + facts in uz/ru/en): general ~130, english ~130 (+ ~290 uz/ru word items), logic ~110, and new categories math (~330), science (~47), uzbekistan (~45). Existing databases pick them up through the content sync (upsert by lang+category+text).
+- Round screen: the question sits in its own large card; options are neutral cards with an A/B/C/D badge instead of four huge saturated blocks (people were tapping by colour). The tapped option flashes ~170 ms, a new question fades in; correctness is never shown.
+- Sound (`lib/sound.ts`): WebAudio tap/next/tick (last 5 s)/finish effects, a mute toggle, and in English rounds a "Listen" button plus "Auto-read" that reads the English word or sentence with the browser voice (`speechSynthesis`). Needs a real-phone check (voice availability in Telegram WebView).
+- New picker cards: Math, Science & nature, Uzbekistan (`BLITZ_CATEGORIES` extended).
+- Proposals for the owner: `docs/game-ideas.md`; Q117 in open-questions.

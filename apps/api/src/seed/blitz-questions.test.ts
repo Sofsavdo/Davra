@@ -1,17 +1,29 @@
 import { describe, expect, it } from 'vitest';
+import { BLITZ_CATEGORIES } from '../modules/blitz/blitz-scoring';
 import { blitzSeed } from './blitz-questions';
 
 describe('BLITZ seed pool (TZ 4.4)', () => {
   const items = blitzSeed();
 
-  it('has at least 40 questions per category and language so rounds differ', () => {
-    for (const category of ['general', 'english', 'logic']) {
+  it('keeps every category and language pool large enough so rounds differ', () => {
+    const min: Record<string, number> = {
+      general: 120,
+      english: 120,
+      logic: 100,
+      math: 100,
+      science: 40,
+      uzbekistan: 40,
+    };
+    for (const [category, floor] of Object.entries(min)) {
       for (const lang of ['uz', 'ru', 'en']) {
         const n = items.filter((q) => q.category === category && q.lang === lang).length;
-        // english has uz/ru word items and en grammar items, each pool is large enough
-        expect(n, `${category}/${lang}`).toBeGreaterThanOrEqual(40);
+        expect(n, `${category}/${lang}`).toBeGreaterThanOrEqual(floor);
       }
     }
+  });
+
+  it('only uses categories the API accepts', () => {
+    for (const q of items) expect(BLITZ_CATEGORIES as readonly string[]).toContain(q.category);
   });
 
   it('never repeats a question text within a category and language', () => {

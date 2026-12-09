@@ -1,0 +1,406 @@
+import { T, type Fact } from './blitz-extra-types';
+
+/** More general-knowledge facts (TZ 4.4): world, nature, everyday knowledge. */
+export const EXTRA_GENERAL: Fact[] = [
+  T(
+    [
+      'Eng katta okean qaysi?',
+      'Tinch okeani',
+      'Atlantika okeani',
+      'Hind okeani',
+      'Shimoliy Muz okeani',
+    ],
+    ['Какой океан самый большой?', 'Тихий', 'Атлантический', 'Индийский', 'Северный Ледовитый'],
+    ['Which ocean is the largest?', 'Pacific', 'Atlantic', 'Indian', 'Arctic'],
+  ),
+  T(
+    ['Yerning tabiiy yo‘ldoshi qaysi?', 'Oy', 'Quyosh', 'Mars', 'Yupiter'],
+    ['Какой естественный спутник у Земли?', 'Луна', 'Солнце', 'Марс', 'Юпитер'],
+    ['What is the Earth’s natural satellite?', 'The Moon', 'The Sun', 'Mars', 'Jupiter'],
+  ),
+  T(
+    ['Quyosh qaysi tomondan chiqadi?', 'Sharqdan', 'G‘arbdan', 'Shimoldan', 'Janubdan'],
+    ['С какой стороны восходит солнце?', 'С востока', 'С запада', 'С севера', 'С юга'],
+    ['In which direction does the sun rise?', 'East', 'West', 'North', 'South'],
+  ),
+  T(
+    ['Bir yilda necha oy bor?', '12', '10', '11', '13'],
+    ['Сколько месяцев в году?', '12', '10', '11', '13'],
+    ['How many months are there in a year?', '12', '10', '11', '13'],
+  ),
+  T(
+    ['Bir soatda necha daqiqa bor?', '60', '50', '100', '30'],
+    ['Сколько минут в часе?', '60', '50', '100', '30'],
+    ['How many minutes are there in an hour?', '60', '50', '100', '30'],
+  ),
+  T(
+    ['Kamalakda nechta rang bor?', '7', '5', '6', '8'],
+    ['Сколько цветов в радуге?', '7', '5', '6', '8'],
+    ['How many colours are there in a rainbow?', '7', '5', '6', '8'],
+  ),
+  T(
+    ['Qaysi hayvon “cho‘l kemasi” deyiladi?', 'Tuya', 'Ot', 'Eshak', 'Fil'],
+    ['Какое животное называют «кораблём пустыни»?', 'Верблюд', 'Лошадь', 'Осёл', 'Слон'],
+    ['Which animal is called the “ship of the desert”?', 'Camel', 'Horse', 'Donkey', 'Elephant'],
+  ),
+  T(
+    ['Eng baland quruqlikdagi hayvon qaysi?', 'Jirafa', 'Fil', 'Tuya', 'Ayiq'],
+    ['Какое наземное животное самое высокое?', 'Жираф', 'Слон', 'Верблюд', 'Медведь'],
+    ['Which land animal is the tallest?', 'Giraffe', 'Elephant', 'Camel', 'Bear'],
+  ),
+  T(
+    ['Asalarilar nima ishlab chiqaradi?', 'Asal', 'Sut', 'Yog‘', 'Shakar'],
+    ['Что производят пчёлы?', 'Мёд', 'Молоко', 'Масло', 'Сахар'],
+    ['What do bees produce?', 'Honey', 'Milk', 'Butter', 'Sugar'],
+  ),
+  T(
+    [
+      'O‘simliklar fotosintezda qaysi gazni yutadi?',
+      'Karbonat angidrid',
+      'Kislorod',
+      'Azot',
+      'Vodorod',
+    ],
+    [
+      'Какой газ растения поглощают при фотосинтезе?',
+      'Углекислый газ',
+      'Кислород',
+      'Азот',
+      'Водород',
+    ],
+    [
+      'Which gas do plants absorb in photosynthesis?',
+      'Carbon dioxide',
+      'Oxygen',
+      'Nitrogen',
+      'Hydrogen',
+    ],
+  ),
+  T(
+    ['Inson tanasida nechta suyak bor (kattalarda)?', '206', '106', '306', '256'],
+    ['Сколько костей у взрослого человека?', '206', '106', '306', '256'],
+    ['How many bones does an adult human have?', '206', '106', '306', '256'],
+  ),
+  T(
+    ['Qonni butun tanaga haydaydigan a’zo qaysi?', 'Yurak', 'O‘pka', 'Jigar', 'Buyrak'],
+    ['Какой орган гонит кровь по телу?', 'Сердце', 'Лёгкие', 'Печень', 'Почки'],
+    ['Which organ pumps blood around the body?', 'Heart', 'Lungs', 'Liver', 'Kidney'],
+  ),
+  T(
+    ['Insonning ko‘rish a’zosi qaysi?', 'Ko‘z', 'Quloq', 'Burun', 'Til'],
+    ['Каким органом человек видит?', 'Глазом', 'Ухом', 'Носом', 'Языком'],
+    ['Which organ do people see with?', 'Eye', 'Ear', 'Nose', 'Tongue'],
+  ),
+  T(
+    [
+      'Qaysi vitamin quyosh nuri ta’sirida teridan hosil bo‘ladi?',
+      'D vitamini',
+      'C vitamini',
+      'A vitamini',
+      'B12 vitamini',
+    ],
+    [
+      'Какой витамин вырабатывается в коже под солнцем?',
+      'Витамин D',
+      'Витамин C',
+      'Витамин A',
+      'Витамин B12',
+    ],
+    [
+      'Which vitamin does skin make in sunlight?',
+      'Vitamin D',
+      'Vitamin C',
+      'Vitamin A',
+      'Vitamin B12',
+    ],
+  ),
+  T(
+    ['Futbol jamoasida maydonda nechta o‘yinchi bo‘ladi?', '11', '9', '10', '12'],
+    ['Сколько игроков одной команды на поле в футболе?', '11', '9', '10', '12'],
+    ['How many players of one team are on the pitch in football?', '11', '9', '10', '12'],
+  ),
+  T(
+    ['Olimpiya o‘yinlari necha yilda bir o‘tkaziladi?', '4', '2', '3', '5'],
+    ['Как часто проходят летние Олимпийские игры (лет)?', '4', '2', '3', '5'],
+    ['How often (in years) are the Summer Olympics held?', '4', '2', '3', '5'],
+  ),
+  T(
+    ['Shaxmat taxtasida nechta katak bor?', '64', '36', '81', '100'],
+    ['Сколько клеток на шахматной доске?', '64', '36', '81', '100'],
+    ['How many squares are on a chessboard?', '64', '36', '81', '100'],
+  ),
+  T(
+    ['Shaxmatda eng kuchli dona qaysi?', 'Farzin (ferz)', 'Piyoda', 'Fil', 'Ot'],
+    ['Какая фигура в шахматах самая сильная?', 'Ферзь', 'Пешка', 'Слон', 'Конь'],
+    ['Which chess piece is the strongest?', 'Queen', 'Pawn', 'Bishop', 'Knight'],
+  ),
+  T(
+    [
+      'Kitob o‘qiydigan va ma’lumot beradigan joy nima deyiladi?',
+      'Kutubxona',
+      'Do‘kon',
+      'Teatr',
+      'Bog‘',
+    ],
+    ['Как называется место, где берут читать книги?', 'Библиотека', 'Магазин', 'Театр', 'Парк'],
+    ['What is a place where you borrow books called?', 'Library', 'Shop', 'Theatre', 'Park'],
+  ),
+  T(
+    ['Qaysi mamlakatda Eyfel minorasi joylashgan?', 'Fransiya', 'Italiya', 'Germaniya', 'Ispaniya'],
+    ['В какой стране находится Эйфелева башня?', 'Франция', 'Италия', 'Германия', 'Испания'],
+    ['In which country is the Eiffel Tower?', 'France', 'Italy', 'Germany', 'Spain'],
+  ),
+  T(
+    ['Yaponiya poytaxti qaysi?', 'Tokio', 'Pekin', 'Seul', 'Bangkok'],
+    ['Какой город — столица Японии?', 'Токио', 'Пекин', 'Сеул', 'Бангкок'],
+    ['What is the capital of Japan?', 'Tokyo', 'Beijing', 'Seoul', 'Bangkok'],
+  ),
+  T(
+    ['Turkiya poytaxti qaysi?', 'Anqara', 'Istanbul', 'Izmir', 'Bursa'],
+    ['Какой город — столица Турции?', 'Анкара', 'Стамбул', 'Измир', 'Бурса'],
+    ['What is the capital of Turkey?', 'Ankara', 'Istanbul', 'Izmir', 'Bursa'],
+  ),
+  T(
+    ['Qozog‘iston poytaxti qaysi?', 'Ostona', 'Almati', 'Shimkent', 'Qaraganda'],
+    ['Какой город — столица Казахстана?', 'Астана', 'Алматы', 'Шымкент', 'Караганда'],
+    ['What is the capital of Kazakhstan?', 'Astana', 'Almaty', 'Shymkent', 'Karaganda'],
+  ),
+  T(
+    ['Buyuk Britaniya poytaxti qaysi?', 'London', 'Manchester', 'Liverpul', 'Edinburg'],
+    ['Какой город — столица Великобритании?', 'Лондон', 'Манчестер', 'Ливерпуль', 'Эдинбург'],
+    [
+      'What is the capital of the United Kingdom?',
+      'London',
+      'Manchester',
+      'Liverpool',
+      'Edinburgh',
+    ],
+  ),
+  T(
+    ['Misr ehromlari qaysi qit’ada joylashgan?', 'Afrika', 'Osiyo', 'Yevropa', 'Janubiy Amerika'],
+    [
+      'На каком континенте находятся египетские пирамиды?',
+      'Африка',
+      'Азия',
+      'Европа',
+      'Южная Америка',
+    ],
+    ['On which continent are the Egyptian pyramids?', 'Africa', 'Asia', 'Europe', 'South America'],
+  ),
+  T(
+    ['Qaysi sayyora “Qizil sayyora” deyiladi?', 'Mars', 'Venera', 'Saturn', 'Merkuriy'],
+    ['Какую планету называют «Красной планетой»?', 'Марс', 'Венера', 'Сатурн', 'Меркурий'],
+    ['Which planet is called the “Red Planet”?', 'Mars', 'Venus', 'Saturn', 'Mercury'],
+  ),
+  T(
+    ['Quyosh sistemasida Quyoshga eng yaqin sayyora qaysi?', 'Merkuriy', 'Venera', 'Yer', 'Mars'],
+    ['Какая планета ближе всех к Солнцу?', 'Меркурий', 'Венера', 'Земля', 'Марс'],
+    ['Which planet is closest to the Sun?', 'Mercury', 'Venus', 'Earth', 'Mars'],
+  ),
+  T(
+    ['Halqasi bilan mashhur sayyora qaysi?', 'Saturn', 'Mars', 'Venera', 'Neptun'],
+    ['У какой планеты самые известные кольца?', 'Сатурн', 'Марс', 'Венера', 'Нептун'],
+    ['Which planet is famous for its rings?', 'Saturn', 'Mars', 'Venus', 'Neptune'],
+  ),
+  T(
+    ['Qaysi metall odatiy haroratda suyuq holatda bo‘ladi?', 'Simob', 'Temir', 'Mis', 'Alyuminiy'],
+    ['Какой металл при комнатной температуре жидкий?', 'Ртуть', 'Железо', 'Медь', 'Алюминий'],
+    ['Which metal is liquid at room temperature?', 'Mercury', 'Iron', 'Copper', 'Aluminium'],
+  ),
+  T(
+    ['Oltinning kimyoviy belgisi qaysi?', 'Au', 'Ag', 'Fe', 'Cu'],
+    ['Каков химический символ золота?', 'Au', 'Ag', 'Fe', 'Cu'],
+    ['What is the chemical symbol for gold?', 'Au', 'Ag', 'Fe', 'Cu'],
+  ),
+  T(
+    [
+      'Havoning eng ko‘p qismini qaysi gaz tashkil qiladi?',
+      'Azot',
+      'Kislorod',
+      'Karbonat angidrid',
+      'Argon',
+    ],
+    ['Какой газ составляет большую часть воздуха?', 'Азот', 'Кислород', 'Углекислый газ', 'Аргон'],
+    ['Which gas makes up most of the air?', 'Nitrogen', 'Oxygen', 'Carbon dioxide', 'Argon'],
+  ),
+  T(
+    ['Muz erisa nimaga aylanadi?', 'Suvga', 'Bug‘ga', 'Tuzga', 'Shishaga'],
+    ['Во что превращается тающий лёд?', 'В воду', 'В пар', 'В соль', 'В стекло'],
+    ['What does melting ice turn into?', 'Water', 'Steam', 'Salt', 'Glass'],
+  ),
+  T(
+    [
+      'Telefonni kim ixtiro qilgan (odatda tan olinadi)?',
+      'Aleksandr Bell',
+      'Tomas Edison',
+      'Nikola Tesla',
+      'Albert Eynshteyn',
+    ],
+    [
+      'Кто изобрёл телефон (по общепринятому мнению)?',
+      'Александр Белл',
+      'Томас Эдисон',
+      'Никола Тесла',
+      'Альберт Эйнштейн',
+    ],
+    [
+      'Who is generally credited with inventing the telephone?',
+      'Alexander Bell',
+      'Thomas Edison',
+      'Nikola Tesla',
+      'Albert Einstein',
+    ],
+  ),
+  T(
+    [
+      'Nisbiylik nazariyasini kim yaratgan?',
+      'Albert Eynshteyn',
+      'Isaak Nyuton',
+      'Galileo Galiley',
+      'Stiven Hoking',
+    ],
+    [
+      'Кто создал теорию относительности?',
+      'Альберт Эйнштейн',
+      'Исаак Ньютон',
+      'Галилео Галилей',
+      'Стивен Хокинг',
+    ],
+    [
+      'Who created the theory of relativity?',
+      'Albert Einstein',
+      'Isaac Newton',
+      'Galileo Galilei',
+      'Stephen Hawking',
+    ],
+  ),
+  T(
+    [
+      'Butunjahon Internet tarmog‘i qisqartmasi “WWW” nimani anglatadi?',
+      'World Wide Web',
+      'Wide World Web',
+      'Web World Wide',
+      'World Web Wire',
+    ],
+    [
+      'Что означает аббревиатура «WWW»?',
+      'World Wide Web',
+      'Wide World Web',
+      'Web World Wide',
+      'World Web Wire',
+    ],
+    [
+      'What does “WWW” stand for?',
+      'World Wide Web',
+      'Wide World Web',
+      'Web World Wide',
+      'World Web Wire',
+    ],
+  ),
+  T(
+    [
+      'Kompyuterning “miyasi” deb qaysi qism aytiladi?',
+      'Protsessor',
+      'Monitor',
+      'Sichqoncha',
+      'Klaviatura',
+    ],
+    ['Какую часть компьютера называют «мозгом»?', 'Процессор', 'Монитор', 'Мышь', 'Клавиатура'],
+    [
+      'Which part of a computer is called its “brain”?',
+      'Processor',
+      'Monitor',
+      'Mouse',
+      'Keyboard',
+    ],
+  ),
+  T(
+    ['1 kilometrda necha metr bor?', '1000', '100', '10 000', '500'],
+    ['Сколько метров в одном километре?', '1000', '100', '10 000', '500'],
+    ['How many metres are there in a kilometre?', '1000', '100', '10 000', '500'],
+  ),
+  T(
+    ['1 kilogrammda necha gramm bor?', '1000', '100', '10 000', '500'],
+    ['Сколько граммов в одном килограмме?', '1000', '100', '10 000', '500'],
+    ['How many grams are there in a kilogram?', '1000', '100', '10 000', '500'],
+  ),
+  T(
+    ['Qaysi fasl eng sovuq bo‘ladi (shimoliy yarimsharda)?', 'Qish', 'Yoz', 'Bahor', 'Kuz'],
+    ['Какое время года самое холодное (в северном полушарии)?', 'Зима', 'Лето', 'Весна', 'Осень'],
+    ['Which season is the coldest (northern hemisphere)?', 'Winter', 'Summer', 'Spring', 'Autumn'],
+  ),
+  T(
+    ['Navro‘z bayrami qaysi fasl boshida nishonlanadi?', 'Bahor', 'Yoz', 'Kuz', 'Qish'],
+    ['В начале какого времени года отмечают Навруз?', 'Весны', 'Лета', 'Осени', 'Зимы'],
+    ['At the start of which season is Navruz celebrated?', 'Spring', 'Summer', 'Autumn', 'Winter'],
+  ),
+  T(
+    ['Qaysi hayvon tuxum qo‘ymaydi?', 'Sigir', 'Tovuq', 'Timsoh', 'Ilon'],
+    ['Какое животное не откладывает яйца?', 'Корова', 'Курица', 'Крокодил', 'Змея'],
+    ['Which animal does not lay eggs?', 'Cow', 'Hen', 'Crocodile', 'Snake'],
+  ),
+  T(
+    ['Ko‘rshapalak qaysi turga kiradi?', 'Sutemizuvchilar', 'Qushlar', 'Hasharotlar', 'Baliqlar'],
+    ['К какой группе относится летучая мышь?', 'Млекопитающие', 'Птицы', 'Насекомые', 'Рыбы'],
+    ['Which group does a bat belong to?', 'Mammals', 'Birds', 'Insects', 'Fish'],
+  ),
+  T(
+    ['Eng tez yuguradigan quruqlik hayvoni qaysi?', 'Gepard', 'Sher', 'Ot', 'Bo‘ri'],
+    ['Какое наземное животное бегает быстрее всех?', 'Гепард', 'Лев', 'Лошадь', 'Волк'],
+    ['Which land animal runs the fastest?', 'Cheetah', 'Lion', 'Horse', 'Wolf'],
+  ),
+  T(
+    ['Qaysi qush ucha olmaydi?', 'Tuyaqush', 'Burgut', 'Qaldirg‘och', 'Chumchuq'],
+    ['Какая птица не умеет летать?', 'Страус', 'Орёл', 'Ласточка', 'Воробей'],
+    ['Which bird cannot fly?', 'Ostrich', 'Eagle', 'Swallow', 'Sparrow'],
+  ),
+  T(
+    [
+      'Qadimgi dunyoning 7 mo‘jizasidan bugungi kungacha saqlanib qolgani qaysi?',
+      'Xeops piramidasi',
+      'Bobil osma bog‘lari',
+      'Rodos Kolossi',
+      'Aleksandriya mayog‘i',
+    ],
+    [
+      'Какое из семи чудес Древнего мира сохранилось до наших дней?',
+      'Пирамида Хеопса',
+      'Висячие сады Вавилона',
+      'Колосс Родосский',
+      'Александрийский маяк',
+    ],
+    [
+      'Which of the Seven Wonders of the Ancient World still stands today?',
+      'Great Pyramid of Giza',
+      'Hanging Gardens of Babylon',
+      'Colossus of Rhodes',
+      'Lighthouse of Alexandria',
+    ],
+  ),
+  T(
+    ['Dunyoning eng baland cho‘qqisi qaysi?', 'Everest', 'Elbrus', 'Monblan', 'Kilimanjaro'],
+    ['Какая гора самая высокая в мире?', 'Эверест', 'Эльбрус', 'Монблан', 'Килиманджаро'],
+    [
+      'What is the highest mountain in the world?',
+      'Everest',
+      'Elbrus',
+      'Mont Blanc',
+      'Kilimanjaro',
+    ],
+  ),
+  T(
+    ['Eng katta cho‘l qaysi (issiq cho‘llar ichida)?', 'Sahara', 'Gobi', 'Qoraqum', 'Kalaxari'],
+    ['Какая пустыня самая большая среди жарких?', 'Сахара', 'Гоби', 'Каракумы', 'Калахари'],
+    ['Which is the largest hot desert?', 'Sahara', 'Gobi', 'Karakum', 'Kalahari'],
+  ),
+  T(
+    ['Qaysi qit’a eng kichik?', 'Avstraliya', 'Yevropa', 'Antarktida', 'Janubiy Amerika'],
+    ['Какой материк самый маленький?', 'Австралия', 'Европа', 'Антарктида', 'Южная Америка'],
+    ['Which continent is the smallest?', 'Australia', 'Europe', 'Antarctica', 'South America'],
+  ),
+  T(
+    ['Yaponiya bayrog‘ida qaysi rangdagi doira bor?', 'Qizil', 'Ko‘k', 'Yashil', 'Sariq'],
+    ['Какого цвета круг на флаге Японии?', 'Красный', 'Синий', 'Зелёный', 'Жёлтый'],
+    ['What colour is the circle on the flag of Japan?', 'Red', 'Blue', 'Green', 'Yellow'],
+  ),
+];

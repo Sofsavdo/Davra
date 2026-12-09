@@ -12,7 +12,7 @@ import { useSession } from './session-provider';
 import { PageSkeleton } from './page-skeleton';
 
 /** Categories with questions shipped today; CEFR, IELTS and Russian join as content is imported. */
-const CATEGORIES = ['general', 'logic', 'english'] as const;
+const CATEGORIES = ['general', 'english', 'logic', 'math', 'science', 'uzbekistan'] as const;
 
 interface Started {
   sessionId: string;
@@ -85,6 +85,7 @@ export function BlitzView() {
         key={session.sessionId}
         questions={session.state.questions}
         durationSec={session.state.durationSec}
+        readAloud={last?.category === 'english'}
         onDone={(answers) => void finish(session, answers)}
       />
     );

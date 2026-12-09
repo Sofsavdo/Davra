@@ -83,9 +83,16 @@
     "categories": {
       "general": "Umumiy bilim",
       "logic": "Mantiq",
-      "english": "Ingliz tili"
+      "english": "Ingliz tili",
+      "math": "Matematika",
+      "science": "Fan va tabiat",
+      "uzbekistan": "O‘zbekiston"
     },
-    "makeCard": "Natija kartasini yasash"
+    "makeCard": "Natija kartasini yasash",
+    "listen": "Eshitish",
+    "autoRead": "Avto o‘qish",
+    "soundOn": "Ovozni o‘chirish",
+    "soundOff": "Ovozni yoqish"
   },
   "wordTop": {
     "title": "SO‘Z TOP",

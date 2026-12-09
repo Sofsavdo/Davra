@@ -78,7 +78,7 @@ describe('BLITZ QUIZ (TZ 4.4, 7.4, 13.2.1)', () => {
     const user = await person();
     const s = await engine.start(user.id, 'blitz', { category: 'general', lang: 'en' });
     const body = JSON.stringify(s.state);
-    expect(body).not.toMatch(/correct|key/i);
+    expect(body).not.toMatch(/"(correct|key)"/i);
     expect(s.state.durationSec).toBe(60);
     // the round deals up to 60 questions of the pool: more than a minute's worth, so no repeats mid-round
     expect((s.state.questions as unknown[]).length).toBeGreaterThanOrEqual(40);

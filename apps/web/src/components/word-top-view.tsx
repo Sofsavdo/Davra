@@ -113,6 +113,7 @@ export function WordTopView() {
         key={translate.sessionId}
         questions={translate.state.questions}
         durationSec={translate.state.durationSec}
+        readAloud
         onDone={(answers: RoundAnswer[]) =>
           void complete(translate.sessionId, translate.token, { answers })
         }
