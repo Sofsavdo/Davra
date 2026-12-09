@@ -132,9 +132,9 @@
     "taken": "Bu duelda ikki o‘yinchi allaqachon bor.",
     "waitingCreator": "Duel egasi hali o‘ynamadi. Birozdan keyin qayta kiring.",
     "waitingOpponentPlay": "Raqib o‘ynayapti…",
-    "shareHint": "Do‘stingga yubor: u xuddi shu savollarda o‘ynaydi.",
+    "shareHint": "Do‘stingga yubor: u xuddi shu savollarda o‘ynaydi. Yutib bo‘lmasa, revansh bor.",
     "share": "Do‘stni chorlash",
-    "shareText": "Meni yutib ko‘r!",
+    "shareText": "{name} seni {game} duelida chorlayapti: o‘ta olasanmi? 👇",
     "copied": "Havola nusxalandi",
     "nameTitle": "Ismingni yoz",
     "nameSubmit": "Davom etish",
@@ -152,7 +152,8 @@
       "them": "Bu safar yutqazding",
       "draw": "Durang",
       "void": "Natija hisoblanmadi"
-    }
+    },
+    "titleMine": "Do‘stingni duelga chorla"
   },
   "errors": {
     "GAME_DISABLED": "Bu o‘yin hozir o‘chirilgan.",

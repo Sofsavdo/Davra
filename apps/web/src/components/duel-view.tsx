@@ -6,7 +6,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from '@/i18n/navigation';
 import { api } from '@/lib/api';
 import { duelTelegramLink, type DuelInfo } from '@/lib/duel';
-import { telegramShareUrl } from '@/lib/share-link';
+import { shareMessage, telegramShareUrl } from '@/lib/share-link';
 import { currentTelegramWebApp } from '@/lib/telegram';
 import { ErrorText } from './error-text';
 import { IqRound } from './iq-round';
@@ -108,15 +108,19 @@ export function DuelView({ publicId }: { publicId: string }) {
 
   const share = async () => {
     const ref = me?.publicId;
+    const text = t('shareText', {
+      name: me?.displayName ?? '',
+      game: t(`games.${duel?.game ?? 'blitz'}`),
+    });
     const webApp = currentTelegramWebApp();
     if (isMiniApp && webApp) {
-      webApp.openTelegramLink(telegramShareUrl(duelTelegramLink(publicId, ref), t('shareText')));
+      webApp.openTelegramLink(telegramShareUrl(duelTelegramLink(publicId, ref), text));
       return;
     }
     const link = duelTelegramLink(publicId, ref, 'other');
     if (navigator.share) {
       try {
-        await navigator.share({ url: link, text: t('shareText') });
+        await navigator.share({ text: shareMessage(link, text) });
         return;
       } catch {
         // fall through to copying
@@ -183,7 +187,7 @@ export function DuelView({ publicId }: { publicId: string }) {
   const needsName = status === 'anonymous' && duel.state === 'open';
   return (
     <section className="card stack" data-testid="duel" data-state={duel.state}>
-      <h1>{t('title', { name: duel.creatorName })}</h1>
+      <h1>{duel.role === 'creator' ? t('titleMine') : t('title', { name: duel.creatorName })}</h1>
       <p className="hint">{t(`games.${duel.game}`)}</p>
       <ErrorText error={error} />
 

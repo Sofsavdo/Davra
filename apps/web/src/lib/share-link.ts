@@ -60,9 +60,17 @@ export function shortWebLink(
   return new URL(`${prefix}/s/${code}`, window.location.origin).toString();
 }
 
-/** Telegram's share screen with an invitation text above the link. */
+/** The message a share carries: the invitation first, the link below it (a link first hides the text). */
+export function shareMessage(link: string, text: string): string {
+  return `${text}\n\n${link}`;
+}
+
+/**
+ * Telegram's share screen. Telegram puts `url` before `text`, which buries the invitation under the
+ * link preview, so the whole message (invitation, then link) goes in `url` and `text` stays empty.
+ */
 export function telegramShareUrl(link: string, text: string): string {
-  return `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(text)}`;
+  return `https://t.me/share/url?url=${encodeURIComponent(shareMessage(link, text))}`;
 }
 
 /** "Add the bot to a group": Telegram then sends `/start challenge` there and a challenge begins. */
