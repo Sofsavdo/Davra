@@ -22,19 +22,21 @@ test.describe('IQ test', () => {
     const completed = page.waitForResponse(
       (r) => /\/games\/sessions\/.+\/complete/.test(r.url()) && r.request().method() === 'POST',
     );
-    for (let i = 0; i < 30; i += 1) {
+    for (let i = 0; i < 25; i += 1) {
       await page.getByTestId('iq-option-0').click();
       await page.getByTestId('iq-next').click();
+      if (i % 5 === 4 && i < 24) await page.getByTestId('iq-continue').click();
     }
     const done = (await (await completed).json()) as {
       score: number;
       result: { iq: number; total: number; answered: number };
     };
-    expect(done.result.total).toBe(30);
-    expect(done.result.answered).toBe(30);
+    expect(done.result.total).toBe(25);
+    expect(done.result.answered).toBe(25);
     expect(done.result.iq).toBeGreaterThanOrEqual(55);
     expect(done.result.iq).toBeLessThanOrEqual(145);
-    // Thirty answers in a few seconds are flagged as too fast, so the page says it was not counted.
+    // Twenty-five answers in a few seconds are flagged as too fast, so the page says it was not counted.
     await expect(page.getByTestId('iq-done')).toBeVisible();
+    await expect(page.getByTestId('iq-certificate')).toBeVisible();
   });
 });

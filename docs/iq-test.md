@@ -52,3 +52,11 @@ All items are original: the generators follow the public task formats, no copyri
 - CHC theory: Cattell–Horn–Carroll integration of Gf-Gc and Carroll's three-stratum model.
 - ICAR (public-domain measure for research): item types matrix reasoning, letter and number series,
   three-dimensional rotation, verbal reasoning; Condon and Revelle, 2014; licence for academic use.
+
+## v2 (owner feedback)
+
+- 25 tasks (5 levels x 5), 9 task kinds dealt from a shuffled bag so the same kind never repeats back to back.
+- Compact tasks (no scrolling), progress pips, a short break card between levels.
+- Anti-rush: the client sends per-task times; answers under 2.5 s on most tasks, or too few answers, flag the play (`rushed` / `too_few_answers`). A flagged play gets no XP and is excluded from the rating, but the result is still shown with a note.
+- Result is a certificate (name, IQ on a 100-mean scale, title band, scale with average 100 and the Einstein ~160 rumour, clearly labelled unverified).
+- Rating: `GET /iq/rating` (top 20, best counted result per user, own rank).

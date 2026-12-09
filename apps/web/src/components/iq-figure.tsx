@@ -184,6 +184,156 @@ export function IqFigure({ fig, label }: { fig: IqFig; label: string }) {
       </svg>
     );
   }
+  if (fig.t === 'seq') {
+    const n = fig.items.length;
+    return (
+      <svg
+        viewBox={`0 0 ${(n + 1) * 100} 100`}
+        role="img"
+        aria-label={label}
+        className="iq-svg iq-svg-wide"
+      >
+        <Defs id={hatch} />
+        <rect
+          x="1"
+          y="1"
+          width={(n + 1) * 100 - 2}
+          height="98"
+          rx="10"
+          fill={PAPER}
+          stroke={INK}
+          strokeWidth="2"
+        />
+        {fig.items.map((g, i) => (
+          <GlyphAt key={i} g={g} cx={50 + i * 100} cy={50} hatch={hatch} />
+        ))}
+        <Question x={50 + n * 100} y={44} />
+      </svg>
+    );
+  }
+  if (fig.t === 'ngrid') {
+    return (
+      <svg viewBox="0 0 300 204" role="img" aria-label={label} className="iq-svg iq-svg-wide">
+        <rect
+          x="1"
+          y="1"
+          width="298"
+          height="202"
+          rx="10"
+          fill={PAPER}
+          stroke={INK}
+          strokeWidth="2"
+        />
+        {[1, 2].map((i) => (
+          <g key={i} stroke="#cfcbe6" strokeWidth="1.5">
+            <line x1={i * 100} y1="6" x2={i * 100} y2="198" />
+            <line x1="6" y1={i * 68} x2="294" y2={i * 68} />
+          </g>
+        ))}
+        {fig.rows.map((row, r) =>
+          row.map((v, c) =>
+            v === null ? (
+              <Question key={`${r}${c}`} x={c * 100 + 50} y={r * 68 + 22} />
+            ) : (
+              <text
+                key={`${r}${c}`}
+                x={c * 100 + 50}
+                y={r * 68 + 46}
+                textAnchor="middle"
+                fontSize="34"
+                fontWeight="800"
+                fill={INK}
+                fontFamily="system-ui, sans-serif"
+              >
+                {v}
+              </text>
+            ),
+          ),
+        )}
+      </svg>
+    );
+  }
+  if (fig.t === 'eqs') {
+    const rows = [
+      ...fig.eqs.map((e) => ({ terms: e.terms, total: String(e.total) })),
+      { terms: fig.ask, total: '?' },
+    ];
+    // each symbol is its own picture: circle, square, triangle
+    const symbol = (s: number): IqGlyph => ({
+      s: [0, 1, 2][s]!,
+      n: 1,
+      z: 0,
+      f: [2, 1, 0][s]!,
+      a: 0,
+      m: 0,
+    });
+    return (
+      <svg
+        viewBox={`0 0 300 ${rows.length * 56 + 8}`}
+        role="img"
+        aria-label={label}
+        className="iq-svg iq-svg-wide"
+      >
+        <Defs id={hatch} />
+        <rect
+          x="1"
+          y="1"
+          width="298"
+          height={rows.length * 56 + 6}
+          rx="10"
+          fill={PAPER}
+          stroke={INK}
+          strokeWidth="2"
+        />
+        {rows.map((row, r) => {
+          const cy = r * 56 + 32;
+          const width = row.terms.length * 44 + (row.terms.length - 1) * 4 + 70;
+          const x0 = 150 - width / 2;
+          return (
+            <g key={r}>
+              {r === rows.length - 1 && (
+                <line
+                  x1="14"
+                  y1={cy - 28}
+                  x2="286"
+                  y2={cy - 28}
+                  stroke="#cfcbe6"
+                  strokeWidth="1.5"
+                />
+              )}
+              {row.terms.map((s, i) => (
+                <g key={i}>
+                  <GlyphAt g={symbol(s)} cx={x0 + 22 + i * 48} cy={cy} hatch={hatch} />
+                  {i < row.terms.length - 1 && (
+                    <text
+                      x={x0 + 22 + i * 48 + 24}
+                      y={cy + 8}
+                      textAnchor="middle"
+                      fontSize="22"
+                      fontWeight="800"
+                      fill={INK}
+                    >
+                      +
+                    </text>
+                  )}
+                </g>
+              ))}
+              <text
+                x={x0 + row.terms.length * 48 + 2}
+                y={cy + 10}
+                fontSize="28"
+                fontWeight="800"
+                fill={row.total === '?' ? '#8f7bff' : INK}
+                fontFamily="system-ui, sans-serif"
+              >
+                = {row.total}
+              </text>
+            </g>
+          );
+        })}
+      </svg>
+    );
+  }
   const cell = 100 / fig.size;
   const rows = Math.max(...fig.cells.map((c) => c[0])) + 1;
   const cols = Math.max(...fig.cells.map((c) => c[1])) + 1;

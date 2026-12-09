@@ -148,7 +148,7 @@ export function DuelView({ publicId }: { publicId: string }) {
       <IqRound
         key={round.sessionId}
         items={round.state.items}
-        onDone={(answers) => void complete({ answers })}
+        onDone={(submission) => void complete({ ...submission })}
       />
     );
   }

@@ -2368,45 +2368,77 @@
     "title": "IQ test",
     "needName": "Avval ismingizni kiriting.",
     "signIn": "Boshlash",
-    "intro": "30 ta original mantiqiy topshiriq: naqshlar, shakllar, son va harf qatorlari, fazoviy aylantirish. Bepul, ro‘yxatdan o‘tish to‘sig‘i yo‘q, to‘lov yo‘q.",
-    "fact1": "Taxminan 25 daqiqa. Vaqt chegarasi yo‘q, lekin orqaga qaytib bo‘lmaydi.",
-    "fact2": "Topshiriqlar asta-sekin qiyinlashadi. O‘tkazib yuborish noto‘g‘ri javob hisoblanadi.",
-    "fact3": "Natija serverimizda hisoblanadi, topshiriqlar har safar boshqacha.",
-    "disclaimer": "Bu onlayn mantiq testi, klinik IQ tashxisi yoki sertifikat emas. Shkala: o‘rtacha 100, og‘ish 15; test topshirganlar ko‘paygani sari aniqlashtirib boriladi.",
     "start": "Testni boshlash",
     "resultTitle": "Natijangiz",
     "yourIq": "Sizning IQ balingiz",
     "range": "Ehtimoliy oraliq: {low}–{high}",
     "percentile": "Bu shkalada siz odamlarning taxminan {percent}% idan yuqori natija ko‘rsatdingiz.",
-    "bands": {
-      "b0": "O‘rtachadan ancha past",
-      "b1": "O‘rtachadan past",
-      "b2": "O‘rtacha oraliq",
-      "b3": "O‘rtachadan yuqori",
-      "b4": "Yuqori"
-    },
-    "skills": {
-      "reasoning": "Mantiqiy fikrlash",
-      "quantitative": "Sonlar va qatorlar",
-      "spatial": "Fazoviy tafakkur"
-    },
     "challenge": "Do‘stni chaqirish: mendan o‘ta olasanmi?",
     "makeCard": "Natija kartasini yasash",
     "again": "Orqaga",
-    "notCounted": "Bu test hisobga olinmadi: javoblar juda kam yoki juda tez.",
     "next": "Keyingisi",
     "finish": "Yakunlash",
     "skip": "O‘tkazish",
     "stem": "Topshiriq shakli",
     "options": "Javoblar",
     "option": "Javob",
+    "intro": "25 ta qisqa mantiq topshirig‘i: shakllar, sonlar, naqshlar. Taxminan 15 daqiqa, bepul. Oxirida IQ sertifikatingizni olasiz.",
+    "disclaimerShort": "Onlayn mantiq testi, klinik tashxis emas.",
+    "disclaimer": "Bu onlayn mantiq testi, klinik IQ tashxisi emas. Shkala: o‘rtacha 100, og‘ish 15; test topshirganlar ko‘paygani sari aniqlashtirib boriladi. Shoshilib berilgan javoblar natijani ishonchsiz qiladi.",
+    "notCounted": "Bu natija reyting va XP ga qo‘shilmadi: javoblar juda kam yoki topshiriqni o‘qishga ulgurmay juda tez berilgan. Shoshilmay qayta urinib ko‘ring.",
+    "levelOf": "{level}-daraja / 5",
+    "done": "{done} / {total} bajarildi",
+    "levelTitle": {
+      "2": "Qizishish",
+      "3": "Jiddiy qism",
+      "4": "Qiyin qism",
+      "5": "Yakuniy daraja"
+    },
+    "rating": {
+      "title": "IQ reytingi",
+      "me": "Sizning o‘rningiz: {rank} / {players}",
+      "none": "Reytingga kirish uchun testni yakunlang."
+    },
+    "skills": {
+      "reasoning": "Mantiqiy fikrlash",
+      "quantitative": "Sonlar va qatorlar",
+      "spatial": "Fazoviy tafakkur"
+    },
+    "cert": {
+      "label": "IQ sertifikati",
+      "kicker": "IQ SERTIFIKATI",
+      "lead": "Ushbu sertifikat tasdiqlaydiki,",
+      "average": "O‘rtacha",
+      "you": "Siz",
+      "einstein": "Eynshteyn (rivoyat)",
+      "funBelow": "Rivoyatlarga ko‘ra Eynshteyn taxminan 160 ball to‘plagan (rasmiy o‘lchanmagan): bu sizdan {gap} ball yuqori.",
+      "funAbove": "Siz Eynshteynning rivoyat qilingan 160 balidan {gap} ball yuqorisiz!",
+      "title": {
+        "0": "Yangi boshlovchi",
+        "1": "Mantiq izlovchi",
+        "2": "O‘tkir aql",
+        "3": "Strateg",
+        "4": "Daho yo‘lida"
+      },
+      "line": {
+        "0": "Mantiq mushak kabi: mashq bilan o‘sadi. Blitz mantiqni sinab, qaytib keling!",
+        "1": "Mustahkam asos. Bir necha hafta mashq bu sonni oshiradi.",
+        "2": "Siz ko‘pchilik turgan keng o‘rtada turibsiz, bu kuchli o‘rin.",
+        "3": "O‘rtachadan yuqori! Do‘stingizni chaqiring: kim tezroq o‘ylaydi?",
+        "4": "Siz eng yuqori bir necha foiz ichidasiz. Do‘stlaringizni sinab ko‘ring!"
+      }
+    },
     "prompts": {
       "matrix": "Qaysi shakl naqshni to‘ldiradi?",
       "number": "Keyingi son qaysi?",
       "letter": "Keyingi harf qaysi?",
       "analogy": "Oxirgi juftlikka mos shaklni toping.",
       "rotation": "Qaysi shakl birinchisining aynan o‘zi, faqat burilgan (aks ettirilmagan)?",
-      "odd": "Qaysi shakl boshqalarga mos kelmaydi?"
-    }
+      "odd": "Qaysi shakl boshqalarga mos kelmaydi?",
+      "figseries": "Keyingi shakl qaysi?",
+      "numgrid": "Har qator bitta qoidaga bo‘ysunadi. Qaysi son yetishmayapti?",
+      "scales": "Har belgining o‘z qiymati bor. Oxirgi qator nimaga teng?"
+    },
+    "continue": "Davom etish"
   }
 }
