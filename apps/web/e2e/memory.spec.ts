@@ -25,5 +25,6 @@ test.describe('MEMORY (TZ 4.7)', () => {
       await page.getByTestId(`memory-card-${state.symbols.indexOf(sym, i + 1)}`).click();
     }
     await expect(page.getByTestId('memory-result')).toBeVisible();
+    await expect(page.getByTestId('after-create')).toBeVisible();
   });
 });

@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { Link } from '@/i18n/navigation';
 import { api } from '@/lib/api';
+import { AfterGame } from './after-game';
 import { ChallengeButton } from './challenge-button';
 import { ErrorText } from './error-text';
 import { QuizRound, type RoundAnswer, type RoundQuestion } from './quiz-round';
@@ -125,6 +126,7 @@ export function BlitzView() {
             {t('makeCard')}
           </Link>
         )}
+        <AfterGame current="blitz" />
       </div>
     );
   }

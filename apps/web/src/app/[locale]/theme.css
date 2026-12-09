@@ -3244,3 +3244,22 @@ body:has([data-testid='progress']) .legal-links {
   --tile-b: #1b1030;
   --tile-ring: #c9a3ff;
 }
+
+/* After a finished round: make-your-own-test and the next game, two quiet rows. */
+.after-game {
+  margin-top: 4px;
+}
+.after-test,
+.after-next {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  color: var(--fg);
+  text-decoration: none;
+}
+.after-test .task-icon {
+  width: 36px;
+  height: 36px;
+}

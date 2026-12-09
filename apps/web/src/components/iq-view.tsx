@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { Link } from '@/i18n/navigation';
 import { api } from '@/lib/api';
+import { AfterGame } from './after-game';
 import { ChallengeButton } from './challenge-button';
 import { ErrorText } from './error-text';
 import { IqCertificate } from './iq-certificate';
@@ -225,6 +226,7 @@ export function IqView() {
         <ErrorText error={error} />
         <IqRating refreshKey={outcome.sessionId} initial="friends" />
         <p className="hint">{t('disclaimer')}</p>
+        <AfterGame current="iq" />
         <button type="button" className="button secondary" onClick={() => setPhase('intro')}>
           {t('again')}
         </button>

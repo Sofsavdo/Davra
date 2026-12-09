@@ -2450,5 +2450,10 @@
     "diamond": "Diamond",
     "boss": "Boss",
     "emperor": "Emperor"
+  },
+  "afterGame": {
+    "title": "How well do your friends know you?",
+    "text": "Make a test in a minute and send the link",
+    "next": "Next game"
   }
 }

@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { Link } from '@/i18n/navigation';
 import { api } from '@/lib/api';
+import { AfterGame } from './after-game';
 import { ChallengeButton } from './challenge-button';
 import { ErrorText } from './error-text';
 import { LettersRound } from './letters-round';
@@ -162,6 +163,7 @@ export function WordTopView() {
             {t('makeCard')}
           </Link>
         )}
+        <AfterGame current="wordTop" />
       </div>
     );
   }

@@ -2450,5 +2450,10 @@
     "diamond": "Olmos",
     "boss": "Boss",
     "emperor": "Imperator"
+  },
+  "afterGame": {
+    "title": "Do‘stlaring seni qanchalik biladi?",
+    "text": "1 daqiqada test yarat va havolani yubor",
+    "next": "Keyingi o‘yin"
   }
 }
