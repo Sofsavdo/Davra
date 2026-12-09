@@ -1079,3 +1079,11 @@ Owner decision: the only mandatory gate is Davra's own Telegram channel, and onl
 - Growth (TZ 2.1): IQ duel is made from the finished test (`POST /duels/from-session`, no second sitting), one tap opens the share sheet with the score in the text (invitation first, link below), the friend sees the score to beat, IQ result card is a certificate. See docs/growth-and-costs.md.
 
 - Growth (TZ 2.1): a duel can be made from a finished IQ, BLITZ or SO'Z TOP round (`POST /duels/from-session`, optional `params`), so nobody plays twice; counted rounds only (flagged rounds keep the old "play first" duel). IQ rating has a Friends/Everyone tab; after an IQ duel the player can chain the next friend. Region points already come from XP of every game, so IQ and BLITZ feed the regions contest.
+
+## Profile hub (2026-12-10, TZ 2.3)
+
+- XP is the single main number. Named ranks by XP (Bronze, Silver, Gold, Diamond, Boss, Emperor) replace "level N" in the UI; `GET /progress` adds `xp.rank`, `invited`, `heroGender`, `regionCode`.
+- One ranking in the profile (`GET /progress/ranking?scope=all|region|friends`) replaces the scattered boards; the regions contest stays one tap away. Weekly league and streak shrank to compact lines; invited-friends count is a visible chip.
+- Hero (male/female, `users.hero_gender`, migration `20261210100000_hero_gender`) whose outfit changes with the rank (kid, hoodie, jacket, suit, boss, emperor). Drawn as vector SVG in code (`hero-avatar.tsx`), not Figma: replace with Figma exports later if wanted.
+- Tasks card shows what finishing all tasks does to the next rank.
+- Tests: `ranks.test.ts`, `progress.test.ts` (rank, invited, three ranking scopes, hero gender), e2e `progress.spec.ts` (hub).

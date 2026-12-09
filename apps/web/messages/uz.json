@@ -42,7 +42,8 @@
     "myStats": "Mening yo‘lim",
     "leagueRank": "Ligada {rank}-o‘rin",
     "noLeague": "Ligaga kirish uchun bitta o‘yin o‘yna",
-    "playNow": "O‘ynash"
+    "playNow": "O‘ynash",
+    "topRank": "{xp} XP — eng yuqori daraja"
   },
   "start": {
     "title": "Isming nima?",
@@ -1928,47 +1929,6 @@
     }
   },
   "progress": {
-    "title": "Yutuqlarim",
-    "loading": "Yuklanmoqda…",
-    "needName": "Yutuqlarni ko‘rish uchun avval ismingizni kiriting.",
-    "signIn": "Boshlash",
-    "level": "{level}-daraja",
-    "levelProgress": "Keyingi darajagacha",
-    "xp": "{xp} XP · keyingi daraja {next} XP da",
-    "streak": "Seriya",
-    "streakDays": "{days} kun ketma-ket",
-    "streakBest": "Eng yaxshi: {days} kun",
-    "streakPlayToday": "Seriyani davom ettirish uchun bugun bitta o‘yin o‘ynang.",
-    "streakNext": "{goal} kunlik mukofotga {days} kun qoldi.",
-    "freezeReady": "Haftalik bepul muzlatish tayyor: bitta o‘tkazib yuborilgan kun kechiriladi.",
-    "freezeUsed": "Bu haftaning muzlatishi ishlatilgan.",
-    "reward": "{days} kunlik seriya mukofoti",
-    "league": "{tier} ligasi",
-    "leagueEnds": "Hafta tugashiga {days} kun qoldi.",
-    "leagueJoinHint": "Ligaga kirish uchun bitta o‘yin o‘ynang: XP yig‘ib, guruhingizda yuqoriga chiqing.",
-    "leagueUp": "{rank}-o‘rin · {xp} XP — keyingi ligaga ko‘tarilish zonasida!",
-    "leagueSafe": "{rank}-o‘rin · {xp} XP — yuqori {slots} o‘rin keyingi ligaga o‘tadi.",
-    "lastPromoted": "O‘tgan hafta: {rank}-o‘rin, ligaga ko‘tarildingiz!",
-    "lastStayed": "O‘tgan hafta: {rank}-o‘rin.",
-    "tiers": {
-      "1": "Bronza",
-      "2": "Kumush",
-      "3": "Oltin",
-      "4": "Safir",
-      "5": "Yoqut",
-      "6": "Zumrad",
-      "7": "Ametist",
-      "8": "Marvarid",
-      "9": "Obsidian",
-      "10": "Olmos"
-    },
-    "telegramVerified": "Telegram bilan tasdiqlangan",
-    "telegramNot": "Telegram ulanmagan: sovrinlar uchun ulang",
-    "settings": "Sozlamalar",
-    "settingsRegion": "Viloyatim",
-    "settingsLetters": "Maktublar: kim yoza oladi",
-    "settingsPrizes": "Sovrinlarim",
-    "settingsCards": "Kartalarim",
     "data": {
       "title": "Ma’lumotlarim",
       "text": "Ma’lumotlaringiz nusxasini yoki hisobingizni o‘chirishni so‘rashingiz mumkin. So‘rovni jamoa ko‘rib chiqadi.",
@@ -2348,7 +2308,7 @@
   },
   "tasks": {
     "title": "Vazifalar",
-    "hint": "Kanallarga qo‘shiling va XP oling. XP darajangizni oshiradi.",
+    "hint": "Kanallarga qo‘shiling va XP oling. XP darajangizni (Bronzadan Imperatorgacha) oshiradi.",
     "left": "+{xp} XP qoldi",
     "sponsor": "Homiy · {name}",
     "davra": "Davra",
@@ -2374,7 +2334,9 @@
       "revoked": "Kanaldan chiqqansiz, shuning uchun XP qaytarildi.",
       "needTelegram": "Avval Telegramni ulang.",
       "error": "Xatolik. Qayta urinib ko‘ring."
-    }
+    },
+    "effect": "Hammasini bajarsangiz +{xp} XP: {rank}gacha {left} XP qoladi.",
+    "effectTop": "Hammasini bajarsangiz +{xp} XP olasiz."
   },
   "iq": {
     "title": "IQ test",
@@ -2450,5 +2412,72 @@
     "continue": "Davom etish",
     "challengeHint": "Ular xuddi shu savollarni yechadi, natijang bilan solishtiriladi.",
     "duelCreated": "Chaqiruv tayyor"
+  },
+  "hub": {
+    "heroLabel": "Qahramon: {rank}",
+    "xpTotal": "{xp} XP",
+    "levelProgress": "Keyingi darajagacha",
+    "toNext": "{rank}gacha {xp} XP qoldi",
+    "topRank": "Eng yuqori daraja!",
+    "ladder": "Darajalar",
+    "pickHero": "Qahramonni tanlang",
+    "gender": {
+      "male": "Erkak",
+      "female": "Ayol"
+    },
+    "invited": "{n} ta do‘st",
+    "inviteCta": "Do‘st chaqirish",
+    "rankingTitle": "Reyting (XP bo‘yicha)",
+    "scope": {
+      "all": "Hammasi",
+      "region": "Viloyat",
+      "friends": "Do‘stlar"
+    },
+    "pickRegion": "Viloyatingizni tanlang",
+    "empty": {
+      "all": "Hali hech kim yo‘q.",
+      "region": "Viloyatingizda hali o‘yinchi yo‘q.",
+      "friends": "Do‘st chaqiring yoki duelda o‘ynang: ular shu yerda ko‘rinadi."
+    },
+    "myPlace": "Siz {rank}-o‘rindasiz ({n} kishidan)",
+    "regionsContest": "Viloyatlar bellashuvi →",
+    "leagueLine": "{rank}-o‘rin · {xp} XP · {days} kun qoldi",
+    "leagueUpShort": "Keyingi ligaga ko‘tarilish zonasidasiz!",
+    "leagueSafeShort": "Yuqori {slots} o‘rin keyingi ligaga o‘tadi.",
+    "title": "Yutuqlarim",
+    "needName": "Yutuqlarni ko‘rish uchun avval ismingizni kiriting.",
+    "signIn": "Boshlash",
+    "telegramVerified": "Telegram bilan tasdiqlangan",
+    "telegramNot": "Telegram ulanmagan: sovrinlar uchun ulang",
+    "streakDays": "{days} kun ketma-ket",
+    "streakPlayToday": "Seriyani davom ettirish uchun bugun bitta o‘yin o‘ynang.",
+    "streakNext": "{goal} kunlik mukofotga {days} kun qoldi.",
+    "streakBest": "Eng yaxshi: {days} kun",
+    "league": "{tier} ligasi",
+    "leagueJoinHint": "Ligaga kirish uchun bitta o‘yin o‘ynang: XP yig‘ib, guruhingizda yuqoriga chiqing.",
+    "tiers": {
+      "1": "Bronza",
+      "2": "Kumush",
+      "3": "Oltin",
+      "4": "Safir",
+      "5": "Yoqut",
+      "6": "Zumrad",
+      "7": "Ametist",
+      "8": "Marvarid",
+      "9": "Obsidian",
+      "10": "Olmos"
+    },
+    "settings": "Sozlamalar",
+    "settingsLetters": "Maktublar: kim yoza oladi",
+    "settingsPrizes": "Sovrinlarim",
+    "settingsCards": "Kartalarim"
+  },
+  "rank": {
+    "bronze": "Bronza",
+    "silver": "Kumush",
+    "gold": "Oltin",
+    "diamond": "Olmos",
+    "boss": "Boss",
+    "emperor": "Imperator"
   }
 }

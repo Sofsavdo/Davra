@@ -3121,3 +3121,85 @@ main[aria-busy='true'],
   font-weight: 800;
   color: var(--accent);
 }
+
+/* ---------- Profile hub: hero, rank ladder, one ranking ---------- */
+.hub-hero-top {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.hub-hero-top svg {
+  flex: none;
+}
+.hub-rank {
+  margin: 4px 0 0;
+  font: 800 1.15rem var(--font-display);
+  letter-spacing: 0.02em;
+}
+.hub-rank[data-rank='bronze'] {
+  color: #e0a368;
+}
+.hub-rank[data-rank='silver'] {
+  color: #c6ced8;
+}
+.hub-rank[data-rank='gold'] {
+  color: #f0c24a;
+}
+.hub-rank[data-rank='diamond'] {
+  color: #58d0f2;
+}
+.hub-rank[data-rank='boss'] {
+  color: #ff6b80;
+}
+.hub-rank[data-rank='emperor'] {
+  color: #c9a3ff;
+}
+.rank-ladder {
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rank-ladder li {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  font-size: 0.68rem;
+  opacity: 0.45;
+}
+.rank-ladder li[data-on='true'] {
+  opacity: 1;
+}
+.rank-ladder li[aria-current='step'] span {
+  font-weight: 800;
+}
+.hero-pick {
+  display: flex;
+  gap: 8px;
+}
+.hero-pick button {
+  flex: 1;
+}
+.hub-chips .stat-card {
+  align-content: start;
+}
+.climb-ring svg {
+  display: block;
+  border-radius: 50%;
+}
+.hub-chips {
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.hub-chips .big-num {
+  font-size: 1.1rem;
+}
+.hub-hero-top .profile-who {
+  flex: 1;
+}
+.hub-hero-top .profile-who h1,
+.hub-hero-top .profile-who p {
+  text-align: left;
+}

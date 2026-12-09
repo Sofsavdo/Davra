@@ -3,7 +3,23 @@
 import { useProgressQuery } from './queries';
 
 export type Progress = {
-  xp: { xpTotal: number; level: number; levelStartXp: number; nextLevelXp: number };
+  xp: {
+    xpTotal: number;
+    level: number;
+    levelStartXp: number;
+    nextLevelXp: number;
+    rank: {
+      code: 'bronze' | 'silver' | 'gold' | 'diamond' | 'boss' | 'emperor';
+      index: number;
+      fromXp: number;
+      nextXp: number | null;
+      nextCode: 'bronze' | 'silver' | 'gold' | 'diamond' | 'boss' | 'emperor' | null;
+    };
+  };
+  /** People who joined through this person's links. */
+  invited: number;
+  heroGender: 'male' | 'female' | null;
+  regionCode: string | null;
   streak: {
     current: number;
     best: number;
@@ -32,8 +48,9 @@ export function useProgress(enabled: boolean): Progress | null | undefined {
   return enabled ? data : null;
 }
 
-/** 0..1 progress inside the current level. */
+/** 0..1 progress inside the current rank (full at the top rank). */
 export function levelRatio(xp: Progress['xp']): number {
-  const span = xp.nextLevelXp - xp.levelStartXp;
-  return span > 0 ? Math.min(1, Math.max(0, (xp.xpTotal - xp.levelStartXp) / span)) : 1;
+  const { fromXp, nextXp } = xp.rank;
+  if (nextXp === null) return 1;
+  return Math.min(1, Math.max(0, (xp.xpTotal - fromXp) / Math.max(1, nextXp - fromXp)));
 }
