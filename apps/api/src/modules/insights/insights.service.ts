@@ -6,16 +6,15 @@ import { PresenceService } from './presence.service';
 
 const DAY = 86_400_000;
 const SHARE_EVENTS = ['share_click', 'story_click', 'copy_link'];
-const VOUCHER_STATUSES = [
-  'available',
-  'reserved',
-  'assigned',
-  'delivered',
-  'redeemed',
-  'expired',
-  'revoked',
-  'failed',
-] as const;
+type VoucherStatusKey =
+  | 'available'
+  | 'reserved'
+  | 'assigned'
+  | 'delivered'
+  | 'redeemed'
+  | 'expired'
+  | 'revoked'
+  | 'failed';
 
 const rate = (part: number, whole: number) =>
   whole === 0 ? 0 : Math.round((part / whole) * 1000) / 1000;
@@ -296,7 +295,7 @@ export class InsightsService {
         givenPeriod: number;
         redeemedPeriod: number;
         given: number;
-      } & Record<(typeof VOUCHER_STATUSES)[number], number>)[]
+      } & Record<VoucherStatusKey, number>)[]
     >`
       SELECT p.id, p.name, p.code, s.name AS sponsor, p.connector, p.connector_tier AS tier, p.active,
         p.connector_min_stock AS "minStock", p.validity_days AS "validityDays",
@@ -356,9 +355,8 @@ export class InsightsService {
       redeemRate: rate(p.redeemed, p.given),
       lowStock: p.active && p.available <= Math.max(p.minStock, 0),
     }));
-    const sum = (
-      k: (typeof VOUCHER_STATUSES)[number] | 'given' | 'givenPeriod' | 'redeemedPeriod',
-    ) => rows.reduce((a, r) => a + r[k], 0);
+    const sum = (k: VoucherStatusKey | 'given' | 'givenPeriod' | 'redeemedPeriod') =>
+      rows.reduce((a, r) => a + r[k], 0);
     return {
       periodDays: days,
       sellzen: {

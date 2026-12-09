@@ -18,7 +18,7 @@ export class PresenceController {
   @Post()
   @HttpCode(204)
   @UseGuards(OptionalAuthGuard, RateLimitGuard)
-  @RateLimit({ name: 'presence.beat', limit: 30, windowSec: 60, by: 'ip' })
+  @RateLimit({ name: 'presence.beat', limit: 30, windowSec: 60, by: 'user' })
   async beat(@Body() dto: PresenceBeatDto, @ViewerUser() viewer?: AuthUser): Promise<void> {
     if (!viewer) return;
     await this.presence.beat(viewer.id, dto.place, dto.platform).catch(() => undefined);
