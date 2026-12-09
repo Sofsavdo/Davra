@@ -969,3 +969,7 @@ Archa went viral on "how well do you know me" and anonymous letters that open la
 ## Long names no longer widen the page (2026-12-09)
 
 - A long Telegram name ("Sellzen AI | Tillar va …") widened the profile, so the cards were cut off at the right edge in the Mini App. `.stack` is now one shrinkable column (`minmax(0, 1fr)`), which protects every screen from a long unbreakable name or word. Reproduced at 360 px (page 425 px wide) and covered by `profile-longname.spec.ts`.
+
+## Group challenge replay (2026-12-09)
+
+- A group challenge was one play per person. Now a member can play up to 3 times (`MAX_ATTEMPTS`), one attempt at a time, on the same pinned questions; the best completed, non-suspicious score is what the top 10 shows. New table `group_challenge_attempts` (migration `20261209100000_group_challenge_attempts`, existing plays backfilled as attempt 1). API: `me.attemptsLeft`, `canPlay` true again after a finished attempt; 409 `ALREADY_PLAYED` while one is running, 409 `NO_ATTEMPTS_LEFT` when used up. The page shows "Play again" and attempts left (uz/ru/en). Test: `group-challenges.test.ts`.

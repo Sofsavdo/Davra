@@ -4,6 +4,8 @@ export const CHALLENGE_GAMES = ['blitz', 'word_top'] as const;
 export const DEFAULT_HOURS = 24;
 export const MAX_HOURS = 168;
 export const TOP_SHOWN = 10;
+/** Plays per member per challenge; the best score counts (TODO(TZ 4.5): TZ is silent). */
+export const MAX_ATTEMPTS = 3;
 
 export interface ParsedCommand {
   game: (typeof CHALLENGE_GAMES)[number];

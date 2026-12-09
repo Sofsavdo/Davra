@@ -133,6 +133,30 @@ describe('Group challenge (TZ 4.5)', () => {
     expect(JSON.stringify(visitor)).not.toContain(a.id);
   });
 
+  it('lets a member replay up to 3 times: one at a time, best score counts', async () => {
+    const a = await telegramUser(2001, 'Anvar');
+    const out = await start(a);
+    if (!out.ok) throw new Error('not started');
+    const play = () => http().post(`/api/v1/group-challenges/${out.publicId}/play`).set(as(a));
+    await play().expect(200);
+    await finish(a.id, 40, 1);
+    let view = (await http().get(`/api/v1/group-challenges/${out.publicId}`).set(as(a))).body;
+    expect(view.canPlay).toBe(true);
+    expect(view.me.attemptsLeft).toBe(2);
+    await play().expect(200);
+    // The second attempt is still running.
+    expect((await play().expect(409)).body.error.code).toBe('ALREADY_PLAYED');
+    await finish(a.id, 25, 2);
+    await play().expect(200);
+    await finish(a.id, 80, 3);
+    view = (await http().get(`/api/v1/group-challenges/${out.publicId}`).set(as(a))).body;
+    expect(view.me).toMatchObject({ state: 'done', score: 80, attemptsLeft: 0 });
+    expect(view.canPlay).toBe(false);
+    expect(view.players).toBe(1);
+    expect(view.top).toHaveLength(1);
+    expect((await play().expect(409)).body.error.code).toBe('NO_ATTEMPTS_LEFT');
+  });
+
   it('edits the card when the top changes (not more than every 30 s) and closes it once at the end', async () => {
     const a = await telegramUser(2001, 'Anvar');
     const out = await start(a, 'blitz 1');

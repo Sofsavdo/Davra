@@ -15,6 +15,7 @@ import {
   parseChallengeArgs,
   rank,
   renderCard,
+  MAX_ATTEMPTS,
   TOP_SHOWN,
 } from './group-challenge-rules';
 
@@ -31,19 +32,28 @@ export interface ChallengeView {
   endsAt: string;
   players: number;
   top: { rank: number; name: string; score: number; isMe: boolean }[];
-  me: { state: 'none' | 'playing' | 'done'; score: number | null };
+  me: { state: 'none' | 'playing' | 'done'; score: number | null; attemptsLeft: number };
   canPlay: boolean;
 }
 
 const include = {
   members: {
     include: {
-      session: true,
+      attempts: { include: { session: true }, orderBy: { createdAt: 'asc' as const } },
       user: { select: { displayName: true } },
     },
   },
 } as const;
 type Row = Prisma.GroupChallengeGetPayload<{ include: typeof include }>;
+
+/** The member's best completed, non-suspicious attempt. */
+function bestAttempt(m: Row['members'][number]) {
+  const done = m.attempts
+    .map((a) => a.session)
+    .filter((x) => x.status === 'completed' && !x.suspicious);
+  const top = done.sort((x, y) => (y.score ?? 0) - (x.score ?? 0))[0];
+  return top ? { score: top.score ?? 0, completedAt: top.completedAt } : undefined;
+}
 
 /** Group challenge (TZ 4.5): one card per group, the same questions for everybody, a live top 10. */
 @Injectable()
@@ -148,7 +158,7 @@ export class GroupChallengesService {
     return this.view(await this.load(publicId), viewerId, new Date());
   }
 
-  /** The member's one play on the pinned questions. */
+  /** One more play on the pinned questions (up to MAX_ATTEMPTS; the best score counts). */
   async play(
     userId: string,
     publicId: string,
@@ -159,17 +169,23 @@ export class GroupChallengesService {
     if (challenge.status !== 'active' || challenge.endsAt <= now) {
       throw new ConflictException({ code: 'CHALLENGE_ENDED', message: 'This challenge is over' });
     }
-    let memberId: string;
-    try {
-      memberId = (
-        await this.prisma.groupChallengeMember.create({
-          data: { challengeId: challenge.id, userId },
-        })
-      ).id;
-    } catch {
+    const where = { challengeId_userId: { challengeId: challenge.id, userId } };
+    const member = await this.prisma.groupChallengeMember.upsert({
+      where,
+      create: { challengeId: challenge.id, userId },
+      update: {},
+      include: { attempts: { include: { session: true } } },
+    });
+    if (member.attempts.some((a) => a.session.status === 'started')) {
       throw new ConflictException({
         code: 'ALREADY_PLAYED',
-        message: 'You have already played this challenge',
+        message: 'Finish your current attempt first',
+      });
+    }
+    if (member.attempts.length >= MAX_ATTEMPTS) {
+      throw new ConflictException({
+        code: 'NO_ATTEMPTS_LEFT',
+        message: 'You have used all attempts of this challenge',
       });
     }
     try {
@@ -180,16 +196,17 @@ export class GroupChallengesService {
         now,
         challenge.spec as Record<string, unknown>,
       );
-      await this.prisma.groupChallengeMember.update({
-        where: { id: memberId },
-        data: { sessionId: session.sessionId },
+      await this.prisma.groupChallengeAttempt.create({
+        data: { memberId: member.id, sessionId: session.sessionId },
       });
       return { session, challenge: await this.get(publicId, userId) };
     } catch (error) {
-      // The game could not start (switched off, daily limit): the place is given back.
-      await this.prisma.groupChallengeMember
-        .delete({ where: { id: memberId } })
-        .catch(() => undefined);
+      // The game could not start (switched off, daily limit): a first-time member is not counted.
+      if (member.attempts.length === 0) {
+        await this.prisma.groupChallengeMember
+          .delete({ where: { id: member.id } })
+          .catch(() => undefined);
+      }
       throw error;
     }
   }
@@ -290,14 +307,19 @@ export class GroupChallengesService {
 
   private ranked(row: Row) {
     return rank(
-      row.members
-        .filter((m) => m.session?.status === 'completed' && !m.session.suspicious)
-        .map((m) => ({
-          userId: m.userId,
-          name: m.user.displayName,
-          score: m.session?.score ?? 0,
-          at: m.session?.completedAt ?? m.createdAt,
-        })),
+      row.members.flatMap((m) => {
+        const best = bestAttempt(m);
+        return best
+          ? [
+              {
+                userId: m.userId,
+                name: m.user.displayName,
+                score: best.score,
+                at: best.completedAt ?? m.createdAt,
+              },
+            ]
+          : [];
+      }),
     );
   }
 
@@ -315,7 +337,9 @@ export class GroupChallengesService {
   private view(row: Row, viewerId: string | undefined, now: Date): ChallengeView {
     const ranked = this.ranked(row);
     const mine = row.members.find((m) => m.userId === viewerId);
-    const done = mine?.session?.status === 'completed';
+    const best = mine ? bestAttempt(mine) : undefined;
+    const playing = Boolean(mine?.attempts.some((a) => a.session.status === 'started'));
+    const used = mine?.attempts.length ?? 0;
     const open = row.status === 'active' && row.endsAt > now;
     return {
       publicId: row.publicId,
@@ -331,10 +355,11 @@ export class GroupChallengesService {
         isMe: e.userId === viewerId,
       })),
       me: {
-        state: !mine ? 'none' : done ? 'done' : 'playing',
-        score: done ? (mine?.session?.score ?? 0) : null,
+        state: !mine ? 'none' : playing ? 'playing' : best ? 'done' : 'playing',
+        score: best ? best.score : null,
+        attemptsLeft: Math.max(0, MAX_ATTEMPTS - used),
       },
-      canPlay: Boolean(viewerId) && !mine && open,
+      canPlay: Boolean(viewerId) && open && !playing && used < MAX_ATTEMPTS,
     };
   }
 }

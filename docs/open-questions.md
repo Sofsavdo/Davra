@@ -193,3 +193,9 @@ within 10 minutes without a deploy.
 Owner asked for "Homiy: Sellzen.uz" in small letters at the bottom of every share card. It is not hard-coded:
 the web service reads `CARD_SPONSOR` (set to `Sellzen.uz` in production; empty hides the line). Recommended
 later: move it to an admin setting (one sponsor per season/campaign) so staff can change it without a deploy.
+
+## Q116 — Group challenge attempts (TZ 4.5)
+
+TZ 4.5 does not say how many times a member may play a group challenge. Chosen conservatively: 3 attempts,
+same questions, best score counts (`MAX_ATTEMPTS` in `group-challenge-rules.ts`). Owner may change the number
+or move it to an admin setting.
