@@ -1,12 +1,13 @@
 'use client';
 
 import { type ShareSource, TIERS } from '@davra/shared';
-import { Camera, Medal, Share2 } from 'lucide-react';
+import { Camera, Mail, Medal, Share2 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { meApi } from '@/lib/api';
 import { bizApi, quizTelegramLink, type TierProgress } from '@/lib/biz';
-import { shortWebLink, telegramShareUrl } from '@/lib/share-link';
+import { lettersApi } from '@/lib/letters';
+import { botLink, shortWebLink, telegramShareUrl } from '@/lib/share-link';
 import { currentTelegramWebApp } from '@/lib/telegram';
 import { useSession } from './session-provider';
 
@@ -122,6 +123,35 @@ export function ShareView({ publicId, progress }: { publicId: string; progress: 
     if (await copy(link)) setNotice(t('copied'));
   }
 
+  /** The author's secret-letter link: "write me a letter" next to the test (TZ 4.2). */
+  async function shareLetterLink() {
+    try {
+      const box = await lettersApi.mine();
+      const webApp = currentTelegramWebApp();
+      void lettersApi.shareEvent({ objectId: box.publicId, event: 'share', ref });
+      if (isMiniApp && webApp) {
+        webApp.openTelegramLink(
+          telegramShareUrl(botLink('letter_box', box.publicId, ref, 'telegram'), t('lettersShare')),
+        );
+        return;
+      }
+      const url = new URL(`/l/${box.publicId}`, window.location.origin);
+      if (ref) url.searchParams.set('ref', ref);
+      url.searchParams.set('src', 'other');
+      if (navigator.share) {
+        try {
+          await navigator.share({ url: url.toString() });
+          return;
+        } catch {
+          // fall through to copying
+        }
+      }
+      if (await copy(url.toString())) setNotice(t('copied'));
+    } catch {
+      // No letter box yet or offline: the test share above still works.
+    }
+  }
+
   return (
     <section className="card stack" data-testid="share-view" data-public-id={publicId}>
       <h2>{t('ready')}</h2>
@@ -164,6 +194,15 @@ export function ShareView({ publicId, progress }: { publicId: string; progress: 
       <button type="button" className="secondary" onClick={shareElsewhere}>
         <Share2 size={18} aria-hidden="true" /> {isMiniApp ? t('telegram') : t('other')}
       </button>
+      <button
+        type="button"
+        className="link-button"
+        onClick={shareLetterLink}
+        data-testid="share-letters"
+      >
+        <Mail size={16} aria-hidden="true" /> {t('lettersShare')}
+      </button>
+      <p className="hint">{t('lettersShareHint')}</p>
       {notice && (
         <p role="status" className="notice">
           {notice}

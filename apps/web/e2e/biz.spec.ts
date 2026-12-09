@@ -40,6 +40,8 @@ test.describe('BIZ friendship test (TZ 4.1, 2.2)', () => {
     const author = uniqueName('Muallif');
     const publicId = await createQuiz(page, author);
     await expect(page.getByText('3 do‘st o‘ynasa — Kumush daraja')).toBeVisible();
+    // The author can also ask friends for secret letters with a separate link.
+    await expect(page.getByTestId('share-letters')).toBeVisible();
 
     // The author looks at the empty mountain once (the "seen" count is kept on the device).
     await page.goto('/');
