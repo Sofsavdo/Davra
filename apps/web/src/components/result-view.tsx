@@ -169,11 +169,9 @@ export function ResultView({
       </section>
       <section className="challenge-card" data-testid="challenge-card">
         <h2>{t('challengeTitle')}</h2>
-        <p>{t('challengeText')}</p>
         <Link className="button" href="/create" data-testid="create-yours">
           <Plus size={18} aria-hidden="true" /> {t('createYours')}
         </Link>
-        <p className="challenge-hint">{t('createHint')}</p>
       </section>
       {letterBoxId && (
         <section className="card stack" data-testid="write-letter-card">

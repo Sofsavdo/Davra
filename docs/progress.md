@@ -1023,7 +1023,7 @@ Archa went viral on "how well do you know me" and anonymous letters that open la
 ## Result screen: "test your friends" call to action (TZ 2.2, 4.1)
 
 - On a friend's result screen the "create your own test" button used to sit low on the page, below the letter card, as a plain button. It is now a bright card right under the score: "Test your friends: how well do they know you?" with one white button.
-- The same sentence is added to the quiz intro screen, the "letter sent" screen and the home hero text (uz, ru, en).
+- The same sentence is on the share screen and, shortened, in the home hero text (uz, ru, en). The quiz intro and "letter sent" screens stay unchanged to keep screens short.
 - The secret-letter button became secondary so the create button is the single main action.
 
 - The author's share screen also shows "Test your friends: how well do they know you? Send them the link." (uz, ru, en).

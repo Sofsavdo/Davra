@@ -164,9 +164,6 @@ export function AnswerFlow({ initial }: { initial: PublicQuiz }) {
     <section className="card stack">
       <h1>{t('intro', { name: quiz.authorName })}</h1>
       <p className="hint">{t('introHint', { count: quiz.questionCount })}</p>
-      <p className="hint" data-testid="intro-challenge">
-        {t('introChallenge')}
-      </p>
       <button
         type="button"
         className="primary"
