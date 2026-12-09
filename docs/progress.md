@@ -1101,3 +1101,9 @@ Owner decision: the only mandatory gate is Davra's own Telegram channel, and onl
 
 - Home shows only my latest test (top 3 friends, no tier hint, no streak line, one-sentence empty state). Other tests collapse into one "My other tests (N)" row (`<details>`), each with its date. "Tests I answered" shows 3 rows. Compact season banner has no paragraph.
 - Could not reproduce a "something went wrong" error with 4 created tests (guest, fresh DB); owner to say where it appears.
+
+## Hero art from Figma (2026-12-09, TZ 2.3)
+
+- Six rank heroes drawn with Figma AI (file "Davra — Profile heroes"): explorer kid, aviator, laurel knight, crystal warrior, boss, emperor. Exported as SVG, backgrounds removed, cropped to one 6:7 frame (`apps/web/public/heroes/<rank>.svg`). `HeroAvatar` draws a CSS rank-colour tile behind them (`round` for small chips).
+- The first Boss came out with red skin; it was recoloured to a natural skin tone in the exported SVG (Figma credits ran out before a redraw).
+- The older note above that the art is interim no longer applies.

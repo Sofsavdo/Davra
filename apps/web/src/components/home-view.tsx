@@ -138,7 +138,7 @@ function ClimbCard() {
   return (
     <Link className="climb-card" href="/progress" data-testid="climb-card">
       <span className="climb-ring" style={{ ['--p' as string]: ratio }}>
-        <HeroAvatar rank={p.xp.rank.code} size={36} />
+        <HeroAvatar rank={p.xp.rank.code} size={36} round />
       </span>
       <span className="climb-body">
         <strong>{tr(p.xp.rank.code)}</strong>
