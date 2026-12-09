@@ -3,7 +3,6 @@
 import { type IqItem } from '@davra/shared';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
-import { QuestionProgress } from './question-progress';
 import { PlayStage } from './play-stage';
 import { IqFigure } from './iq-figure';
 import { haptic } from '@/lib/telegram';
@@ -11,29 +10,34 @@ import { playSfx } from '@/lib/sound';
 
 const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
 
-/** The IQ test run: one task per screen, no way back, an answer is confirmed with "Next". */
+export interface IqSubmission {
+  answers: (number | null)[];
+  /** Milliseconds each task was on screen; the server uses it to spot tapping without reading. */
+  times: number[];
+}
+
+/**
+ * The IQ test run: one task per screen, no way back. Between levels a short card shows progress, so
+ * the test has a rhythm and the player sees how far along they are.
+ */
 export function IqRound({
   items,
   onDone,
 }: {
   items: IqItem[];
-  onDone: (answers: (number | null)[]) => void;
+  onDone: (submission: IqSubmission) => void;
 }) {
   const t = useTranslations('iq');
   const [index, setIndex] = useState(0);
   const [picked, setPicked] = useState<number | null>(null);
+  const [pause, setPause] = useState<number | null>(null);
   const answers = useRef<(number | null)[]>([]);
-  const startedAt = useRef(0);
-  const [elapsed, setElapsed] = useState(0);
+  const times = useRef<number[]>([]);
+  const shownAt = useRef(0);
 
   useEffect(() => {
-    startedAt.current = Date.now();
-    const id = setInterval(
-      () => setElapsed(Math.floor((Date.now() - startedAt.current) / 1000)),
-      1000,
-    );
-    return () => clearInterval(id);
-  }, []);
+    shownAt.current = Date.now();
+  }, [index, pause]);
 
   const item = items[index];
   if (!item) return null;
@@ -41,27 +45,62 @@ export function IqRound({
 
   const next = (choice: number | null) => {
     haptic('tap');
-    playSfx('next');
     answers.current[index] = choice;
+    times.current[index] = Date.now() - shownAt.current;
     setPicked(null);
-    if (last) onDone(items.map((_, i) => answers.current[i] ?? null));
-    else setIndex(index + 1);
+    if (last) {
+      playSfx('finish');
+      onDone({
+        answers: items.map((_, i) => answers.current[i] ?? null),
+        times: items.map((_, i) => times.current[i] ?? 0),
+      });
+      return;
+    }
+    const upcoming = items[index + 1]!;
+    if (upcoming.level !== item.level) {
+      playSfx('finish');
+      setPause(upcoming.level);
+    } else {
+      playSfx('next');
+    }
+    setIndex(index + 1);
   };
 
-  const m = String(Math.floor(elapsed / 60)).padStart(2, '0');
-  const s = String(elapsed % 60).padStart(2, '0');
-  const textOptions = item.options.every((o) => o.t === 'text');
+  if (pause !== null) {
+    return (
+      <PlayStage testId="iq-break" className="iq-stage">
+        <div className="iq-break stack">
+          <p className="iq-break-level">{t('levelOf', { level: pause })}</p>
+          <h2>{t(`levelTitle.${pause}`)}</h2>
+          <progress value={index} max={items.length} aria-hidden="true" />
+          <p className="hint">{t('done', { done: index, total: items.length })}</p>
+          <button
+            type="button"
+            className="button primary"
+            data-testid="iq-continue"
+            onClick={() => setPause(null)}
+          >
+            {t('continue')}
+          </button>
+        </div>
+      </PlayStage>
+    );
+  }
 
+  const textOptions = item.options.every((o) => o.t === 'text');
   return (
     <PlayStage testId="iq-play" className="iq-stage">
       <div className="play-head iq-head">
-        <QuestionProgress
-          label={`${index + 1} / ${items.length}`}
-          current={index + 1}
-          total={items.length}
-        />
-        <p className="hint" data-testid="iq-clock">
-          {m}:{s}
+        <div className="iq-pips" aria-hidden="true">
+          {items.map((it, i) => (
+            <span
+              key={it.id}
+              className={`iq-pip${i < index ? ' done' : i === index ? ' now' : ''}${i > 0 && items[i - 1]!.level !== it.level ? ' gap' : ''}`}
+            />
+          ))}
+        </div>
+        <p className="hint" data-testid="q-progress">
+          {index + 1} / {items.length}
         </p>
       </div>
       <h2 className="iq-prompt">{t(`prompts.${item.kind}`)}</h2>
@@ -100,7 +139,7 @@ export function IqRound({
       <div className="iq-actions">
         <button
           type="button"
-          className="button secondary"
+          className="link-button"
           data-testid="iq-skip"
           onClick={() => next(null)}
         >

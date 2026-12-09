@@ -2,11 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { type IqFig } from '@davra/shared';
 import { buildIqTest, IQ_TEST_LENGTH } from './iq-bank';
 import { estimateIq } from './iq-scoring';
+import { isRushed } from './iq.game';
 
 const figKey = (f: IqFig): string => JSON.stringify(f);
 
 describe('IQ test generator', () => {
-  it('builds 30 items, easy to hard, with a valid answer and distinct options', () => {
+  it('builds the 25 items, easy to hard, with a valid answer and distinct options', () => {
     for (let seed = 1; seed <= 150; seed++) {
       const { items, key } = buildIqTest(seed);
       expect(items).toHaveLength(IQ_TEST_LENGTH);
@@ -25,6 +26,24 @@ describe('IQ test generator', () => {
         }
         if (i > 0) expect(item.level).toBeGreaterThanOrEqual(items[i - 1]!.level);
       });
+    }
+  });
+
+  it('varies the picture types: every kind two or three times, none back to back or twice in a level', () => {
+    for (let seed = 1; seed <= 200; seed++) {
+      const { key } = buildIqTest(seed);
+      const counts = new Map<string, number>();
+      key.forEach((k, i) => {
+        counts.set(k.kind, (counts.get(k.kind) ?? 0) + 1);
+        if (i > 0) expect(k.kind, `seed ${seed} item ${i}`).not.toBe(key[i - 1]!.kind);
+        const level = key.filter((x) => x.level === k.level && x.kind === k.kind).length;
+        expect(level, `seed ${seed} level ${k.level}`).toBe(1);
+      });
+      expect(counts.size).toBe(9);
+      for (const n of counts.values()) {
+        expect(n).toBeGreaterThanOrEqual(2);
+        expect(n).toBeLessThanOrEqual(4);
+      }
     }
   });
 
@@ -78,7 +97,7 @@ describe('IQ scoring', () => {
     expect(bottom.iq).toBeLessThanOrEqual(75);
     expect(half.iq).toBeGreaterThan(bottom.iq);
     expect(half.iq).toBeLessThan(top.iq);
-    expect(top.correct).toBe(30);
+    expect(top.correct).toBe(IQ_TEST_LENGTH);
   });
 
   it('never lowers the score when a consistent solver gets one more item right', () => {
@@ -122,5 +141,14 @@ describe('IQ scoring', () => {
       sum += estimateIq(k, guess).iq;
     }
     expect(sum / 40).toBeLessThan(85);
+  });
+});
+
+describe('rushed detection', () => {
+  it('flags tapping through without reading and leaves honest play alone', () => {
+    expect(isRushed(Array(25).fill(800), 25)).toBe(true);
+    expect(isRushed(Array(25).fill(9_000), 25)).toBe(false);
+    expect(isRushed([...Array(10).fill(500), ...Array(15).fill(8_000)], 25)).toBe(false);
+    expect(isRushed(undefined, 25)).toBe(false);
   });
 });

@@ -2368,45 +2368,77 @@
     "title": "IQ test",
     "needName": "Enter your name first.",
     "signIn": "Get started",
-    "intro": "30 original reasoning tasks: patterns, shapes, number and letter series, mental rotation. Free, no sign-up wall, no payment.",
-    "fact1": "About 25 minutes. There is no time limit, but you cannot go back.",
-    "fact2": "Tasks get harder as you go. Skipping counts as a wrong answer.",
-    "fact3": "Your score is calculated on our server, tasks are different every time.",
-    "disclaimer": "This is an online reasoning test, not a clinical IQ assessment or a certificate. The scale is mean 100, SD 15; it is refined as more people take the test.",
     "start": "Start the test",
     "resultTitle": "Your result",
     "yourIq": "Your IQ score",
     "range": "Likely range: {low}–{high}",
     "percentile": "You scored higher than about {percent}% of people on this scale.",
-    "bands": {
-      "b0": "Well below average",
-      "b1": "Below average",
-      "b2": "Average range",
-      "b3": "Above average",
-      "b4": "High"
-    },
-    "skills": {
-      "reasoning": "Logical reasoning",
-      "quantitative": "Numbers and series",
-      "spatial": "Spatial thinking"
-    },
     "challenge": "Challenge a friend: can you beat me?",
     "makeCard": "Make a result card",
     "again": "Back",
-    "notCounted": "This test was not counted: too few answers or too fast.",
     "next": "Next",
     "finish": "Finish",
     "skip": "Skip",
     "stem": "Task figure",
     "options": "Answers",
     "option": "Answer",
+    "intro": "25 short logic tasks: shapes, numbers, patterns. About 15 minutes, free. At the end you get your IQ certificate.",
+    "disclaimerShort": "Online reasoning test, not a clinical diagnosis.",
+    "disclaimer": "This is an online reasoning test, not a clinical IQ assessment. The scale is mean 100, SD 15; it is refined as more people take the test. Rushed answers make the result unreliable.",
+    "notCounted": "This result is not counted in the rating or XP: too few answers, or answers given too fast to read the tasks. Take your time and try again.",
+    "levelOf": "Level {level} of 5",
+    "done": "{done} of {total} done",
+    "levelTitle": {
+      "2": "Warming up",
+      "3": "Getting serious",
+      "4": "Hard part",
+      "5": "Final level"
+    },
+    "rating": {
+      "title": "IQ rating",
+      "me": "Your place: {rank} of {players}",
+      "none": "Finish the test to enter the rating."
+    },
+    "skills": {
+      "reasoning": "Logical reasoning",
+      "quantitative": "Numbers and series",
+      "spatial": "Spatial thinking"
+    },
+    "cert": {
+      "label": "IQ certificate",
+      "kicker": "IQ CERTIFICATE",
+      "lead": "This certifies that",
+      "average": "Average",
+      "you": "You",
+      "einstein": "Einstein (rumour)",
+      "funBelow": "Einstein is rumoured to have scored about 160 (never officially measured): that is {gap} points above you.",
+      "funAbove": "You are {gap} points above the rumoured Einstein score of 160!",
+      "title": {
+        "0": "Fresh Starter",
+        "1": "Logic Seeker",
+        "2": "Sharp Mind",
+        "3": "Strategist",
+        "4": "Genius in the Making"
+      },
+      "line": {
+        "0": "Logic is a muscle: it grows with practice. Try Blitz logic and come back!",
+        "1": "A solid base. A few weeks of practice moves this number.",
+        "2": "You are right in the big middle where most people are, and that is a strong place to be.",
+        "3": "Above average! Challenge a friend and see who thinks faster.",
+        "4": "You are in the top few percent. Time to challenge your friends!"
+      }
+    },
     "prompts": {
       "matrix": "Which figure completes the pattern?",
       "number": "Which number comes next?",
       "letter": "Which letter comes next?",
       "analogy": "Find the figure that fits the last pair.",
       "rotation": "Which shape is the first one, only turned (not flipped)?",
-      "odd": "Which figure does not belong with the others?"
-    }
+      "odd": "Which figure does not belong with the others?",
+      "figseries": "Which figure comes next?",
+      "numgrid": "Every row follows one rule. Which number is missing?",
+      "scales": "Each symbol has its own value. What is the last line?"
+    },
+    "continue": "Continue"
   }
 }

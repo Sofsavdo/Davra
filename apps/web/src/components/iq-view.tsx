@@ -2,20 +2,20 @@
 
 import { type IqItem } from '@davra/shared';
 import { useTranslations } from 'next-intl';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useRouter } from '@/i18n/navigation';
 import { api } from '@/lib/api';
 import { challenge } from '@/lib/duel';
 import { ErrorText } from './error-text';
-import { IqRound } from './iq-round';
+import { IqCertificate } from './iq-certificate';
+import { IqRound, type IqSubmission } from './iq-round';
 import { PageSkeleton } from './page-skeleton';
 import { useSession } from './session-provider';
-import { playSfx } from '@/lib/sound';
 
 interface Started {
   sessionId: string;
   token: string;
-  state: { items: IqItem[]; suggestedMin: number };
+  state: { items: IqItem[] };
 }
 export interface IqResult {
   iq: number;
@@ -25,6 +25,7 @@ export interface IqResult {
   correct: number;
   answered: number;
   total: number;
+  reliable?: boolean;
   bySkill: Record<'reasoning' | 'quantitative' | 'spatial', { correct: number; total: number }>;
 }
 interface Done {
@@ -34,44 +35,72 @@ interface Done {
   xpGranted: number;
   result: IqResult;
 }
+interface Rating {
+  top: { rank: number; name: string; iq: number }[];
+  me: { rank: number; iq: number } | null;
+  players: number;
+}
 
-const band = (iq: number): 'b0' | 'b1' | 'b2' | 'b3' | 'b4' =>
-  iq < 70 ? 'b0' : iq < 85 ? 'b1' : iq < 115 ? 'b2' : iq < 130 ? 'b3' : 'b4';
-
-/** The result block: the number, its honest range, where it sits among people, and the skill split. */
-export function IqResultCard({ result }: { result: IqResult }) {
+/** The rating: the best counted result of each person. */
+function IqRating({ refreshKey }: { refreshKey: string }) {
   const t = useTranslations('iq');
+  const [rating, setRating] = useState<Rating | null>(null);
+  useEffect(() => {
+    let live = true;
+    api<Rating>('GET', '/iq/rating')
+      .then((r) => live && setRating(r))
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, [refreshKey]);
+  if (!rating || rating.players === 0) return null;
   return (
-    <div className="iq-result card stack" data-testid="iq-result">
-      <p className="hint">{t('yourIq')}</p>
-      <p className="iq-number" data-testid="iq-number">
-        {result.iq}
-      </p>
-      <p className="iq-range">{t('range', { low: result.low, high: result.high })}</p>
-      <p>{t(`bands.${band(result.iq)}`)}</p>
-      <p>{t('percentile', { percent: result.percentile })}</p>
-      <ul className="iq-skills">
-        {(['reasoning', 'quantitative', 'spatial'] as const).map((k) => {
-          const s = result.bySkill[k];
-          return (
-            <li key={k}>
-              <span>{t(`skills.${k}`)}</span>
-              <progress value={s.correct} max={s.total} aria-hidden="true" />
-              <strong>
-                {s.correct}/{s.total}
-              </strong>
-            </li>
-          );
-        })}
-      </ul>
-    </div>
+    <section className="card stack iq-rating" data-testid="iq-rating">
+      <h2>{t('rating.title')}</h2>
+      <ol className="iq-rating-list">
+        {rating.top.slice(0, 10).map((row) => (
+          <li key={row.rank}>
+            <span>{row.rank}</span>
+            <span>{row.name}</span>
+            <strong>{row.iq}</strong>
+          </li>
+        ))}
+      </ol>
+      {rating.me ? (
+        <p className="hint">{t('rating.me', { rank: rating.me.rank, players: rating.players })}</p>
+      ) : (
+        <p className="hint">{t('rating.none')}</p>
+      )}
+    </section>
   );
 }
 
-/** IQ TEST: 30 original reasoning tasks, scored on the server. */
+/** Skill split under the certificate. */
+function Skills({ result }: { result: IqResult }) {
+  const t = useTranslations('iq');
+  return (
+    <ul className="iq-skills card">
+      {(['reasoning', 'quantitative', 'spatial'] as const).map((k) => {
+        const s = result.bySkill[k];
+        return (
+          <li key={k}>
+            <span>{t(`skills.${k}`)}</span>
+            <progress value={s.correct} max={s.total} aria-hidden="true" />
+            <strong>
+              {s.correct}/{s.total}
+            </strong>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+/** IQ TEST: 25 original reasoning tasks, scored on the server. */
 export function IqView() {
   const t = useTranslations('iq');
-  const { status } = useSession();
+  const { status, me } = useSession();
   const router = useRouter();
   const [phase, setPhase] = useState<'intro' | 'play' | 'done'>('intro');
   const [session, setSession] = useState<Started | null>(null);
@@ -93,13 +122,12 @@ export function IqView() {
     }
   };
 
-  const finish = async (s: Started, answers: (number | null)[]) => {
+  const finish = async (s: Started, submission: IqSubmission) => {
     try {
       const done = await api<Done>('POST', `/games/sessions/${s.sessionId}/complete`, {
         token: s.token,
-        submission: { answers },
+        submission,
       });
-      playSfx('finish');
       setOutcome(done);
       setPhase('done');
     } catch (e) {
@@ -126,21 +154,28 @@ export function IqView() {
       <IqRound
         key={session.sessionId}
         items={session.state.items}
-        onDone={(answers) => void finish(session, answers)}
+        onDone={(submission) => void finish(session, submission)}
       />
     );
   }
 
   if (phase === 'done' && outcome) {
+    const r = outcome.result;
     return (
       <div className="stack" data-testid="iq-done">
-        <h1>{t('resultTitle')}</h1>
-        {outcome.suspicious ? (
-          <p className="card">{t('notCounted')}</p>
-        ) : (
-          <IqResultCard result={outcome.result} />
+        <IqCertificate
+          name={me?.displayName ?? ''}
+          iq={r.iq}
+          low={r.low}
+          high={r.high}
+          percentile={r.percentile}
+        />
+        {outcome.suspicious && (
+          <p className="card hint" data-testid="iq-unreliable">
+            {t('notCounted')}
+          </p>
         )}
-        <p className="hint">{t('disclaimer')}</p>
+        <Skills result={r} />
         {!outcome.suspicious && (
           <>
             <button
@@ -161,6 +196,8 @@ export function IqView() {
           </>
         )}
         <ErrorText error={error} />
+        <IqRating refreshKey={outcome.sessionId} />
+        <p className="hint">{t('disclaimer')}</p>
         <button type="button" className="button secondary" onClick={() => setPhase('intro')}>
           {t('again')}
         </button>
@@ -172,12 +209,6 @@ export function IqView() {
     <div className="stack" data-testid="iq-intro">
       <h1>{t('title')}</h1>
       <p>{t('intro')}</p>
-      <ul className="iq-facts">
-        <li>{t('fact1')}</li>
-        <li>{t('fact2')}</li>
-        <li>{t('fact3')}</li>
-      </ul>
-      <p className="hint">{t('disclaimer')}</p>
       <ErrorText error={error} />
       <button
         type="button"
@@ -188,6 +219,8 @@ export function IqView() {
       >
         {t('start')}
       </button>
+      <p className="hint">{t('disclaimerShort')}</p>
+      <IqRating refreshKey="intro" />
     </div>
   );
 }

@@ -4,7 +4,17 @@
  */
 
 /** Item families, each a classic fluid-reasoning / spatial task type. */
-export const IQ_KINDS = ['matrix', 'number', 'letter', 'analogy', 'rotation', 'odd'] as const;
+export const IQ_KINDS = [
+  'matrix',
+  'number',
+  'letter',
+  'analogy',
+  'rotation',
+  'odd',
+  'figseries',
+  'numgrid',
+  'scales',
+] as const;
 export type IqKind = (typeof IQ_KINDS)[number];
 
 export const IQ_LEVELS = [1, 2, 3, 4, 5] as const;
@@ -18,8 +28,11 @@ export const IQ_SKILL_OF: Record<IqKind, IqSkill> = {
   matrix: 'reasoning',
   odd: 'reasoning',
   analogy: 'reasoning',
+  figseries: 'reasoning',
   number: 'quantitative',
   letter: 'quantitative',
+  numgrid: 'quantitative',
+  scales: 'quantitative',
   rotation: 'spatial',
 };
 
@@ -54,6 +67,12 @@ export type IqFig =
   | { t: 'grid'; cells: (IqGlyph | null)[] }
   | { t: 'analogy'; a: IqGlyph; b: IqGlyph; c: IqGlyph }
   | { t: 'poly'; cells: [number, number][]; size: number }
+  /** A row of figures followed by the missing one. */
+  | { t: 'seq'; items: IqGlyph[] }
+  /** Rows of numbers, `null` is the missing one. */
+  | { t: 'ngrid'; rows: (number | null)[][] }
+  /** Symbol equations: each symbol is a glyph, `ask` is what to work out. */
+  | { t: 'eqs'; eqs: { terms: number[]; total: number }[]; ask: number[] }
   | { t: 'text'; text: string };
 
 /** An item as the client sees it: a stem and the options to pick from. */
