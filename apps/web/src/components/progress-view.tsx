@@ -3,7 +3,7 @@
 import { BadgeCheck, ChevronRight, Flame, Gift, Mail, Sparkles, Users } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
-import { api, meApi } from '@/lib/api';
+import { api } from '@/lib/api';
 import { levelRatio, type Progress } from '@/lib/progress';
 import { KEYS, useProgressQuery, useTasksQuery } from '@/lib/queries';
 import { fetchQuery, useScreenReady } from '@/lib/query';
@@ -43,26 +43,14 @@ export function ProgressView() {
 
   const { xp, streak, league } = data;
   const rank = xp.rank;
-  const gender = data.heroGender ?? 'male';
   const ratio = levelRatio(xp);
   const toNext = rank.nextXp === null ? 0 : Math.max(0, rank.nextXp - xp.xpTotal);
-
-  const chooseGender = async (g: 'male' | 'female') => {
-    if (g === gender && data.heroGender) return;
-    await meApi.update({ heroGender: g });
-    await fetchQuery(KEYS.progress, () => api<Progress>('GET', '/progress'));
-  };
 
   return (
     <div className="stack" data-testid="progress">
       <section className="card stack hub-hero" data-testid="progress-level">
         <div className="hub-hero-top" data-testid="profile-head">
-          <HeroAvatar
-            gender={gender}
-            rank={rank.code}
-            size={104}
-            label={t('heroLabel', { rank: tr(rank.code) })}
-          />
+          <HeroAvatar rank={rank.code} size={104} label={t('heroLabel', { rank: tr(rank.code) })} />
           <div className="profile-who">
             <h1>{me?.displayName ?? t('title')}</h1>
             <p className="hint">
@@ -93,25 +81,11 @@ export function ProgressView() {
               data-on={i <= rank.index}
               aria-current={i === rank.index ? 'step' : undefined}
             >
-              <HeroAvatar gender={gender} rank={c} size={34} />
+              <HeroAvatar rank={c} size={34} />
               <span>{tr(c)}</span>
             </li>
           ))}
         </ol>
-        <div className="hero-pick" role="group" aria-label={t('pickHero')}>
-          {(['male', 'female'] as const).map((g) => (
-            <button
-              key={g}
-              type="button"
-              className={g === gender ? 'primary' : 'secondary'}
-              aria-pressed={g === gender}
-              data-testid={`hero-${g}`}
-              onClick={() => void chooseGender(g)}
-            >
-              {t(`gender.${g}`)}
-            </button>
-          ))}
-        </div>
       </section>
 
       <div className="stat-pair hub-chips">

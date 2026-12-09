@@ -53,7 +53,7 @@ export class ProgressController {
       this.prisma.user.count({ where: { signupRefUserId: user.id, id: { not: user.id } } }),
       this.prisma.user.findUnique({
         where: { id: user.id },
-        select: { heroGender: true, regionCode: true },
+        select: { regionCode: true },
       }),
     ]);
     return {
@@ -61,7 +61,6 @@ export class ProgressController {
       streak,
       league,
       invited,
-      heroGender: profile?.heroGender ?? null,
       regionCode: profile?.regionCode ?? null,
     };
   }

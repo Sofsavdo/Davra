@@ -214,15 +214,4 @@ describe('Streaks and weekly leagues (TZ 2.3)', () => {
     expect(region.top.map((r: { name: string }) => r.name)).toEqual(['Anvar', 'Bobur']);
     expect(region.me.rank).toBe(2);
   });
-
-  it('stores the hero gender and rejects anything else', async () => {
-    const a = await guest('Anvar');
-    const res = await http()
-      .patch('/api/v1/me')
-      .set(as(a))
-      .send({ heroGender: 'female' })
-      .expect(200);
-    expect(res.body.heroGender).toBe('female');
-    await http().patch('/api/v1/me').set(as(a)).send({ heroGender: 'dragon' }).expect(400);
-  });
 });

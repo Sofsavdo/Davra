@@ -2420,11 +2420,6 @@
     "toNext": "{xp} XP to {rank}",
     "topRank": "Top rank reached!",
     "ladder": "Ranks",
-    "pickHero": "Choose your hero",
-    "gender": {
-      "male": "Male",
-      "female": "Female"
-    },
     "invited": "{n} friends",
     "inviteCta": "Invite a friend",
     "rankingTitle": "Ranking (by XP)",

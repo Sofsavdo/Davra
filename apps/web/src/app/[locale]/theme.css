@@ -3175,13 +3175,6 @@ main[aria-busy='true'],
 .rank-ladder li[aria-current='step'] span {
   font-weight: 800;
 }
-.hero-pick {
-  display: flex;
-  gap: 8px;
-}
-.hero-pick button {
-  flex: 1;
-}
 .hub-chips .stat-card {
   align-content: start;
 }

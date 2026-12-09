@@ -2420,11 +2420,6 @@
     "toNext": "{rank}gacha {xp} XP qoldi",
     "topRank": "Eng yuqori daraja!",
     "ladder": "Darajalar",
-    "pickHero": "Qahramonni tanlang",
-    "gender": {
-      "male": "Erkak",
-      "female": "Ayol"
-    },
     "invited": "{n} ta do‘st",
     "inviteCta": "Do‘st chaqirish",
     "rankingTitle": "Reyting (XP bo‘yicha)",

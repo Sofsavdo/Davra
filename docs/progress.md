@@ -1084,6 +1084,6 @@ Owner decision: the only mandatory gate is Davra's own Telegram channel, and onl
 
 - XP is the single main number. Named ranks by XP (Bronze, Silver, Gold, Diamond, Boss, Emperor) replace "level N" in the UI; `GET /progress` adds `xp.rank`, `invited`, `heroGender`, `regionCode`.
 - One ranking in the profile (`GET /progress/ranking?scope=all|region|friends`) replaces the scattered boards; the regions contest stays one tap away. Weekly league and streak shrank to compact lines; invited-friends count is a visible chip.
-- Hero (male/female, `users.hero_gender`, migration `20261210100000_hero_gender`) whose outfit changes with the rank (kid, hoodie, jacket, suit, boss, emperor). Drawn as vector SVG in code (`hero-avatar.tsx`), not Figma: replace with Figma exports later if wanted.
+- Hero: one character per XP rank (kid explorer ... emperor), no gender choice (migration `20261210120000_drop_hero_gender`). Art is `apps/web/public/heroes/<rank>.svg`, interim until the Figma AI redraw (credits reset 2026-12-10 00:00 UTC).
 - Tasks card shows what finishing all tasks does to the next rank.
 - Tests: `ranks.test.ts`, `progress.test.ts` (rank, invited, three ranking scopes, hero gender), e2e `progress.spec.ts` (hub).

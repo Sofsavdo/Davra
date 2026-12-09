@@ -8,7 +8,6 @@ export interface Me {
   lang: string;
   regionCode?: string;
   ageGroup?: string;
-  heroGender?: 'male' | 'female';
   isTelegramVerified: boolean;
   telegram?: { username?: string };
 }
@@ -139,13 +138,8 @@ export function refreshSession(): Promise<boolean> {
 }
 
 export const meApi = {
-  update: (body: {
-    displayName?: string;
-    ageGroup?: string;
-    lang?: string;
-    regionCode?: string;
-    heroGender?: 'male' | 'female';
-  }) => api<Me>('PATCH', '/me', body),
+  update: (body: { displayName?: string; ageGroup?: string; lang?: string; regionCode?: string }) =>
+    api<Me>('PATCH', '/me', body),
   writeAccess: () => api<void>('POST', '/me/telegram/write-access'),
   consent: (kind: 'terms' | 'privacy', granted = true) =>
     api<void>('POST', '/me/consents', { kind, granted }),
