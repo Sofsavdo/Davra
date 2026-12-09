@@ -1039,3 +1039,4 @@ Archa went viral on "how well do you know me" and anonymous letters that open la
 ## Picture share: failure is now visible (2026-12-09)
 
 - Production logs show `POST /share/prepared` answered 200 on real phones, so the failure happens when Telegram sends the prepared message. Likely cause: Telegram accepts only JPEG for an inline photo and the card is PNG (open: adding `sharp` as an explicit dependency would allow a JPEG card; owner to approve). The Mini App now listens for `shareMessageFailed`, tells the person, shows Telegram's error code and falls back to the text + link share.
+- JPEG card added (owner approved `sharp`): `/card/quiz/<id>/jpg` is the 1200x630 preview as JPEG; `POST /share/prepared` now sends that URL. E2E checks the JPEG.

@@ -314,7 +314,7 @@ Implied by the stack (no further approval needed): `turbo`, `typescript`, `eslin
 `next`, `react`, `next-intl`, `@nestjs/*` (core, common, platform-express, config, swagger, schedule, websockets,
 platform-socket.io, terminus, throttler), `prisma` + `@prisma/client`, `bullmq`, `ioredis` (BullMQ's Redis client),
 `socket.io`, `socket.io-client`, `@socket.io/redis-adapter`, `grammy` (+ official grammY plugins), `satori`,
-`@resvg/resvg-js`, `vitest`, `@playwright/test`, `supertest`, `class-validator`, `class-transformer`
+`@resvg/resvg-js`, `sharp` (owner-approved 2026-12-09: PNG card to JPEG for Telegram inline photos), `vitest`, `@playwright/test`, `supertest`, `class-validator`, `class-transformer`
 (NestJS validation), `reflect-metadata`, `rxjs`.
 
 Added in M0 because the stack requires them (recorded here for the owner):
