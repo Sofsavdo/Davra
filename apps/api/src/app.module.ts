@@ -24,6 +24,7 @@ import { ModerationModule } from './modules/moderation/moderation.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
 import { SettingsModule } from './modules/settings/settings.module';
 import { BlitzModule } from './modules/blitz/blitz.module';
+import { IqModule } from './modules/iq/iq.module';
 import { MemoryModule } from './modules/memory/memory.module';
 import { ExternalGamesModule } from './modules/external-games/external-games.module';
 import { AnalyticsModule } from './modules/analytics/analytics.module';
@@ -63,6 +64,7 @@ import { RedisModule } from './redis/redis.module';
     BlitzModule,
     WordTopModule,
     MemoryModule,
+    IqModule,
     PredictionsModule,
     MetricsModule,
     AnalyticsModule,

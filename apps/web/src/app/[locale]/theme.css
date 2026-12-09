@@ -2804,3 +2804,115 @@ main[aria-busy='true'],
     animation: none;
   }
 }
+
+/* IQ test: figures sit on white paper so shapes read the same in every theme */
+.iq-stage {
+  overflow-y: auto;
+}
+.iq-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.iq-head .q-progress {
+  flex: 1 1 auto;
+}
+.iq-prompt {
+  font-size: clamp(1.05rem, 4.6vw, 1.35rem);
+  margin: 0;
+}
+.iq-stem {
+  align-self: center;
+  width: min(100%, 300px);
+  padding: 10px;
+  background: #fff;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  animation: question-in 0.22s ease-out;
+}
+.iq-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.iq-text {
+  display: block;
+  padding: 6px 4px;
+  color: #1d1740;
+  font-weight: 800;
+  font-size: clamp(1.2rem, 6vw, 1.7rem);
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+}
+.iq-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.iq-options-text {
+  grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
+}
+.iq-option {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 72px;
+  padding: 8px;
+  background: #fff;
+  border: 3px solid transparent;
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+}
+.iq-option.picked {
+  border-color: var(--accent);
+  background: #efeaff;
+}
+.iq-letter {
+  position: absolute;
+  top: 4px;
+  left: 6px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #6b66a0;
+}
+.iq-actions {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 10px;
+  margin-top: auto;
+}
+.iq-result {
+  text-align: center;
+}
+.iq-number {
+  font-family: var(--font-head);
+  font-size: clamp(4rem, 22vw, 6.5rem);
+  line-height: 1;
+  font-weight: 900;
+  background: var(--sunrise);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.iq-range {
+  color: var(--muted);
+}
+.iq-skills {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 8px;
+  text-align: left;
+}
+.iq-skills li {
+  display: grid;
+  grid-template-columns: 1fr 90px auto;
+  align-items: center;
+  gap: 8px;
+}
+.iq-facts {
+  display: grid;
+  gap: 6px;
+  padding-left: 18px;
+}

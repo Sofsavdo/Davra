@@ -1067,3 +1067,9 @@ Owner decision: the only mandatory gate is Davra's own Telegram channel, and onl
   - When a task reaches its limit it turns off, and its campaign finishes.
 - The old "follow on Instagram" step in the create flow and the `instagram.follow_url` setting are replaced by an Instagram task (migrated automatically).
 - API: `apps/api/src/modules/tasks` (`/sponsor-tasks`, `/admin/tasks`), migration `20261209200000_sponsor_tasks`. Tests: `test/tasks.test.ts`.
+
+## IQ test (2026-12-09)
+
+- New game `iq` (`/iq`, duel-capable, result card): 30 original items (matrix, odd-one-out, figural analogy, number series, letter series, mental rotation), generated from a seed, drawn as SVG, scored on the server with an item-response model into a deviation IQ (mean 100, SD 15) with a 95% range, percentile and skill split. Method, limits and next steps: `docs/iq-test.md`, Q118.
+- Share: "IQ: N. Can you beat me?" card and a duel on the same test (`/d/<id>`).
+- Tests: generator uniqueness/determinism/no fixed answer position, scoring monotonic and sane, e2e `iq.spec.ts`.

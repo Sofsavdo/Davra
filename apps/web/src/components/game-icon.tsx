@@ -1,5 +1,6 @@
 import {
   Brain,
+  BrainCircuit,
   Calculator,
   FlaskConical,
   Landmark,
@@ -33,6 +34,7 @@ export const GAME_LOOKS = {
   blitz: { Icon: Timer, tone: 'ocean' },
   wordTop: { Icon: Type, tone: 'mint' },
   memory: { Icon: Brain, tone: 'grape' },
+  iq: { Icon: BrainCircuit, tone: 'night' },
   predictions: { Icon: Telescope, tone: 'night' },
   rooms: { Icon: UsersRound, tone: 'grape' },
   letters: { Icon: Mail, tone: 'rose' },

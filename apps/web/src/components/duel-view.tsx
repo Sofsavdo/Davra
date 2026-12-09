@@ -1,5 +1,6 @@
 'use client';
 
+import { type IqItem } from '@davra/shared';
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from '@/i18n/navigation';
@@ -8,6 +9,7 @@ import { duelTelegramLink, type DuelInfo } from '@/lib/duel';
 import { telegramShareUrl } from '@/lib/share-link';
 import { currentTelegramWebApp } from '@/lib/telegram';
 import { ErrorText } from './error-text';
+import { IqRound } from './iq-round';
 import { LettersRound } from './letters-round';
 import { NameStep } from './name-step';
 import { QuizRound, type RoundAnswer, type RoundQuestion } from './quiz-round';
@@ -21,6 +23,7 @@ type Started = {
     mode?: string;
     durationSec: number;
     questions?: RoundQuestion[];
+    items?: IqItem[];
     letters?: string[];
     possible?: number;
   };
@@ -137,6 +140,15 @@ export function DuelView({ publicId }: { publicId: string }) {
         questions={round.state.questions}
         durationSec={round.state.durationSec}
         onDone={(answers: RoundAnswer[]) => void complete({ answers })}
+      />
+    );
+  }
+  if (round && duel.game === 'iq' && round.state.items) {
+    return (
+      <IqRound
+        key={round.sessionId}
+        items={round.state.items}
+        onDone={(answers) => void complete({ answers })}
       />
     );
   }

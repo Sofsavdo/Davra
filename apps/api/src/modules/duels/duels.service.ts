@@ -23,7 +23,7 @@ import {
 } from './duel-rules';
 
 /** Games that can be played as a duel (TZ 4.4). */
-export const DUEL_GAMES = ['blitz', 'word_top'] as const;
+export const DUEL_GAMES = ['blitz', 'word_top', 'iq'] as const;
 const DUEL_TTL_MS = 7 * 86_400_000;
 
 export interface DuelView {

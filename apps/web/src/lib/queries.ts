@@ -85,6 +85,7 @@ const GAME_CODE_OF: Record<string, string> = {
   blitz: 'blitz',
   wordTop: 'word_top',
   memory: 'memory',
+  iq: 'iq',
   predictions: 'taxmin',
   rooms: 'live_room',
   letters: 'letters',

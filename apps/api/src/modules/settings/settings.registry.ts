@@ -264,6 +264,7 @@ export const GAME_DEFS = {
   blitz: { live: true },
   word_top: { live: true },
   memory: { live: true },
+  iq: { live: true },
   taxmin: { live: true },
   external: { live: true },
   duel: { live: true },

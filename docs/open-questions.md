@@ -223,3 +223,12 @@ Owner decision needed.
 - **Open**
   - Should the 7-day window be longer?
   - Should an admin setting cap the total task XP per user?
+
+## Q118 — IQ test: norms, minors and wording (TZ 4.4-style new game)
+
+The owner asked for a free IQ test close to an official assessment. A truly official IQ needs a
+supervised, normed instrument, so the game is an online reasoning test on the deviation-IQ scale with
+provisional item difficulty (`docs/iq-test.md`). Open: (1) recalibrate from real plays after about
+1,000 completions; (2) age norms and whether under-18 results may be shown or shared (conservative
+default today: same adult scale, with the disclaimer); (3) a lawyer should check the wording
+("IQ" is not a protected term, "official/certified" must never be used).
