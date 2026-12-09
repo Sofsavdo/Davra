@@ -290,7 +290,10 @@
     "recapMiss": "Bu safar topolmading",
     "verdictHigh": "Sen uni juda yaxshi bilasan! 🔥",
     "verdictMid": "Yomon emas, deyarli taniysan 👏",
-    "verdictLow": "Hali yaxshiroq tanishish kerak 😄"
+    "verdictLow": "Hali yaxshiroq tanishish kerak 😄",
+    "botTitle": "Natijangni Telegramda saqla",
+    "botText": "Botni ishga tushir: natijalar va yangi do‘stlar javoblari shu yerda keladi, keyin qaytib kirish oson bo‘ladi.",
+    "botButton": "Telegram botni ochish"
   },
   "share": {
     "ready": "Testing tayyor!",
@@ -317,7 +320,8 @@
     "tierLadder": "Darajalar",
     "lettersShare": "Menga sirli maktub yozdirish",
     "lettersShareHint": "Do‘stlaring testni yechgach, sirli maktub ham yozishi mumkin. Bu havola faqat maktub uchun.",
-    "inviteText": "Meni qanchalik yaxshi bilasan? Testimni yechib ko‘r 👇"
+    "inviteText": "Meni qanchalik yaxshi bilasan? Testimni yechib ko‘r 👇",
+    "openTest": "Testni ochish"
   },
   "tiers": {
     "none": "Oddiy",

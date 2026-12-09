@@ -4,6 +4,10 @@ import { Crown, Mail, Plus, Trophy } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { Link } from '@/i18n/navigation';
+import { meApi } from '@/lib/api';
+import { botLink } from '@/lib/share-link';
+import { currentTelegramWebApp } from '@/lib/telegram';
+import { useSession } from './session-provider';
 import { AdSlot } from './ad-slot';
 import { type Climber, MountainScene } from './mountain-scene';
 import { bizApi, type Leaderboard, type MyResult, type RecapItem } from '@/lib/biz';
@@ -111,6 +115,39 @@ function Recap({ publicId, authorName }: { publicId: string; authorName: string 
 }
 
 /**
+ * Web visitors have no Telegram chat with the bot, so they cannot find their way back: one tap opens
+ * the bot (its Start button follows). In the Mini App the bot is already there, so the person is
+ * asked once to let it write to them instead.
+ */
+function OpenBotCard({ publicId }: { publicId: string }) {
+  const t = useTranslations('quiz');
+  const { isMiniApp, me } = useSession();
+  useEffect(() => {
+    if (!isMiniApp || sessionStorage.getItem('davra.writeAccessAsked')) return;
+    sessionStorage.setItem('davra.writeAccessAsked', '1');
+    currentTelegramWebApp()?.requestWriteAccess?.((granted) => {
+      if (granted) void meApi.writeAccess().catch(() => undefined);
+    });
+  }, [isMiniApp]);
+  if (isMiniApp) return null;
+  return (
+    <section className="card stack" data-testid="open-bot-card">
+      <h2>{t('botTitle')}</h2>
+      <p className="hint">{t('botText')}</p>
+      <a
+        className="button secondary"
+        href={botLink('quiz', publicId, me?.publicId, 'other')}
+        target="_blank"
+        rel="noopener noreferrer"
+        data-testid="open-bot"
+      >
+        {t('botButton')}
+      </a>
+    </section>
+  );
+}
+
+/**
  * A friend's result: the step ladder rises one step per correct answer, 10/10 at the top (TZ 4.1),
  * then "test your friends" as the single main button right under the score (TZ 2.2), then the
  * secret letter, the recap and the full ranking.
@@ -186,6 +223,7 @@ export function ResultView({
           </Link>
         </section>
       )}
+      <OpenBotCard publicId={publicId} />
       <Recap publicId={publicId} authorName={authorName} />
       <LeaderboardList publicId={publicId} />
       <AdSlot placement="game_end" />

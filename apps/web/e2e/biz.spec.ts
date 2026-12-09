@@ -65,6 +65,11 @@ test.describe('BIZ friendship test (TZ 4.1, 2.2)', () => {
     await friend.getByPlaceholder('Ismingni yoz').fill(friendName);
     await friend.getByRole('button', { name: 'Natijani ko‘rish' }).click();
     await expect(friend.getByTestId('result')).toContainText('/ 10');
+    // A web friend can find the bot again: one tap opens it with the quiz payload.
+    await expect(friend.getByTestId('open-bot')).toHaveAttribute(
+      'href',
+      /t\.me\/.+(start|startapp)=/,
+    );
     await expect(friend.getByTestId('leaderboard')).toBeVisible();
     // After the single attempt the friend sees what the author really picked (Q105).
     await expect(friend.getByTestId('recap')).toBeVisible();
