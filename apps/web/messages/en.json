@@ -132,7 +132,7 @@
     "taken": "This duel already has two players.",
     "waitingCreator": "The challenger has not played yet. Come back later.",
     "waitingOpponentPlay": "Your opponent is playing…",
-    "shareHint": "Send it to a friend: they play the same questions. Lost? There is a rematch.",
+    "shareHint": "Send it to a friend: they solve the same questions.",
     "share": "Challenge a friend",
     "shareText": "{name} challenges you to a {game} duel: can you beat me? 👇",
     "copied": "Link copied",
@@ -2383,8 +2383,8 @@
     "start": "Start the test",
     "resultTitle": "Your result",
     "yourIq": "Your IQ score",
-    "range": "Likely range: {low}–{high}",
-    "percentile": "You scored higher than about {percent}% of people on this scale.",
+    "range": "Range: {low}–{high}",
+    "percentile": "above {percent}% of people",
     "challenge": "Challenge friends to a duel",
     "makeCard": "Make a result card",
     "again": "Back",
@@ -2396,7 +2396,7 @@
     "option": "Answer",
     "intro": "25 short logic tasks: shapes, numbers, patterns. About 15 minutes, free. At the end you get your IQ certificate.",
     "disclaimerShort": "Online reasoning test, not a clinical diagnosis.",
-    "disclaimer": "This is an online reasoning test, not a clinical IQ assessment. The scale is mean 100, SD 15; it is refined as more people take the test. Rushed answers make the result unreliable.",
+    "disclaimer": "An online reasoning test, not a clinical diagnosis. Scale: mean 100, SD 15; it sharpens as more people take it.",
     "notCounted": "This result is not counted in the rating or XP: too few answers, or answers given too fast to read the tasks. Take your time and try again.",
     "levelOf": "Level {level} of 5",
     "done": "{done} of {total} done",
@@ -2409,7 +2409,10 @@
     "rating": {
       "title": "IQ rating",
       "me": "Your place: {rank} of {players}",
-      "none": "Finish the test to enter the rating."
+      "none": "Finish the test to enter the rating.",
+      "friends": "Friends",
+      "all": "Everyone",
+      "noFriends": "No friends yet. Invite some and compete here."
     },
     "skills": {
       "reasoning": "Logical reasoning",
@@ -2423,7 +2426,7 @@
       "average": "Average",
       "you": "You",
       "einstein": "Einstein (rumour)",
-      "funBelow": "Einstein is rumoured to have scored about 160 (never officially measured): that is {gap} points above you.",
+      "funBelow": "Einstein (rumoured ~160) is {gap} points ahead of you.",
       "funAbove": "You are {gap} points above the rumoured Einstein score of 160!",
       "title": {
         "0": "Fresh Starter",
@@ -2431,13 +2434,6 @@
         "2": "Sharp Mind",
         "3": "Strategist",
         "4": "Genius in the Making"
-      },
-      "line": {
-        "0": "Logic is a muscle: it grows with practice. Try Blitz logic and come back!",
-        "1": "A solid base. A few weeks of practice moves this number.",
-        "2": "You are right in the big middle where most people are, and that is a strong place to be.",
-        "3": "Above average! Challenge a friend and see who thinks faster.",
-        "4": "You are in the top few percent. Time to challenge your friends!"
       }
     },
     "prompts": {

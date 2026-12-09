@@ -68,7 +68,6 @@ export function IqCertificate({
         </div>
         <p className="iq-cert-fun" data-testid="iq-fun">
           {gap > 0 ? t('cert.funBelow', { gap }) : t('cert.funAbove', { gap: -gap })}{' '}
-          {t(`cert.line.${band}`)}
         </p>
         <p className="iq-cert-meta">
           {t('range', { low, high })} · {t('percentile', { percent: percentile })}

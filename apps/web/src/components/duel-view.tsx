@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from '@/i18n/navigation';
 import { api } from '@/lib/api';
-import { sendDuelInvite, type DuelInfo } from '@/lib/duel';
+import { duelFromSession, sendDuelInvite, type DuelInfo } from '@/lib/duel';
 import { ErrorText } from './error-text';
 import { IqRound } from './iq-round';
 import { LettersRound } from './letters-round';
@@ -59,6 +59,8 @@ export function DuelView({ publicId }: { publicId: string }) {
   const [error, setError] = useState<unknown>(null);
   const [round, setRound] = useState<Started | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  /** The session just finished here: it can start the next duel in the chain. */
+  const [lastSession, setLastSession] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -102,6 +104,7 @@ export function DuelView({ publicId }: { publicId: string }) {
     } catch (e) {
       setError(e);
     }
+    setLastSession(round.sessionId);
     setRound(null);
     await load();
   };
@@ -122,6 +125,20 @@ export function DuelView({ publicId }: { publicId: string }) {
     const sent = await sendDuelInvite(publicId, me?.publicId, text, isMiniApp);
     if (sent === 'copied') setNotice(t('copied'));
     if (sent === 'failed') setNotice(t('copyFailed'));
+  };
+
+  /** Chain: the next friend is challenged with the score just made, on the same tasks. */
+  const inviteNext = async () => {
+    if (!lastSession || !duel) return;
+    setError(null);
+    try {
+      const next = await duelFromSession(lastSession);
+      const text = inviteText(t, me?.displayName ?? '', next);
+      await sendDuelInvite(next.publicId, me?.publicId, text, isMiniApp);
+      router.push(`/d/${next.publicId}`);
+    } catch (e) {
+      setError(e);
+    }
   };
 
   if (missing) return <p className="card">{t('notFound')}</p>;
@@ -250,6 +267,19 @@ export function DuelView({ publicId }: { publicId: string }) {
           {t('rematch')}
         </button>
       )}
+      {duel.state === 'finished' &&
+        duel.game === 'iq' &&
+        lastSession &&
+        duel.result?.winner !== 'void' && (
+          <button
+            type="button"
+            className="button primary"
+            data-testid="duel-invite-next"
+            onClick={() => void inviteNext()}
+          >
+            {t('inviteAgain')}
+          </button>
+        )}
       {notice && (
         <p role="status" className="notice">
           {notice}

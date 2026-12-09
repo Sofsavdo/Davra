@@ -215,6 +215,13 @@ describe('Async duel and rematch (TZ 2.1, 4.4)', () => {
     expect(seen.body.creatorScore).toBe(done.body.score);
     expect(seen.body.canPlay).toBe(true);
     await play(b, made.body.publicId).expect(200);
+    // The friends rating holds the duel's creator for the opponent (they are tied by the duel).
+    const friends = await http().get('/api/v1/iq/rating?scope=friends').set(as(b)).expect(200);
+    expect(friends.body.scope).toBe('friends');
+    expect(friends.body.top.map((r: { name: string }) => r.name)).toEqual(['Aziza']);
+    const lone = await guest('Yolg‘iz');
+    const none = await http().get('/api/v1/iq/rating?scope=friends').set(as(lone)).expect(200);
+    expect(none.body.players).toBe(0);
     // Someone else's test cannot be turned into a duel.
     await http()
       .post('/api/v1/duels/from-session')

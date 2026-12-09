@@ -36,37 +36,63 @@ interface Done {
   result: IqResult;
 }
 interface Rating {
-  top: { rank: number; name: string; iq: number }[];
+  top: { rank: number; name: string; iq: number; mine?: boolean }[];
   me: { rank: number; iq: number } | null;
   players: number;
+  scope: 'all' | 'friends';
 }
 
-/** The rating: the best counted result of each person. */
-function IqRating({ refreshKey }: { refreshKey: string }) {
+/** The rating: the best counted result of each person; "friends" shows people tied to you by a link or duel. */
+function IqRating({ refreshKey, initial }: { refreshKey: string; initial: 'all' | 'friends' }) {
   const t = useTranslations('iq');
+  const { me } = useSession();
+  const [scope, setScope] = useState<'all' | 'friends'>(initial);
   const [rating, setRating] = useState<Rating | null>(null);
   useEffect(() => {
     let live = true;
-    api<Rating>('GET', '/iq/rating')
+    api<Rating>('GET', `/iq/rating?scope=${scope}`)
       .then((r) => live && setRating(r))
       .catch(() => undefined);
     return () => {
       live = false;
     };
-  }, [refreshKey]);
-  if (!rating || rating.players === 0) return null;
+  }, [refreshKey, scope]);
+  const tabs = (
+    <div className="iq-tabs" role="tablist">
+      {(['friends', 'all'] as const).map((k) => (
+        <button
+          key={k}
+          type="button"
+          role="tab"
+          aria-selected={scope === k}
+          className={scope === k ? 'on' : ''}
+          data-testid={`iq-tab-${k}`}
+          onClick={() => setScope(k)}
+        >
+          {t(`rating.${k}`)}
+        </button>
+      ))}
+    </div>
+  );
+  if (!rating) return null;
+  if (rating.players === 0 && scope === 'all') return null;
   return (
     <section className="card stack iq-rating" data-testid="iq-rating">
       <h2>{t('rating.title')}</h2>
-      <ol className="iq-rating-list">
-        {rating.top.slice(0, 10).map((row) => (
-          <li key={row.rank}>
-            <span>{row.rank}</span>
-            <span>{row.name}</span>
-            <strong>{row.iq}</strong>
-          </li>
-        ))}
-      </ol>
+      {tabs}
+      {rating.players === 0 ? (
+        <p className="hint">{t('rating.noFriends')}</p>
+      ) : (
+        <ol className="iq-rating-list">
+          {rating.top.slice(0, 10).map((row) => (
+            <li key={row.rank} className={row.name === me?.displayName ? 'me' : ''}>
+              <span>{row.rank}</span>
+              <span>{row.name}</span>
+              <strong>{row.iq}</strong>
+            </li>
+          ))}
+        </ol>
+      )}
       {rating.me ? (
         <p className="hint">{t('rating.me', { rank: rating.me.rank, players: rating.players })}</p>
       ) : (
@@ -215,7 +241,7 @@ export function IqView() {
           </>
         )}
         <ErrorText error={error} />
-        <IqRating refreshKey={outcome.sessionId} />
+        <IqRating refreshKey={outcome.sessionId} initial="friends" />
         <p className="hint">{t('disclaimer')}</p>
         <button type="button" className="button secondary" onClick={() => setPhase('intro')}>
           {t('again')}
@@ -239,7 +265,7 @@ export function IqView() {
         {t('start')}
       </button>
       <p className="hint">{t('disclaimerShort')}</p>
-      <IqRating refreshKey="intro" />
+      <IqRating refreshKey="intro" initial="all" />
     </div>
   );
 }
