@@ -18,6 +18,7 @@ import {
   boardQueryKey,
   KEYS,
   useAnsweredQuizzes,
+  useGameEnabled,
   useMilestones,
   useMyQuizzes,
   useProgressQuery,
@@ -98,6 +99,7 @@ const QUICK: { key: GameLook; href: string }[] = [
 function QuickGames() {
   const t = useTranslations('home');
   const tp = useTranslations('play');
+  const enabled = useGameEnabled();
   return (
     <section className="stack quick-games" aria-labelledby="quick-title">
       <div className="section-head">
@@ -107,7 +109,7 @@ function QuickGames() {
         </Link>
       </div>
       <ul className="quick-strip">
-        {QUICK.map((g) => (
+        {QUICK.filter((g) => enabled(g.key)).map((g) => (
           <li key={g.key}>
             <Link className="quick-card" href={g.href}>
               <GameIcon look={g.key} size="lg" />

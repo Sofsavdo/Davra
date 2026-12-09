@@ -215,6 +215,7 @@ describe('Admin panel: users, moderation, content, settings (TZ 8.2, 13.2.1, 13.
         .set(bearer(author))
         .send({ body: 'You are a great friend and I like you', anonymous: true })
         .expect(201);
+      expect((await http().get('/api/v1/games/status').expect(200)).body.disabled).toEqual([]);
       const letter = await prisma.letter.findFirstOrThrow();
       await mutate(mod, 'post', `/moderation/letters/${letter.id}/decide`, {
         decision: 'hide',
@@ -306,6 +307,9 @@ describe('Admin panel: users, moderation, content, settings (TZ 8.2, 13.2.1, 13.
         .send({ body: 'You are a great friend and I like you', anonymous: true });
       expect(blocked.status).toBe(403);
       expect(blocked.body.error.code).toBe('GAME_DISABLED');
+      // the app's menus learn it from the public status, so the tile disappears
+      const status = await http().get('/api/v1/games/status').expect(200);
+      expect(status.body.disabled).toEqual(['letters']);
 
       await mutate(editor, 'put', '/games/letters', {
         enabled: true,

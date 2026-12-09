@@ -843,7 +843,34 @@ Tablets now use the same shell as desktop in compact form: a 76 px icon rail (ho
 - Live rooms never got their real-time feed in production: Socket.IO asked for `/api/socket.io/`, Next.js
   redirected away the trailing slash and the API answered 404. Both sides now use the path without the slash;
   the client is WebSocket-only so API replicas need no sticky sessions. The room e2e now checks the socket.
-- `DB_POOL_MAX` (default 10) sets Postgres connections per process; `docs/ops.md` → "Scaling" has the
-  numbers for adding replicas.
+- `DB_POOL_MAX` sets Postgres connections per process (default 20 since the admin branch merge, see M13.17);
+  `docs/ops.md` → "Scaling" has the numbers for adding replicas.
 - Result (one local API process on a shared 4-core box, 50 virtual users walking all flows): about 430 req/s,
   0 errors, no lock waits in the database log. Gates: `pnpm verify` (442 API tests + web tests), 42 e2e (the room test now checks the live socket).
+
+## M13.17 — Admin work merged; every admin control reaches the user side (TZ 8.2, 10.1)
+
+- The admin branch (sponsors and ads, prize recommendations, Sellzen connector, reports, alerts, uploads,
+  question editor, Sentry, CSP) is merged with the user-side branch. One pool setting remains,
+  `DB_POOL_MAX` (default 20, the k6 finding); the load-test token now skips per-IP and per-device limits.
+- Audit of admin → user wiring. Already connected: game on/off, attempt limit and round length; question
+  bank status; moderation (hidden quizzes and letters); prizes and Sellzen activation links in "Sovrinlarim";
+  `prize_won` bot message; letter day; translation overrides; seasons; ad network; channel gate.
+- Fixed:
+  - **Content sync undid admin edits**: on every deploy the production content sync rewrote the text of
+    BIZ questions, BLITZ answers and season dates that staff had changed. It now only adds missing rows
+    (`seedBiz/seedBlitz(…, false)`). The pre-deploy `prisma db seed` did the same and now also only adds
+    rows when `NODE_ENV=production`; a local seed still corrects. Test in `content-sync.test.ts`.
+  - **Switched-off games stayed in the menus** (tap → "o‘chirilgan"). New public `GET /api/v1/games/status`
+    (`{ disabled: [...] }`, 30 s cache); home and the games hub hide those tiles.
+  - **Data export / deletion**: the privacy policy promises it and staff see requests in Users, but the app
+    had no way to ask. Profile → "Ma’lumotlarim": ask for a copy, or for deletion (with a confirmation);
+    an open request shows its date.
+  - **Blocked accounts** silently became a fresh guest. The app now shows one "Hisob bloklangan" screen
+    (on start-up and as soon as any request answers `USER_BLOCKED`).
+  - Error texts in uz/ru/en for codes users can meet: `USER_BLOCKED`, `SESSION_EXPIRED`,
+    `DAILY_NOT_AVAILABLE`, `CARD_LOCKED`, `CARD_REJECTED`, `AGE_GROUP_REQUIRED`, `CONSENT_REQUIRED`,
+    `TERMS_REQUIRED`, `GAME_NOT_AVAILABLE`.
+- Not wired, owner to decide: `platform.name` and `platform.logo_url` can be edited but the app shows the
+  built-in name and logo (Q113).
+- e2e: `admin-wiring.spec.ts` (hidden tile, data requests, blocked screen).

@@ -1,8 +1,12 @@
 import { type PrismaClient } from '../generated/prisma/client';
 import { blitzSeed } from './blitz-questions';
 
-/** Upserts the starter BLITZ questions; the correct option rotates by position so the key is not fixed. */
-export async function seedBlitz(prisma: PrismaClient): Promise<number> {
+/**
+ * Upserts the starter BLITZ questions; the correct option rotates by position so the key is not fixed.
+ * With `overwrite = false` (production content sync) an existing row, which staff may have corrected
+ * through the admin import, is left as it is.
+ */
+export async function seedBlitz(prisma: PrismaClient, overwrite = true): Promise<number> {
   const items = blitzSeed();
   for (const [i, q] of items.entries()) {
     const shift = i % 4;
@@ -18,7 +22,7 @@ export async function seedBlitz(prisma: PrismaClient): Promise<number> {
         options,
         correct,
       },
-      update: { level: q.level ?? null, options, correct },
+      update: overwrite ? { level: q.level ?? null, options, correct } : {},
     });
   }
   return items.length;

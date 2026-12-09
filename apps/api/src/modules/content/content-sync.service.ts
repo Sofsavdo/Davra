@@ -14,7 +14,7 @@ const LOCK_KEY = 7_204_118;
  * Keeps the reference content that ships with the code (BIZ, BLITZ and SO'Z TOP questions, seasons,
  * card templates) in the database. Production depended on the pre-deploy `prisma db seed` step,
  * which did not run reliably, so games answered "not enough questions". Every upsert is idempotent;
- * staff edits made through the admin importer are other rows and are never deleted.
+ * existing rows are never changed or deleted, so admin edits (question text, season dates) survive a deploy.
  * Runs in the background after start-up, in production only (or when CONTENT_SYNC=on).
  */
 @Injectable()
@@ -38,8 +38,9 @@ export class ContentSyncService implements OnApplicationBootstrap {
     try {
       const db = this.prisma as unknown as PrismaClient;
       const counts = {
-        biz: await seedBiz(db),
-        blitz: await seedBlitz(db),
+        // Fill only: never overwrite rows staff edited in the admin panel.
+        biz: await seedBiz(db, false),
+        blitz: await seedBlitz(db, false),
         wordTop: await seedWordTop(db),
         seasons: await seedSeasons(db),
         cards: await seedCards(db),

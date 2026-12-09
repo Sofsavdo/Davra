@@ -170,3 +170,10 @@ Moved on 2026-12-08 at the owner's request: web, API, worker, Postgres and Redis
 owner: (1) TZ 13.5 server location with the lawyer (data is in the Netherlands, EU); (2) the workspace is not
 on Railway Pro, so volume backups (and the manual backup before the move) are unavailable — switch to Pro
 before real users arrive, and turn on daily backups (`docs/ops.md`).
+
+## Q113 — Platform name and logo from the admin panel (TZ 8.2.12)
+
+Settings → `platform.name` and `platform.logo_url` can be edited, but the app, the bot texts and the share
+cards use the built-in "Davra" name (in the uz/ru/en dictionaries) and the built-in logo. Recommended: keep
+the built-in brand until a rename is planned; then serve both from a new public endpoint and use them in the top bar,
+the page titles and the cards. Until then the two settings change nothing for users.

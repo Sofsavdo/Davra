@@ -10,7 +10,17 @@ import {
   useMemo,
   useState,
 } from 'react';
-import { api, type AuthResponse, applyAuth, authApi, type Me, releaseAuthGate } from '@/lib/api';
+import {
+  api,
+  ApiError,
+  type AuthResponse,
+  applyAuth,
+  authApi,
+  BLOCKED_EVENT,
+  type Me,
+  releaseAuthGate,
+} from '@/lib/api';
+import { BlockedScreen } from './blocked-screen';
 import { clearQueryCache, setQueryScope } from '@/lib/query';
 import { readStorage, writeStorage } from '@/lib/storage';
 import { loadTelegramWebApp } from '@/lib/telegram';
@@ -46,6 +56,21 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const [me, setMe] = useState<Me | null>(null);
   const [isMiniApp, setIsMiniApp] = useState(false);
   const [authReady, setAuthReady] = useState(false);
+  // Staff blocked the account: no guest fallback, one plain screen instead of the app.
+  const [blocked, setBlocked] = useState(false);
+  useEffect(() => {
+    const onBlocked = () => {
+      writeStorage(ME_KEY, null);
+      clearQueryCache();
+      setMe(null);
+      setStatus('anonymous');
+      setAuthReady(true);
+      releaseAuthGate();
+      setBlocked(true);
+    };
+    window.addEventListener(BLOCKED_EVENT, onBlocked);
+    return () => window.removeEventListener(BLOCKED_EVENT, onBlocked);
+  }, []);
 
   const accept = useCallback((result: AuthResponse) => {
     const user = applyAuth(result);
@@ -83,8 +108,10 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         try {
           accept(await authApi.telegram(webApp.initData));
           return;
-        } catch {
-          // fall back to the guest flow below
+        } catch (error) {
+          // a blocked Telegram account must not continue as a fresh guest
+          if (error instanceof ApiError && error.code === 'USER_BLOCKED') return;
+          // otherwise fall back to the guest flow below
         }
       }
       try {
@@ -132,7 +159,11 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     () => ({ status, me, isMiniApp, authReady, accept }),
     [status, me, isMiniApp, authReady, accept],
   );
-  return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;
+  return (
+    <SessionContext.Provider value={value}>
+      {blocked ? <BlockedScreen /> : children}
+    </SessionContext.Provider>
+  );
 }
 
 export function useSession(): SessionValue {

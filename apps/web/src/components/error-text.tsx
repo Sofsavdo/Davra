@@ -83,6 +83,15 @@ const KNOWN = new Set([
   'ROOM_NOT_RUNNING',
   'ROOM_COUNTDOWN',
   'ROOM_GAME',
+  'USER_BLOCKED',
+  'SESSION_EXPIRED',
+  'DAILY_NOT_AVAILABLE',
+  'CARD_LOCKED',
+  'CARD_REJECTED',
+  'AGE_GROUP_REQUIRED',
+  'CONSENT_REQUIRED',
+  'TERMS_REQUIRED',
+  'GAME_NOT_AVAILABLE',
 ]);
 
 /** Translates an API error code; unknown codes get the generic message. */
