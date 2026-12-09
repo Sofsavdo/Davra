@@ -1177,7 +1177,8 @@
         "levels": "Darajalar",
         "regions": "Viloyatlar",
         "growth": "O‘sish manbalari",
-        "adimpact": "Reklama tarmog‘i ta’siri"
+        "adimpact": "Reklama tarmog‘i ta’siri",
+        "viral": "Viral halqa"
       },
       "about": {
         "prizes": "Har bir sovrin nechta omborda, nechta berilgan, nechtasi ishlatilgan yoki muddati o‘tgan. Grafikda kunlik berilgan va ishlatilgan kodlar.",
@@ -1188,14 +1189,16 @@
         "levels": "Har bir darajada nechta o‘yinchi bor.",
         "regions": "Viloyatlar bo‘yicha o‘yinchilar: jami, davrda yangi va so‘nggi 7 kunda faol.",
         "growth": "Yangi o‘yinchilar qaysi manbadan kelgani va ulardan qanchasi ertasi kuni qaytgani. Reklama tarmog‘ining guruhdagi ta’siri bu yerda o‘lchanmaydi.",
-        "adimpact": "Reklama tarmog‘i yoqilgandan keyin ro‘yxatdan o‘tgan o‘yinchilar ikki guruhga bo‘linadi: reklama ko‘rganlar va ko‘rmaydigan nazorat guruhi (~10%). Ertasi kuni qaytish va faollik solishtiriladi. Faqat kamida 1 kun oldin kelganlar hisoblanadi."
+        "adimpact": "Reklama tarmog‘i yoqilgandan keyin ro‘yxatdan o‘tgan o‘yinchilar ikki guruhga bo‘linadi: reklama ko‘rganlar va ko‘rmaydigan nazorat guruhi (~10%). Ertasi kuni qaytish va faollik solishtiriladi. Faqat kamida 1 kun oldin kelganlar hisoblanadi.",
+        "viral": "Asosiy halqa: do‘st testga javob beradi, keyin muallifga sirli maktub yozadi yoki o‘z testini yaratadi. Ulush — javob berganlardan qanchasi shu qadamni bajargani. «Asosiy ko‘rsatkich» — oxirgi 7 kunda kamida 3 do‘st javob bergan mualliflar soni."
       },
       "chartTitle": {
         "prizes": "Kunlik sovrinlar",
         "ads": "Kunlik reklama",
         "finance": "Kunlik pul harakati",
         "moderation": "Kunlik shikoyatlar",
-        "growth": "Kunlik yangi o‘yinchilar"
+        "growth": "Kunlik yangi o‘yinchilar",
+        "viral": "Kunlik javoblar, maktublar va yangi testlar"
       },
       "series": {
         "given": "Berilgan",
@@ -1205,7 +1208,10 @@
         "invoicedDaily": "Chiqarilgan hisob-faktura, so‘m",
         "receivedDaily": "Kelgan to‘lov, so‘m",
         "reports": "Shikoyatlar",
-        "newUsers": "Yangi o‘yinchilar"
+        "newUsers": "Yangi o‘yinchilar",
+        "answers": "Javoblar",
+        "letters": "Maktublar",
+        "newQuizzes": "Yangi testlar"
       },
       "cols": {
         "prize": "Sovrin",
@@ -1247,7 +1253,10 @@
         "returnRate": "Qaytish ulushi",
         "group": "Guruh",
         "activeRate": "Faol ulushi",
-        "plays": "O‘yinlar"
+        "plays": "O‘yinlar",
+        "step": "Qadam",
+        "people": "Odamlar / testlar",
+        "rate": "Javob berganlardan ulushi"
       },
       "values": {
         "format": {
@@ -1292,6 +1301,13 @@
         "group": {
           "network": "Reklama ko‘radi",
           "control": "Nazorat (reklamasiz)"
+        },
+        "step": {
+          "quizzes": "Chop etilgan testlar",
+          "answerers": "Do‘stlar (test yechganlar)",
+          "letterAfter": "…keyin muallifga maktub yozdi",
+          "createAfter": "…keyin o‘z testini yaratdi",
+          "northStar": "Asosiy ko‘rsatkich: 7 kunda 3+ do‘st olgan mualliflar"
         }
       },
       "adimpactGap": "Reklama ko‘rganlarning qaytish ulushi nazoratdan {gap} punkt farq qiladi (manfiy — reklama qaytishni kamaytiradi).",

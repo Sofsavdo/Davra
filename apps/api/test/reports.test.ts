@@ -290,6 +290,61 @@ describe('Prize, ad and finance reports (TZ 11.2)', () => {
     expect(out.chart).toBeNull();
   });
 
+  it('viral loop report follows answer -> letter and answer -> own test, plus the north star', async () => {
+    const mk = (n: string) =>
+      prisma.user.create({ data: { publicId: `vr${n}000001`.slice(0, 10), displayName: `U${n}` } });
+    const [author, f1, f2, f3] = [await mk('a'), await mk('b'), await mk('c'), await mk('d')];
+    const quiz = await prisma.quiz.create({
+      data: {
+        publicId: 'vq00000001',
+        authorId: author.id,
+        lang: 'uz',
+        questionCount: 10,
+        status: 'published',
+        publishedAt: new Date(Date.now() - 3_600_000),
+      },
+    });
+    for (const f of [f1, f2, f3]) {
+      await prisma.quizAnswer.create({
+        data: { quizId: quiz.id, userId: f.id, choices: [0], score: 5 },
+      });
+    }
+    // f1 then writes to the author and makes their own test; f2 only writes; f3 does neither.
+    const box = await prisma.letterBox.create({
+      data: { ownerId: author.id, publicId: 'vb00000001' },
+    });
+    for (const f of [f1, f2]) {
+      await prisma.letter.create({
+        data: { boxId: box.id, authorId: f.id, anonymous: true, body: 'hi there', bodyHash: f.id },
+      });
+    }
+    await prisma.quiz.create({
+      data: {
+        publicId: 'vq00000002',
+        authorId: f1.id,
+        lang: 'uz',
+        questionCount: 10,
+        status: 'published',
+        publishedAt: new Date(),
+      },
+    });
+    const cookie = await signIn('super_admin');
+    const out = (
+      await http().get('/api/v1/admin/reports/viral?days=7').set('Cookie', cookie).expect(200)
+    ).body;
+    const row = (step: string) => out.rows.find((r: { step: string }) => r.step === step);
+    expect(row('quizzes').people).toBe(2);
+    expect(row('answerers').people).toBe(3);
+    expect(row('letterAfter')).toMatchObject({ people: 2, rate: 66.7 });
+    expect(row('createAfter')).toMatchObject({ people: 1, rate: 33.3 });
+    expect(row('northStar').people).toBe(1);
+    expect(out.chart.series.map((x: { key: string }) => x.key)).toEqual([
+      'answers',
+      'letters',
+      'newQuizzes',
+    ]);
+  });
+
   it('refuses a report the person has no permission for, and strangers', async () => {
     const cookie = await signIn('analyst');
     await http().get('/api/v1/admin/reports/prizes').set('Cookie', cookie).expect(403);
