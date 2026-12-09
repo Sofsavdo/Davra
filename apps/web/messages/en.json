@@ -690,6 +690,46 @@
         "closed": "Closed",
         "resolved": "Resolved",
         "cancelled": "Cancelled"
+      },
+      "banksTab": "BLITZ and WORD TOP bank",
+      "cardsTab": "Card templates",
+      "banks": {
+        "blitz": "BLITZ questions",
+        "words": "WORD TOP dictionary",
+        "category": "Category",
+        "lang": "Language",
+        "count": "Count",
+        "kind": "Type",
+        "dictionary": "Words: {lang}",
+        "pairs": "Translation pairs: {from} → {to}",
+        "importBlitz": "Add BLITZ questions from CSV",
+        "importWords": "Add words or translations (CSV)",
+        "hintBlitz": "Header: category,lang,text,o1,o2,o3,o4,correct (1–4); optional level (A1–C1). One bad line rejects the file. Press “Check” first.",
+        "hintWords": "Header “lang,word” adds a dictionary word; “from_lang,word,to_lang,translation” adds a translation pair. Existing rows are kept.",
+        "check": "Check",
+        "apply": "Apply",
+        "importOk": "All good: {rows} rows ready.",
+        "importErrors": "{count} errors. Fix them and check again.",
+        "imported": "{rows} rows added.",
+        "line": "line {line}"
+      },
+      "cards": {
+        "intro": "Switch card templates on or off, rename and reorder them. Unlock rules (level, friends, streak, sponsor) and colours are set in code.",
+        "code": "Template",
+        "kind": "Type",
+        "unlock": "Unlock rule",
+        "season": "Season code",
+        "sort": "Order",
+        "state": "State",
+        "on": "On",
+        "off": "Off",
+        "edit": "Edit",
+        "switchOn": "Switch on",
+        "switchOff": "Switch off",
+        "name": "Name ({lang})",
+        "active": "Active",
+        "save": "Save",
+        "cancel": "Cancel"
       }
     },
     "settings": {
@@ -1968,7 +2008,8 @@
       "SI": "Syrdarya",
       "SU": "Surkhandarya",
       "ABROAD": "Abroad"
-    }
+    },
+    "all": "All regions ({count} more)"
   },
   "cardMaker": {
     "title": "Make a card",

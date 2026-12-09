@@ -8,6 +8,7 @@ import { Table, useAction, useLoad } from '../admin-hooks';
 import { useAdmin } from '../admin-context';
 import { AdminError } from '../admin-error';
 import { ExternalGames } from './external-games';
+import { Banks, CardTemplates } from './banks';
 import { Predictions } from './predictions';
 import { SubTabs } from '../admin-ui';
 
@@ -110,6 +111,8 @@ export function Content() {
               <Questions writable={writable} seasons={(seasons.data ?? []).map((x) => x.code)} />
             ),
           },
+          { id: 'banks', label: t('banksTab'), content: <Banks writable={writable} /> },
+          { id: 'cards', label: t('cardsTab'), content: <CardTemplates /> },
           { id: 'predictions', label: t('predictions'), content: <Predictions /> },
           { id: 'external', label: t('external'), content: <ExternalGames /> },
         ]}

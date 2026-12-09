@@ -52,6 +52,12 @@ test.describe('admin panel (TZ 8, 13.4.1)', () => {
       'true',
     );
 
+    // The BLITZ / SO'Z TOP bank and the card templates are managed from the same section.
+    await page.getByRole('tab', { name: 'BLITZ va SO‘Z TOP bazasi' }).click();
+    await expect(page.getByRole('heading', { name: 'BLITZ savollari' })).toBeVisible();
+    await page.getByRole('tab', { name: 'Karta shablonlari' }).click();
+    await expect(page.getByText('Karta shablonlarini yoqish/o‘chirish')).toBeVisible();
+
     // Integer settings are saved as numbers and confirmed with a toast.
     await nav.getByRole('button', { name: 'Sozlamalar' }).click();
     await page.getByRole('tab', { name: /^Maktublar/ }).click();

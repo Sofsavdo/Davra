@@ -690,6 +690,46 @@
         "closed": "Yopilgan",
         "resolved": "Natija chiqqan",
         "cancelled": "Bekor qilingan"
+      },
+      "banksTab": "BLITZ va SO‘Z TOP bazasi",
+      "cardsTab": "Karta shablonlari",
+      "banks": {
+        "blitz": "BLITZ savollari",
+        "words": "SO‘Z TOP lug‘ati",
+        "category": "Kategoriya",
+        "lang": "Til",
+        "count": "Soni",
+        "kind": "Tur",
+        "dictionary": "So‘zlar: {lang}",
+        "pairs": "Tarjima juftliklari: {from} → {to}",
+        "importBlitz": "BLITZ savollarini CSV orqali qo‘shish",
+        "importWords": "So‘z yoki tarjima qo‘shish (CSV)",
+        "hintBlitz": "Sarlavha: category,lang,text,o1,o2,o3,o4,correct (1–4); ixtiyoriy level (A1–C1). Bitta xato bo‘lsa, fayl qabul qilinmaydi. Avval «Tekshirish»ni bosing.",
+        "hintWords": "Sarlavha «lang,word» — lug‘atga so‘z; «from_lang,word,to_lang,translation» — tarjima juftligi. Mavjud qatorlar saqlanadi.",
+        "check": "Tekshirish",
+        "apply": "Qo‘llash",
+        "importOk": "Hammasi to‘g‘ri: {rows} qator tayyor.",
+        "importErrors": "Xatolar: {count} ta. To‘g‘rilab, qayta tekshiring.",
+        "imported": "{rows} qator qo‘shildi.",
+        "line": "{line}-qator"
+      },
+      "cards": {
+        "intro": "Karta shablonlarini yoqish/o‘chirish, nomini o‘zgartirish va tartiblash. Ochilish sharti (daraja, do‘st, seriya, homiy) va ranglar kodda ro‘yxatdan olingan.",
+        "code": "Shablon",
+        "kind": "Turi",
+        "unlock": "Ochilish sharti",
+        "season": "Mavsum kodi",
+        "sort": "Tartib",
+        "state": "Holat",
+        "on": "Yoqilgan",
+        "off": "O‘chirilgan",
+        "edit": "Tahrirlash",
+        "switchOn": "Yoqish",
+        "switchOff": "O‘chirish",
+        "name": "Nomi ({lang})",
+        "active": "Faol",
+        "save": "Saqlash",
+        "cancel": "Bekor qilish"
       }
     },
     "settings": {
@@ -1968,7 +2008,8 @@
       "SI": "Sirdaryo",
       "SU": "Surxondaryo",
       "ABROAD": "Xorij"
-    }
+    },
+    "all": "Barcha viloyatlar (yana {count} ta)"
   },
   "cardMaker": {
     "title": "Karta yasash",
