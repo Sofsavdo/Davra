@@ -1075,3 +1075,5 @@ Owner decision: the only mandatory gate is Davra's own Telegram channel, and onl
 - Tests: generator uniqueness/determinism/no fixed answer position, scoring monotonic and sane, e2e `iq.spec.ts`.
 
 - IQ test v2 (TZ 4.x): 25 varied tasks, level breaks, rushed detection, certificate result, rating endpoint and list. Tests, e2e and build pass.
+
+- Growth (TZ 2.1): IQ duel is made from the finished test (`POST /duels/from-session`, no second sitting), one tap opens the share sheet with the score in the text (invitation first, link below), the friend sees the score to beat, IQ result card is a certificate. See docs/growth-and-costs.md.
