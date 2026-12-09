@@ -1096,3 +1096,23 @@ Owner decision: the only mandatory gate is Davra's own Telegram channel, and onl
 - Friends count (`GET /progress` → `invited`) now means everybody tied to me: signup referrals, people who solved my BIZ tests (and authors of tests I solved), duel opponents. Before, it counted only referral signups, so it showed 0 for guests who solved a test. The "friends" ranking tab uses the same set.
 - Test: `apps/api/test/progress.test.ts` (quiz answerers count as friends).
 - Figma: MCP connected (file "Davra — Profile heroes"), but Figma AI credits are exhausted until 2026-12-10 00:00 UTC, so the hero redraw is NOT done; `apps/web/public/heroes/*.svg` stay interim.
+
+## Home screen shortened (2026-12-09, TZ 2.3)
+
+- Home shows only my latest test (top 3 friends, no tier hint, no streak line, one-sentence empty state). Other tests collapse into one "My other tests (N)" row (`<details>`), each with its date. "Tests I answered" shows 3 rows. Compact season banner has no paragraph.
+- Could not reproduce a "something went wrong" error with 4 created tests (guest, fresh DB); owner to say where it appears.
+
+## Hero art from Figma (2026-12-09, TZ 2.3)
+
+- Six rank heroes drawn with Figma AI (file "Davra — Profile heroes"): explorer kid, aviator, laurel knight, crystal warrior, boss, emperor. Exported as SVG, backgrounds removed, cropped to one 6:7 frame (`apps/web/public/heroes/<rank>.svg`). `HeroAvatar` draws a CSS rank-colour tile behind them (`round` for small chips).
+- The first Boss came out with red skin; it was recoloured to a natural skin tone in the exported SVG (Figma credits ran out before a redraw).
+- The older note above that the art is interim no longer applies.
+
+## Audit pass: errors, tasks, spread, admin gaps (2026-12-09, TZ 2.2, 3, 4.2, 8.2)
+
+- **"Something went wrong" in Xabarlar:** root cause was the client query cache keeping a failed fetch for the whole visit, so one 5xx during a rolling deploy left the screen on an error. `fetchQuery` now retries network/5xx twice, failed entries refetch every 6 s while the screen is open, and the letters inbox shows a quiet "trying again" card instead of an endless skeleton. Test: `letters.spec.ts` (inbox fails, then recovers by itself).
+- **Vazifalar (tasks) section:** it existed only as a card inside the profile and disappeared when there were no tasks, so it looked lost. Now `/tasks` always exists (calm empty state), the profile has one "Vazifalar" row with the XP left, the games hub has a tile, the home and prizes teasers link to it. Subscriptions (Telegram channel = checked by the bot, Instagram = honour system, XP only, never a prize) are added by staff in Admin → Vazifalar; sponsors' tasks and Davra's own mandatory channel use the same form. Tests: `progress.spec.ts`.
+- **Spread:** every finished BLITZ, SO'Z TOP, MEMORY, IQ and the completed daily challenge now ends with two quiet rows: "How well do your friends know you?" (→ make a test, the core invite loop) and the next game in a fixed cycle (skips games staff switched off). Challenge/duel buttons, share cards and letter-box links already existed.
+- **Cut:** regions contest shows the top 5 and folds the other 10 into one row; TAXMIN tile is hidden while no question is open; duplicate "no letters yet" lines in Xabarlar; the "Boshlash" button of the custom question count appears only after a number is typed.
+- **Admin gaps closed:** BLITZ and SO'Z TOP question banks (counts + CSV check/apply) and card templates (rename, order, season, on/off) had API but no screen; both are now tabs in Admin → Kontent. Test: `admin.spec.ts`.
+- **Verified:** `pnpm verify` (540 API tests), full Playwright run, Railway production runs `main` (#33) on web/api/worker.

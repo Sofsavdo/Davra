@@ -5,7 +5,7 @@ import type React from 'react';
 import { pickName } from '@/lib/names';
 import { ChevronRight, Flame, PenLine } from 'lucide-react';
 import { AdSlot } from './ad-slot';
-import { useLocale, useTranslations } from 'next-intl';
+import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { ConnectTelegram } from './connect-telegram';
 import { MilestoneNotice } from './milestone-notice';
@@ -138,7 +138,7 @@ function ClimbCard() {
   return (
     <Link className="climb-card" href="/progress" data-testid="climb-card">
       <span className="climb-ring" style={{ ['--p' as string]: ratio }}>
-        <HeroAvatar rank={p.xp.rank.code} size={36} />
+        <HeroAvatar rank={p.xp.rank.code} size={36} round />
       </span>
       <span className="climb-body">
         <strong>{tr(p.xp.rank.code)}</strong>
@@ -184,6 +184,7 @@ function HomeSkeleton() {
 
 export function HomeView() {
   const t = useTranslations('home');
+  const format = useFormatter();
   const { status, me, isMiniApp, authReady } = useSession();
   const mine = useMyQuizzes();
   const list = mine.data ?? [];
@@ -290,21 +291,26 @@ export function HomeView() {
               )}
               <QuickGames />
               {quiz && others.length > 0 && (
-                <ul className="list" data-testid="other-tests">
-                  {others.map((o) => (
-                    <li key={o.publicId}>
-                      <Link className="answered-row" href={`/q/${o.publicId}`}>
-                        <span className="rank-badge">
-                          <PenLine size={16} aria-hidden="true" />
-                        </span>
-                        <span className="answered-name">
-                          {t('friendsCount', { count: o.progress.friendsAnswered })}
-                        </span>
-                        <span className="answered-score">{o.questionCount}</span>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
+                <details className="other-tests" data-testid="other-tests">
+                  <summary>{t('otherTests', { count: others.length })}</summary>
+                  <ul className="list">
+                    {others.map((o) => (
+                      <li key={o.publicId}>
+                        <Link className="answered-row" href={`/q/${o.publicId}`}>
+                          <span className="rank-badge">
+                            <PenLine size={16} aria-hidden="true" />
+                          </span>
+                          <span className="answered-name">
+                            {t('friendsCount', { count: o.progress.friendsAnswered })}
+                          </span>
+                          <span className="answered-score">
+                            {format.dateTime(new Date(o.createdAt), { dateStyle: 'short' })}
+                          </span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </details>
               )}
             </div>
             <div className="home-side stack">

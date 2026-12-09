@@ -1768,7 +1768,7 @@ section.stack > h2,
   display: none;
 }
 .hero-card.compact p {
-  margin: 0;
+  display: none;
 }
 
 .my-test-head p {
@@ -2360,4 +2360,17 @@ section.stack > h2,
 .challenge-card .button {
   background: #fff;
   color: var(--accent);
+}
+
+.other-tests {
+  border-radius: var(--radius, 16px);
+}
+.other-tests summary {
+  cursor: pointer;
+  padding: 12px 4px;
+  font-weight: 700;
+  list-style-position: inside;
+}
+.other-tests[open] summary {
+  margin-bottom: 8px;
 }

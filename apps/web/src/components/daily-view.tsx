@@ -6,6 +6,7 @@ import { Link } from '@/i18n/navigation';
 import { api } from '@/lib/api';
 import { KEYS, useViewerReady } from '@/lib/queries';
 import { fetchQuery, invalidate, setQueryData, useQuery } from '@/lib/query';
+import { AfterGame } from './after-game';
 import { ErrorText } from './error-text';
 import { GameIcon } from './game-icon';
 import { PageSkeleton } from './page-skeleton';
@@ -174,6 +175,9 @@ export function DailyView() {
         </section>
       )}
       <p className="hint">{t('comeBack')}</p>
+      {daily.parts.length > 0 && daily.parts.every((p) => p.status !== 'todo') && (
+        <AfterGame current="daily" />
+      )}
     </div>
   );
 }

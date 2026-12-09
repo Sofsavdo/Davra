@@ -26,7 +26,7 @@
 
 ## Releases
 
-- `main` deploys to Railway; the pre-deploy command applies migrations (`db:deploy`). A migration must be backward compatible with the previous build for one deploy.
+- `main` deploys to Railway; the pre-deploy command applies migrations (`db:deploy`). A migration must be backward compatible with the previous build for one deploy. Never drop or rename a column in the same release that stops using it: first release stops reading and writing it, the next release drops it (expand/contract). The `users.hero_gender` drop on 2026-12-09 broke Telegram sign-in for ~10 s while old pods were still running.
 - Partitions: the worker job `analytics-partitions` creates the next 3 months of `analytics_events` and `share_events` every night. If it fails, rows land in the `_default` partition and the next month's partition cannot be created until they are moved.
 
 ## Scaling (2–3 M registered users)

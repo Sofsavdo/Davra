@@ -41,7 +41,8 @@
     "xpToNext": "Keyingi darajagacha {xp} XP",
     "myStats": "Mening yo‘lim",
     "playNow": "O‘ynash",
-    "topRank": "{xp} XP — eng yuqori daraja"
+    "topRank": "{xp} XP — eng yuqori daraja",
+    "otherTests": "Boshqa testlarim ({count})"
   },
   "start": {
     "title": "Isming nima?",
@@ -400,7 +401,8 @@
     "openNow": "Maktublar ochildi!",
     "wordsOpen": "{open} / {total} so‘z ochildi",
     "guessHint": "Har kuni bitta so‘z ochiladi. Kim yozganini top!",
-    "whoMayWrite": "Kim yoza oladi?"
+    "whoMayWrite": "Kim yoza oladi?",
+    "retrying": "Qayta urinilmoqda…"
   },
   "moderation": {
     "open": "Shikoyat / bloklash",
@@ -688,6 +690,46 @@
         "closed": "Yopilgan",
         "resolved": "Natija chiqqan",
         "cancelled": "Bekor qilingan"
+      },
+      "banksTab": "BLITZ va SO‘Z TOP bazasi",
+      "cardsTab": "Karta shablonlari",
+      "banks": {
+        "blitz": "BLITZ savollari",
+        "words": "SO‘Z TOP lug‘ati",
+        "category": "Kategoriya",
+        "lang": "Til",
+        "count": "Soni",
+        "kind": "Tur",
+        "dictionary": "So‘zlar: {lang}",
+        "pairs": "Tarjima juftliklari: {from} → {to}",
+        "importBlitz": "BLITZ savollarini CSV orqali qo‘shish",
+        "importWords": "So‘z yoki tarjima qo‘shish (CSV)",
+        "hintBlitz": "Sarlavha: category,lang,text,o1,o2,o3,o4,correct (1–4); ixtiyoriy level (A1–C1). Bitta xato bo‘lsa, fayl qabul qilinmaydi. Avval «Tekshirish»ni bosing.",
+        "hintWords": "Sarlavha «lang,word» — lug‘atga so‘z; «from_lang,word,to_lang,translation» — tarjima juftligi. Mavjud qatorlar saqlanadi.",
+        "check": "Tekshirish",
+        "apply": "Qo‘llash",
+        "importOk": "Hammasi to‘g‘ri: {rows} qator tayyor.",
+        "importErrors": "Xatolar: {count} ta. To‘g‘rilab, qayta tekshiring.",
+        "imported": "{rows} qator qo‘shildi.",
+        "line": "{line}-qator"
+      },
+      "cards": {
+        "intro": "Karta shablonlarini yoqish/o‘chirish, nomini o‘zgartirish va tartiblash. Ochilish sharti (daraja, do‘st, seriya, homiy) va ranglar kodda ro‘yxatdan olingan.",
+        "code": "Shablon",
+        "kind": "Turi",
+        "unlock": "Ochilish sharti",
+        "season": "Mavsum kodi",
+        "sort": "Tartib",
+        "state": "Holat",
+        "on": "Yoqilgan",
+        "off": "O‘chirilgan",
+        "edit": "Tahrirlash",
+        "switchOn": "Yoqish",
+        "switchOff": "O‘chirish",
+        "name": "Nomi ({lang})",
+        "active": "Faol",
+        "save": "Saqlash",
+        "cancel": "Bekor qilish"
       }
     },
     "settings": {
@@ -1966,7 +2008,8 @@
       "SI": "Sirdaryo",
       "SU": "Surxondaryo",
       "ABROAD": "Xorij"
-    }
+    },
+    "all": "Barcha viloyatlar (yana {count} ta)"
   },
   "cardMaker": {
     "title": "Karta yasash",
@@ -2247,7 +2290,8 @@
       "progress": "Yutuqlarim",
       "prizes": "Sovrinlar",
       "externalGames": "Hamkor o‘yinlar",
-      "iq": "IQ test"
+      "iq": "IQ test",
+      "tasks": "Vazifalar"
     },
     "tags": {
       "daily": "Bugungi savollar hamma uchun bir xil",
@@ -2262,7 +2306,8 @@
       "progress": "Daraja, seriya va liga",
       "prizes": "Yutgan sovrinlaring",
       "externalGames": "Hamkorlarimiz o‘yinlari",
-      "iq": "Bepul mantiq testi, 30 ta topshiriq"
+      "iq": "Bepul mantiq testi, 30 ta topshiriq",
+      "tasks": "Kanallarga qo‘shiling, XP oling"
     },
     "exit": "O‘yindan chiqish"
   },
@@ -2274,10 +2319,7 @@
     "copied": "Havola nusxalandi",
     "empty": "Hali hech kim javob bermadi. Havolani do‘stlaringga yubor!",
     "open": "Testimni ochish",
-    "newFriends": "{count} yangi do‘st tog‘ingga chiqdi!",
-    "streak": "🔥 {days} kun ketma-ket",
-    "streakPlay": "Bugun bitta o‘yin o‘yna — seriya uzilmasin",
-    "tip": "Do‘stlaringni chaqir: tog‘ingda ular qancha balandga chiqishini ko‘r."
+    "newFriends": "{count} yangi do‘st tog‘ingga chiqdi!"
   },
   "answeredTests": {
     "title": "Do‘stlar testlarida o‘rnim",
@@ -2334,7 +2376,8 @@
       "error": "Xatolik. Qayta urinib ko‘ring."
     },
     "effect": "Hammasini bajarsangiz +{xp} XP: {rank}gacha {left} XP qoladi.",
-    "effectTop": "Hammasini bajarsangiz +{xp} XP olasiz."
+    "effectTop": "Hammasini bajarsangiz +{xp} XP olasiz.",
+    "empty": "Hozircha vazifa yo‘q. Yangi vazifalar paydo bo‘lganda shu yerda ko‘rinadi."
   },
   "iq": {
     "title": "IQ test",
@@ -2438,7 +2481,8 @@
     "settingsLetters": "Maktublar: kim yoza oladi",
     "settingsPrizes": "Sovrinlarim",
     "settingsCards": "Kartalarim",
-    "you": "Siz"
+    "you": "Siz",
+    "settingsTasks": "Vazifalar"
   },
   "rank": {
     "bronze": "Bronza",
@@ -2447,5 +2491,10 @@
     "diamond": "Olmos",
     "boss": "Boss",
     "emperor": "Imperator"
+  },
+  "afterGame": {
+    "title": "Do‘stlaring seni qanchalik biladi?",
+    "text": "1 daqiqada test yarat va havolani yubor",
+    "next": "Keyingi o‘yin"
   }
 }

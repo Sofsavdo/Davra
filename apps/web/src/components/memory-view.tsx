@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from '@/i18n/navigation';
 import { api } from '@/lib/api';
+import { AfterGame } from './after-game';
 import { ErrorText } from './error-text';
 import { useSession } from './session-provider';
 import { PlayStage } from './play-stage';
@@ -161,6 +162,7 @@ export function MemoryView() {
             {t('makeCard')}
           </Link>
         )}
+        <AfterGame current="memory" />
       </div>
     );
   }

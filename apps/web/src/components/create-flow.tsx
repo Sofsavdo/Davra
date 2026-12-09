@@ -229,9 +229,11 @@ export function CreateFlow() {
           value={custom}
           onChange={(e) => setCustom(e.target.value)}
         />
-        <button type="submit" className="secondary" disabled={pending || custom === ''}>
-          {t('countSubmit')}
-        </button>
+        {custom !== '' && (
+          <button type="submit" className="secondary" disabled={pending}>
+            {t('countSubmit')}
+          </button>
+        )}
       </form>
       <ErrorText error={error} />
     </section>

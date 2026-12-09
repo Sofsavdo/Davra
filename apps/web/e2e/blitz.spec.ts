@@ -33,5 +33,8 @@ test.describe('BLITZ QUIZ (TZ 4.4, 13.2.1)', () => {
     }
     await expect(page.getByTestId('blitz-result')).toBeVisible();
     await expect(page.getByTestId('blitz-result')).toContainText('Ball');
+    // The result keeps people going: make a test for friends, or the next game.
+    await expect(page.getByTestId('after-create')).toBeVisible();
+    await expect(page.getByTestId('after-next')).toHaveAttribute('href', /word-top/);
   });
 });

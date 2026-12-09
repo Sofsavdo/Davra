@@ -18,6 +18,8 @@ type Board = {
   lastWinner: { season: string; region: string; points: number } | null;
 };
 
+const TOP = 5;
+
 /** The regions contest (TZ 2.1): everybody may look, a signed-in player picks their own region. */
 export function RegionsView() {
   const t = useTranslations('regions');
@@ -38,6 +40,29 @@ export function RegionsView() {
     } catch (e) {
       setError(e);
     }
+  };
+
+  const row = (r: Board['board'][number], i: number) => {
+    const max = Math.max(1, ...(data?.board ?? []).map((x) => x.points));
+    return (
+      <li
+        key={r.region}
+        className={i < 3 && r.points > 0 ? `top top${i + 1}` : undefined}
+        aria-current={data?.mine?.region === r.region ? 'true' : undefined}
+      >
+        <span className="rb-rank">{i + 1}</span>
+        <span className="rb-main">
+          <span className="rb-name">{t(`names.${r.region}`)}</span>
+          <span className="rb-bar">
+            <i style={{ width: `${Math.round((r.points / max) * 100)}%` }} />
+          </span>
+        </span>
+        <span className="rb-stats">
+          <b>{t('points', { points: r.points })}</b>
+          <span>{t('players', { players: r.players })}</span>
+        </span>
+      </li>
+    );
   };
 
   if (!data) return loadError ? <ErrorText error={loadError} /> : <PageSkeleton tiles={3} />;
@@ -78,30 +103,17 @@ export function RegionsView() {
       )}
       {data.mine && <p data-testid="regions-mine">{t('myPlace', { rank: data.mine.rank })}</p>}
 
-      <ol className="rank-board" data-testid="regions-board">
-        {data.board.map((r, i) => {
-          const max = Math.max(1, ...data.board.map((x) => x.points));
-          return (
-            <li
-              key={r.region}
-              className={i < 3 && r.points > 0 ? `top top${i + 1}` : undefined}
-              aria-current={data.mine?.region === r.region ? 'true' : undefined}
-            >
-              <span className="rb-rank">{i + 1}</span>
-              <span className="rb-main">
-                <span className="rb-name">{t(`names.${r.region}`)}</span>
-                <span className="rb-bar">
-                  <i style={{ width: `${Math.round((r.points / max) * 100)}%` }} />
-                </span>
-              </span>
-              <span className="rb-stats">
-                <b>{t('points', { points: r.points })}</b>
-                <span>{t('players', { players: r.players })}</span>
-              </span>
-            </li>
-          );
-        })}
-      </ol>
+      <div className="stack" data-testid="regions-board">
+        <ol className="rank-board">{data.board.slice(0, TOP).map((r, i) => row(r, i))}</ol>
+        {data.board.length > TOP && (
+          <details className="other-tests" open={(data.mine?.rank ?? 0) > TOP}>
+            <summary>{t('all', { count: data.board.length - TOP })}</summary>
+            <ol className="rank-board" start={TOP + 1}>
+              {data.board.slice(TOP).map((r, i) => row(r, TOP + i))}
+            </ol>
+          </details>
+        )}
+      </div>
     </section>
   );
 }

@@ -119,7 +119,7 @@ function LetterDay({ inbox }: { inbox: Inbox }) {
           </span>
         ))}
       </div>
-      <p className="ld-waiting">{t('waiting', { count: waiting })}</p>
+      {waiting > 0 && <p className="ld-waiting">{t('waiting', { count: waiting })}</p>}
     </section>
   );
 }
@@ -160,8 +160,10 @@ export function LettersInbox() {
   const t = useTranslations('letters');
   const { status, me, authReady } = useSession();
   const enabled = status === 'signed-in' && authReady;
-  const box = useQuery<LetterBox>(BOX_KEY, () => lettersApi.mine(), { enabled }).data;
-  const inbox = useQuery<Inbox>(INBOX_KEY, () => lettersApi.inbox(), { enabled }).data;
+  const boxQuery = useQuery<LetterBox>(BOX_KEY, () => lettersApi.mine(), { enabled });
+  const inboxQuery = useQuery<Inbox>(INBOX_KEY, () => lettersApi.inbox(), { enabled });
+  const box = boxQuery.data;
+  const inbox = inboxQuery.data;
   const reveals = useFreshReveals(inbox?.letters);
   const ready = useScreenReady([BOX_KEY, INBOX_KEY]);
   const [error, setError] = useState<unknown>(null);
@@ -202,9 +204,17 @@ export function LettersInbox() {
       </section>
     );
   }
-  if (status === 'loading' || !ready || !inbox) {
-    return <PageSkeleton />;
+  if (status === 'loading') return <PageSkeleton />;
+  if (inboxQuery.error) {
+    // The query layer retries on its own every few seconds; this is only the honest in-between.
+    return (
+      <section className="card stack" data-testid="letters-error">
+        <ErrorText error={inboxQuery.error} />
+        <p className="hint">{t('retrying')}</p>
+      </section>
+    );
   }
+  if (!ready || !inbox) return <PageSkeleton />;
 
   return (
     <div className="stack" data-testid="letters-inbox">

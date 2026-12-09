@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState, useSyncExternalStore } from 'react';
+import { ApiError } from './api';
 import { readStorage, writeStorage } from './storage';
 
 /**
@@ -90,11 +91,27 @@ function has(key: string) {
   return memory.has(key) || peek(key) !== undefined;
 }
 
+const RETRY_DELAYS_MS = [700, 1800];
+
+/** A flaky network or a server mid-deploy (5xx) gets two quiet retries; a real 4xx answer does not. */
+async function withRetry<T>(fetcher: () => Promise<T>): Promise<T> {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await fetcher();
+    } catch (e) {
+      const transient = !(e instanceof ApiError) || e.status >= 500;
+      const wait = RETRY_DELAYS_MS[attempt];
+      if (!transient || wait === undefined) throw e;
+      await new Promise((r) => setTimeout(r, wait));
+    }
+  }
+}
+
 /** Fetches once per key at a time; the result lands in memory, localStorage and every subscriber. */
 export function fetchQuery<T>(key: string, fetcher: () => Promise<T>, persist = true): Promise<T> {
   const running = inflight.get(key);
   if (running) return running as Promise<T>;
-  const promise = fetcher().then(
+  const promise = withRetry(fetcher).then(
     (data) => {
       const prev = memory.get(key);
       const same = prev && !prev.error && JSON.stringify(prev.data) === JSON.stringify(data);
@@ -170,6 +187,17 @@ export function useQuery<T>(
     // the fetcher is a fresh closure every render; the key names what it loads
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key, enabled]);
+  const failed = Boolean(entry?.error);
+  useEffect(() => {
+    // A failure is not forever: drop it and ask again every few seconds while the screen is open.
+    if (!key || !enabled || !failed) return;
+    const id = window.setTimeout(() => {
+      if (memory.get(key)?.error) memory.delete(key);
+      void fetchQuery(key, fetcher, options.persist ?? true).catch(() => undefined);
+    }, 6000);
+    return () => window.clearTimeout(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key, enabled, failed, entry]);
   if (!entry) return { data: undefined, settled: false };
   if (entry.error) return { data: null, settled: true, error: entry.cause };
   return { data: entry.data as T, settled: true };

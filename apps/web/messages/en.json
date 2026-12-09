@@ -41,7 +41,8 @@
     "xpToNext": "{xp} XP to the next rank",
     "myStats": "My climb",
     "playNow": "Play",
-    "topRank": "{xp} XP — top rank"
+    "topRank": "{xp} XP — top rank",
+    "otherTests": "My other tests ({count})"
   },
   "start": {
     "title": "What is your name?",
@@ -400,7 +401,8 @@
     "openNow": "Letters are open!",
     "wordsOpen": "{open} / {total} words revealed",
     "guessHint": "One word opens every day. Guess who wrote it!",
-    "whoMayWrite": "Who can write?"
+    "whoMayWrite": "Who can write?",
+    "retrying": "Trying again…"
   },
   "moderation": {
     "open": "Report / block",
@@ -688,6 +690,46 @@
         "closed": "Closed",
         "resolved": "Resolved",
         "cancelled": "Cancelled"
+      },
+      "banksTab": "BLITZ and WORD TOP bank",
+      "cardsTab": "Card templates",
+      "banks": {
+        "blitz": "BLITZ questions",
+        "words": "WORD TOP dictionary",
+        "category": "Category",
+        "lang": "Language",
+        "count": "Count",
+        "kind": "Type",
+        "dictionary": "Words: {lang}",
+        "pairs": "Translation pairs: {from} → {to}",
+        "importBlitz": "Add BLITZ questions from CSV",
+        "importWords": "Add words or translations (CSV)",
+        "hintBlitz": "Header: category,lang,text,o1,o2,o3,o4,correct (1–4); optional level (A1–C1). One bad line rejects the file. Press “Check” first.",
+        "hintWords": "Header “lang,word” adds a dictionary word; “from_lang,word,to_lang,translation” adds a translation pair. Existing rows are kept.",
+        "check": "Check",
+        "apply": "Apply",
+        "importOk": "All good: {rows} rows ready.",
+        "importErrors": "{count} errors. Fix them and check again.",
+        "imported": "{rows} rows added.",
+        "line": "line {line}"
+      },
+      "cards": {
+        "intro": "Switch card templates on or off, rename and reorder them. Unlock rules (level, friends, streak, sponsor) and colours are set in code.",
+        "code": "Template",
+        "kind": "Type",
+        "unlock": "Unlock rule",
+        "season": "Season code",
+        "sort": "Order",
+        "state": "State",
+        "on": "On",
+        "off": "Off",
+        "edit": "Edit",
+        "switchOn": "Switch on",
+        "switchOff": "Switch off",
+        "name": "Name ({lang})",
+        "active": "Active",
+        "save": "Save",
+        "cancel": "Cancel"
       }
     },
     "settings": {
@@ -1966,7 +2008,8 @@
       "SI": "Syrdarya",
       "SU": "Surkhandarya",
       "ABROAD": "Abroad"
-    }
+    },
+    "all": "All regions ({count} more)"
   },
   "cardMaker": {
     "title": "Make a card",
@@ -2247,7 +2290,8 @@
       "progress": "Progress",
       "prizes": "Prizes",
       "externalGames": "Partner games",
-      "iq": "IQ test"
+      "iq": "IQ test",
+      "tasks": "Tasks"
     },
     "tags": {
       "daily": "Same questions for everyone today",
@@ -2262,7 +2306,8 @@
       "progress": "Level, streak and league",
       "prizes": "Prizes you have won",
       "externalGames": "Games from our partners",
-      "iq": "Free reasoning test, 30 tasks"
+      "iq": "Free reasoning test, 30 tasks",
+      "tasks": "Join channels, earn XP"
     },
     "exit": "Leave the game"
   },
@@ -2274,10 +2319,7 @@
     "copied": "Link copied",
     "empty": "Nobody has answered yet. Send the link to your friends!",
     "open": "Open my test",
-    "newFriends": "{count} new friends climbed your mountain!",
-    "streak": "🔥 {days}-day streak",
-    "streakPlay": "Play one game today to keep the streak alive",
-    "tip": "Invite friends and see how high they climb your mountain."
+    "newFriends": "{count} new friends climbed your mountain!"
   },
   "answeredTests": {
     "title": "My place in friends’ tests",
@@ -2334,7 +2376,8 @@
       "error": "Something went wrong. Try again."
     },
     "effect": "Finish them all for +{xp} XP: {left} XP left to {rank}.",
-    "effectTop": "Finish them all for +{xp} XP."
+    "effectTop": "Finish them all for +{xp} XP.",
+    "empty": "No tasks yet. New ones will show up here."
   },
   "iq": {
     "title": "IQ test",
@@ -2438,7 +2481,8 @@
     "settingsLetters": "Letters: who may write",
     "settingsPrizes": "My prizes",
     "settingsCards": "My cards",
-    "you": "You"
+    "you": "You",
+    "settingsTasks": "Tasks"
   },
   "rank": {
     "bronze": "Bronze",
@@ -2447,5 +2491,10 @@
     "diamond": "Diamond",
     "boss": "Boss",
     "emperor": "Emperor"
+  },
+  "afterGame": {
+    "title": "How well do your friends know you?",
+    "text": "Make a test in a minute and send the link",
+    "next": "Next game"
   }
 }

@@ -5,21 +5,19 @@ import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from '@/i18n/navigation';
 import { bizApi, type Leaderboard, quizTelegramLink, type QuizSummary } from '@/lib/biz';
-import { boardQueryKey, useProgressQuery } from '@/lib/queries';
+import { boardQueryKey } from '@/lib/queries';
 import { fetchQuery, useQuery } from '@/lib/query';
 import { MountainScene } from './mountain-scene';
 import { useSession } from './session-provider';
 
 const REFRESH_MS = 20_000;
-const TOP = 10;
+const TOP = 3;
 
 /**
- * Home centrepiece (TZ 4.1): my test and the live ranking of the friends who know me best.
- * The best-informed friend is at the very top.
+ * Home centrepiece (TZ 4.1): my latest test and the top 3 friends who know me best.
  */
 export function MyTest({ quiz }: { quiz: QuizSummary }) {
   const t = useTranslations('myTest');
-  const tiers = useTranslations('tiers');
   const tShare = useTranslations('share');
   const { me } = useSession();
   const boardKey = boardQueryKey(quiz.publicId);
@@ -52,7 +50,6 @@ export function MyTest({ quiz }: { quiz: QuizSummary }) {
 
   // Retention: the streak, and how many friends climbed since the last visit (kept on this device).
   const [fresh, setFresh] = useState(0);
-  const streak = useProgressQuery().data?.streak;
   const total = board?.total;
   useEffect(() => {
     if (total === undefined) return;
@@ -69,9 +66,7 @@ export function MyTest({ quiz }: { quiz: QuizSummary }) {
       <div className="my-test-head">
         <div>
           <h2>{t('title')}</h2>
-          <p className="hint">
-            {t('friends', { count: quiz.progress.friendsAnswered })} · {tiers(quiz.progress.tier)}
-          </p>
+          <p className="hint">{t('friends', { count: quiz.progress.friendsAnswered })}</p>
         </div>
         <button
           type="button"
@@ -87,12 +82,6 @@ export function MyTest({ quiz }: { quiz: QuizSummary }) {
       {fresh > 0 && (
         <p className="fresh-friends" role="status" data-testid="fresh-friends">
           <PartyPopper size={16} aria-hidden="true" /> {t('newFriends', { count: fresh })}
-        </p>
-      )}
-      {streak && streak.current > 0 && (
-        <p className="hint" data-testid="home-streak">
-          {t('streak', { days: streak.current })}
-          {!streak.playedToday && ` · ${t('streakPlay')}`}
         </p>
       )}
       {notice && (
@@ -112,7 +101,7 @@ export function MyTest({ quiz }: { quiz: QuizSummary }) {
       />
       {entries.length === 0 ? (
         <p className="empty-state" data-testid="my-test-empty">
-          {t('empty')} {t('tip')}
+          {t('empty')}
         </p>
       ) : (
         <ol className="leaderboard" data-testid="my-test-board">
