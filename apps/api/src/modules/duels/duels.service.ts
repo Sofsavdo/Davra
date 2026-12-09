@@ -42,6 +42,8 @@ export interface DuelView {
     them: { name: string; score: number };
   };
   rematchOf: string | null;
+  /** The creator's counted score once they are done: the number a friend is asked to beat. */
+  creatorScore: number | null;
 }
 
 type DuelRow = Prisma.DuelGetPayload<{
@@ -91,6 +93,46 @@ export class DuelsService implements OnModuleInit {
         inviteeId: extra.inviteeId ?? null,
         rematchOfId: extra.rematchOfId ?? null,
         expiresAt: new Date(Date.now() + DUEL_TTL_MS),
+      },
+      include,
+    });
+    return this.view(duel, userId, new Date());
+  }
+
+  /**
+   * A duel out of a test the person has just finished (the IQ test): the same items, and that
+   * finished session is the creator's own play, so nobody sits the test twice to send a challenge.
+   */
+  async createFromSession(userId: string, sessionId: string): Promise<DuelView> {
+    await this.settings.assertGameEnabled('duel');
+    const session = await this.prisma.gameSession.findUnique({ where: { id: sessionId } });
+    const bad = () =>
+      new BadRequestException({ code: 'DUEL_GAME', message: 'This play cannot start a duel' });
+    if (
+      !session ||
+      session.userId !== userId ||
+      session.status !== 'completed' ||
+      session.suspicious
+    ) {
+      throw bad();
+    }
+    if (session.game !== 'iq') throw bad();
+    const spec = this.engine.fixedSpecOf(session.game, session.privateState);
+    if (!spec) throw bad();
+    const existing = await this.prisma.duelPlay.findUnique({
+      where: { sessionId },
+      include: { duel: { include } },
+    });
+    if (existing) return this.view(existing.duel, userId, new Date());
+    const duel = await this.prisma.duel.create({
+      data: {
+        publicId: newPublicId(),
+        game: session.game,
+        params: {},
+        spec: spec as Prisma.InputJsonObject,
+        creatorId: userId,
+        expiresAt: new Date(Date.now() + DUEL_TTL_MS),
+        plays: { create: { userId, sessionId } },
       },
       include,
     });
@@ -270,6 +312,10 @@ export class DuelsService implements OnModuleInit {
       canPlay: canPlay(facts, viewerId, now),
       result,
       rematchOf: duel.rematchOfId,
+      creatorScore: (() => {
+        const c = facts.plays.find((p) => p.userId === duel.creatorId);
+        return c && c.state === 'done' && !c.suspicious ? c.score : null;
+      })(),
     };
   }
 }

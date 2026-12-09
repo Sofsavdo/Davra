@@ -5,9 +5,7 @@ import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from '@/i18n/navigation';
 import { api } from '@/lib/api';
-import { duelTelegramLink, type DuelInfo } from '@/lib/duel';
-import { shareMessage, telegramShareUrl } from '@/lib/share-link';
-import { currentTelegramWebApp } from '@/lib/telegram';
+import { sendDuelInvite, type DuelInfo } from '@/lib/duel';
 import { ErrorText } from './error-text';
 import { IqRound } from './iq-round';
 import { LettersRound } from './letters-round';
@@ -37,6 +35,18 @@ function linkParams(): { ref?: string; src?: string } {
     ref: ref && /^[0-9A-Za-z]{10}$/.test(ref) ? ref : undefined,
     src: src && /^[a-z_]{1,32}$/.test(src) ? src : undefined,
   };
+}
+
+/** The invitation text: with a score to beat when the creator has one. */
+export function inviteText(
+  t: ReturnType<typeof useTranslations>,
+  name: string,
+  duel: Pick<DuelInfo, 'game' | 'creatorScore'>,
+): string {
+  const game = t(`games.${duel.game}`);
+  return duel.creatorScore === null
+    ? t('shareText', { name, game })
+    : t('shareScore', { name, game, score: duel.creatorScore });
 }
 
 /** One duel (TZ 2.1, 4.4): look, play once on the shared questions, see the result, ask for a rematch. */
@@ -107,31 +117,11 @@ export function DuelView({ publicId }: { publicId: string }) {
   };
 
   const share = async () => {
-    const ref = me?.publicId;
-    const text = t('shareText', {
-      name: me?.displayName ?? '',
-      game: t(`games.${duel?.game ?? 'blitz'}`),
-    });
-    const webApp = currentTelegramWebApp();
-    if (isMiniApp && webApp) {
-      webApp.openTelegramLink(telegramShareUrl(duelTelegramLink(publicId, ref), text));
-      return;
-    }
-    const link = duelTelegramLink(publicId, ref, 'other');
-    if (navigator.share) {
-      try {
-        await navigator.share({ text: shareMessage(link, text) });
-        return;
-      } catch {
-        // fall through to copying
-      }
-    }
-    try {
-      await navigator.clipboard.writeText(link);
-      setNotice(t('copied'));
-    } catch {
-      setNotice(link);
-    }
+    if (!duel) return;
+    const text = inviteText(t, me?.displayName ?? '', duel);
+    const sent = await sendDuelInvite(publicId, me?.publicId, text, isMiniApp);
+    if (sent === 'copied') setNotice(t('copied'));
+    if (sent === 'failed') setNotice(t('copyFailed'));
   };
 
   if (missing) return <p className="card">{t('notFound')}</p>;
@@ -189,6 +179,11 @@ export function DuelView({ publicId }: { publicId: string }) {
     <section className="card stack" data-testid="duel" data-state={duel.state}>
       <h1>{duel.role === 'creator' ? t('titleMine') : t('title', { name: duel.creatorName })}</h1>
       <p className="hint">{t(`games.${duel.game}`)}</p>
+      {duel.role !== 'creator' && duel.creatorScore !== null && !duel.result && (
+        <p className="duel-target" data-testid="duel-target">
+          {t('target', { name: duel.creatorName, score: duel.creatorScore })}
+        </p>
+      )}
       <ErrorText error={error} />
 
       {duel.result && (

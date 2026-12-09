@@ -128,6 +128,12 @@ export class GameEngineService {
     return def.fixedFrom(dealt.privateState);
   }
 
+  /** The pinned deal of an already played session, so a duel can reuse it (the creator need not replay). */
+  fixedSpecOf(code: string, privateState: unknown): Record<string, unknown> | null {
+    const def = this.registry.get(code);
+    return def?.fixedFrom ? def.fixedFrom(privateState as never) : null;
+  }
+
   /** Called after a play is stored for the first time (not on replays); errors never reach the player. */
   onCompleted(listener: (sessionId: string, userId: string) => Promise<void>): void {
     this.listeners.push(listener);

@@ -40,6 +40,9 @@ export async function GET(
           ? t('resultIq', { score: card.score ?? 0 })
           : t('resultScore', { score: card.score ?? 0 });
   const author = card.kind !== 'greeting' ? card.authorName : null;
+  // The IQ result is a certificate: kicker, name, a big number in gold, a title and the scale line.
+  const iq = card.kind === 'result' && card.game === 'iq' ? (card.score ?? 0) : null;
+  const iqBand = iq === null ? 0 : iq < 70 ? 0 : iq < 85 ? 1 : iq < 115 ? 2 : iq < 130 ? 3 : 4;
   const art = await loadArt(artName(card.templateCode, card.kind));
   // Greeting text in the middle of the frame; a result stays above the trophy in the art.
   const textTop = card.kind === 'greeting' ? 420 : 190;
@@ -76,9 +79,39 @@ export async function GET(
         textAlign: 'center',
       }}
     >
-      <div style={{ display: 'flex', fontSize: 86 * scale, lineHeight: 1.08, textShadow: SHADOW }}>
-        {headline}
+      <div
+        style={{
+          display: 'flex',
+          fontSize: (iq === null ? 86 : 44) * scale,
+          lineHeight: 1.08,
+          textShadow: SHADOW,
+          letterSpacing: iq === null ? 0 : 6,
+        }}
+      >
+        {iq === null ? headline : t('iqKicker')}
       </div>
+      {iq !== null && (
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
+          <div style={{ display: 'flex', fontSize: 40 * scale, opacity: 0.9, textShadow: SHADOW }}>
+            {author}
+          </div>
+          <div
+            style={{
+              display: 'flex',
+              fontSize: 230 * scale,
+              lineHeight: 1,
+              fontWeight: 900,
+              color: '#ffd27a',
+              textShadow: SHADOW,
+            }}
+          >
+            {iq}
+          </div>
+          <div style={{ display: 'flex', fontSize: 52 * scale, textShadow: SHADOW }}>
+            {t(`iqBand${iqBand}`)}
+          </div>
+        </div>
+      )}
       <div
         style={{
           display: 'flex',
@@ -88,9 +121,9 @@ export async function GET(
           textShadow: SHADOW,
         }}
       >
-        {body}
+        {iq === null ? body : t('iqScale')}
       </div>
-      {author && (
+      {author && iq === null && (
         <div style={{ display: 'flex', fontSize: 36 * scale, opacity: 0.9, textShadow: SHADOW }}>
           {author}
         </div>
