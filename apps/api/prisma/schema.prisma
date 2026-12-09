@@ -1232,7 +1232,7 @@ model Prize {
   dailyLimits      PrizeDailyLimit[]
   connectorBatches ConnectorBatch[]
   /// High-value prize: a staff member must approve each winner before a voucher is assigned (TZ 7.5, Q71).
-  reviewRequired   Boolean  @default(false) @map("review_required")
+  reviewRequired   Boolean           @default(false) @map("review_required")
   reviews          PrizeReview[]
 
   @@unique([sponsorId, code])
@@ -1361,9 +1361,10 @@ model GameSession {
   createdAt    DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt    DateTime          @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  user                 User                  @relation(fields: [userId], references: [id])
+  user                 User                   @relation(fields: [userId], references: [id])
   duelPlay             DuelPlay?
   groupChallengeMember GroupChallengeMember?
+  groupAttempt         GroupChallengeAttempt?
   roomMember           RoomMember?
   dailyPlay            DailyPlay?
 
@@ -1753,10 +1754,10 @@ model MilestoneAward {
 /// The optional, one-time "follow us on Instagram" offer on Web (TZ 5.1). A click cannot be verified,
 /// so it only lets the person continue and never earns anything.
 model InstagramOffer {
-  userId    String   @id @map("user_id") @db.Uuid
-  clickedAt DateTime @default(now()) @map("clicked_at") @db.Timestamptz(3)
+  userId     String   @id @map("user_id") @db.Uuid
+  clickedAt  DateTime @default(now()) @map("clicked_at") @db.Timestamptz(3)
   /// The sponsor campaign whose Instagram account was offered; null = the platform account.
-  campaignId String? @map("campaign_id") @db.Uuid
+  campaignId String?  @map("campaign_id") @db.Uuid
 
   user User @relation(fields: [userId], references: [id])
 
@@ -1803,13 +1804,28 @@ model GroupChallengeMember {
   sessionId   String?  @unique @map("session_id") @db.Uuid
   createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
 
-  challenge GroupChallenge @relation(fields: [challengeId], references: [id], onDelete: Cascade)
-  user      User           @relation(fields: [userId], references: [id])
-  session   GameSession?   @relation(fields: [sessionId], references: [id])
+  challenge GroupChallenge          @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+  user      User                    @relation(fields: [userId], references: [id])
+  session   GameSession?            @relation(fields: [sessionId], references: [id])
+  attempts  GroupChallengeAttempt[]
 
   @@unique([challengeId, userId])
   @@index([userId])
   @@map("group_challenge_members")
+}
+
+/// One play of a group challenge (TZ 4.5). A member may play a few times; the best score counts.
+model GroupChallengeAttempt {
+  id        String   @id @default(uuid()) @db.Uuid
+  memberId  String   @map("member_id") @db.Uuid
+  sessionId String   @unique @map("session_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  member  GroupChallengeMember @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  session GameSession          @relation(fields: [sessionId], references: [id])
+
+  @@index([memberId])
+  @@map("group_challenge_attempts")
 }
 
 /// A real-time room (TZ 4.6): the owner picks a game, people join with a code, everybody plays the
@@ -2024,24 +2040,24 @@ enum ConnectorBatchStatus {
 /// One order of codes from a sponsor system. The id is the idempotency key sent to the sponsor,
 /// so a retry after a network failure returns the same codes instead of ordering new ones.
 model ConnectorBatch {
-  id        String               @id @default(uuid()) @db.Uuid
-  prizeId   String               @map("prize_id") @db.Uuid
-  requested Int
-  status    ConnectorBatchStatus @default(requested)
-  imported  Int                  @default(0)
-  error     String?              @db.VarChar(200)
-  createdBy String?              @map("created_by") @db.Uuid
-  createdAt DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt DateTime             @updatedAt @map("updated_at") @db.Timestamptz(3)
+  id               String               @id @default(uuid()) @db.Uuid
+  prizeId          String               @map("prize_id") @db.Uuid
+  requested        Int
+  status           ConnectorBatchStatus @default(requested)
+  imported         Int                  @default(0)
+  error            String?              @db.VarChar(200)
+  createdBy        String?              @map("created_by") @db.Uuid
+  createdAt        DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime             @updatedAt @map("updated_at") @db.Timestamptz(3)
   /// Daily comparison with the sponsor: `ok` or `mismatch` (their used count differs from ours).
-  reconcileState String?         @map("reconcile_state") @db.VarChar(12)
-  reconciledAt   DateTime?       @map("reconciled_at") @db.Timestamptz(3)
+  reconcileState   String?              @map("reconcile_state") @db.VarChar(12)
+  reconciledAt     DateTime?            @map("reconciled_at") @db.Timestamptz(3)
   /// What the sponsor reported at the last comparison.
-  partnerIssued   Int?           @map("partner_issued")
-  partnerRedeemed Int?           @map("partner_redeemed")
-  partnerConverted Int?          @map("partner_converted")
+  partnerIssued    Int?                 @map("partner_issued")
+  partnerRedeemed  Int?                 @map("partner_redeemed")
+  partnerConverted Int?                 @map("partner_converted")
   /// Codes of this order live in this voucher import batch.
-  voucherBatchId String?         @map("voucher_batch_id") @db.Uuid
+  voucherBatchId   String?              @map("voucher_batch_id") @db.Uuid
 
   prize Prize @relation(fields: [prizeId], references: [id], onDelete: Restrict)
 

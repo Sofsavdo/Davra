@@ -20,7 +20,7 @@ type Challenge = {
   endsAt: string;
   players: number;
   top: { rank: number; name: string; score: number; isMe: boolean }[];
-  me: { state: 'none' | 'playing' | 'done'; score: number | null };
+  me: { state: 'none' | 'playing' | 'done'; score: number | null; attemptsLeft: number };
   canPlay: boolean;
 };
 
@@ -146,6 +146,9 @@ export function GroupChallengeView({ publicId }: { publicId: string }) {
         {challenge.me.state === 'done' && (
           <p data-testid="group-me">{t('mine', { score: challenge.me.score ?? 0 })}</p>
         )}
+        {challenge.me.state === 'done' && challenge.canPlay && (
+          <p className="hint">{t('attemptsLeft', { count: challenge.me.attemptsLeft })}</p>
+        )}
         {challenge.me.state === 'playing' && <p>{t('inProgress')}</p>}
 
         {status === 'anonymous' && !over && (
@@ -163,7 +166,7 @@ export function GroupChallengeView({ publicId }: { publicId: string }) {
             data-testid="group-play"
             onClick={() => void play()}
           >
-            {t('play')}
+            {challenge.me.state === 'done' ? t('replay') : t('play')}
           </button>
         )}
       </section>
