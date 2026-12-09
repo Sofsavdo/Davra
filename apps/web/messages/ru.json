@@ -296,6 +296,7 @@
   },
   "share": {
     "ready": "Твой тест готов!",
+    "challengeLine": "Проверь друзей: как хорошо они тебя знают? Отправь им ссылку.",
     "tierGoal": "Сыграют {count} друга — уровень «{tier}»",
     "tierTop": "Высший уровень: {tier}",
     "story": "Instagram Story",

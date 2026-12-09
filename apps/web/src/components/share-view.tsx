@@ -155,6 +155,7 @@ export function ShareView({ publicId, progress }: { publicId: string; progress: 
   return (
     <section className="card stack" data-testid="share-view" data-public-id={publicId}>
       <h2>{t('ready')}</h2>
+      <p data-testid="share-challenge">{t('challengeLine')}</p>
       {goal ? (
         <>
           <p>{t('tierGoal', { count: goal.friends, tier: tiers(goal.tier) })}</p>

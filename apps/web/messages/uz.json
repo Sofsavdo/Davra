@@ -296,6 +296,7 @@
   },
   "share": {
     "ready": "Testing tayyor!",
+    "challengeLine": "Do‘stlaringni sinab ko‘r: seni qanchalik yaxshi bilishadi? Havolani yubor.",
     "tierGoal": "{count} do‘st o‘ynasa — {tier} daraja",
     "tierTop": "Eng yuqori daraja: {tier}",
     "story": "Instagram Story",

@@ -296,6 +296,7 @@
   },
   "share": {
     "ready": "Your test is ready!",
+    "challengeLine": "Test your friends: how well do they know you? Send them the link.",
     "tierGoal": "{count} friends play — {tier} level",
     "tierTop": "Top level: {tier}",
     "story": "Instagram Story",
