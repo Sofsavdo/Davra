@@ -3088,3 +3088,14 @@ main[aria-busy='true'],
   grid-template-columns: 28px 1fr auto;
   gap: 8px;
 }
+
+/* the score a friend is asked to beat, above the play button of a duel */
+.duel-target {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 14px;
+  font-weight: 800;
+  text-align: center;
+  background: var(--sunrise);
+  color: #1d1740;
+}

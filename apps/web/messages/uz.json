@@ -153,7 +153,11 @@
       "draw": "Durang",
       "void": "Natija hisoblanmadi"
     },
-    "titleMine": "Do‘stingni duelga chorla"
+    "titleMine": "Do‘stingni duelga chorla",
+    "shareScore": "{name} {game} da {score} ball oldi. Mendan o‘ta olasanmi? 👇",
+    "target": "{name} {score} ball oldi. Sen o‘ta olasanmi?",
+    "copyFailed": "Nusxalab bo‘lmadi. Havolani qo‘lda yuboring.",
+    "inviteAgain": "Boshqa do‘stni chorlash"
   },
   "errors": {
     "GAME_DISABLED": "Bu o‘yin hozir o‘chirilgan.",
@@ -2054,7 +2058,14 @@
     "recapAlt": "Mavsum yakuni",
     "recapLine": "{friends} do‘st · {xp} XP",
     "inviteText": "Senga karta tayyorladim 🎁 Och va o‘zingnikini yarat 👇",
-    "resultIq": "IQ: {score}. Mendan o‘ta olasanmi?"
+    "resultIq": "IQ: {score}. Mendan o‘ta olasanmi?",
+    "iqKicker": "IQ SERTIFIKATI",
+    "iqScale": "O‘rtacha 100 · Eynshteyn ~160 (rivoyat). Meni yeng 👇",
+    "iqBand0": "Yangi boshlovchi",
+    "iqBand1": "Mantiq izlovchi",
+    "iqBand2": "O‘tkir aql",
+    "iqBand3": "Strateg",
+    "iqBand4": "Daho yo‘lida"
   },
   "season": {
     "banner": "Mavsum: {name}",
@@ -2374,7 +2385,7 @@
     "yourIq": "Sizning IQ balingiz",
     "range": "Ehtimoliy oraliq: {low}–{high}",
     "percentile": "Bu shkalada siz odamlarning taxminan {percent}% idan yuqori natija ko‘rsatdingiz.",
-    "challenge": "Do‘stni chaqirish: mendan o‘ta olasanmi?",
+    "challenge": "Do‘stlaringni duelga chaqir",
     "makeCard": "Natija kartasini yasash",
     "again": "Orqaga",
     "next": "Keyingisi",
@@ -2440,6 +2451,8 @@
       "numgrid": "Har qator bitta qoidaga bo‘ysunadi. Qaysi son yetishmayapti?",
       "scales": "Har belgining o‘z qiymati bor. Oxirgi qator nimaga teng?"
     },
-    "continue": "Davom etish"
+    "continue": "Davom etish",
+    "challengeHint": "Ular xuddi shu savollarni yechadi, natijang bilan solishtiriladi.",
+    "duelCreated": "Chaqiruv tayyor"
   }
 }

@@ -1,6 +1,6 @@
 import { Body, Controller, Get, HttpCode, Param, Post, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
-import { IsIn, IsObject, Matches } from 'class-validator';
+import { IsIn, IsObject, IsUUID, Matches } from 'class-validator';
 import {
   AuthGuard,
   CurrentUser,
@@ -15,6 +15,10 @@ class CreateDuelDto {
   @IsIn(DUEL_GAMES) game!: string;
   /** The game's own start parameters (category and language, mode, ...). */
   @IsObject() params!: Record<string, unknown>;
+}
+
+class FromSessionDto {
+  @IsUUID() sessionId!: string;
 }
 
 const ID = /^[A-Za-z0-9]{10}$/;
@@ -34,6 +38,15 @@ export class DuelsController {
   @RateLimit({ name: 'duel.create', limit: 30, windowSec: 3600, by: 'user' })
   create(@Body() dto: CreateDuelDto, @CurrentUser() user: AuthUser) {
     return this.duels.create(user.id, dto.game, dto.params);
+  }
+
+  /** A duel from a test the caller just finished (IQ): no second sitting. */
+  @Post('from-session')
+  @ApiBearerAuth()
+  @UseGuards(AuthGuard, RateLimitGuard)
+  @RateLimit({ name: 'duel.create', limit: 30, windowSec: 3600, by: 'user' })
+  fromSession(@Body() dto: FromSessionDto, @CurrentUser() user: AuthUser) {
+    return this.duels.createFromSession(user.id, dto.sessionId);
   }
 
   @Get('mine')

@@ -1,6 +1,7 @@
 import { type ShareSource } from '@davra/shared';
 import { api } from './api';
-import { botLink } from './share-link';
+import { botLink, shareMessage, telegramShareUrl } from './share-link';
+import { currentTelegramWebApp } from './telegram';
 
 export interface DuelInfo {
   publicId: string;
@@ -17,6 +18,8 @@ export interface DuelInfo {
     them: { name: string; score: number };
   };
   rematchOf: string | null;
+  /** What the creator scored: the number a friend is asked to beat. */
+  creatorScore: number | null;
 }
 
 /** Creates a duel from the settings of the round just played and opens it (TZ 2.1). */
@@ -41,4 +44,42 @@ export function duelTelegramLink(
   src: ShareSource = 'telegram',
 ): string {
   return botLink('duel', id, ref, src);
+}
+
+/** Makes a duel out of a test just finished, so the person does not sit it twice. */
+export function duelFromSession(sessionId: string): Promise<DuelInfo> {
+  return api<DuelInfo>('POST', '/duels/from-session', { sessionId });
+}
+
+/**
+ * Sends a duel invitation straight away: Telegram's share sheet inside the Mini App, the system
+ * share sheet elsewhere, a copied message as the last resort. The invitation comes first and the
+ * link below it. Resolves to what happened, so the page can say "copied".
+ */
+export async function sendDuelInvite(
+  publicId: string,
+  ref: string | undefined,
+  text: string,
+  isMiniApp: boolean,
+): Promise<'shared' | 'copied' | 'failed'> {
+  const webApp = currentTelegramWebApp();
+  if (isMiniApp && webApp) {
+    webApp.openTelegramLink(telegramShareUrl(duelTelegramLink(publicId, ref), text));
+    return 'shared';
+  }
+  const message = shareMessage(duelTelegramLink(publicId, ref, 'other'), text);
+  if (navigator.share) {
+    try {
+      await navigator.share({ text: message });
+      return 'shared';
+    } catch {
+      // cancelled or unsupported: copy instead
+    }
+  }
+  try {
+    await navigator.clipboard.writeText(message);
+    return 'copied';
+  } catch {
+    return 'failed';
+  }
 }

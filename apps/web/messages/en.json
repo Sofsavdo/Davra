@@ -153,7 +153,11 @@
       "draw": "A draw",
       "void": "The result does not count"
     },
-    "titleMine": "Challenge a friend to a duel"
+    "titleMine": "Challenge a friend to a duel",
+    "shareScore": "{name} scored {score} in {game}. Can you beat me? 👇",
+    "target": "{name} scored {score}. Can you beat that?",
+    "copyFailed": "Could not copy. Send the link by hand.",
+    "inviteAgain": "Challenge another friend"
   },
   "errors": {
     "GAME_DISABLED": "This game is switched off right now.",
@@ -2054,7 +2058,14 @@
     "recapAlt": "Season recap",
     "recapLine": "{friends} friends · {xp} XP",
     "inviteText": "I made you a card 🎁 Open it and make your own 👇",
-    "resultIq": "IQ: {score}. Can you beat me?"
+    "resultIq": "IQ: {score}. Can you beat me?",
+    "iqKicker": "IQ CERTIFICATE",
+    "iqScale": "Average 100 · Einstein ~160 (rumour). Beat me 👇",
+    "iqBand0": "Fresh Starter",
+    "iqBand1": "Logic Seeker",
+    "iqBand2": "Sharp Mind",
+    "iqBand3": "Strategist",
+    "iqBand4": "Genius in the Making"
   },
   "season": {
     "banner": "Season: {name}",
@@ -2374,7 +2385,7 @@
     "yourIq": "Your IQ score",
     "range": "Likely range: {low}–{high}",
     "percentile": "You scored higher than about {percent}% of people on this scale.",
-    "challenge": "Challenge a friend: can you beat me?",
+    "challenge": "Challenge friends to a duel",
     "makeCard": "Make a result card",
     "again": "Back",
     "next": "Next",
@@ -2440,6 +2451,8 @@
       "numgrid": "Every row follows one rule. Which number is missing?",
       "scales": "Each symbol has its own value. What is the last line?"
     },
-    "continue": "Continue"
+    "continue": "Continue",
+    "challengeHint": "They solve the same tasks and your scores are compared.",
+    "duelCreated": "Challenge ready"
   }
 }

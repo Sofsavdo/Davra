@@ -173,4 +173,53 @@ describe('Async duel and rematch (TZ 2.1, 4.4)', () => {
     await http().post('/api/v1/duels').set(as(a)).send({ game: 'biz', params: {} }).expect(400);
     await view(null, 'Zz9Zz9Zz9Z').expect(404);
   });
+
+  it('turns a finished IQ test into a duel without a second sitting and shows the score to beat', async () => {
+    const a = await guest('Aziza');
+    const b = await guest('Bobur');
+    const started = await http()
+      .post('/api/v1/games/iq/sessions')
+      .set(as(a))
+      .send({ params: {} })
+      .expect(201);
+    await prisma.gameSession.update({
+      where: { id: started.body.sessionId },
+      data: { startedAt: new Date(Date.now() - 600_000) },
+    });
+    const done = await http()
+      .post(`/api/v1/games/sessions/${started.body.sessionId}/complete`)
+      .set(as(a))
+      .send({
+        token: started.body.token,
+        submission: { answers: Array<number>(25).fill(0), times: Array<number>(25).fill(6000) },
+      })
+      .expect(200);
+    expect(done.body.suspicious).toBe(false);
+
+    const made = await http()
+      .post('/api/v1/duels/from-session')
+      .set(as(a))
+      .send({ sessionId: started.body.sessionId })
+      .expect(201);
+    expect(made.body.creatorScore).toBe(done.body.score);
+    expect(made.body.canPlay).toBe(false);
+    // Asking again returns the same duel.
+    const again = await http()
+      .post('/api/v1/duels/from-session')
+      .set(as(a))
+      .send({ sessionId: started.body.sessionId })
+      .expect(201);
+    expect(again.body.publicId).toBe(made.body.publicId);
+
+    const seen = await view(b, made.body.publicId).expect(200);
+    expect(seen.body.creatorScore).toBe(done.body.score);
+    expect(seen.body.canPlay).toBe(true);
+    await play(b, made.body.publicId).expect(200);
+    // Someone else's test cannot be turned into a duel.
+    await http()
+      .post('/api/v1/duels/from-session')
+      .set(as(b))
+      .send({ sessionId: started.body.sessionId })
+      .expect(400);
+  });
 });
