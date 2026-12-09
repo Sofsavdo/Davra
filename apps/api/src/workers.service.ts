@@ -5,6 +5,7 @@ import {
   type OnApplicationBootstrap,
   type OnApplicationShutdown,
 } from '@nestjs/common';
+import { reportError } from './common/monitoring';
 import { ConfigService } from '@nestjs/config';
 import { DelayedError, type Job, type Queue, Worker } from 'bullmq';
 import { type EnvVars } from './config/env';
@@ -19,6 +20,8 @@ import { GroupChallengesService } from './modules/group-challenges/group-challen
 import { RegionsService } from './modules/regions/regions.service';
 import { StreaksService } from './modules/streaks/streaks.service';
 import { PrizeLifecycleService } from './modules/prizes/prize-lifecycle.service';
+import { AlertsService } from './modules/alerts/alerts.service';
+import { SellzenConnectorService } from './modules/prizes/sellzen-connector.service';
 import { GateRecheckService } from './modules/gate/gate-recheck.service';
 import { CampaignsService } from './modules/sponsors/campaigns.service';
 import {
@@ -67,6 +70,8 @@ export class WorkersService implements OnApplicationBootstrap, OnApplicationShut
     private readonly gateRecheck: GateRecheckService,
     private readonly broadcasts: BroadcastEngineService,
     private readonly prizeLifecycle: PrizeLifecycleService,
+    private readonly sellzen: SellzenConnectorService,
+    private readonly alerts: AlertsService,
     private readonly streaks: StreaksService,
     private readonly leagues: LeaguesService,
     private readonly regions: RegionsService,
@@ -104,7 +109,13 @@ export class WorkersService implements OnApplicationBootstrap, OnApplicationShut
         if (job.name === 'letters-daily') return this.lettersDaily.run();
         if (job.name === 'campaign-lifecycle') return this.campaigns.tick();
         if (job.name === 'gate-recheck') return this.gateRecheck.run();
-        if (job.name === 'prize-lifecycle') return this.prizeLifecycle.tick();
+        if (job.name === 'prize-lifecycle') {
+          const result = await this.prizeLifecycle.tick();
+          await this.sellzen.autoReplenish();
+          await this.sellzen.reconcile();
+          await this.alerts.scan();
+          return result;
+        }
         if (job.name === 'group-challenges') return this.groupChallenges.refresh();
         if (job.name === 'milestones') return this.milestones.check();
         if (job.name === 'analytics-partitions') return this.analytics.ensurePartitions();
@@ -197,9 +208,10 @@ export class WorkersService implements OnApplicationBootstrap, OnApplicationShut
     );
 
     for (const worker of [notifications, maintenance, broadcast]) {
-      worker.on('failed', (job, error) =>
-        this.logger.warn(`${worker.name} job ${job?.id} failed: ${error.message}`),
-      );
+      worker.on('failed', (job, error) => {
+        this.logger.warn(`${worker.name} job ${job?.id} failed: ${error.message}`);
+        reportError(error);
+      });
       this.workers.push(worker);
     }
     this.logger.log(`workers started (send rate ${rate}/s)`);

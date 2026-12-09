@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { useCallback, useState } from 'react';
 import { can } from '@/lib/admin';
-import { Table, useAction, useLoad } from '../admin-hooks';
+import { Pager, Table, useAction, useLoad, usePaged } from '../admin-hooks';
 import { useAdmin } from '../admin-context';
 import { AdminError } from '../admin-error';
 
@@ -28,7 +28,9 @@ export function Moderation() {
   const t = useTranslations('admin.moderation');
   const { me } = useAdmin();
   const queue = useLoad<QueueItem[]>('/moderation/queue');
+  const queuePaged = usePaged(queue.data ?? []);
   const words = useLoad<WordRow[]>('/word-filters');
+  const wordsPaged = usePaged(words.data ?? []);
   const reloadAll = useCallback(() => {
     queue.reload();
     words.reload();
@@ -44,7 +46,7 @@ export function Moderation() {
       <h3>{t('queue')}</h3>
       {(queue.data ?? []).length === 0 ? <p className="hint">{t('empty')}</p> : null}
       <ul className="list">
-        {(queue.data ?? []).map((i) => (
+        {queuePaged.rows.map((i) => (
           <li key={i.id} className="stack">
             <span>{i.body}</span>
             <span className="hint">
@@ -114,7 +116,7 @@ export function Moderation() {
         </form>
       ) : null}
       <Table head={[t('term'), t('kind'), t('active'), '']}>
-        {(words.data ?? []).map((w) => (
+        {wordsPaged.rows.map((w) => (
           <tr key={w.id}>
             <td>{w.term}</td>
             <td>{w.kind}</td>
@@ -140,6 +142,8 @@ export function Moderation() {
           </tr>
         ))}
       </Table>
+      <Pager {...wordsPaged.pager} />
+      <Pager {...queuePaged.pager} />
     </section>
   );
 }

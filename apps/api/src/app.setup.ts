@@ -45,6 +45,13 @@ export function configureApp(app: INestApplication): void {
     },
   );
 
+  // File uploads are the raw request body (checked by their first bytes in UploadsService). Only
+  // these content types are read as raw bytes; every other request keeps the JSON parser.
+  (app as NestExpressApplication).useBodyParser('raw', {
+    type: ['application/octet-stream', 'application/pdf', 'image/png', 'image/jpeg', 'image/webp'],
+    limit: '6mb',
+  });
+
   app.setGlobalPrefix(API_PREFIX);
   app.enableCors({
     origin: config

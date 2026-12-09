@@ -3,10 +3,11 @@
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { adminApi, can } from '@/lib/admin';
-import { Table, useAction, useLoad } from '../admin-hooks';
+import { Pager, Table, useAction, useLoad, usePaged } from '../admin-hooks';
 import { useAdmin } from '../admin-context';
 import { AdminError } from '../admin-error';
 import { PrizeEdit } from './prize-edit';
+import { PrizeSellzen } from './prize-sellzen';
 import { PrizeVouchers } from './prize-vouchers';
 
 // prizes (TZ 6, 8.2.9)
@@ -34,6 +35,7 @@ export function Prizes() {
   const canWrite = can(me, 'prizes.write');
   const canImport = can(me, 'vouchers.import');
   const prizes = useLoad<{ items: PrizeRow[] }>('/prizes');
+  const prizesPaged = usePaged(prizes.data?.items ?? []);
   const sponsors = useLoad<{ id: string; name: string }[]>(
     canWrite && can(me, 'sponsors.read') ? '/sponsors' : null,
   );
@@ -75,7 +77,7 @@ export function Prizes() {
       <Table
         head={[t('name'), t('sponsor'), t('stock'), t('validity'), t('limitMode'), t('status'), '']}
       >
-        {(prizes.data?.items ?? []).map((p) => (
+        {prizesPaged.rows.map((p) => (
           <tr key={p.id}>
             <td>
               {p.name} <small>({p.code})</small>
@@ -98,11 +100,13 @@ export function Prizes() {
           </tr>
         ))}
       </Table>
+      <Pager {...prizesPaged.pager} />
 
       {selected && (
         <div className="card stack">
           <h3>{t('manage')}</h3>
           {canWrite && <PrizeEdit prizeId={selected} onSaved={prizes.reload} />}
+          {canWrite && <PrizeSellzen prizeId={selected} onChanged={prizes.reload} />}
           <PrizeVouchers
             // Reload the list whenever the stock changes (import, return, revoke).
             key={`${selected}-${stockOf(prizes.data?.items, selected)}`}

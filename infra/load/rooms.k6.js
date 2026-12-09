@@ -6,6 +6,15 @@ import http from 'k6/http';
 import ws from 'k6/ws';
 import { check } from 'k6';
 
+/** RFC 4122 v4 UUID without a remote import (the API requires a UUID deviceId). */
+const uuid = () =>
+  'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
+    const r = (Math.random() * 16) | 0;
+    return (c === 'x' ? r : (r & 0x3) | 0x8).toString(16);
+  });
+
+// Staging sets LOAD_TEST_TOKEN on the API; the same value here lifts the per-IP limits for this run.
+const LOAD = __ENV.LOAD_TEST_TOKEN ? { 'x-load-test': __ENV.LOAD_TEST_TOKEN } : {};
 const BASE = __ENV.BASE || 'http://localhost:4000';
 const ROOMS = Number(__ENV.ROOMS || 20);
 const PLAYERS = 50;
@@ -18,8 +27,10 @@ export const options = {
 };
 
 const jsonHeaders = (token) => ({
+  jar: new http.CookieJar(),
   headers: {
     'Content-Type': 'application/json',
+    ...LOAD,
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
   },
 });
@@ -30,7 +41,7 @@ function guest(name) {
     JSON.stringify({
       name,
       acceptTerms: true,
-      deviceId: `${name}-${Date.now()}-${Math.random()}`,
+      deviceId: uuid(),
       ageGroup: '18_plus',
     }),
     jsonHeaders(),
@@ -60,7 +71,10 @@ export default function () {
     socket.on('message', (msg) => {
       if (msg.startsWith('0')) socket.send('40/rooms,'); // open the /rooms namespace
       if (msg.startsWith('40/rooms')) {
-        socket.send(`42/rooms,["room:join",${JSON.stringify({ code: room.code, token: owner })}]`);
+        // Ack id 1: the owner starts the room only after the seat is joined, or the push is missed.
+        socket.send(`42/rooms,1["room:join",${JSON.stringify({ code: room.code, token: owner })}]`);
+      }
+      if (msg.startsWith('43/rooms,1')) {
         http.post(`${BASE}/api/v1/rooms/${room.code}/start`, null, jsonHeaders(owner));
       }
       if (msg.includes('room:state')) pushes += 1;

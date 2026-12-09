@@ -42,6 +42,25 @@ test('pages carry baseline security headers (M11.2)', async ({ request }) => {
   expect(h['referrer-policy']).toBe('strict-origin-when-cross-origin');
 });
 
+test('the content security policy blocks foreign scripts yet breaks no page (TZ 7)', async ({
+  page,
+  request,
+}) => {
+  const csp = (await request.get('/')).headers()['content-security-policy']!;
+  expect(csp).toContain("script-src 'self'");
+  expect(csp).toContain("object-src 'none'");
+  expect(csp).not.toMatch(/script-src[^;]*\*/);
+  const violations: string[] = [];
+  page.on('console', (m) => {
+    if (/content security policy/i.test(m.text())) violations.push(m.text());
+  });
+  for (const path of ['/', '/create', '/letters', '/regions', '/legal/terms']) {
+    await page.goto(path);
+    await page.waitForLoadState('networkidle');
+  }
+  expect(violations).toEqual([]);
+});
+
 test('an unknown path shows the translated 404 state (design spec 6)', async ({ page }) => {
   const res = await page.goto('/no-such-page');
   expect(res?.status()).toBe(404);

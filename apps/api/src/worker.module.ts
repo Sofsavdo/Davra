@@ -8,7 +8,9 @@ import { GroupChallengesModule } from './modules/group-challenges/group-challeng
 import { BizModule } from './modules/biz/biz.module';
 import { RegionsModule } from './modules/regions/regions.module';
 import { ProgressModule } from './modules/progress/progress.module';
+import { AlertsModule } from './modules/alerts/alerts.module';
 import { PrizeLifecycleModule } from './modules/prizes/prize-lifecycle.module';
+import { SellzenConnectorModule } from './modules/prizes/sellzen-connector.module';
 import { BroadcastEngineModule } from './modules/broadcast/broadcast-engine.module';
 import { GateModule } from './modules/gate/gate.module';
 import { LettersModule } from './modules/letters/letters.module';
@@ -37,7 +39,9 @@ import { WorkersService } from './workers.service';
     LettersModule,
     GateModule,
     BroadcastEngineModule,
+    AlertsModule,
     PrizeLifecycleModule,
+    SellzenConnectorModule,
     CampaignsModule,
     ChannelPostsModule,
     MilestonesModule,

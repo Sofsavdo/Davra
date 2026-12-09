@@ -157,6 +157,27 @@ describe('Ad slots (TZ 5: in-game ad, max 2 per session)', () => {
       expect(direct.body.network).toBeNull();
     });
 
+    it('records the test group on a new player only while the network is on', async () => {
+      app.get(SettingsService).invalidate();
+      const ads = app.get(AdsService);
+      const signup = async (deviceId: string) => {
+        const res = await http()
+          .post('/api/v1/auth/guest')
+          .send({ name: 'Mehmon', acceptTerms: true, deviceId, ageGroup: '18_plus' })
+          .expect(200);
+        return prisma.user.findUniqueOrThrow({ where: { publicId: res.body.user.publicId } });
+      };
+      const before = await signup('aaaaaaaa-1111-4111-8111-111111111111');
+      expect(before.adGroup).toBeNull();
+      await enable(100);
+      const control = await signup('bbbbbbbb-1111-4111-8111-111111111111');
+      expect(control.adGroup).toBe('control');
+      await enable(0);
+      const device = 'cccccccc-1111-4111-8111-111111111111';
+      expect((await signup(device)).adGroup).toBe('network');
+      expect(await ads.groupFor(device)).toBe('network');
+    });
+
     it('keeps about 10% of visitors in a stable control group and counts both groups', async () => {
       await enable(10);
       const ads = app.get(AdsService);
