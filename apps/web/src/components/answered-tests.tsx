@@ -14,7 +14,7 @@ export function AnsweredTests() {
     <section className="stack" data-testid="answered-tests">
       <h2>{t('title')}</h2>
       <ul className="list">
-        {items.map((q) => (
+        {items.slice(0, 3).map((q) => (
           <li key={q.publicId}>
             <Link className="answered-row" href={`/q/${q.publicId}`}>
               <span className={q.rank === 1 ? 'rank-badge top' : 'rank-badge'}>

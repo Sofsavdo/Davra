@@ -41,7 +41,8 @@
     "xpToNext": "{xp} XP to the next rank",
     "myStats": "My climb",
     "playNow": "Play",
-    "topRank": "{xp} XP — top rank"
+    "topRank": "{xp} XP — top rank",
+    "otherTests": "My other tests ({count})"
   },
   "start": {
     "title": "What is your name?",
@@ -2274,10 +2275,7 @@
     "copied": "Link copied",
     "empty": "Nobody has answered yet. Send the link to your friends!",
     "open": "Open my test",
-    "newFriends": "{count} new friends climbed your mountain!",
-    "streak": "🔥 {days}-day streak",
-    "streakPlay": "Play one game today to keep the streak alive",
-    "tip": "Invite friends and see how high they climb your mountain."
+    "newFriends": "{count} new friends climbed your mountain!"
   },
   "answeredTests": {
     "title": "My place in friends’ tests",
