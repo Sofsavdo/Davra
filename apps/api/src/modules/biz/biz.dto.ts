@@ -148,6 +148,13 @@ export class PublicQuizDto {
   @ApiPropertyOptional({ type: QuizSkinDto, nullable: true })
   skin!: QuizSkinDto | null;
   @ApiProperty() isAuthor!: boolean;
+  @ApiPropertyOptional({
+    type: String,
+    nullable: true,
+    description:
+      "Public id of the author's secret-letter box: a friend can write to the author right after the result",
+  })
+  authorLetterBoxId!: string | null;
   @ApiProperty({ type: [PublicQuestionDto] }) questions!: PublicQuestionDto[];
   @ApiPropertyOptional({
     type: MyResultDto,

@@ -319,6 +319,19 @@ export class QuizService implements OnModuleInit {
   // ------------------------------------------------------------------ friend
 
   /** Public view: no gate, no login (TZ 2.2) and never the author's choices (TZ 4.1). */
+  /** The author's secret-letter box (created on first need): the friend's next step after a result (TZ 4.2). */
+  private async letterBoxIdOf(ownerId: string): Promise<string> {
+    const find = () => this.prisma.letterBox.findUnique({ where: { ownerId } });
+    const existing = await find();
+    if (existing) return existing.publicId;
+    // ON CONFLICT DO NOTHING: two first readers must not fail each other.
+    await this.prisma.letterBox.createMany({
+      data: [{ ownerId, publicId: newPublicId() }],
+      skipDuplicates: true,
+    });
+    return (await find())!.publicId;
+  }
+
   async getPublic(publicId: string, viewerId: string | undefined): Promise<PublicQuizDto> {
     const quiz = await this.prisma.quiz.findUnique({
       where: { publicId },
@@ -355,6 +368,7 @@ export class QuizService implements OnModuleInit {
       publicId: quiz.publicId,
       authorName: quiz.author.displayName,
       authorPublicId: quiz.author.publicId,
+      authorLetterBoxId: await this.letterBoxIdOf(quiz.authorId),
       lang: quiz.lang,
       questionCount: quiz.questionCount,
       friendsAnswered: quiz.friendsAnswered,

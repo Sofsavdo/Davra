@@ -2,7 +2,8 @@
 
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
-import { useRouter } from '@/i18n/navigation';
+import { Link, useRouter } from '@/i18n/navigation';
+import { lettersApi } from '@/lib/letters';
 import { type AuthorQuiz, bizApi } from '@/lib/biz';
 import { AdSlot } from './ad-slot';
 import { ChannelPostForm } from './channel-post-form';
@@ -12,6 +13,28 @@ import { QuestionCard } from './question-card';
 import { LeaderboardList } from './result-view';
 import { useSession } from './session-provider';
 import { ShareView } from './share-view';
+
+/** Teaser for the secret letters waiting in the author's box: the count only, never the text (TZ 4.2). */
+function LettersTeaser() {
+  const t = useTranslations('share');
+  const [count, setCount] = useState<number | null>(null);
+  useEffect(() => {
+    lettersApi.inbox().then(
+      (i) => setCount(i.letters.length),
+      () => setCount(null),
+    );
+  }, []);
+  if (count === null) return null;
+  return (
+    <section className="card stack" data-testid="letters-teaser">
+      <h2>{count > 0 ? t('lettersWaiting', { count }) : t('lettersNone')}</h2>
+      {count > 0 && <p className="hint">{t('lettersWaitingHint')}</p>}
+      <Link className={count > 0 ? 'button primary' : 'button secondary'} href="/letters">
+        {t('lettersOpen')}
+      </Link>
+    </section>
+  );
+}
 
 /** The author's own test: share screen, results, change answers or delete (with a warning, TZ 4.1). */
 export function AuthorQuizView({ publicId }: { publicId: string }) {
@@ -60,6 +83,7 @@ export function AuthorQuizView({ publicId }: { publicId: string }) {
       {!isMiniApp && me && !me.isTelegramVerified && <ConnectTelegram purpose="notifications" />}
       <ChannelPostForm publicId={publicId} />
       <p>{t('friends', { count: quiz.progress.friendsAnswered })}</p>
+      <LettersTeaser />
       <LeaderboardList publicId={publicId} />
       <AdSlot placement="author_return" />
       <button

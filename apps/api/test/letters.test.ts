@@ -57,6 +57,18 @@ describe('Secret letters and moderation (TZ 4.2, 7.1, 7.2)', () => {
       expect(inbox.body.letters).toHaveLength(1);
     });
 
+    it('tells the owner a letter arrived, without the text or the author', async () => {
+      const owner = await guest('Owner');
+      const friend = await guest('Friend');
+      const box = await boxOf(owner);
+      await write(friend, box, 'A secret hello that nobody should read yet').expect(201);
+      const rows = await prisma.notification.findMany({
+        where: { userId: owner.id, kind: 'letter_received' },
+      });
+      expect(rows).toHaveLength(1);
+      expect(JSON.stringify(rows[0]!.payload)).toBe('{}');
+    });
+
     it('rejects rude text with a reason and own box', async () => {
       const owner = await guest('Owner');
       const friend = await guest('Friend');

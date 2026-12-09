@@ -18,6 +18,7 @@ import { ContentClassifier } from '../moderation/content-classifier';
 import { toCompactSkeleton } from '../moderation/normalize';
 import { ModerationService, RESTRICT_LETTERS } from '../moderation/moderation.service';
 import { WordFilterService } from '../moderation/word-filter.service';
+import { NotificationsService } from '../notifications/notifications.service';
 import { ShareEventsService } from '../share/share-events.service';
 import { UserMergeService } from '../users/user-merge.service';
 import {
@@ -72,6 +73,7 @@ export class LettersService implements OnModuleInit {
     private readonly shareEvents: ShareEventsService,
     private readonly merges: UserMergeService,
     private readonly settings: SettingsService,
+    private readonly notifications: NotificationsService,
   ) {}
 
   onModuleInit(): void {
@@ -277,6 +279,9 @@ export class LettersService implements OnModuleInit {
         });
       }
     });
+    // A held letter is never delivered, so it is not announced either. The text and the author stay
+    // hidden: the message only says that something is waiting (curiosity, not content).
+    if (!held) await this.notifications.notify(box.ownerId, 'letter_received', {}, now);
     await this.shareEvents.record({
       objectType: 'letter_box',
       objectId: boxPublicId,

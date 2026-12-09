@@ -1,6 +1,6 @@
 'use client';
 
-import { Crown, Plus, Trophy } from 'lucide-react';
+import { Crown, Mail, Plus, Trophy } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { Link } from '@/i18n/navigation';
@@ -118,10 +118,12 @@ export function ResultView({
   publicId,
   result,
   authorName,
+  letterBoxId,
 }: {
   publicId: string;
   result: MyResult;
   authorName: string;
+  letterBoxId?: string | null;
 }) {
   const t = useTranslations('quiz');
   const [climbers, setClimbers] = useState<Climber[]>([]);
@@ -164,7 +166,24 @@ export function ResultView({
           climbers={climbers}
         />
       </section>
-      <Link className="button primary" href="/create" data-testid="create-yours">
+      {letterBoxId && (
+        <section className="card stack" data-testid="write-letter-card">
+          <h2>{t('writeLetterTitle', { name: authorName })}</h2>
+          <p className="hint">{t('writeLetterHint', { name: authorName })}</p>
+          <Link
+            className="button primary"
+            href={`/l/${letterBoxId}?src=quiz_result`}
+            data-testid="write-letter"
+          >
+            <Mail size={18} aria-hidden="true" /> {t('writeLetterButton')}
+          </Link>
+        </section>
+      )}
+      <Link
+        className={letterBoxId ? 'button secondary' : 'button primary'}
+        href="/create"
+        data-testid="create-yours"
+      >
         <Plus size={18} aria-hidden="true" /> {t('createYours')}
       </Link>
       <p className="hint">{t('createHint')}</p>

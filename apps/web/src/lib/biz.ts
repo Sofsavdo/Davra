@@ -63,6 +63,8 @@ export interface PublicQuiz {
   publicId: string;
   authorName: string;
   authorPublicId: string;
+  /** Author's secret-letter box: the friend's next step after the result. */
+  authorLetterBoxId: string | null;
   lang: string;
   questionCount: number;
   friendsAnswered: number;
