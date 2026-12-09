@@ -108,6 +108,7 @@ export function AdminApp({ mode = 'admin' }: { mode?: 'admin' | 'sponsor' }) {
     return (
       <LoginForm
         initialError={error}
+        onSignedIn={() => void loadMe()}
         onStep={(step) =>
           setPhase({ kind: 'second', challenge: step.challenge, enroll: step.enroll })
         }
@@ -196,8 +197,10 @@ export function AdminApp({ mode = 'admin' }: { mode?: 'admin' | 'sponsor' }) {
 
 function LoginForm({
   onStep,
+  onSignedIn,
   initialError,
 }: {
+  onSignedIn: () => void;
   onStep: (s: { challenge: string; enroll?: { secret: string; otpauthUrl: string } }) => void;
   initialError: unknown;
 }) {
@@ -213,10 +216,12 @@ function LoginForm({
     setError(null);
     try {
       const step = await adminApi<{
+        step: 'totp' | 'enroll' | 'session';
         challenge: string;
         enroll?: { secret: string; otpauthUrl: string };
       }>('POST', '/auth/login', { email, password });
-      onStep(step);
+      if (step.step === 'session') onSignedIn();
+      else onStep(step);
     } catch (e) {
       setError(e);
     } finally {

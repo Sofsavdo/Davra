@@ -2,7 +2,8 @@ import { type INestApplication } from '@nestjs/common';
 import { Redis } from 'ioredis';
 import { generateSync } from 'otplib';
 import request from 'supertest';
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { ConfigService } from '@nestjs/config';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { hashPassword } from '../src/modules/admin/password';
 import { decryptSecret } from '../src/modules/admin/totp';
 import { PrismaService } from '../src/prisma/prisma.service';
@@ -85,6 +86,27 @@ describe('Admin panel: auth, RBAC, audit (TZ 8, 7.3, 13.4.1, 13.4.2)', () => {
   };
 
   describe('seed', () => {
+    it('signs in with the password alone while ADMIN_REQUIRE_2FA is off', async () => {
+      await createAdmin('solo@davra.test', 'super_admin');
+      const config = app.get(ConfigService);
+      const real = config.get.bind(config) as (key: string, opts?: unknown) => unknown;
+      const spy = vi
+        .spyOn(config, 'get')
+        .mockImplementation(((key: string, opts?: unknown) =>
+          key === 'ADMIN_REQUIRE_2FA' ? false : real(key, opts)) as never);
+      try {
+        const res = await http()
+          .post('/api/v1/admin/auth/login')
+          .send({ email: 'solo@davra.test', password: PASSWORD })
+          .expect(200);
+        expect(res.body.step).toBe('session');
+        const cookie = (res.headers['set-cookie'] as unknown as string[])[0]!.split(';')[0]!;
+        await http().get('/api/v1/admin/auth/me').set('Cookie', cookie).expect(200);
+      } finally {
+        spy.mockRestore();
+      }
+    });
+
     it('creates the 7 built-in roles with the expected reach', async () => {
       const roles = await prisma.role.findMany({ include: { permissions: true } });
       expect(roles.map((r) => r.code).sort()).toEqual([

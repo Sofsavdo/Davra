@@ -7,7 +7,12 @@ import { RateLimit, RateLimitGuard } from '../../common/rate-limit/rate-limit';
 import { clientIp, userAgent } from '../../common/request';
 import { type EnvVars } from '../../config/env';
 import { ADMIN_COOKIE } from './admin.constants';
-import { AdminAuthService, type AdminSummary, type LoginStep } from './admin-auth.service';
+import {
+  AdminAuthService,
+  type AdminSummary,
+  type LoginStep,
+  type SessionInfo,
+} from './admin-auth.service';
 import { AdminGuard, AllowPasswordChange, CurrentAdmin } from './admin.guard';
 import { type AdminPrincipal, type AdminRequest } from './admin.types';
 import { AuditService } from './audit.service';
@@ -41,10 +46,28 @@ export class AdminAuthController {
   @UseGuards(RateLimitGuard)
   @RateLimit({ name: 'admin.login', limit: 20, windowSec: 900, by: 'ip' })
   @ApiOkResponse({ description: 'Step 1: password. Returns the 2FA step (`totp` or `enroll`).' })
-  login(@Body() dto: LoginDto, @Req() req: Request): Promise<LoginStep> {
-    return this.auth.login(dto.email, dto.password, {
+  async login(
+    @Body() dto: LoginDto,
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<Omit<LoginStep, 'session'> & { admin?: AdminSummary }> {
+    const { session, ...step } = await this.auth.login(dto.email, dto.password, {
       ip: clientIp(req),
       userAgent: userAgent(req),
+    });
+    if (!session) return step;
+    this.setCookie(res, session);
+    return { ...step, admin: session.admin };
+  }
+
+  private setCookie(res: Response, session: SessionInfo): void {
+    res.cookie(ADMIN_COOKIE, session.token, {
+      httpOnly: true,
+      sameSite: 'strict',
+      secure: this.config.get('COOKIE_SECURE', { infer: true }),
+      // Shared by /admin and /cabinet (sponsor staff use the same login); mutations still need the CSRF header.
+      path: '/api/v1',
+      expires: session.expiresAt,
     });
   }
 
@@ -62,14 +85,7 @@ export class AdminAuthController {
       ip: clientIp(req),
       userAgent: userAgent(req),
     });
-    res.cookie(ADMIN_COOKIE, session.token, {
-      httpOnly: true,
-      sameSite: 'strict',
-      secure: this.config.get('COOKIE_SECURE', { infer: true }),
-      // Shared by /admin and /cabinet (sponsor staff use the same login); mutations still need the CSRF header.
-      path: '/api/v1',
-      expires: session.expiresAt,
-    });
+    this.setCookie(res, session);
     return { admin: session.admin };
   }
 

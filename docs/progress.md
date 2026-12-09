@@ -973,3 +973,7 @@ Archa went viral on "how well do you know me" and anonymous letters that open la
 ## Group challenge replay (2026-12-09)
 
 - A group challenge was one play per person. Now a member can play up to 3 times (`MAX_ATTEMPTS`), one attempt at a time, on the same pinned questions; the best completed, non-suspicious score is what the top 10 shows. New table `group_challenge_attempts` (migration `20261209100000_group_challenge_attempts`, existing plays backfilled as attempt 1). API: `me.attemptsLeft`, `canPlay` true again after a finished attempt; 409 `ALREADY_PLAYED` while one is running, 409 `NO_ATTEMPTS_LEFT` when used up. The page shows "Play again" and attempts left (uz/ru/en). Test: `group-challenges.test.ts`.
+
+## Admin 2FA switch (2026-12-09)
+
+- Owner asked to drop the admin two-step sign-in for now. It is a switch, not a removal: `ADMIN_REQUIRE_2FA=false` (default true) makes the password alone sign in (`step: 'session'`) and skips the code on critical actions. Test: `admin.test.ts`.
