@@ -896,3 +896,7 @@ Archa went viral on "how well do you know me" and anonymous letters that open la
 - Home hero text now says the whole loop in one sentence (make a test, put the link in Story, friends answer and write you a letter).
 - Tests: biz (box id), letters (notification), notification-render, e2e (write-letter on the result).
 - Measure next: letter_sent from `src=quiz_result` per answered quiz (share events) and the share of friends who write a letter.
+
+## Welcome picture with text (2026-12-09)
+
+- The welcome message picture now has the headline and the three steps written on it, one image per language (`apps/web/public/bot/welcome_{uz,ru,en}.jpg`), chosen by the user's language.

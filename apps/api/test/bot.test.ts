@@ -162,7 +162,7 @@ describe('Telegram bot and notifications (TZ 3.3, 9.2)', () => {
       await update(startMessage(5001, '/start')).expect(200);
       // The welcome message is a photo with the greeting as its caption.
       const reply = lastCall('sendPhoto')!;
-      expect(reply.payload.photo).toBe('https://davra.test/bot/welcome.jpg');
+      expect(reply.payload.photo).toBe('https://davra.test/bot/welcome_uz.jpg');
       expect(reply.payload.caption).toContain('Salom, Sardor!');
       expect(JSON.stringify(reply.payload.reply_markup)).toContain(
         '"web_app":{"url":"https://davra.test/"}',

@@ -30,11 +30,14 @@ export function webAppUrl(
 
 export type BotImage = 'welcome' | 'banner' | 'avatar';
 
+/** `welcome` has one picture per language, with the headline written on it. */
+
 /**
  * Public https URL of a bot picture (`apps/web/public/bot`). Telegram downloads the picture itself,
  * so a local http address cannot work: then this returns null and callers send plain text.
  */
-export function botImageUrl(cfg: BotLinkConfig, image: BotImage): string | null {
-  const url = new URL(`/bot/${image}.jpg`, cfg.webBaseUrl);
+export function botImageUrl(cfg: BotLinkConfig, image: BotImage, locale?: string): string | null {
+  const file = image === 'welcome' ? `welcome_${locale ?? 'uz'}` : image;
+  const url = new URL(`/bot/${file}.jpg`, cfg.webBaseUrl);
   return url.protocol === 'https:' ? url.toString() : null;
 }
