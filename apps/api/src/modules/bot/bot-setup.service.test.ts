@@ -7,6 +7,9 @@ function make(env: Record<string, string>) {
   const api = {
     setWebhook: vi.fn().mockResolvedValue(true),
     setMyCommands: vi.fn().mockResolvedValue(true),
+    setMyDescription: vi.fn().mockResolvedValue(true),
+    setMyShortDescription: vi.fn().mockResolvedValue(true),
+    setChatMenuButton: vi.fn().mockResolvedValue(true),
   };
   const config = { get: (k: string) => env[k] } as unknown as ConfigService<never, true>;
   const service = new BotSetupService({ bot: { api } } as unknown as BotService, config);
@@ -28,6 +31,18 @@ describe('BotSetupService', () => {
       expect.objectContaining({ secret_token: 'secret-secret-secret' }),
     );
     expect(api.setMyCommands).toHaveBeenCalledTimes(4);
+  });
+
+  it('sets descriptions per language and the menu button, and survives a profile failure', async () => {
+    const { api, service } = make(base);
+    await service.onApplicationBootstrap();
+    expect(api.setMyDescription).toHaveBeenCalledTimes(4);
+    expect(api.setMyShortDescription).toHaveBeenCalledTimes(4);
+    expect(api.setChatMenuButton).toHaveBeenCalledWith({
+      menu_button: expect.objectContaining({ type: 'web_app' }),
+    });
+    api.setMyDescription.mockRejectedValue(new Error('400'));
+    await expect(service.onApplicationBootstrap()).resolves.toBeUndefined();
   });
 
   it('does nothing outside webhook mode or on a non-https URL', async () => {

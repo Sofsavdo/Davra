@@ -880,3 +880,8 @@ Tablets now use the same shell as desktop in compact form: a 76 px icon rail (ho
 - Not wired, owner to decide: `platform.name` and `platform.logo_url` can be edited but the app shows the
   built-in name and logo (Q113).
 - e2e: `admin-wiring.spec.ts` (hidden tile, data requests, blocked screen).
+
+## Bot look (2026-12-09)
+
+- Welcome message now arrives with a picture, a friendlier text and the language buttons; falls back to text if the picture cannot be fetched.
+- Bot profile set automatically: descriptions and menu button in uz/ru/en; optional one-off profile picture upload (`BOT_PROFILE_PHOTO_SYNC`). Notifications for prizes, milestones, streak rewards and league promotions carry a banner. Tests: `bot-setup.service.test.ts`, `bot.messages.test.ts`, `notification-render.test.ts`.

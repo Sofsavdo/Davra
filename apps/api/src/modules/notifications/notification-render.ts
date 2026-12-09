@@ -1,13 +1,27 @@
-import { type BotLinkConfig, webAppUrl } from '../bot/bot-links';
+import { type BotLinkConfig, botImageUrl, webAppUrl } from '../bot/bot-links';
 import { type BotLocale, botText, localizedPath } from '../bot/bot.messages';
 
 export interface RenderedMessage {
   text: string;
   button?: { text: string; url: string };
+  /** Public https picture; the message is then sent as a photo with the text as caption. */
+  photo?: string;
 }
 
 /** Turns a stored notification into bot text in the user's language. Payload values are plain text. */
+/** Moments worth a picture: prizes, milestones, streak rewards and league promotions. */
+const WITH_BANNER = new Set(['prize_won', 'milestone_reached', 'streak_reward', 'league_promoted']);
+
 export function renderNotification(
+  ...args: Parameters<typeof renderPlain>
+): RenderedMessage | null {
+  const message = renderPlain(...args);
+  if (!message || !WITH_BANNER.has(args[0])) return message;
+  const photo = botImageUrl(args[3], 'banner');
+  return photo ? { ...message, photo } : message;
+}
+
+function renderPlain(
   kind: string,
   payload: Record<string, unknown>,
   locale: BotLocale,

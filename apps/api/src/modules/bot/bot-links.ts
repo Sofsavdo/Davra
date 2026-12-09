@@ -27,3 +27,14 @@ export function webAppUrl(
   for (const [k, v] of Object.entries(query)) if (v) url.searchParams.set(k, v);
   return url.toString();
 }
+
+export type BotImage = 'welcome' | 'banner' | 'avatar';
+
+/**
+ * Public https URL of a bot picture (`apps/web/public/bot`). Telegram downloads the picture itself,
+ * so a local http address cannot work: then this returns null and callers send plain text.
+ */
+export function botImageUrl(cfg: BotLinkConfig, image: BotImage): string | null {
+  const url = new URL(`/bot/${image}.jpg`, cfg.webBaseUrl);
+  return url.protocol === 'https:' ? url.toString() : null;
+}
