@@ -97,6 +97,8 @@ body {
 
 .stack {
   display: grid;
+  /* One column that may shrink: a long unbreakable name or word must not widen the whole page. */
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
 }
 

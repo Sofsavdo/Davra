@@ -965,3 +965,7 @@ Archa went viral on "how well do you know me" and anonymous letters that open la
 ## Compact profile on phones (2026-12-09)
 
 - The profile screen (Mini App and phones) was too tall and the first screen was a banner plus a big level ring. On screens under 1024 px the banner is hidden on the profile, the name is aligned next to the avatar, and the level and streak cards are compact (page about 15% shorter, no horizontal overflow at 360 px, also with 130% text size). The banner glow no longer reaches past the screen edge.
+
+## Long names no longer widen the page (2026-12-09)
+
+- A long Telegram name ("Sellzen AI | Tillar va …") widened the profile, so the cards were cut off at the right edge in the Mini App. `.stack` is now one shrinkable column (`minmax(0, 1fr)`), which protects every screen from a long unbreakable name or word. Reproduced at 360 px (page 425 px wide) and covered by `profile-longname.spec.ts`.
