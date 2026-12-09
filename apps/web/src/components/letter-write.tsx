@@ -94,6 +94,7 @@ export function LetterWrite({ publicId }: { publicId: string }) {
       <section className="card stack" data-testid="letter-sent">
         <h1>{t('sentTitle')}</h1>
         <p className="hint">{t('sentHint')}</p>
+        <p>{t('challengeLine')}</p>
         <Link className="button primary" href="/create">
           {t('createYours')}
         </Link>

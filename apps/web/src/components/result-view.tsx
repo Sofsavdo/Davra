@@ -112,7 +112,8 @@ function Recap({ publicId, authorName }: { publicId: string; authorName: string 
 
 /**
  * A friend's result: the step ladder rises one step per correct answer, 10/10 at the top (TZ 4.1),
- * then the full ranking and "now create yours" as the single main button (TZ 2.2).
+ * then "test your friends" as the single main button right under the score (TZ 2.2), then the
+ * secret letter, the recap and the full ranking.
  */
 export function ResultView({
   publicId,
@@ -166,12 +167,20 @@ export function ResultView({
           climbers={climbers}
         />
       </section>
+      <section className="challenge-card" data-testid="challenge-card">
+        <h2>{t('challengeTitle')}</h2>
+        <p>{t('challengeText')}</p>
+        <Link className="button" href="/create" data-testid="create-yours">
+          <Plus size={18} aria-hidden="true" /> {t('createYours')}
+        </Link>
+        <p className="challenge-hint">{t('createHint')}</p>
+      </section>
       {letterBoxId && (
         <section className="card stack" data-testid="write-letter-card">
           <h2>{t('writeLetterTitle', { name: authorName })}</h2>
           <p className="hint">{t('writeLetterHint', { name: authorName })}</p>
           <Link
-            className="button primary"
+            className="button secondary"
             href={`/l/${letterBoxId}?src=quiz_result`}
             data-testid="write-letter"
           >
@@ -179,14 +188,6 @@ export function ResultView({
           </Link>
         </section>
       )}
-      <Link
-        className={letterBoxId ? 'button secondary' : 'button primary'}
-        href="/create"
-        data-testid="create-yours"
-      >
-        <Plus size={18} aria-hidden="true" /> {t('createYours')}
-      </Link>
-      <p className="hint">{t('createHint')}</p>
       <Recap publicId={publicId} authorName={authorName} />
       <LeaderboardList publicId={publicId} />
       <AdSlot placement="game_end" />
