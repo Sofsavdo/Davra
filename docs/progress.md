@@ -848,6 +848,12 @@ Tablets now use the same shell as desktop in compact form: a 76 px icon rail (ho
 - Result (one local API process on a shared 4-core box, 50 virtual users walking all flows): about 430 req/s,
   0 errors, no lock waits in the database log. Gates: `pnpm verify` (442 API tests + web tests), 42 e2e (the room test now checks the live socket).
 
+## Merge of origin/main and launch review (2026-12-09)
+
+- Merged `origin/main` (scale work: indexes, Redis daily boards, share-card art, REAKSIYA removal, region move) into the audit branch. Conflicts resolved keeping both sides: one pool setting `DB_POOL_MAX` (default now 20; main had 10), k6 scripts keep the UUID/CookieJar/MEMORY fixes, open questions renumbered (main's share-card and region notes are Q111/Q112; Q35 takes main's newer per-device wording).
+- `pnpm verify` green after the merge (498 API tests).
+- Status audit refreshed. Honest remaining list is in `docs/launch-checklist.md` (owner items) and `docs/status-audit.md` (build items).
+
 ## M13.17 — Admin work merged; every admin control reaches the user side (TZ 8.2, 10.1)
 
 - The admin branch (sponsors and ads, prize recommendations, Sellzen connector, reports, alerts, uploads,
