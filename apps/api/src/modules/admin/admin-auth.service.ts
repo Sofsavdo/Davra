@@ -34,8 +34,10 @@ interface Challenge {
 }
 
 export interface LoginStep {
-  step: 'totp' | 'enroll';
+  /** `session`: 2FA is switched off (ADMIN_REQUIRE_2FA=false), the password alone signs in. */
+  step: 'totp' | 'enroll' | 'session';
   challenge: string;
+  session?: SessionInfo;
   enroll?: { secret: string; otpauthUrl: string };
 }
 
@@ -124,6 +126,11 @@ export class AdminAuthService {
       await this.registerFailure(admin.id, admin.failedLogins, now);
       await this.loginEvent(email, false, ctx, admin.id, 'bad_password');
       throw invalidCredentials();
+    }
+
+    if (!this.config.get('ADMIN_REQUIRE_2FA', { infer: true })) {
+      const session = await this.openSession(admin.id, admin.email, ctx, now);
+      return { step: 'session', challenge: '', session };
     }
 
     const challenge = randomToken(24);
@@ -215,19 +222,32 @@ export class AdminAuthService {
       });
     }
 
+    return this.openSession(admin.id, admin.email, ctx, now);
+  }
+
+  private async openSession(
+    adminId: string,
+    email: string,
+    ctx: { ip?: string; userAgent?: string },
+    now: Date,
+  ): Promise<SessionInfo> {
+    await this.prisma.adminUser.update({
+      where: { id: adminId },
+      data: { failedLogins: 0, lockedUntil: null, lastLoginAt: now },
+    });
     const token = randomToken(32);
     const expiresAt = new Date(now.getTime() + ADMIN_SESSION_TTL_MS);
     await this.prisma.adminSession.create({
       data: {
-        adminId: admin.id,
+        adminId: adminId,
         tokenHash: pepperedHash(this.pepper, token),
         ip: ctx.ip,
         userAgent: ctx.userAgent,
         expiresAt,
       },
     });
-    await this.loginEvent(admin.email, true, ctx, admin.id);
-    return { token, expiresAt, admin: await this.summary(admin.id) };
+    await this.loginEvent(email, true, ctx, adminId);
+    return { token, expiresAt, admin: await this.summary(adminId) };
   }
 
   /** A TOTP time step can be used once, so a captured code cannot be replayed. */
@@ -239,6 +259,7 @@ export class AdminAuthService {
 
   /** Re-checks a fresh TOTP code for critical actions (TZ 8.2: second confirmation). */
   async confirmTotp(adminId: string, code: string | undefined): Promise<void> {
+    if (!this.config.get('ADMIN_REQUIRE_2FA', { infer: true })) return;
     if (!code) {
       throw new ForbiddenException({ code: 'REAUTH_REQUIRED', message: 'Enter your 2FA code' });
     }

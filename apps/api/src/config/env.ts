@@ -113,6 +113,14 @@ export class EnvVars {
   @IsBoolean()
   COOKIE_SECURE: boolean = false;
 
+  /** Admin panel two-step sign-in (TOTP). Set to `false` to switch it off temporarily. */
+  @Transform(({ obj, key }) => {
+    const raw: unknown = (obj as Record<string, unknown>)[key];
+    return !(raw === false || raw === 'false' || raw === '0');
+  })
+  @IsBoolean()
+  ADMIN_REQUIRE_2FA: boolean = true;
+
   @IsOptional()
   @IsString()
   COOKIE_DOMAIN?: string;
