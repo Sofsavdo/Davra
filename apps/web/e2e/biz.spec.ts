@@ -65,6 +65,11 @@ test.describe('BIZ friendship test (TZ 4.1, 2.2)', () => {
     await friend.getByPlaceholder('Ismingni yoz').fill(friendName);
     await friend.getByRole('button', { name: 'Natijani ko‘rish' }).click();
     await expect(friend.getByTestId('result')).toContainText('/ 10');
+    // A web friend can find the bot again: one tap opens it with the quiz payload.
+    await expect(friend.getByTestId('open-bot')).toHaveAttribute(
+      'href',
+      /t\.me\/.+(start|startapp)=/,
+    );
     await expect(friend.getByTestId('leaderboard')).toBeVisible();
     // After the single attempt the friend sees what the author really picked (Q105).
     await expect(friend.getByTestId('recap')).toBeVisible();
@@ -116,6 +121,12 @@ test.describe('BIZ friendship test (TZ 4.1, 2.2)', () => {
       expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([width, height]);
       expect(elapsed).toBeLessThan(300);
     }
+    // Telegram's inline photo needs a JPEG: the same preview, converted.
+    const jpg = await request.get(`/card/quiz/${publicId}/jpg`);
+    expect(jpg.status()).toBe(200);
+    expect(jpg.headers()['content-type']).toBe('image/jpeg');
+    const jpeg = await jpg.body();
+    expect([jpeg[0], jpeg[1]]).toEqual([0xff, 0xd8]);
     // The link preview points at the card.
     await page.goto(`/q/${publicId}`);
     await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(

@@ -2674,3 +2674,133 @@ main[aria-busy='true'],
 .route-art .ra-glow {
   inset-inline: 0;
 }
+
+/* Quiz rounds: the question is the hero, options are calm neutral cards with a letter badge so
+   people read the question instead of tapping a colour by position. */
+.play-stage .sound-bar {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin: -4px 0;
+}
+.sound-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  background: var(--glass-2);
+  border: 1px solid var(--line);
+  color: var(--muted);
+}
+.sound-btn.on {
+  color: var(--fg);
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.play-stage .question-card {
+  flex: 0 0 auto;
+  display: grid;
+  gap: 10px;
+  justify-items: center;
+  padding: 16px 14px;
+  border-radius: var(--radius);
+  background: var(--card-2);
+  border: 1px solid var(--line-strong);
+  box-shadow: var(--shadow);
+  animation: question-in 0.22s ease-out;
+}
+.play-stage .question-card .play-question {
+  min-height: 12dvh;
+  margin: 0;
+  text-align: center;
+  font-size: clamp(1.3rem, 6vw, 1.85rem);
+  font-weight: 800;
+}
+.speak-btn {
+  min-height: 36px;
+  padding: 4px 14px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--fg);
+  border: 1px solid var(--accent);
+  font-size: 0.9rem;
+}
+.play-stage .option.answer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+  text-align: left;
+  padding: 8px 14px;
+  background: var(--card);
+  color: var(--fg);
+  border: 1px solid var(--line-strong);
+  border-radius: 16px;
+  font-weight: 600;
+  transition:
+    background 0.12s,
+    border-color 0.12s,
+    transform 0.12s;
+}
+.play-stage .option.answer .answer-letter {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  font-weight: 800;
+  font-size: 0.95rem;
+  color: #fff;
+  background: #2f6fe4;
+}
+.play-stage .option.answer.a1 .answer-letter {
+  background: #129a7a;
+}
+.play-stage .option.answer.a2 .answer-letter {
+  background: #d9770a;
+}
+.play-stage .option.answer.a3 .answer-letter {
+  background: #d03a52;
+}
+.play-stage .option.answer.a0,
+.play-stage .option.answer.a1,
+.play-stage .option.answer.a2,
+.play-stage .option.answer.a3 {
+  background: var(--card);
+}
+.play-stage .option.answer .answer-text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.play-stage .option.answer.picked {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  transform: scale(0.985);
+}
+.play-stage .option.answer:disabled {
+  opacity: 1;
+}
+.play-stage .answers {
+  grid-template-rows: repeat(4, minmax(56px, 76px));
+  flex: 0 0 auto;
+  align-content: start;
+}
+@keyframes question-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .play-stage .question-card {
+    animation: none;
+  }
+}

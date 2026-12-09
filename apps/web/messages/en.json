@@ -31,7 +31,7 @@
     "predictions": "TAXMIN",
     "externalGames": "Partner games",
     "heroTitle": "How well do you know your friends?",
-    "heroText": "Make a test in a minute and put the link in your Story: friends answer and write you a secret letter.",
+    "heroText": "Make a test in a minute and put the link in your Story: see how well your friends know you.",
     "moreGames": "All games",
     "resumeDraft": "Continue your unfinished test",
     "quickPlay": "Quick games",
@@ -83,9 +83,16 @@
     "categories": {
       "general": "General knowledge",
       "logic": "Logic",
-      "english": "English"
+      "english": "English",
+      "math": "Math",
+      "science": "Science & nature",
+      "uzbekistan": "Uzbekistan"
     },
-    "makeCard": "Make a result card"
+    "makeCard": "Make a result card",
+    "listen": "Listen",
+    "autoRead": "Auto-read",
+    "soundOn": "Mute sound",
+    "soundOff": "Unmute sound"
   },
   "wordTop": {
     "title": "SO‘Z TOP",
@@ -279,6 +286,7 @@
     "you": "you",
     "createYours": "Now create yours",
     "createHint": "1 minute. See how well your friends know you.",
+    "challengeTitle": "Test your friends: how well do they know you?",
     "writeLetterTitle": "Write a secret letter to {name}",
     "writeLetterHint": "You can stay anonymous. {name} will try to guess who wrote it.",
     "writeLetterButton": "Write a letter",
@@ -289,10 +297,14 @@
     "recapMiss": "Missed this one",
     "verdictHigh": "You know them really well! 🔥",
     "verdictMid": "Not bad, you almost know them 👏",
-    "verdictLow": "Time to get to know them better 😄"
+    "verdictLow": "Time to get to know them better 😄",
+    "botTitle": "Keep your result in Telegram",
+    "botText": "Start the bot: results and friends’ answers arrive there, so coming back is easy.",
+    "botButton": "Open the Telegram bot"
   },
   "share": {
     "ready": "Your test is ready!",
+    "challengeLine": "Test your friends: how well do they know you? Send them the link.",
     "tierGoal": "{count} friends play — {tier} level",
     "tierTop": "Top level: {tier}",
     "story": "Instagram Story",
@@ -315,7 +327,9 @@
     "tierLadder": "Tiers",
     "lettersShare": "Ask for secret letters",
     "lettersShareHint": "Friends can write you secret letters without taking the test. This link is for letters only.",
-    "inviteText": "How well do you know me? Take my test 👇"
+    "inviteText": "How well do you know me? Take my test 👇",
+    "openTest": "Open the test",
+    "pictureFailed": "The picture could not be sent, sharing text and link instead"
   },
   "tiers": {
     "none": "Basic",

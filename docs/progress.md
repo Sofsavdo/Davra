@@ -1020,6 +1020,35 @@ Archa went viral on "how well do you know me" and anonymous letters that open la
   - Word values in stat tiles ("Ulanmagan") are no longer cut.
   - Daily bar charts with only a few days no longer turn into giant blocks.
 
+## Result screen: "test your friends" call to action (TZ 2.2, 4.1)
+
+- On a friend's result screen the "create your own test" button used to sit low on the page, below the letter card, as a plain button. It is now a bright card right under the score: "Test your friends: how well do they know you?" with one white button.
+- The same sentence is on the share screen and, shortened, in the home hero text (uz, ru, en). The quiz intro and "letter sent" screens stay unchanged to keep screens short.
+- The secret-letter button became secondary so the create button is the single main action.
+
+- The author's share screen also shows "Test your friends: how well do they know you? Send them the link." (uz, ru, en).
+
+## Sharing: bot for web friends, picture + link, stories (2026-12-09)
+
+- A friend who plays in the browser had no way back: the result page now has "Open the Telegram bot" (`?start=` with the quiz payload; its Start button follows). In the Mini App the person is asked once to let the bot write to them (`requestWriteAccess`).
+- Mini App "send to Telegram" now sends the card picture with the invitation and the link under it: `POST /share/prepared` calls `savePreparedInlineMessage` (Bot API 8.0) and the client opens `shareMessage`. Old clients fall back to the text share. Browsers use the Web Share API with the picture file plus text and link.
+- Telegram Story: a link in a story caption is not tappable (only Premium widget links are), so the caption now carries the bot's `@mention`, which is always tappable; Premium still gets the widget link.
+- Instagram Story: the share sheet was opened after a 3 s wait, so browsers had dropped the tap permission. The picture is now loaded ahead and the share sheet opens inside the tap. In the Mini App the picture is saved, then Instagram's Story camera (`instagram://story-camera`) is opened. Needs a real-phone check: Instagram has no web way to open Story with a picture.
+- Tests: `share-prepared.test.ts`, `biz.spec.ts` (open-bot link).
+
+## Picture share: failure is now visible (2026-12-09)
+
+- Production logs show `POST /share/prepared` answered 200 on real phones, so the failure happens when Telegram sends the prepared message. Likely cause: Telegram accepts only JPEG for an inline photo and the card is PNG (open: adding `sharp` as an explicit dependency would allow a JPEG card; owner to approve). The Mini App now listens for `shareMessageFailed`, tells the person, shows Telegram's error code and falls back to the text + link share.
+- JPEG card added (owner approved `sharp`): `/card/quiz/<id>/jpg` is the 1200x630 preview as JPEG; `POST /share/prepared` now sends that URL. E2E checks the JPEG.
+
+## Games: richer questions, readable rounds, sound (2026-12-09)
+
+- Blitz pool is 3–4x bigger (seed generators + facts in uz/ru/en): general ~130, english ~130 (+ ~290 uz/ru word items), logic ~110, and new categories math (~330), science (~47), uzbekistan (~45). Existing databases pick them up through the content sync (upsert by lang+category+text).
+- Round screen: the question sits in its own large card; options are neutral cards with an A/B/C/D badge instead of four huge saturated blocks (people were tapping by colour). The tapped option flashes ~170 ms, a new question fades in; correctness is never shown.
+- Sound (`lib/sound.ts`): WebAudio tap/next/tick (last 5 s)/finish effects, a mute toggle, and in English rounds a "Listen" button plus "Auto-read" that reads the English word or sentence with the browser voice (`speechSynthesis`). Needs a real-phone check (voice availability in Telegram WebView).
+- New picker cards: Math, Science & nature, Uzbekistan (`BLITZ_CATEGORIES` extended).
+- Proposals for the owner: `docs/game-ideas.md`; Q117 in open-questions.
+
 ## Sponsor and Davra channel tasks for XP (2026-12-09)
 
 Owner decision: the only mandatory gate is Davra's own Telegram channel, and only if the admin sets one. Sponsor channels (Sellzen and others) and Instagram are optional tasks that give XP.

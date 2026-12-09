@@ -1,5 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsIn, IsOptional, Matches } from 'class-validator';
+import { IsIn, IsOptional, IsString, Matches, MaxLength } from 'class-validator';
 
 /** Events the client may report; create/publish/answer are written by the server itself. */
 export const CLIENT_SHARE_EVENTS = ['open', 'share_click', 'story_click', 'copy_link'] as const;
@@ -36,4 +36,31 @@ export class ShareConfigDto {
 
   @ApiProperty({ description: 'Main Mini App is on: links use `?startapp=` (one tap)' })
   mainApp!: boolean;
+}
+
+/** A Mini App share of a card picture with a caption and a link under it (Bot API 8.0). */
+export class PreparedShareDto {
+  @ApiProperty({ description: 'Public id of the quiz whose card is sent' })
+  @Matches(/^[0-9A-Za-z]{10}$/)
+  quizId!: string;
+
+  @ApiProperty({ description: 'Invitation text above the link' })
+  @IsString()
+  @MaxLength(400)
+  text!: string;
+
+  @ApiProperty({ description: 'The bot link (https://t.me/<bot>...) shown under the text' })
+  @IsString()
+  @MaxLength(512)
+  url!: string;
+
+  @ApiProperty({ description: 'Label of the button under the picture' })
+  @IsString()
+  @MaxLength(64)
+  button!: string;
+}
+
+export class PreparedShareResultDto {
+  @ApiProperty({ description: 'Pass to Telegram.WebApp.shareMessage()' })
+  id!: string;
 }
