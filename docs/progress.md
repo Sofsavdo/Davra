@@ -977,3 +977,10 @@ Archa went viral on "how well do you know me" and anonymous letters that open la
 ## Admin 2FA switch (2026-12-09)
 
 - Owner asked to drop the admin two-step sign-in for now. It is a switch, not a removal: `ADMIN_REQUIRE_2FA=false` (default true) makes the password alone sign in (`step: 'session'`) and skips the code on critical actions. Test: `admin.test.ts`.
+
+## Admin insights: live, growth, promo codes (2026-12-09)
+
+- **Jonli (Live)**: how many people are in the app now (heartbeat in the last 90 s), where they are (page or game), web vs Mini App, how long the current visit lasts, last-24 h active/new/link opens. Names list only for staff with `users.read`. Refreshes every 15 s. The app sends `POST /presence` every 30 s while the tab is visible (signed-in people only; nothing for admin/sponsor pages). Kept only in Redis for a few minutes.
+- **O‘sish va manbalar (Growth)**: new users by day (new, via friend, active), signup sources with quality (verified, returned next day, active 7 d), platforms, the friend-link funnel (share → open → answer → signup → returned → created own) with step rates, by object type and by link `src`, and the top 50 inviters (brought, returned, verified, shares, opens, conversion).
+- **Promo-kodlar (Promo)**: how the Sellzen code flow works (6 steps), connection state, stock/given/redeemed/expired per prize with redeem rate and low-stock flag, given vs redeemed by day, last 15 Sellzen orders with errors and reconcile state, last 25 status changes. Codes are never shown.
+- API: `apps/api/src/modules/insights` (`/admin/insights/{live,referrers,funnel,sources,vouchers}`, permissions dashboard/users/analytics/prizes.read). Tests: `test/insights.test.ts`, `e2e/admin-insights.spec.ts`. Design: `views/insights.css`, SVG charts without a chart library.

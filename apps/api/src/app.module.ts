@@ -4,6 +4,7 @@ import { ConfigModule } from '@nestjs/config';
 import { validateEnv } from './config/env';
 import { HealthModule } from './health/health.module';
 import { AdminModule } from './modules/admin/admin.module';
+import { InsightsModule } from './modules/insights/insights.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { BizModule } from './modules/biz/biz.module';
 import { BotUpdatesModule } from './modules/bot/bot-updates.module';
@@ -65,6 +66,7 @@ import { RedisModule } from './redis/redis.module';
     PredictionsModule,
     MetricsModule,
     AnalyticsModule,
+    InsightsModule,
     ExternalGamesModule,
     DuelsModule,
     DailyModule,

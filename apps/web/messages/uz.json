@@ -426,7 +426,10 @@
       "reports": "Hisobotlar",
       "alerts": "Ogohlantirishlar",
       "reviews": "G‘oliblarni tasdiqlash",
-      "sponsors": "Homiylar va reklama"
+      "sponsors": "Homiylar va reklama",
+      "live": "Jonli",
+      "growth": "O‘sish va manbalar",
+      "promo": "Promo-kodlar"
     },
     "reauth": {
       "label": "Muhim amallar uchun 2FA kodi"
@@ -1447,6 +1450,246 @@
         "active": "Faol",
         "paused": "To‘xtatilgan",
         "finished": "Tugagan"
+      }
+    },
+    "insights": {
+      "period": "Davr",
+      "days": "{days} kun",
+      "empty": "Hozircha maʼlumot yo‘q",
+      "live": {
+        "title": "Hozir ilovada",
+        "subtitle": "Har 15 soniyada yangilanadi. Oxirgi 90 soniyada signal bergan odamlar hisoblanadi.",
+        "online": "Onlayn",
+        "avg": "O‘rtacha {minutes} daqiqadan beri ilovada",
+        "sampled": "joy bo‘yicha raqamlar namunadan",
+        "active24": "Faol (24 soat)",
+        "active24Hint": "Oxirgi sutkada kirganlar",
+        "signups24": "Yangi (24 soat)",
+        "signups24Hint": "Oxirgi sutkada qo‘shilganlar",
+        "opens24": "Havola ochilishi (24 soat)",
+        "opens24Hint": "Do‘st havolalari ochilgan soni",
+        "where": "Hozir qayerda",
+        "whereHint": "Qaysi sahifa yoki o‘yinda",
+        "platform": "Qayerdan kirgan",
+        "duration": "Qancha vaqtdan beri",
+        "durationHint": "Joriy tashrif davomiyligi",
+        "minutesRange": "{range} daq",
+        "people": "Hozir ilovadagilar",
+        "peopleHint": "Eng uzoq vaqt ilovada bo‘lganlar birinchi",
+        "noAccess": "Ismlarni ko‘rish uchun foydalanuvchilarni ko‘rish huquqi kerak",
+        "min": "{n} daq",
+        "secAgo": "{n} soniya oldin"
+      },
+      "places": {
+        "home": "Bosh sahifa",
+        "play": "O‘yinlar ro‘yxati",
+        "game": "O‘yin: {name}",
+        "games": "O‘yinlar",
+        "quiz": "Do‘st testiga javob",
+        "duel": "Duel",
+        "group": "Guruh bellashuvi",
+        "letter_box": "Maktub qutisi",
+        "letters": "Maktublar",
+        "card": "Karta",
+        "cards": "Karta yasash",
+        "milestone": "Yutuq kartasi",
+        "create": "Test yaratish",
+        "progress": "Daraja va XP",
+        "prizes": "Sovrinlar",
+        "regions": "Viloyatlar",
+        "room": "O‘yin xonasi",
+        "recap": "Yakun",
+        "start": "Kirish",
+        "legal": "Qoidalar",
+        "other": "Boshqa"
+      },
+      "games": {
+        "blitz": "Blits",
+        "memory": "Xotira",
+        "word-top": "So‘z top",
+        "daily": "Kunlik sinov",
+        "predictions": "Bashorat"
+      },
+      "platforms": {
+        "miniapp": "Telegram Mini App",
+        "web": "Veb-sayt",
+        "bot": "Bot",
+        "server": "Server"
+      },
+      "growth": {
+        "title": "O‘sish va manbalar",
+        "subtitle": "Odamlar qayerdan kelyapti, do‘st havolasi qanday ishlayapti va kim eng ko‘p do‘st olib kelyapti.",
+        "newUsers": "Yangi foydalanuvchilar",
+        "viaFriend": "Do‘st orqali",
+        "topSource": "Asosiy manba",
+        "creators": "O‘z testini yaratgan",
+        "creatorsHint": "Do‘st orqali kelib, o‘zi ham yaratganlar",
+        "daily": "Kunlar kesimida",
+        "dailyHint": "Yangi, do‘st orqali kelgan va o‘sha kuni faol bo‘lganlar",
+        "activeDay": "Faol",
+        "sourcesTitle": "Qayerdan kelyapti",
+        "sourcesHint": "Ro‘yxatdan o‘tishdagi manba (src)",
+        "platforms": "Platforma (ilovani ochganlar)",
+        "sourceTable": "Manbalar sifati"
+      },
+      "funnel": {
+        "title": "Do‘st havolasi voronkasi",
+        "hint": "Har bosqichda oldingisidan necha foiz o‘tgani",
+        "steps": {
+          "shares": "Ulashish bosildi",
+          "opens": "Havola ochildi",
+          "answers": "Javob berildi",
+          "signups": "Yangi hisob (do‘st orqali)",
+          "returned": "Ertasi kuni qaytdi",
+          "creators": "O‘zi ham yaratdi"
+        },
+        "byObject": "Nima ulashilmoqda",
+        "byObjectHint": "Test, karta, maktub qutisi va boshqalar",
+        "bySrc": "Havolalar qayerda ochilmoqda",
+        "bySrcHint": "Havoladagi src bo‘yicha"
+      },
+      "ref": {
+        "title": "Kim eng ko‘p do‘st olib kelyapti",
+        "hint": "Tanlangan davrda uning havolasi orqali ro‘yxatdan o‘tganlar. Qaytgan — ertasi kuni yana kirgan.",
+        "people": "Taklif qilganlar",
+        "brought": "Olib kelingan",
+        "share": "Yangilarning ulushi",
+        "shareHint": "Do‘st orqali kelgan yangi foydalanuvchilar"
+      },
+      "sources": {
+        "direct": "To‘g‘ridan-to‘g‘ri",
+        "telegram": "Telegram",
+        "instagram": "Instagram",
+        "story": "Telegram story",
+        "group": "Telegram guruh",
+        "channel": "Telegram kanal",
+        "bot": "Bot",
+        "copy": "Nusxalangan havola",
+        "web": "Veb",
+        "other": "Boshqa"
+      },
+      "objects": {
+        "quiz": "Test",
+        "card": "Karta",
+        "letter_box": "Maktub qutisi",
+        "duel": "Duel",
+        "group_challenge": "Guruh bellashuvi",
+        "milestone": "Yutuq"
+      },
+      "cols": {
+        "name": "Ism",
+        "place": "Qayerda",
+        "platform": "Platforma",
+        "inApp": "Ilovada",
+        "lastSignal": "Oxirgi signal",
+        "source": "Manba",
+        "newUsers": "Yangi",
+        "viaFriend": "Do‘st orqali",
+        "verified": "Telegram tasdiqlangan",
+        "returned": "Qaytgan",
+        "active7": "7 kunda faol",
+        "invited": "Olib kelgan",
+        "shares": "Ulashgan",
+        "opens": "Ochilgan",
+        "conversion": "Konversiya",
+        "object": "Turi",
+        "answers": "Javoblar",
+        "created": "Yaratilgan",
+        "answerRate": "Ochgandan javob",
+        "sponsor": "Homiy",
+        "prize": "Sovrin",
+        "stock": "Zaxirada",
+        "waiting": "Olinishini kutmoqda",
+        "givenCol": "Berilgan",
+        "redeemedCol": "Ishlatilgan",
+        "expired": "Muddati o‘tgan",
+        "rate": "Ishlatilish",
+        "time": "Vaqt",
+        "requested": "Kelgan / so‘ralgan",
+        "status": "Holat",
+        "check": "Solishtirish",
+        "change": "O‘zgarish",
+        "by": "Kim"
+      },
+      "promo": {
+        "title": "Promo-kodlar va Sellzen",
+        "subtitle": "Kodlar qayerdan keladi, kimga beriladi va qanchasi ishlatildi. Kodlarning o‘zi hech qachon ko‘rsatilmaydi.",
+        "how": "Qanday ishlaydi",
+        "flow": {
+          "order": {
+            "title": "Buyurtma",
+            "text": "Zaxira belgilangan chegaradan kamaysa, Davra Sellzenʼdan yangi kodlar to‘plamini avtomatik so‘raydi (yoki admin qo‘lda)."
+          },
+          "stock": {
+            "title": "Zaxira",
+            "text": "Kodlar shifrlangan holda zaxiraga tushadi, takrorlar rad etiladi."
+          },
+          "win": {
+            "title": "Yutish",
+            "text": "G‘olib (faqat Telegram tasdiqlangan) bitta kodni oladi — bitta tranzaksiya, ikki marta berilmaydi."
+          },
+          "claim": {
+            "title": "Olish",
+            "text": "Foydalanuvchi kodni ochadi; muddatida olinmasa, kod zaxiraga qaytadi."
+          },
+          "redeem": {
+            "title": "Ishlatish",
+            "text": "Kod Sellzen.uz saytida ishlatilganda Sellzen imzolangan webhook orqali xabar beradi."
+          },
+          "expire": {
+            "title": "Muddat",
+            "text": "Ishlatilmagan kod muddati tugaganda yopiladi; har kuni Sellzen bilan solishtiriladi."
+          }
+        },
+        "sellzen": "Sellzen ulanishi",
+        "on": "Ulangan",
+        "off": "Ulanmagan",
+        "sellzenPrizes": "{n} ta sovrin Sellzenʼga ulangan",
+        "inStock": "Zaxirada",
+        "given": "Berilgan",
+        "redeemed": "Ishlatilgan",
+        "inPeriod": "davrda {n}",
+        "rate": "Ishlatilish darajasi",
+        "rateHint": "Berilganlardan nechtasi ishlatildi",
+        "problems": "Muammolar",
+        "problemsHint": "{failed} ta xato buyurtma, {mismatch} ta nomuvofiqlik",
+        "byPrize": "Sovrinlar bo‘yicha",
+        "byPrizeHint": "Qizil — zaxira chegaradan kam",
+        "paused": "To‘xtatilgan",
+        "csv": "CSV import",
+        "low": "Kam",
+        "daily": "Kunlar kesimida: berilgan va ishlatilgan",
+        "orders": "Sellzen buyurtmalari",
+        "ordersHint": "Oxirgi 15 ta kod to‘plami buyurtmasi",
+        "noOrders": "Hali buyurtma yo‘q",
+        "events": "Oxirgi o‘zgarishlar",
+        "eventsHint": "Kodlar holatining jurnali (kodning o‘zisiz)"
+      },
+      "batch": {
+        "requested": "So‘ralgan",
+        "imported": "Keldi",
+        "failed": "Xato"
+      },
+      "reconcile": {
+        "ok": "Mos",
+        "mismatch": "Farq bor"
+      },
+      "vstatus": {
+        "available": "Zaxirada",
+        "reserved": "Band",
+        "assigned": "Berildi",
+        "delivered": "Yetkazildi",
+        "redeemed": "Ishlatildi",
+        "expired": "Muddati o‘tdi",
+        "revoked": "Bekor qilindi",
+        "failed": "Xato"
+      },
+      "actors": {
+        "system": "Tizim",
+        "admin": "Admin",
+        "user": "Foydalanuvchi",
+        "sponsor": "Homiy",
+        "webhook": "Sellzen webhook"
       }
     }
   },

@@ -21,6 +21,7 @@ import {
   releaseAuthGate,
 } from '@/lib/api';
 import { BlockedScreen } from './blocked-screen';
+import { PresencePing } from './presence-ping';
 import { clearQueryCache, setQueryScope } from '@/lib/query';
 import { readStorage, writeStorage } from '@/lib/storage';
 import { loadShareConfig } from '@/lib/share-link';
@@ -167,6 +168,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   return (
     <SessionContext.Provider value={value}>
       {blocked ? <BlockedScreen /> : children}
+      <PresencePing active={status === 'signed-in' && !blocked} miniApp={isMiniApp} />
     </SessionContext.Provider>
   );
 }

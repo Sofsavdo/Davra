@@ -426,7 +426,10 @@
       "reports": "Reports",
       "alerts": "Alerts",
       "reviews": "Winner approval",
-      "sponsors": "Sponsors and ads"
+      "sponsors": "Sponsors and ads",
+      "live": "Live",
+      "growth": "Growth & sources",
+      "promo": "Promo codes"
     },
     "reauth": {
       "label": "2FA code for critical actions"
@@ -1447,6 +1450,246 @@
         "active": "Active",
         "paused": "Paused",
         "finished": "Finished"
+      }
+    },
+    "insights": {
+      "period": "Period",
+      "days": "{days} d",
+      "empty": "No data yet",
+      "live": {
+        "title": "In the app now",
+        "subtitle": "Refreshes every 15 seconds. Counts people seen in the last 90 seconds.",
+        "online": "Online",
+        "avg": "{minutes} min in the app on average",
+        "sampled": "places from a sample",
+        "active24": "Active (24 h)",
+        "active24Hint": "Opened the app in the last day",
+        "signups24": "New (24 h)",
+        "signups24Hint": "Joined in the last day",
+        "opens24": "Link opens (24 h)",
+        "opens24Hint": "Times a friend link was opened",
+        "where": "Where now",
+        "whereHint": "Which page or game",
+        "platform": "Platform",
+        "duration": "Time in the app",
+        "durationHint": "Length of the current visit",
+        "minutesRange": "{range} min",
+        "people": "People in the app now",
+        "peopleHint": "Longest visits first",
+        "noAccess": "Names need the users.read permission",
+        "min": "{n} min",
+        "secAgo": "{n} s ago"
+      },
+      "places": {
+        "home": "Home",
+        "play": "Games list",
+        "game": "Game: {name}",
+        "games": "Games",
+        "quiz": "Answering a friend quiz",
+        "duel": "Duel",
+        "group": "Group challenge",
+        "letter_box": "Letter box",
+        "letters": "Letters",
+        "card": "Card",
+        "cards": "Card maker",
+        "milestone": "Milestone card",
+        "create": "Creating a quiz",
+        "progress": "Level & XP",
+        "prizes": "Prizes",
+        "regions": "Regions",
+        "room": "Game room",
+        "recap": "Recap",
+        "start": "Start",
+        "legal": "Legal",
+        "other": "Other"
+      },
+      "games": {
+        "blitz": "Blitz",
+        "memory": "Memory",
+        "word-top": "Word top",
+        "daily": "Daily",
+        "predictions": "Predictions"
+      },
+      "platforms": {
+        "miniapp": "Telegram Mini App",
+        "web": "Website",
+        "bot": "Bot",
+        "server": "Server"
+      },
+      "growth": {
+        "title": "Growth & sources",
+        "subtitle": "Where people come from, how the friend link converts and who brings the most friends.",
+        "newUsers": "New users",
+        "viaFriend": "Via a friend",
+        "topSource": "Top source",
+        "creators": "Created their own",
+        "creatorsHint": "Came via a friend, then created",
+        "daily": "By day",
+        "dailyHint": "New, via a friend and active that day",
+        "activeDay": "Active",
+        "sourcesTitle": "Where they come from",
+        "sourcesHint": "Signup source (src)",
+        "platforms": "Platform (people who opened)",
+        "sourceTable": "Source quality"
+      },
+      "funnel": {
+        "title": "Friend link funnel",
+        "hint": "Share kept from the previous step",
+        "steps": {
+          "shares": "Share tapped",
+          "opens": "Link opened",
+          "answers": "Answered",
+          "signups": "New account (via friend)",
+          "returned": "Came back next day",
+          "creators": "Created their own"
+        },
+        "byObject": "What gets shared",
+        "byObjectHint": "Quiz, card, letter box and more",
+        "bySrc": "Where links get opened",
+        "bySrcHint": "By the link src"
+      },
+      "ref": {
+        "title": "Top inviters",
+        "hint": "Signed up through their link in the period. Returned = opened again the next day.",
+        "people": "Inviters",
+        "brought": "Brought in",
+        "share": "Share of new users",
+        "shareHint": "New users who came via a friend"
+      },
+      "sources": {
+        "direct": "Direct",
+        "telegram": "Telegram",
+        "instagram": "Instagram",
+        "story": "Telegram story",
+        "group": "Telegram group",
+        "channel": "Telegram channel",
+        "bot": "Bot",
+        "copy": "Copied link",
+        "web": "Web",
+        "other": "Other"
+      },
+      "objects": {
+        "quiz": "Quiz",
+        "card": "Card",
+        "letter_box": "Letter box",
+        "duel": "Duel",
+        "group_challenge": "Group challenge",
+        "milestone": "Milestone"
+      },
+      "cols": {
+        "name": "Name",
+        "place": "Where",
+        "platform": "Platform",
+        "inApp": "In app",
+        "lastSignal": "Last signal",
+        "source": "Source",
+        "newUsers": "New",
+        "viaFriend": "Via friend",
+        "verified": "Telegram-verified",
+        "returned": "Returned",
+        "active7": "Active 7 d",
+        "invited": "Brought",
+        "shares": "Shares",
+        "opens": "Opens",
+        "conversion": "Conversion",
+        "object": "Type",
+        "answers": "Answers",
+        "created": "Created",
+        "answerRate": "Open → answer",
+        "sponsor": "Sponsor",
+        "prize": "Prize",
+        "stock": "In stock",
+        "waiting": "Awaiting claim",
+        "givenCol": "Given",
+        "redeemedCol": "Redeemed",
+        "expired": "Expired",
+        "rate": "Redeem rate",
+        "time": "Time",
+        "requested": "Imported / ordered",
+        "status": "Status",
+        "check": "Reconcile",
+        "change": "Change",
+        "by": "By"
+      },
+      "promo": {
+        "title": "Promo codes & Sellzen",
+        "subtitle": "Where codes come from, who gets them and how many are used. The codes themselves are never shown.",
+        "how": "How it works",
+        "flow": {
+          "order": {
+            "title": "Order",
+            "text": "When stock drops below the threshold, Davra orders a new batch from Sellzen (or an admin does it by hand)."
+          },
+          "stock": {
+            "title": "Stock",
+            "text": "Codes land in stock encrypted; duplicates are rejected."
+          },
+          "win": {
+            "title": "Win",
+            "text": "A winner (Telegram-verified only) gets one code in one transaction, never twice."
+          },
+          "claim": {
+            "title": "Claim",
+            "text": "The user opens the code; if not claimed in time it returns to stock."
+          },
+          "redeem": {
+            "title": "Redeem",
+            "text": "When the code is used on Sellzen.uz, Sellzen reports it through a signed webhook."
+          },
+          "expire": {
+            "title": "Expiry",
+            "text": "Unused codes close on expiry; numbers are reconciled with Sellzen daily."
+          }
+        },
+        "sellzen": "Sellzen connection",
+        "on": "Connected",
+        "off": "Not connected",
+        "sellzenPrizes": "{n} prizes use Sellzen",
+        "inStock": "In stock",
+        "given": "Given",
+        "redeemed": "Redeemed",
+        "inPeriod": "{n} in period",
+        "rate": "Redeem rate",
+        "rateHint": "Used out of given",
+        "problems": "Problems",
+        "problemsHint": "{failed} failed orders, {mismatch} mismatches",
+        "byPrize": "By prize",
+        "byPrizeHint": "Red = stock below threshold",
+        "paused": "Paused",
+        "csv": "CSV import",
+        "low": "Low",
+        "daily": "By day: given and redeemed",
+        "orders": "Sellzen orders",
+        "ordersHint": "Last 15 batch orders",
+        "noOrders": "No orders yet",
+        "events": "Recent changes",
+        "eventsHint": "Code status journal (without the codes)"
+      },
+      "batch": {
+        "requested": "Requested",
+        "imported": "Imported",
+        "failed": "Failed"
+      },
+      "reconcile": {
+        "ok": "Matches",
+        "mismatch": "Mismatch"
+      },
+      "vstatus": {
+        "available": "In stock",
+        "reserved": "Reserved",
+        "assigned": "Assigned",
+        "delivered": "Delivered",
+        "redeemed": "Redeemed",
+        "expired": "Expired",
+        "revoked": "Revoked",
+        "failed": "Failed"
+      },
+      "actors": {
+        "system": "System",
+        "admin": "Admin",
+        "user": "User",
+        "sponsor": "Sponsor",
+        "webhook": "Sellzen webhook"
       }
     }
   },

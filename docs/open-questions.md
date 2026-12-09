@@ -199,3 +199,7 @@ later: move it to an admin setting (one sponsor per season/campaign) so staff ca
 TZ 4.5 does not say how many times a member may play a group challenge. Chosen conservatively: 3 attempts,
 same questions, best score counts (`MAX_ATTEMPTS` in `group-challenge-rules.ts`). Owner may change the number
 or move it to an admin setting.
+
+## Q117 — Live presence in the admin panel (TZ 8.2, 11)
+
+- Conservative choice: a person is "online" for 90 s after their last heartbeat; a gap over 150 s starts a new visit. Only signed-in app users (guests included) are counted; anonymous visitors before the first answer are not. Names are shown only to staff with `users.read`; the data lives only in Redis and is never written to the database. Confirm the window and whether Analysts should see names.

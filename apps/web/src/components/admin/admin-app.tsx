@@ -24,6 +24,9 @@ import {
   Bell,
   BadgeCheck,
   Handshake,
+  Radio,
+  TrendingUp,
+  TicketPercent,
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { type FormEvent, useCallback, useEffect, useState } from 'react';
@@ -43,6 +46,9 @@ import { AlertsBadge } from './views/alerts';
 
 const SECTION_ICONS: Record<SectionId, LucideIcon> = {
   dashboard: LayoutDashboard,
+  live: Radio,
+  growth: TrendingUp,
+  promo: TicketPercent,
   health: HeartPulse,
   alerts: Bell,
   reviews: BadgeCheck,

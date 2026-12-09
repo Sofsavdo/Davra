@@ -25,6 +25,9 @@ import { Alerts } from './views/alerts';
 import { Reviews } from './views/reviews';
 import { Sponsors } from './views/sponsors';
 import { Reports } from './views/reports';
+import { LiveNow } from './views/live';
+import { Growth } from './views/growth';
+import { Promo } from './views/promo';
 
 export function SectionView({ section }: { section: SectionId }) {
   switch (section) {
@@ -36,6 +39,12 @@ export function SectionView({ section }: { section: SectionId }) {
       return <SponsorNewOrder />;
     case 'dashboard':
       return <Dashboard />;
+    case 'live':
+      return <LiveNow />;
+    case 'growth':
+      return <Growth />;
+    case 'promo':
+      return <Promo />;
     case 'reports':
       return <Reports />;
     case 'alerts':
