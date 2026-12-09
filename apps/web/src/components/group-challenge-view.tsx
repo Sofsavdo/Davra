@@ -4,6 +4,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useCallback, useEffect, useState } from 'react';
 import { api } from '@/lib/api';
 import { formatDateTime } from '@/lib/dates';
+import { AddToGroupCard } from './add-bot';
 import { ErrorText } from './error-text';
 import { LettersRound } from './letters-round';
 import { NameStep } from './name-step';
@@ -122,44 +123,52 @@ export function GroupChallengeView({ publicId }: { publicId: string }) {
   const over = challenge.status !== 'active';
   const ends = formatDateTime(new Date(challenge.endsAt), locale);
   return (
-    <section className="card stack" data-testid="group-challenge" data-status={challenge.status}>
-      <h1>{t('title', { game: t(`games.${challenge.game}`) })}</h1>
-      {challenge.chatTitle && <p className="hint">{challenge.chatTitle}</p>}
-      <p className="hint">{over ? t('over') : t('ends', { when: ends })}</p>
-      <p>{t('players', { count: challenge.players })}</p>
-      <ErrorText error={error} />
+    <>
+      <section className="card stack" data-testid="group-challenge" data-status={challenge.status}>
+        <h1>{t('title', { game: t(`games.${challenge.game}`) })}</h1>
+        {challenge.chatTitle && <p className="hint">{challenge.chatTitle}</p>}
+        <p className="hint">{over ? t('over') : t('ends', { when: ends })}</p>
+        <p>{t('players', { count: challenge.players })}</p>
+        <ErrorText error={error} />
 
-      {challenge.top.length > 0 ? (
-        <ol data-testid="group-top">
-          {challenge.top.map((r) => (
-            <li key={r.rank} aria-current={r.isMe ? 'true' : undefined}>
-              {r.isMe ? <strong>{r.name}</strong> : r.name} — {r.score}
-            </li>
-          ))}
-        </ol>
-      ) : (
-        <p className="hint">{t('noScores')}</p>
-      )}
+        {challenge.top.length > 0 ? (
+          <ol data-testid="group-top">
+            {challenge.top.map((r) => (
+              <li key={r.rank} aria-current={r.isMe ? 'true' : undefined}>
+                {r.isMe ? <strong>{r.name}</strong> : r.name} — {r.score}
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <p className="hint">{t('noScores')}</p>
+        )}
 
-      {challenge.me.state === 'done' && (
-        <p data-testid="group-me">{t('mine', { score: challenge.me.score ?? 0 })}</p>
-      )}
-      {challenge.me.state === 'playing' && <p>{t('inProgress')}</p>}
+        {challenge.me.state === 'done' && (
+          <p data-testid="group-me">{t('mine', { score: challenge.me.score ?? 0 })}</p>
+        )}
+        {challenge.me.state === 'playing' && <p>{t('inProgress')}</p>}
 
-      {status === 'anonymous' && !over && (
-        <NameStep title={t('nameTitle')} submitLabel={t('nameSubmit')} onDone={() => void load()} />
-      )}
+        {status === 'anonymous' && !over && (
+          <NameStep
+            title={t('nameTitle')}
+            submitLabel={t('nameSubmit')}
+            onDone={() => void load()}
+          />
+        )}
 
-      {challenge.canPlay && (
-        <button
-          type="button"
-          className="button primary"
-          data-testid="group-play"
-          onClick={() => void play()}
-        >
-          {t('play')}
-        </button>
-      )}
-    </section>
+        {challenge.canPlay && (
+          <button
+            type="button"
+            className="button primary"
+            data-testid="group-play"
+            onClick={() => void play()}
+          >
+            {t('play')}
+          </button>
+        )}
+      </section>
+      {/* Viral loop (TZ 4.5): a player can take the same challenge to their own group. */}
+      <AddToGroupCard />
+    </>
   );
 }

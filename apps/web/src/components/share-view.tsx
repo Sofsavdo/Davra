@@ -5,7 +5,8 @@ import { Camera, Medal, Share2 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { meApi } from '@/lib/api';
-import { bizApi, quizTelegramLink, quizWebLink, type TierProgress } from '@/lib/biz';
+import { bizApi, quizTelegramLink, type TierProgress } from '@/lib/biz';
+import { shortWebLink, telegramShareUrl } from '@/lib/share-link';
 import { currentTelegramWebApp } from '@/lib/telegram';
 import { useSession } from './session-provider';
 
@@ -62,8 +63,9 @@ export function ShareView({ publicId, progress }: { publicId: string; progress: 
     if (!webApp?.shareToStory) return;
     const link = quizTelegramLink(publicId, ref, 'telegram_story');
     event('story_click', 'telegram_story');
+    // Story captions are short (200 characters without Premium): the invitation, then the bot link.
     webApp.shareToStory(storyUrl(), {
-      text: link,
+      text: `${t('inviteText')} ${link}`.slice(0, 200),
       ...(webApp.initDataUnsafe.user?.is_premium ? { widget_link: { url: link } } : {}),
     });
   }
@@ -72,7 +74,7 @@ export function ShareView({ publicId, progress }: { publicId: string; progress: 
   async function shareStory() {
     const webApp = currentTelegramWebApp();
     event('story_click', 'instagram');
-    await copy(quizWebLink(window.location.origin, publicId, ref, 'instagram', locale));
+    await copy(shortWebLink('quiz', publicId, ref, 'instagram', locale));
     setNotice(t('storyGuide'));
     try {
       if (isMiniApp && webApp) {
@@ -104,14 +106,14 @@ export function ShareView({ publicId, progress }: { publicId: string; progress: 
     if (isMiniApp && webApp) {
       const link = quizTelegramLink(publicId, ref, 'telegram');
       event('share_click', 'telegram');
-      webApp.openTelegramLink(`https://t.me/share/url?url=${encodeURIComponent(link)}`);
+      webApp.openTelegramLink(telegramShareUrl(link, t('inviteText')));
       return;
     }
-    const link = quizWebLink(window.location.origin, publicId, ref, 'other', locale);
+    const link = quizTelegramLink(publicId, ref, 'other');
     event('share_click', 'other');
     if (navigator.share) {
       try {
-        await navigator.share({ url: link });
+        await navigator.share({ url: link, text: t('inviteText') });
         return;
       } catch {
         // fall through to copying

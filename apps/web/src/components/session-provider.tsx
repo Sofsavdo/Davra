@@ -23,6 +23,7 @@ import {
 import { BlockedScreen } from './blocked-screen';
 import { clearQueryCache, setQueryScope } from '@/lib/query';
 import { readStorage, writeStorage } from '@/lib/storage';
+import { loadShareConfig } from '@/lib/share-link';
 import { loadTelegramWebApp } from '@/lib/telegram';
 
 const ME_KEY = 'davra.me';
@@ -58,6 +59,10 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const [authReady, setAuthReady] = useState(false);
   // Staff blocked the account: no guest fallback, one plain screen instead of the app.
   const [blocked, setBlocked] = useState(false);
+  // Share links are built on click: know the bot's link form before the first share.
+  useEffect(() => {
+    void loadShareConfig();
+  }, []);
   useEffect(() => {
     const onBlocked = () => {
       writeStorage(ME_KEY, null);

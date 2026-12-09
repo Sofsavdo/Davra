@@ -1,10 +1,10 @@
 'use client';
 
 import { Crown, PartyPopper, Share2 } from 'lucide-react';
-import { useLocale, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from '@/i18n/navigation';
-import { bizApi, type Leaderboard, quizWebLink, type QuizSummary } from '@/lib/biz';
+import { bizApi, type Leaderboard, quizTelegramLink, type QuizSummary } from '@/lib/biz';
 import { boardQueryKey, useProgressQuery } from '@/lib/queries';
 import { fetchQuery, useQuery } from '@/lib/query';
 import { MountainScene } from './mountain-scene';
@@ -19,8 +19,8 @@ const TOP = 10;
  */
 export function MyTest({ quiz }: { quiz: QuizSummary }) {
   const t = useTranslations('myTest');
-  const locale = useLocale();
   const tiers = useTranslations('tiers');
+  const tShare = useTranslations('share');
   const { me } = useSession();
   const boardKey = boardQueryKey(quiz.publicId);
   const board = useQuery<Leaderboard>(boardKey, () => bizApi.leaderboard(quiz.publicId)).data;
@@ -37,10 +37,10 @@ export function MyTest({ quiz }: { quiz: QuizSummary }) {
   }, [publicId, refresh]);
 
   async function share() {
-    const link = quizWebLink(window.location.origin, publicId, me?.publicId, 'other', locale);
+    const link = quizTelegramLink(publicId, me?.publicId, 'other');
     if (navigator.share) {
       try {
-        await navigator.share({ url: link });
+        await navigator.share({ url: link, text: tShare('inviteText') });
         return;
       } catch {
         // fall through to copying

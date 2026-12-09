@@ -28,3 +28,12 @@ export class ShareEventDto {
   @Matches(/^[a-z_]{1,32}$/)
   src?: string;
 }
+
+/** How the web builds bot share links (TZ 3.2). */
+export class ShareConfigDto {
+  @ApiProperty({ example: 'davra_bot', description: 'Bot username, without @' })
+  bot!: string;
+
+  @ApiProperty({ description: 'Main Mini App is on: links use `?startapp=` (one tap)' })
+  mainApp!: boolean;
+}

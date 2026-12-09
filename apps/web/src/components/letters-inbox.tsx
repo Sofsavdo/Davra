@@ -4,7 +4,7 @@ import { Lock, MailOpen, Share2 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { Link } from '@/i18n/navigation';
-import { quizWebLink } from '@/lib/biz';
+import { botLink } from '@/lib/share-link';
 import { formatDateTime } from '@/lib/dates';
 import { type Inbox, type InboxLetter, type LetterBox, lettersApi } from '@/lib/letters';
 import { fetchQuery, invalidate, useQuery, useScreenReady } from '@/lib/query';
@@ -126,10 +126,7 @@ export function LettersInbox() {
 
   async function copyLink() {
     if (!box) return;
-    const link = quizWebLink(window.location.origin, box.publicId, me?.publicId, 'other').replace(
-      '/q/',
-      '/l/',
-    );
+    const link = botLink('letter_box', box.publicId, me?.publicId, 'other');
     await navigator.clipboard?.writeText(link).catch(() => undefined);
     void lettersApi.shareEvent({ objectId: box.publicId, event: 'share', ref: me?.publicId });
     setCopied(true);

@@ -1,4 +1,4 @@
-import { decodeStartParam, isPublicId } from '@davra/shared';
+import { decodeStartParam, isPublicId, sharePath } from '@davra/shared';
 import { Injectable, Logger, type OnModuleInit } from '@nestjs/common';
 import { type Context, InlineKeyboard } from 'grammy';
 import type { InlineQueryResultArticle } from 'grammy/types';
@@ -56,6 +56,10 @@ export class BotUpdatesService implements OnModuleInit {
     bot.command('lang', (ctx) => this.onLangMenu(ctx));
     bot.command('challenge', (ctx) => this.onChallenge(ctx));
     bot.callbackQuery(/^lang:(uz|ru|en)$/, (ctx) => this.onLangChosen(ctx));
+    bot.callbackQuery('gc:start', async (ctx) => {
+      await ctx.answerCallbackQuery();
+      await this.onChallenge(ctx, '');
+    });
     bot.callbackQuery(/^ads:off:([0-9a-f-]{36})$/, (ctx) => this.onAdsOff(ctx));
     bot.on('inline_query', (ctx) => this.onInlineQuery(ctx));
     bot.on('my_chat_member', (ctx) => this.onMyChatMember(ctx));
@@ -78,9 +82,13 @@ export class BotUpdatesService implements OnModuleInit {
     const links = this.bots.links;
 
     if (ctx.chat.type !== 'private') {
-      await ctx.reply(botText(locale, 'groupHello'), {
-        reply_markup: new InlineKeyboard().url(botText(locale, 'openApp'), miniAppLink(links)),
-      });
+      const arg = typeof ctx.match === 'string' ? ctx.match.trim() : '';
+      // "Add to group" links (`?startgroup=challenge`) arrive as `/start challenge`: start one at once.
+      if (arg === 'challenge' && (ctx.chat.type === 'group' || ctx.chat.type === 'supergroup')) {
+        await this.onChallenge(ctx, '');
+        return;
+      }
+      await ctx.reply(botText(locale, 'groupAdded'), { reply_markup: this.groupKeyboard(locale) });
       return;
     }
 
@@ -107,65 +115,47 @@ export class BotUpdatesService implements OnModuleInit {
     }
 
     const share = decodeStartParam(payload);
-    if (share?.kind === 'quiz') {
-      const quiz = await this.prisma.quiz.findUnique({
-        where: { publicId: share.objectId },
-        select: { status: true, author: { select: { displayName: true } } },
+    if (share) {
+      // Same screen as the Mini App's `startapp` route; a web_app button keeps `ref` and `src`.
+      const url = webAppUrl(links, localizedPath(locale, sharePath(share)), {
+        ref: share.refUserId,
+        src: share.src ?? (share.kind === 'group_challenge' ? 'group' : 'telegram'),
       });
-      if (quiz?.status === 'published') {
-        const url = webAppUrl(links, localizedPath(locale, `/q/${share.objectId}`), {
-          ref: share.refUserId,
-          src: share.src ?? 'telegram',
+      let text = botText(locale, 'openApp');
+      let button = botText(locale, 'openApp');
+      if (share.kind === 'quiz') {
+        const quiz = await this.prisma.quiz.findUnique({
+          where: { publicId: share.objectId },
+          select: { status: true, author: { select: { displayName: true } } },
         });
-        await ctx.reply(botText(locale, 'quizInvite', { name: quiz.author.displayName }), {
-          reply_markup: new InlineKeyboard().webApp(botText(locale, 'openQuiz'), url),
-        });
+        if (quiz?.status === 'published') {
+          text = botText(locale, 'quizInvite', { name: quiz.author.displayName });
+          button = botText(locale, 'openQuiz');
+        } else {
+          text = '';
+        }
+      } else if (share.kind === 'duel') {
+        text = button = botText(locale, 'openDuel');
+      } else if (share.kind === 'group_challenge') {
+        text = button = botText(locale, 'openGroupChallenge');
+      }
+      if (text) {
+        await ctx.reply(text, { reply_markup: new InlineKeyboard().webApp(button, url) });
         return;
       }
-    } else if (share?.kind === 'duel') {
-      const url = webAppUrl(links, localizedPath(locale, `/d/${share.objectId}`), {
-        ref: share.refUserId,
-        src: share.src ?? 'telegram',
-      });
-      await ctx.reply(botText(locale, 'openDuel'), {
-        reply_markup: new InlineKeyboard().webApp(botText(locale, 'openDuel'), url),
-      });
-      return;
-    } else if (share?.kind === 'group_challenge') {
-      const url = webAppUrl(links, localizedPath(locale, `/g/${share.objectId}`), {
-        ref: share.refUserId,
-        src: share.src ?? 'group',
-      });
-      await ctx.reply(botText(locale, 'openGroupChallenge'), {
-        reply_markup: new InlineKeyboard().webApp(botText(locale, 'openGroupChallenge'), url),
-      });
-      return;
-    } else if (share?.kind === 'letter_box') {
-      // A web_app button opens the box with ref/src, like a quiz link (no Mini App short name needed).
-      const url = webAppUrl(links, localizedPath(locale, `/l/${share.objectId}`), {
-        ref: share.refUserId,
-        src: share.src ?? 'telegram',
-      });
-      await ctx.reply(botText(locale, 'openApp'), {
-        reply_markup: new InlineKeyboard().webApp(botText(locale, 'openApp'), url),
-      });
-      return;
-    } else if (share?.kind === 'prize') {
-      // A prize link opens the prizes screen in the Mini App. (A `?start=` URL button would only
-      // lead back to this same chat message, so the button must be a web_app one.)
-      const url = webAppUrl(links, localizedPath(locale, '/prizes'), {
-        ref: share.refUserId,
-        src: share.src ?? 'telegram',
-      });
-      await ctx.reply(botText(locale, 'openApp'), {
-        reply_markup: new InlineKeyboard().webApp(botText(locale, 'openApp'), url),
-      });
-      return;
     }
 
     await ctx.reply(botText(locale, 'welcome', { name: ctx.from.first_name }), {
       reply_markup: this.welcomeKeyboard(locale),
     });
+  }
+
+  /** Group buttons: start a challenge right here, or open the app (URL buttons only in groups). */
+  private groupKeyboard(locale: BotLocale): InlineKeyboard {
+    return new InlineKeyboard()
+      .text(botText(locale, 'startChallenge'), 'gc:start')
+      .row()
+      .url(botText(locale, 'openApp'), miniAppLink(this.bots.links));
   }
 
   private welcomeKeyboard(locale: BotLocale): InlineKeyboard {
@@ -199,7 +189,7 @@ export class BotUpdatesService implements OnModuleInit {
   }
 
   /** `/challenge [blitz|words] [hours]` in a group (TZ 4.5): the bot posts one challenge card. */
-  async onChallenge(ctx: Context): Promise<void> {
+  async onChallenge(ctx: Context, argsOverride?: string): Promise<void> {
     const chat = ctx.chat;
     if (!chat || !ctx.from) return;
     const locale = await this.localeFor(ctx.from.id, ctx.from.language_code);
@@ -212,7 +202,7 @@ export class BotUpdatesService implements OnModuleInit {
       chatTitle: chat.title ?? null,
       telegramId: ctx.from.id,
       languageCode: ctx.from.language_code,
-      args: typeof ctx.match === 'string' ? ctx.match : '',
+      args: argsOverride ?? (typeof ctx.match === 'string' ? ctx.match : ''),
     });
     if (outcome.ok) return; // the card itself is the answer
     const key = {
@@ -349,5 +339,28 @@ export class BotUpdatesService implements OnModuleInit {
       update: { type: chat.type, title, status: mapped, addedBy: BigInt(update.from.id) },
     });
     this.logger.log(`chat ${chat.id} (${chat.type}) → ${mapped}`);
+
+    const old = update.old_chat_member.status;
+    const joined =
+      (old === 'left' || old === 'kicked') && (mapped === 'member' || mapped === 'administrator');
+    if (!joined) return;
+    const locale = await this.localeFor(update.from.id);
+    try {
+      if (chat.type === 'group' || chat.type === 'supergroup') {
+        // Added to a group: say how to play right away (TZ 4.5).
+        await ctx.api.sendMessage(chat.id, botText(locale, 'groupAdded'), {
+          reply_markup: this.groupKeyboard(locale),
+        });
+      } else if (chat.type === 'channel' && mapped === 'administrator') {
+        // Made a channel admin: tell the person who did it what to do next (TZ 2.1).
+        await ctx.api.sendMessage(
+          update.from.id,
+          botText(locale, 'channelAdded', { title: title ?? '' }),
+        );
+      }
+    } catch (error) {
+      // No write access (e.g. the person never pressed Start): the join itself is already saved.
+      this.logger.warn(`greeting for chat ${chat.id} not sent: ${String(error)}`);
+    }
   }
 }

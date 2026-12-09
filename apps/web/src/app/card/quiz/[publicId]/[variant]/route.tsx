@@ -1,7 +1,7 @@
 import { getTranslations } from 'next-intl/server';
 import { ImageResponse } from 'next/og';
 import { CARD_SIZES, type CardVariant, loadArt, loadFont, cachedPng } from '@/lib/og';
-import { fetchPublicQuiz } from '@/lib/server-api';
+import { fetchPublicQuiz, webBaseUrl } from '@/lib/server-api';
 
 // Share cards (TZ 2.2, 13.1.5): Story 1080×1920 with a "link here" frame, preview 1200×630.
 // Rendered by Satori + resvg (bundled in next/og) over generated art (assets/cards/quiz-story.jpg).
@@ -20,6 +20,10 @@ export async function GET(
   const t = await getTranslations({ locale: quiz.lang, namespace: 'card' });
   const title = t('title', { name: quiz.authorName });
   const subtitle = t('subtitle', { count: quiz.questionCount });
+  // The hook under the link frame: "be the first" on an empty test, social proof after (TZ 2.2).
+  const hook =
+    quiz.friendsAnswered > 0 ? t('hookSome', { count: quiz.friendsAnswered }) : t('hookFirst');
+  const site = webBaseUrl().host;
   const size = CARD_SIZES[variant as CardVariant];
   const story = variant === 'story';
   const bg = await loadArt('quiz-story');
@@ -79,6 +83,9 @@ export async function GET(
         <div style={{ display: 'flex', fontSize: 84, lineHeight: 1.08, textShadow: SHADOW }}>
           {title}
         </div>
+        <div style={{ display: 'flex', fontSize: 50, color: '#ffd27a', textShadow: SHADOW }}>
+          {t('question')}
+        </div>
         <div
           style={{
             display: 'flex',
@@ -95,7 +102,20 @@ export async function GET(
       <div
         style={{
           position: 'absolute',
-          bottom: 150,
+          bottom: 410,
+          display: 'flex',
+          width: '100%',
+          justifyContent: 'center',
+          fontSize: 50,
+          textShadow: SHADOW,
+        }}
+      >
+        {hook}
+      </div>
+      <div
+        style={{
+          position: 'absolute',
+          bottom: 160,
           left: 160,
           width: 760,
           height: 230,
@@ -114,15 +134,18 @@ export async function GET(
       <div
         style={{
           position: 'absolute',
-          bottom: 70,
+          bottom: 50,
           display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          gap: 8,
           width: '100%',
-          justifyContent: 'center',
           fontSize: 34,
-          opacity: 0.85,
         }}
       >
-        {t('cta')}
+        <div style={{ display: 'flex', opacity: 0.9 }}>{t('cta')}</div>
+        {/* The address for anyone who cannot tap the sticker. */}
+        <div style={{ display: 'flex', fontSize: 30, opacity: 0.6 }}>{site}</div>
       </div>
     </div>
   ) : (

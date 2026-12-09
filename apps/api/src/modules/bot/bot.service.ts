@@ -1,4 +1,9 @@
-import { Injectable, Logger, type OnApplicationShutdown } from '@nestjs/common';
+import {
+  Injectable,
+  Logger,
+  type OnApplicationBootstrap,
+  type OnApplicationShutdown,
+} from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Bot } from 'grammy';
 import type { BotFullInfo } from 'grammy/types';
@@ -19,13 +24,14 @@ export const ALLOWED_UPDATES = [
  * `botInfo` is built from configuration so no `getMe` call is needed at start-up.
  */
 @Injectable()
-export class BotService implements OnApplicationShutdown {
+export class BotService implements OnApplicationBootstrap, OnApplicationShutdown {
   private readonly logger = new Logger(BotService.name);
   readonly bot: Bot;
   readonly links: BotLinkConfig;
   private polling = false;
+  private refresh?: NodeJS.Timeout;
 
-  constructor(config: ConfigService<EnvVars, true>) {
+  constructor(private readonly config: ConfigService<EnvVars, true>) {
     const token = config.get('TELEGRAM_BOT_TOKEN', { infer: true });
     const username = config.get('TELEGRAM_BOT_USERNAME', { infer: true });
     const botInfo = {
@@ -45,7 +51,35 @@ export class BotService implements OnApplicationShutdown {
       botUsername: username,
       miniAppName: config.get('TELEGRAM_MINI_APP_NAME', { infer: true }),
       webBaseUrl: config.get('WEB_BASE_URL', { infer: true }),
+      mainApp: false,
     };
+  }
+
+  /**
+   * Reads `has_main_web_app` so share links can open the app in one tap (`?startapp=`). Checked
+   * again every 10 minutes: switching the Main Mini App on in BotFather needs no deploy.
+   */
+  onApplicationBootstrap(): void {
+    // Tests run with a fake token: never call Telegram from them.
+    if (this.config.get('NODE_ENV', { infer: true }) === 'test') return;
+    void this.detectMainApp();
+    this.refresh = setInterval(() => void this.detectMainApp(), 10 * 60_000);
+    this.refresh.unref();
+  }
+
+  async detectMainApp(): Promise<boolean> {
+    try {
+      const me = (await this.bot.api.getMe()) as { has_main_web_app?: boolean };
+      const mainApp = me.has_main_web_app === true;
+      if (mainApp !== this.links.mainApp)
+        this.logger.log(`Main Mini App: ${mainApp ? 'on' : 'off'}`);
+      this.links.mainApp = mainApp;
+    } catch (error) {
+      this.logger.warn(
+        `getMe failed, share links keep ?${this.links.mainApp ? 'startapp' : 'start'}=: ${String(error)}`,
+      );
+    }
+    return this.links.mainApp;
   }
 
   /** Long polling for local development (TELEGRAM_BOT_MODE=polling). */
@@ -60,6 +94,7 @@ export class BotService implements OnApplicationShutdown {
   }
 
   async onApplicationShutdown(): Promise<void> {
+    if (this.refresh) clearInterval(this.refresh);
     if (this.polling) await this.bot.stop();
   }
 }

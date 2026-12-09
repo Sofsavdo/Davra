@@ -898,6 +898,13 @@ body:has(.bottom-nav) {
   text-decoration: none;
   box-shadow: var(--shadow-lift);
 }
+button.feature-card {
+  width: 100%;
+  border: 0;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
 .feature-card::after {
   content: '';
   position: absolute;

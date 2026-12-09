@@ -61,6 +61,11 @@ export class BotSetupService implements OnApplicationBootstrap {
         language_code: lang as 'uz' | 'ru' | 'en',
       });
     }
+    // The chat's menu button opens the app on the current domain, so a domain change needs no BotFather step.
+    const base = this.config.get('WEB_BASE_URL', { infer: true }).replace(/\/+$/, '');
+    await api.setChatMenuButton({
+      menu_button: { type: 'web_app', text: 'Davra', web_app: { url: `${base}/` } },
+    });
     this.logger.log(`Telegram webhook registered at ${url}`);
   }
 }

@@ -9,13 +9,14 @@ export const PUBLIC_ID_LENGTH = 10;
 const PUBLIC_ID_RE = /^[A-Za-z0-9]{10}$/;
 const BASE62 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
 
-/** Kinds of shareable objects (TZ 3.2): test, letter box, duel, group challenge, prize page. */
+/** Kinds of shareable objects (TZ 3.2): test, letter box, duel, group challenge, prize page, card. */
 export const SHARE_KINDS = {
   t: 'quiz',
   l: 'letter_box',
   d: 'duel',
   g: 'group_challenge',
   p: 'prize',
+  c: 'card',
 } as const;
 export type ShareKindCode = keyof typeof SHARE_KINDS;
 export type ShareKind = (typeof SHARE_KINDS)[ShareKindCode];
@@ -94,4 +95,26 @@ export function decodeStartParam(value: string | null | undefined): SharePayload
 
 export function isShareSource(value: unknown): value is ShareSource {
   return typeof value === 'string' && (Object.values(SHARE_SOURCES) as string[]).includes(value);
+}
+
+/**
+ * The bot address that carries a share payload (TZ 3.2). With the bot's Main Mini App switched on
+ * in BotFather, `?startapp=` opens the app straight on the shared object (one tap); otherwise
+ * `?start=` opens the bot chat, which answers with a button into the app. Both keep `ref` and `src`.
+ */
+export function botShareLink(bot: string, payload: SharePayload, mainApp: boolean): string {
+  return `https://t.me/${bot}?${mainApp ? 'startapp' : 'start'}=${encodeStartParam(payload)}`;
+}
+
+/** Path in the app that a share payload opens; shared by the bot and the Mini App start route. */
+export function sharePath(payload: SharePayload): string {
+  const base: Record<ShareKind, string> = {
+    quiz: '/q',
+    letter_box: '/l',
+    duel: '/d',
+    group_challenge: '/g',
+    card: '/c',
+    prize: '/prizes',
+  };
+  return payload.kind === 'prize' ? base.prize : `${base[payload.kind]}/${payload.objectId}`;
 }

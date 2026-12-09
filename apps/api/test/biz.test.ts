@@ -103,6 +103,12 @@ describe('BIZ friendship test (TZ 4.1, 2.2)', () => {
   afterAll(() => app.close());
 
   describe('creating', () => {
+    it('tells the web which bot address share links use (TZ 3.2)', async () => {
+      const res = await http().get('/api/v1/share/config').expect(200);
+      expect(res.body).toEqual({ bot: expect.any(String), mainApp: false });
+      expect(res.headers['cache-control']).toContain('max-age=300');
+    });
+
     it('builds a quiz of 2 seasonal + 8 daily questions in the author language', async () => {
       const author = await guest('Malika', { ageGroup: '16_17', lang: 'ru' });
       const res = await http()

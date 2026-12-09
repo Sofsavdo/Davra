@@ -20,6 +20,11 @@ const uz = {
   inlineQuizTitle: 'Meni qanchalik yaxshi bilasan?',
   inlineQuizDescription: '{count} ta savol · do‘stlik testi',
   inlineCreate: 'Test yaratish',
+  groupAdded:
+    'Salom! Men Davra botiman 🎲 Guruhda o‘yin boshlash uchun pastdagi tugmani bosing yoki /challenge yozing (so‘z o‘yini: /challenge words). Hamma bitta kartada bellashadi, natijalar shu yerda yangilanadi.',
+  startChallenge: '🏁 Chellenjni boshlash',
+  channelAdded:
+    '✅ Bot «{title}» kanalida admin bo‘ldi. Endi testingiz sahifasida «Kanalimga joylash»ga kanal nomini yozing — bot testni joylaydi va natijalarni o‘zi yangilab turadi.',
   groupHello: 'Salom! Men guruh xabarlarini o‘qimayman — faqat o‘yin kartalarini yuboraman.',
   letterWord: 'Maktubingdan yana bir so‘z ochildi — kim yozganini top!',
   openLetters: 'Maktublarni ochish',
@@ -78,6 +83,11 @@ const ru: Record<BotMessageKey, string> = {
   inlineQuizTitle: 'Насколько хорошо ты меня знаешь?',
   inlineQuizDescription: 'Вопросов: {count} · тест дружбы',
   inlineCreate: 'Создать тест',
+  groupAdded:
+    'Привет! Я бот Davra 🎲 Чтобы начать игру в группе, нажмите кнопку ниже или напишите /challenge (игра в слова: /challenge words). Все соревнуются на одной карточке, результаты обновляются здесь.',
+  startChallenge: '🏁 Начать челлендж',
+  channelAdded:
+    '✅ Бот стал админом канала «{title}». Теперь на странице теста в «Опубликовать в канале» укажите канал — бот опубликует тест и сам будет обновлять результаты.',
   groupHello: 'Привет! Я не читаю сообщения группы — только отправляю игровые карточки.',
   letterWord: 'В твоём письме открылось ещё одно слово — угадай, кто написал!',
   openLetters: 'Открыть письма',
@@ -133,6 +143,11 @@ const en: Record<BotMessageKey, string> = {
   inlineQuizTitle: 'How well do you know me?',
   inlineQuizDescription: '{count} questions · friendship test',
   inlineCreate: 'Create a test',
+  groupAdded:
+    'Hi! I’m the Davra bot 🎲 To start a game in this group, press the button below or type /challenge (word game: /challenge words). Everyone competes on one card and the results update here.',
+  startChallenge: '🏁 Start a challenge',
+  channelAdded:
+    '✅ The bot is now an admin of “{title}”. On your test’s page, enter the channel under “Post to my channel” — the bot posts the test and keeps the results up to date.',
   groupHello: 'Hi! I don’t read group messages — I only post game cards.',
   letterWord: 'Another word opened in your letter — guess who wrote it!',
   openLetters: 'Open letters',

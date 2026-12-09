@@ -304,7 +304,8 @@
     "delete": "Delete test",
     "deleteWarning": "The test will be deleted and the link will stop working. Are you sure?",
     "done": "Done",
-    "tierLadder": "Tiers"
+    "tierLadder": "Tiers",
+    "inviteText": "How well do you know me? Take my test 👇"
   },
   "tiers": {
     "none": "Basic",
@@ -316,7 +317,10 @@
     "title": "How well do you know {name}?",
     "subtitle": "{count} questions · friendship test",
     "linkHere": "Link here",
-    "cta": "Answer and create your own"
+    "cta": "Answer and create your own",
+    "hookFirst": "No one has climbed yet. Be the first ;)",
+    "hookSome": "{count} friends already climbed — and you?",
+    "question": "Where is your place on my mountain?"
   },
   "letters": {
     "loading": "Loading…",
@@ -1601,7 +1605,8 @@
     "linkHere": "Link here",
     "cta": "Make yours too",
     "recapAlt": "Season recap",
-    "recapLine": "{friends} friends · {xp} XP"
+    "recapLine": "{friends} friends · {xp} XP",
+    "inviteText": "I made you a card 🎁 Open it and make your own 👇"
   },
   "season": {
     "banner": "Season: {name}",
@@ -1874,5 +1879,11 @@
       "title": "Account blocked",
       "text": "This account was blocked for breaking the community rules. Games and messages are no longer available."
     }
+  },
+  "addBot": {
+    "groupTitle": "Play in a group",
+    "groupText": "Add the bot to your group — everyone competes on one card and the results update in the group.",
+    "groupButton": "Add to a group",
+    "channelButton": "1. Make the bot a channel admin"
   }
 }

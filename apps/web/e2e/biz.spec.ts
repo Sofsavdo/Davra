@@ -120,6 +120,32 @@ test.describe('BIZ friendship test (TZ 4.1, 2.2)', () => {
     );
   });
 
+  test('shares go out on the bot address, not the web domain (TZ 3.2)', async ({
+    page,
+    context,
+  }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    await page.addInitScript(() => {
+      // Desktop Chromium may have a share sheet; force the copy path the test can read.
+      Object.defineProperty(navigator, 'share', { value: undefined });
+    });
+    const publicId = await createQuiz(page, uniqueName('Bot'));
+    await page.getByRole('button', { name: 'Boshqa joyga yuborish' }).click();
+    await expect(page.getByText('Havola nusxalandi')).toBeVisible();
+    const link = await page.evaluate(() => navigator.clipboard.readText());
+    expect(link).toMatch(
+      new RegExp(`^https://t\\.me/\\w+\\?start(app)?=t_${publicId}_[A-Za-z0-9]{10}_o$`),
+    );
+
+    // Instagram gets a short web link (friends without Telegram play in the browser).
+    await page.goto(`/s/t_${publicId}__i`);
+    await expect(page).toHaveURL(new RegExp(`/q/${publicId}\\?src=instagram$`));
+
+    // Groups: one tap adds the bot to a group (Telegram then sends `/start challenge` there).
+    await page.goto('/play');
+    await expect(page.getByTestId('add-to-group')).toBeVisible();
+  });
+
   test('a Mini App startapp link opens the shared test with ref and src (TZ 3.2)', async ({
     page,
     browser,

@@ -880,3 +880,28 @@ Tablets now use the same shell as desktop in compact form: a 76 px icon rail (ho
 - Not wired, owner to decide: `platform.name` and `platform.logo_url` can be edited but the app shows the
   built-in name and logo (Q113).
 - e2e: `admin-wiring.spec.ts` (hidden tile, data requests, blocked screen).
+
+## M13.18 — Viral loops: bot links, groups, channels, stories, short domain (TZ 2.1, 2.2, 3.2, 3.3, 4.5)
+
+- **Every Telegram share goes out on the bot address.** The API reads `getMe.has_main_web_app` at start-up
+  (and every 10 min). With the Main Mini App switched on in BotFather, links are
+  `t.me/<bot>?startapp=<payload>` (one tap into the shared object); without it, `?start=<payload>` (bot chat
+  with an "open" button). The web learns the form from `GET /api/v1/share/config` (`{ bot, mainApp }`).
+  Test, duel, card and letter-box shares, the "share elsewhere" button and "my test" all use it, with an
+  invitation text in Telegram's share screen. A new share kind `c` (card) is routed by the bot and the Mini App.
+- **Instagram Story** keeps a web link, like Archa does, but short: `<site>/s/<payload>` redirects to the
+  object with `ref` and `src=instagram`, so a friend without Telegram plays in the browser (guest-first).
+- **Story card** (quiz): a hook line under the title ("Tog‘imda sening joying qayerda?"), "be the first" on an
+  empty test / "N friends already climbed" after, and the site address under the link frame.
+- **Groups.** Play hub and the group challenge page have "Guruhda o‘ynash → Guruhga qo‘shish"
+  (`t.me/<bot>?startgroup=challenge`). Telegram then sends `/start challenge` in the group and the bot posts a
+  challenge card at once. When the bot joins any group it greets with a "🏁 Chellenjni boshlash" button
+  (works for whoever presses it) and an "open" button; `/challenge` still works.
+- **Channels.** "Kanalimga joylash" now starts with "1. Botni kanalga admin qilish"
+  (`?startchannel&admin=post_messages+edit_messages`). When the bot becomes a channel admin it writes to the
+  person who added it what to do next.
+- **Menu button** is set at start-up to the current web address, so a domain change needs no BotFather step for it.
+- **Domain**: the web moved from the generated Railway name to `https://davra.up.railway.app`
+  (`WEB_BASE_URL` on web/api/worker, `WEB_ORIGINS` on api/worker). Webhook and all bot buttons follow it.
+- Tests: `bot-links.test.ts`, bot integration (group greeting, `/start challenge`, channel admin, card
+  payload), `share/config`, start-route; e2e: share link is a bot link, `/s/` redirect, add-to-group card.

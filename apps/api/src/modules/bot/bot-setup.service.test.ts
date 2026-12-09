@@ -7,6 +7,7 @@ function make(env: Record<string, string>) {
   const api = {
     setWebhook: vi.fn().mockResolvedValue(true),
     setMyCommands: vi.fn().mockResolvedValue(true),
+    setChatMenuButton: vi.fn().mockResolvedValue(true),
   };
   const config = { get: (k: string) => env[k] } as unknown as ConfigService<never, true>;
   const service = new BotSetupService({ bot: { api } } as unknown as BotService, config);
@@ -28,6 +29,10 @@ describe('BotSetupService', () => {
       expect.objectContaining({ secret_token: 'secret-secret-secret' }),
     );
     expect(api.setMyCommands).toHaveBeenCalledTimes(4);
+    // The menu button follows the domain: no BotFather step after a domain change.
+    expect(api.setChatMenuButton).toHaveBeenCalledWith({
+      menu_button: { type: 'web_app', text: 'Davra', web_app: { url: 'https://davra.example/' } },
+    });
   });
 
   it('does nothing outside webhook mode or on a non-https URL', async () => {

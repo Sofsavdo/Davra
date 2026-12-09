@@ -1,10 +1,11 @@
-import { Body, Controller, HttpCode, Post, UseGuards } from '@nestjs/common';
-import { ApiNoContentResponse, ApiTags } from '@nestjs/swagger';
+import { Body, Controller, Get, Header, HttpCode, Post, UseGuards } from '@nestjs/common';
+import { ApiNoContentResponse, ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import { OptionalAuthGuard, ViewerUser } from '../../common/auth/auth.guard';
 import { RateLimit, RateLimitGuard } from '../../common/rate-limit/rate-limit';
 import { type AuthUser } from '../../common/request';
 import { ShareEventsService } from './share-events.service';
-import { ShareEventDto } from './share.dto';
+import { BotService } from '../bot/bot.service';
+import { ShareConfigDto, ShareEventDto } from './share.dto';
 
 @ApiTags('share')
 @UseGuards(OptionalAuthGuard, RateLimitGuard)
@@ -25,5 +26,19 @@ export class ShareController {
       userId: viewer?.id,
       refUserId: await this.events.userIdByPublicId(dto.ref),
     });
+  }
+}
+
+/** Public, cacheable: which bot address share links use (TZ 3.2). */
+@ApiTags('share')
+@Controller('share')
+export class ShareConfigController {
+  constructor(private readonly bots: BotService) {}
+
+  @Get('config')
+  @Header('Cache-Control', 'public, max-age=300')
+  @ApiOkResponse({ type: ShareConfigDto })
+  config(): ShareConfigDto {
+    return { bot: this.bots.links.botUsername, mainApp: this.bots.links.mainApp };
   }
 }

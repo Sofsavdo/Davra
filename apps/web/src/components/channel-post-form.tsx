@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { type ChannelPost, channelPostsApi } from '@/lib/channel-posts';
+import { AddToChannelButton } from './add-bot';
 import { ErrorText } from './error-text';
 import { useSession } from './session-provider';
 
@@ -59,6 +60,7 @@ export function ChannelPostForm({ publicId }: { publicId: string }) {
     <section className="card stack" data-testid="channel-post">
       <h2>{t('title')}</h2>
       <p className="hint">{t('intro')}</p>
+      <AddToChannelButton />
       <input
         value={channel}
         onChange={(e) => setChannel(e.target.value)}
