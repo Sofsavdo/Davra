@@ -22,7 +22,7 @@ import { StreaksService } from './modules/streaks/streaks.service';
 import { PrizeLifecycleService } from './modules/prizes/prize-lifecycle.service';
 import { AlertsService } from './modules/alerts/alerts.service';
 import { SellzenConnectorService } from './modules/prizes/sellzen-connector.service';
-import { GateRecheckService } from './modules/gate/gate-recheck.service';
+import { TasksRecheckService } from './modules/tasks/tasks-recheck.service';
 import { CampaignsService } from './modules/sponsors/campaigns.service';
 import {
   NotificationProcessor,
@@ -67,7 +67,7 @@ export class WorkersService implements OnApplicationBootstrap, OnApplicationShut
     private readonly quality: QuestionQualityService,
     private readonly lettersDaily: LettersDailyService,
     private readonly campaigns: CampaignsService,
-    private readonly gateRecheck: GateRecheckService,
+    private readonly tasksRecheck: TasksRecheckService,
     private readonly broadcasts: BroadcastEngineService,
     private readonly prizeLifecycle: PrizeLifecycleService,
     private readonly sellzen: SellzenConnectorService,
@@ -108,7 +108,7 @@ export class WorkersService implements OnApplicationBootstrap, OnApplicationShut
         if (job.name === 'question-quality') return this.quality.run();
         if (job.name === 'letters-daily') return this.lettersDaily.run();
         if (job.name === 'campaign-lifecycle') return this.campaigns.tick();
-        if (job.name === 'gate-recheck') return this.gateRecheck.run();
+        if (job.name === 'gate-recheck') return this.tasksRecheck.run();
         if (job.name === 'prize-lifecycle') {
           const result = await this.prizeLifecycle.tick();
           await this.sellzen.autoReplenish();

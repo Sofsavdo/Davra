@@ -24,10 +24,12 @@ import {
   useProgressQuery,
   usePublicStats,
   useSeasonQuery,
+  useTasksQuery,
 } from '@/lib/queries';
 import { useQuery, useScreenReady } from '@/lib/query';
 import { useSession } from './session-provider';
 import { SocialProof } from './social-proof';
+import { TasksTeaser } from './tasks-card';
 import { BrandMark } from './brand-mark';
 import { LanguageSwitcher } from './language-switcher';
 import { GameIcon, type GameLook } from './game-icon';
@@ -200,6 +202,7 @@ export function HomeView() {
           KEYS.progress,
           KEYS.answered,
           KEYS.milestones,
+          KEYS.tasks,
           // the "my test" ranking, once we know there is a test
           mine.settled ? (published[0] ? boardQueryKey(published[0].publicId) : null) : KEYS.mine,
         ]
@@ -211,6 +214,7 @@ export function HomeView() {
   useProgressQuery();
   useAnsweredQuizzes();
   useMilestones();
+  useTasksQuery();
   const firstId = published[0]?.publicId;
   useQuery(firstId ? boardQueryKey(firstId) : null, () => bizApi.leaderboard(firstId!), {
     enabled: authReady,
@@ -303,6 +307,7 @@ export function HomeView() {
             </div>
             <div className="home-side stack">
               <ClimbCard />
+              <TasksTeaser />
               {quiz && <HeroCard compact />}
               <AnsweredTests />
               {me.isTelegramVerified ? (

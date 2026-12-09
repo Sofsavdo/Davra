@@ -104,10 +104,11 @@ function markCells(table: HTMLTableElement) {
       const controlText = Array.from(cell.querySelectorAll('button, a'))
         .map((el) => el.textContent ?? '')
         .join('')
-        .trim();
+        .replace(/\s+/g, '');
+      // Spaces between buttons are not text of their own.
       cell.toggleAttribute(
         'data-actions',
-        controls > 0 && !hasField && controlText.length >= text.length,
+        controls > 0 && !hasField && controlText.length >= text.replace(/\s+/g, '').length,
       );
       cell.toggleAttribute(
         'data-nw',

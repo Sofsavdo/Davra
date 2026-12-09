@@ -28,6 +28,7 @@ import { Reports } from './views/reports';
 import { LiveNow } from './views/live';
 import { Growth } from './views/growth';
 import { Promo } from './views/promo';
+import { Tasks } from './views/tasks';
 
 export function SectionView({ section }: { section: SectionId }) {
   switch (section) {
@@ -53,6 +54,8 @@ export function SectionView({ section }: { section: SectionId }) {
       return <Reviews />;
     case 'sponsors':
       return <Sponsors />;
+    case 'tasks':
+      return <Tasks />;
     case 'health':
       return <Health />;
     case 'analytics':

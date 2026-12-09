@@ -1,9 +1,14 @@
 import { api } from './api';
 
 export interface GateChannel {
-  campaignId: string;
-  /** Public channel username with a leading `@`. */
+  taskId: string;
+  /** `@username` or a `-100…` id. */
   channel: string;
+  /** The link to open (an invite link for a closed channel). */
+  url: string;
+  titles: Record<string, string>;
+  /** XP the person gets for joining (granted once). */
+  xp: number;
   passed: boolean;
 }
 
@@ -14,5 +19,5 @@ export interface GateStatus {
 
 export const gateApi = {
   status: () => api<GateStatus>('GET', '/gate/status'),
-  check: (campaignId: string) => api<{ passed: boolean }>('POST', '/gate/check', { campaignId }),
+  check: (taskId: string) => api<{ passed: boolean }>('POST', '/gate/check', { taskId }),
 };

@@ -5,6 +5,7 @@ import { AppModule } from '../../src/app.module';
 import { configureApp } from '../../src/app.setup';
 import { PrismaService } from '../../src/prisma/prisma.service';
 import { REDIS } from '../../src/redis/redis.module';
+import { TasksService } from '../../src/modules/tasks/tasks.service';
 
 /** Must match TELEGRAM_BOT_TOKEN in vitest.config.ts. */
 export const TEST_BOT_TOKEN = '123456:TEST-integration-token';
@@ -28,4 +29,6 @@ export async function resetState(app: INestApplication): Promise<void> {
     );
   }
   await app.get<Redis>(REDIS).flushdb();
+  // Each instance keeps the active tasks for a few seconds; a fresh database starts without them.
+  app.get(TasksService, { strict: false }).invalidate();
 }

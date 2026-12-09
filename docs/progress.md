@@ -1019,3 +1019,22 @@ Archa went viral on "how well do you know me" and anonymous letters that open la
   - A missing translation for the activation link label is fixed.
   - Word values in stat tiles ("Ulanmagan") are no longer cut.
   - Daily bar charts with only a few days no longer turn into giant blocks.
+
+## Sponsor and Davra channel tasks for XP (2026-12-09)
+
+Owner decision: the only mandatory gate is Davra's own Telegram channel, and only if the admin sets one. Sponsor channels (Sellzen and others) and Instagram are optional tasks that give XP.
+
+- **Admin → "Vazifalar va kanallar"** (`campaigns.read` / `campaigns.write`):
+  - Add, edit, turn off or delete tasks (delete only while nobody has done the task). Each task has: Telegram channel or Instagram link, uz/ru/en titles, XP (0–1000, set by the admin), owner (Davra or a sponsor, optional paid campaign), dates and a completion limit.
+  - "Majburiy" can be ticked only for a Davra Telegram channel (at most 2). With no mandatory channel there is no gate at all.
+  - "Botni tekshirish" checks that the bot is an admin in the channel.
+  - The table shows passed/limit, still in after 24 h and 7 d, and XP given.
+- **Users**: the profile has a "Vazifalar" card (Join + Check for Telegram, Open + Done for Instagram). Home and Prizes show a short teaser with the XP left. Only Telegram-verified users get task XP; guests see a hint.
+- **Rules**
+  - Task XP goes to the XP journal (`source_type 'sponsor_task'`). It raises the level but does not count for the weekly league or prize ranking.
+  - Telegram membership is checked by the bot. Leaving within 7 days takes the XP back (a minus journal row), and coming back later gives no XP again.
+  - If the check fails for technical reasons, the gate lets the user through with no XP. The 24 h and 7 d recheck grants the XP once the user is really in.
+  - Instagram cannot be checked, so "Done" counts only 5 s after "Open". It gives a small XP and no money.
+  - When a task reaches its limit it turns off, and its campaign finishes.
+- The old "follow on Instagram" step in the create flow and the `instagram.follow_url` setting are replaced by an Instagram task (migrated automatically).
+- API: `apps/api/src/modules/tasks` (`/sponsor-tasks`, `/admin/tasks`), migration `20261209200000_sponsor_tasks`. Tests: `test/tasks.test.ts`.

@@ -12,7 +12,7 @@ import { AlertsModule } from './modules/alerts/alerts.module';
 import { PrizeLifecycleModule } from './modules/prizes/prize-lifecycle.module';
 import { SellzenConnectorModule } from './modules/prizes/sellzen-connector.module';
 import { BroadcastEngineModule } from './modules/broadcast/broadcast-engine.module';
-import { GateModule } from './modules/gate/gate.module';
+import { TasksModule } from './modules/tasks/tasks.module';
 import { LettersModule } from './modules/letters/letters.module';
 import { CampaignsModule } from './modules/sponsors/campaigns.module';
 import { ModerationModule } from './modules/moderation/moderation.module';
@@ -37,7 +37,7 @@ import { WorkersService } from './workers.service';
     ModerationModule,
     BizModule,
     LettersModule,
-    GateModule,
+    TasksModule,
     BroadcastEngineModule,
     AlertsModule,
     PrizeLifecycleModule,

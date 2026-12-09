@@ -3,12 +3,14 @@
 import { BadgeCheck, ChevronRight, Flame, Gift, Mail, MapPin, Sparkles } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
-import { useProgressQuery } from '@/lib/queries';
+import { KEYS, useProgressQuery, useTasksQuery } from '@/lib/queries';
+import { useScreenReady } from '@/lib/query';
 import { ConnectTelegram } from './connect-telegram';
 import { ErrorText } from './error-text';
 import { MyData } from './my-data';
 import { PageSkeleton } from './page-skeleton';
 import { useSession } from './session-provider';
+import { TasksCard } from './tasks-card';
 
 /** Level and XP, streak and the weekly league on one screen (TZ 2.3). */
 export function ProgressView() {
@@ -16,6 +18,9 @@ export function ProgressView() {
   const tl = useTranslations('legal');
   const { status, me, isMiniApp } = useSession();
   const { data, error } = useProgressQuery();
+  useTasksQuery();
+  // Level and tasks appear in one frame (the tasks card never pops in under the rest).
+  const tasksReady = useScreenReady([KEYS.tasks], 1200);
 
   if (status === 'loading') return <PageSkeleton row />;
   if (status !== 'signed-in') {
@@ -29,7 +34,7 @@ export function ProgressView() {
       </div>
     );
   }
-  if (!data) return error ? <ErrorText error={error} /> : <PageSkeleton row />;
+  if (!data || !tasksReady) return error ? <ErrorText error={error} /> : <PageSkeleton row />;
 
   const { xp, streak, league } = data;
   const span = Math.max(1, xp.nextLevelXp - xp.levelStartXp);
@@ -137,6 +142,7 @@ export function ProgressView() {
           </ol>
         )}
       </section>
+      <TasksCard />
       {!isMiniApp && me && !me.isTelegramVerified && <ConnectTelegram />}
       <section className="card settings-list" data-testid="profile-settings">
         <h2>{t('settings')}</h2>

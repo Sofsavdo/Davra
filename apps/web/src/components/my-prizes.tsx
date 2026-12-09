@@ -5,11 +5,12 @@ import { useState } from 'react';
 import { Link } from '@/i18n/navigation';
 import { api } from '@/lib/api';
 import { formatDate } from '@/lib/dates';
-import { KEYS, useViewerReady } from '@/lib/queries';
-import { fetchQuery, useQuery } from '@/lib/query';
+import { KEYS, useTasksQuery, useViewerReady } from '@/lib/queries';
+import { fetchQuery, useQuery, useScreenReady } from '@/lib/query';
 import { ErrorText } from './error-text';
 import { PageSkeleton } from './page-skeleton';
 import { useSession } from './session-provider';
+import { TasksTeaser } from './tasks-card';
 
 interface PrizeItem {
   id: string;
@@ -32,6 +33,9 @@ export function MyPrizes() {
     { enabled: useViewerReady() && status === 'signed-in', persist: false },
   );
   const items = data ?? null;
+  useTasksQuery();
+  // The channel-task pointer appears with the list, not after it.
+  const tasksReady = useScreenReady([KEYS.tasks], 1200);
   const [codes, setCodes] = useState<Record<string, { code: string; url: string | null }>>({});
   const [error, setError] = useState<unknown>(null);
   const [copied, setCopied] = useState<string | null>(null);
@@ -71,12 +75,15 @@ export function MyPrizes() {
       </div>
     );
   }
-  if (!items) return loadError ? <ErrorText error={loadError} /> : <PageSkeleton />;
+  if (!items || !tasksReady) {
+    return loadError ? <ErrorText error={loadError} /> : <PageSkeleton />;
+  }
 
   return (
     <div className="stack" data-testid="prizes">
       <h1>{t('title')}</h1>
       <p className="hint">{t('verifyHint')}</p>
+      <TasksTeaser prizes />
       <ErrorText error={error} />
       {items.length === 0 && (
         <div className="empty-state stack" data-testid="prizes-empty">

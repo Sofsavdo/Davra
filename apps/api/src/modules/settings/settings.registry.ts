@@ -223,13 +223,6 @@ export const SETTING_DEFS = {
     max: 200,
     description: 'Most people in one live room (TZ 4.6: 50 until the load test confirms more)',
   },
-  'instagram.follow_url': {
-    type: 'string',
-    default: '',
-    max: 200,
-    description:
-      'Instagram account link for the optional one-time follow offer on Web (TZ 5.1); empty turns the offer off',
-  },
   'milestones.thresholds': {
     type: 'string',
     default: '1000000,3000000',

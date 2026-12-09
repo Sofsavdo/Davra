@@ -31,7 +31,7 @@ const GROUPS: [string, string[]][] = [
   ['prizes', ['prizes.', 'referral.']],
   ['rec', ['rec.']],
   ['broadcast', ['broadcast.']],
-  ['ads', ['adnet.', 'instagram.']],
+  ['ads', ['adnet.']],
   ['game', ['regions.', 'rooms.', 'milestones.', 'channel_posts.', 'xp.']],
 ];
 const groupOf = (key: string) =>

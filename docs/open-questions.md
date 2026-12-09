@@ -203,3 +203,16 @@ or move it to an admin setting.
 ## Q117 — Live presence in the admin panel (TZ 8.2, 11)
 
 - Conservative choice: a person is "online" for 90 s after their last heartbeat; a gap over 150 s starts a new visit. Only signed-in app users (guests included) are counted; anonymous visitors before the first answer are not. Names are shown only to staff with `users.read`; the data lives only in Redis and is never written to the database. Confirm the window and whether Analysts should see names.
+
+## Q118 — Channel subscriptions for XP (TZ 3, 5.1, 6.5) — owner decision 2026-12-09
+
+- **Decided**
+  - Only Davra's own Telegram channel can be mandatory, and only when the admin sets it. Otherwise the app works with no gate.
+  - Sponsor channels are optional tasks. XP amounts are set by the admin.
+  - Task XP is left out of the weekly league and prize ranking.
+  - XP is taken back if the user leaves within 7 days.
+  - Instagram gives level XP only, never money.
+  - Sellzen tasks may be free; other sponsors may pay through a campaign.
+- **Open**
+  - Should the 7-day window be longer?
+  - Should an admin setting cap the total task XP per user?

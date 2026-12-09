@@ -6,6 +6,7 @@ import { type AnsweredQuiz, bizApi, type QuizSummary } from './biz';
 import type { Progress } from './progress';
 import { useQuery } from './query';
 import { type Season, seasonsApi } from './seasons';
+import { type TasksList, tasksApi } from './tasks';
 
 /** Shared cache keys: a screen waits for its keys at once, widgets read the same keys. */
 export const KEYS = {
@@ -19,6 +20,7 @@ export const KEYS = {
   prizes: 'prizes.mine',
   predictions: 'predictions.list',
   games: 'games.status',
+  tasks: 'tasks.list',
 } as const;
 
 /** A test's live ranking (home "my test" card). */
@@ -104,4 +106,11 @@ export function useGameEnabled(): (tile: string) => boolean {
     const code = GAME_CODE_OF[tile];
     return !code || !off.has(code);
   };
+}
+
+/** Channel and Instagram tasks for XP (TZ 3 "homiy vazifalari"). */
+export function useTasksQuery() {
+  const { status } = useSession();
+  const q = useQuery<TasksList>(KEYS.tasks, () => tasksApi.list(), { enabled: useAuthed() });
+  return status === 'signed-in' ? q : { data: null, settled: true };
 }

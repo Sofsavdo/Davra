@@ -112,6 +112,7 @@ export const SECTIONS = [
   { id: 'prizes', permission: 'prizes.read', group: 'prizes' },
   { id: 'promo', permission: 'prizes.read', group: 'prizes' },
   { id: 'sponsors', permission: 'sponsors.read', group: 'prizes' },
+  { id: 'tasks', permission: 'campaigns.read', group: 'prizes' },
   { id: 'reviews', permission: 'prizes.review', group: 'prizes' },
   { id: 'recommend', permission: 'recommendations.read', group: 'prizes' },
   { id: 'finance', permission: 'finance.read', group: 'prizes' },

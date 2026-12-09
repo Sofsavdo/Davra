@@ -2119,6 +2119,130 @@ html[data-playing] .app-main > main :has(> .play-stage) {
   border-top: 1px solid var(--line);
 }
 
+/* ---------- Tasks: join a channel / follow a page for XP ---------- */
+.tasks-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.tasks-head h2 {
+  margin: 0;
+}
+.tasks-head .chip {
+  padding: 4px 10px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.task-list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.task-row {
+  text-align: left;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 10px 12px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--glass);
+}
+.task-row[data-status='done'] {
+  opacity: 0.75;
+}
+.task-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  color: #fff;
+}
+.task-icon.tg {
+  background: linear-gradient(135deg, #2aabee, #229ed9);
+}
+.task-icon.ig {
+  background: linear-gradient(135deg, #f9b233, #e1306c 55%, #833ab4);
+}
+.task-main {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.task-title {
+  overflow-wrap: anywhere;
+}
+.task-meta {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.task-xp {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 750;
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+.task-xp.done {
+  background: transparent;
+  color: var(--success);
+}
+.task-actions {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 8px;
+}
+.task-actions button {
+  min-height: 42px;
+  padding: 8px 14px;
+  font-size: 0.95rem;
+  border-radius: 12px;
+}
+.task-note {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+.task-note.success {
+  color: var(--success);
+  font-weight: 700;
+}
+.task-rules {
+  margin: 0;
+  font-size: 0.85rem;
+}
+.tasks-teaser {
+  text-align: left;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  color: var(--fg);
+  text-decoration: none;
+}
+.tasks-teaser .task-icon {
+  width: 36px;
+  height: 36px;
+}
+.tasks-teaser-text {
+  display: grid;
+  gap: 2px;
+}
+
 /* ---------- Game tiles: the picture and the name say enough ---------- */
 /* Same weight as `.game-grid .game-card` above, so the centred layout wins (picture and name in the
    middle of the tile, no empty corner). */

@@ -3,7 +3,7 @@ import { Redis } from 'ioredis';
 import { generateSync } from 'otplib';
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { GateService } from '../src/modules/gate/gate.service';
+import { TasksService } from '../src/modules/tasks/tasks.service';
 import { hashPassword } from '../src/modules/admin/password';
 import { NotificationsService } from '../src/modules/notifications/notifications.service';
 import { PrizesService } from '../src/modules/prizes/prizes.service';
@@ -24,7 +24,7 @@ describe('Prize recommendations (Q109)', () => {
   let rec: RecommendationsService;
   let settings: SettingsService;
   let prizes: PrizesService;
-  let gate: GateService;
+  let tasks: TasksService;
   const http = () => request(app.getHttpServer());
   const now = new Date();
   const dayKey = closedPeriodKeys('day', now, 1)[0]!;
@@ -39,14 +39,14 @@ describe('Prize recommendations (Q109)', () => {
     rec = app.get(RecommendationsService);
     settings = app.get(SettingsService);
     prizes = app.get(PrizesService);
-    gate = app.get(GateService);
+    tasks = app.get(TasksService);
   });
   beforeEach(async () => {
     await resetState(app);
     await seedAdmin(prisma);
     vi.restoreAllMocks();
     vi.spyOn(app.get(NotificationsService), 'notify').mockResolvedValue('queued');
-    vi.spyOn(gate, 'membership').mockResolvedValue('member');
+    vi.spyOn(tasks, 'membership').mockResolvedValue('member');
     await settings.set('rec.day_vip', 1);
     await settings.set('rec.day_premium', 1);
     await settings.set('rec.day_starter', 1);
@@ -91,25 +91,22 @@ describe('Prize recommendations (Q109)', () => {
         status: 'approved',
       },
     });
-    return prisma.campaign.create({
+    const task = await prisma.sponsorTask.create({
       data: {
+        kind: 'telegram_channel',
         sponsorId: s.id,
-        format: 'channel_gate',
-        name: 'Gate',
-        status: 'active',
-        quantity: 100,
-        unit: 'per_action',
-        priceUzs: 0,
-        startsAt: new Date(Date.now() - 30 * 86_400_000),
-        endsAt: new Date(Date.now() + 30 * 86_400_000),
-        creative: { channel: '@sellzen_uz' },
-        createdBy: '00000000-0000-4000-8000-000000000000',
+        channel: '@sellzen_uz',
+        url: 'https://t.me/sellzen_uz',
+        titles: { uz: 'Sellzen' },
+        xp: 50,
       },
     });
+    tasks.invalidate();
+    return task;
   };
-  const pass = (campaignId: string, userId: string) =>
-    prisma.channelSubscription.create({
-      data: { campaignId, userId, channel: '@sellzen_uz', state: 'verified' },
+  const pass = (taskId: string, userId: string) =>
+    prisma.taskCompletion.create({
+      data: { taskId, userId, state: 'verified', passedAt: new Date() },
     });
 
   /** A winner-quality user: points, one friend, subscribed. */
@@ -264,7 +261,7 @@ describe('Prize recommendations (Q109)', () => {
 
     it('refuses when the person left a required channel, with no prize given', async () => {
       const { b } = await setup();
-      vi.spyOn(gate, 'membership').mockResolvedValue('not_member');
+      vi.spyOn(tasks, 'membership').mockResolvedValue('not_member');
       const [row] = await prisma.prizeRecommendation.findMany({ where: { userId: b.id } });
       const [res] = await rec.award([row!.id], '00000000-0000-4000-8000-000000000000');
       expect(res).toMatchObject({ ok: false, code: 'LEFT_CHANNEL' });

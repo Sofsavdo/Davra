@@ -16,6 +16,7 @@ import { ReportsModule } from './modules/reports/reports.module';
 import { AdsModule } from './modules/ads/ads.module';
 import { BroadcastsModule } from './modules/broadcast/broadcasts.module';
 import { GateModule } from './modules/gate/gate.module';
+import { TasksModule } from './modules/tasks/tasks.module';
 import { LettersModule } from './modules/letters/letters.module';
 import { SponsorsModule } from './modules/sponsors/sponsors.module';
 import { UploadsModule } from './modules/uploads/uploads.module';
@@ -32,7 +33,6 @@ import { WordTopModule } from './modules/word-top/word-top.module';
 import { DailyModule } from './modules/daily/daily.module';
 import { ChannelPostsModule } from './modules/channel-posts/channel-posts.module';
 import { GroupChallengesModule } from './modules/group-challenges/group-challenges.module';
-import { InstagramModule } from './modules/instagram/instagram.module';
 import { MilestonesModule } from './modules/milestones/milestones.module';
 import { RoomsModule } from './modules/rooms/rooms.module';
 import { SeasonsModule } from './modules/seasons/seasons.module';
@@ -76,7 +76,6 @@ import { RedisModule } from './redis/redis.module';
     SeasonsModule,
     ChannelPostsModule,
     MilestonesModule,
-    InstagramModule,
     GroupChallengesModule,
     RoomsModule,
     SettingsModule,
@@ -84,6 +83,7 @@ import { RedisModule } from './redis/redis.module';
     BizModule,
     LettersModule,
     GateModule,
+    TasksModule,
     BroadcastsModule,
     AdsModule,
     FinanceModule,

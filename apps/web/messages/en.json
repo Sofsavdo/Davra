@@ -429,7 +429,8 @@
       "sponsors": "Sponsors and ads",
       "live": "Live",
       "growth": "Growth & sources",
-      "promo": "Promo codes"
+      "promo": "Promo codes",
+      "tasks": "Tasks and channels"
     },
     "reauth": {
       "label": "2FA code for critical actions"
@@ -723,7 +724,6 @@
         "adnet_control_percent": "Control group share that never sees ads (%)",
         "regions_points_per_quiz": "Region points per created quiz",
         "rooms_max_players": "Most people in one live room",
-        "instagram_follow_url": "Instagram link for the one-time follow offer on web; empty = off",
         "milestones_thresholds": "Player-count milestones that earn a Story card, comma separated",
         "channel_posts_max_active_per_user": "Live channel posts one person may keep at a time",
         "regions_user_daily_cap": "Most region points one person can add per day",
@@ -969,7 +969,7 @@
       "prizeInactive": "Inactive",
       "creativeImage": "Ad image (PNG, JPEG or WebP, up to 2 MB, optional)",
       "instagramUrl": "Your Instagram page (optional)",
-      "instagramHint": "Offered once to new web players as a follow suggestion. Not tied to any reward."
+      "instagramHint": "The admin adds it as an Instagram task under “Tasks”; a follow cannot be checked, so it gives XP only and never counts for prizes."
     },
     "finance": {
       "summary": "Totals",
@@ -1792,15 +1792,73 @@
     },
     "table": {
       "empty": "Nothing here yet"
+    },
+    "tasks": {
+      "intro": "The Davra channel can be mandatory: the Mini App asks for it before someone creates their own test. Sponsor channels and Instagram are optional tasks that give XP. Task XP only raises the level; the weekly league and prize ranking leave it out. Anyone who leaves a channel loses the XP at the 24-hour or 7-day re-check.",
+      "gateOn": "Mandatory channel on: {channels}",
+      "gateOff": "No mandatory channel — creating a test has no subscribe step.",
+      "create": "Add a task",
+      "editTitle": "Edit: {title}",
+      "save": "Save",
+      "cancel": "Cancel",
+      "kind": "Type",
+      "kinds": {
+        "telegram_channel": "Telegram channel",
+        "instagram": "Instagram page"
+      },
+      "owner": "Owner",
+      "platform": "Davra (ours)",
+      "campaign": "Campaign (for the report and billing)",
+      "noCampaign": "No campaign",
+      "channel": "Channel (@username or -100… id)",
+      "urlTelegram": "Link (an invite link for a closed channel; leave empty for a public one)",
+      "urlInstagram": "Instagram link",
+      "titleUz": "Name (Uzbek)",
+      "titleRu": "Name (Russian)",
+      "titleEn": "Name (English)",
+      "xp": "XP",
+      "starts": "Starts",
+      "ends": "Ends",
+      "limit": "Limit (people)",
+      "noLimit": "No limit",
+      "sort": "Order",
+      "required": "Mandatory: ask before creating a test",
+      "requiredShort": "mandatory",
+      "active": "Active",
+      "hintPlatform": "The bot must be an admin of the channel. Only Davra’s own channel can be mandatory; at most 2.",
+      "hintSponsor": "A sponsor channel is never mandatory. The bot must be an admin of the channel or the check cannot work.",
+      "hintInstagram": "An Instagram follow cannot be checked: the XP only affects the level, never prizes. No money or gifts.",
+      "botCheck": "Check the bot",
+      "botOk": "Bot is admin: {title}",
+      "botNotAdmin": "The bot is not an admin of this channel — make it one.",
+      "botError": "Channel not found or the bot was not added: {error}",
+      "botBadChannel": "Wrong channel name.",
+      "task": "Task",
+      "state": "State",
+      "states": {
+        "running": "Running",
+        "waiting": "Waiting",
+        "off": "Off"
+      },
+      "passed": "Done by",
+      "after24h": "24 h: stayed / left",
+      "after7d": "7 days: stayed / left",
+      "xpGranted": "XP given",
+      "edit": "Edit",
+      "turnOff": "Switch off",
+      "turnOn": "Switch on",
+      "delete": "Delete",
+      "statsHint": "The sponsor sees totals only. Billing (if any) counts people still in the channel after 7 days."
     }
   },
   "gate": {
     "title": "One small step",
-    "hint": "Before creating a quiz, subscribe to the sponsor channel, then tap “Check”.",
+    "hint": "Before creating a test, join the Davra channel, then tap “Check”.",
     "open": "Open {channel}",
     "check": "Check",
     "notYet": "No subscription yet. Subscribe and tap again.",
-    "free": "Free. No sign-up needed."
+    "free": "Free. No sign-up needed.",
+    "xp": "+{xp} XP"
   },
   "ads": {
     "label": "Advertisement",
@@ -2022,12 +2080,6 @@
     "download": "Download the Story image",
     "home": "Home",
     "noticeLink": "You are Davra player number {number} — open your card"
-  },
-  "instagram": {
-    "title": "Follow us on Instagram",
-    "hint": "Optional: to hear about new games and gifts. It is not required and is not tied to any reward.",
-    "follow": "Open Instagram",
-    "continue": "Continue"
   },
   "groupChallenge": {
     "loading": "Loading…",
@@ -2262,5 +2314,35 @@
   },
   "shareCard": {
     "sponsor": "Sponsor: {name}"
+  },
+  "tasks": {
+    "title": "Tasks",
+    "hint": "Join channels and earn XP. XP raises your level.",
+    "left": "+{xp} XP left",
+    "sponsor": "Sponsor · {name}",
+    "davra": "Davra",
+    "required": "required",
+    "xp": "+{xp} XP",
+    "done": "Done",
+    "join": "Join",
+    "openPage": "Open",
+    "check": "Check",
+    "confirm": "Done",
+    "gained": "+{xp} XP added!",
+    "needTelegram": "XP goes only to a profile with Telegram connected.",
+    "rules": "Each task gives its XP once. If you leave a channel, the XP is taken back. The weekly league and prizes count game points only.",
+    "teaserTitle": "{count, plural, one {# task} other {# tasks}}",
+    "teaserHint": "Do them for +{xp} XP",
+    "prizesTitle": "Join the channels to win prizes",
+    "prizesHint": "Only people who follow the sponsor channels make the prize list.",
+    "notes": {
+      "notYet": "We can’t see you in the channel yet. Join it and tap again.",
+      "checkFailed": "Telegram didn’t answer just now. Try again a little later.",
+      "tooSoon": "Open the page and follow it first, then tap “Done”.",
+      "pending": "Your request was sent. The XP comes once the channel accepts it.",
+      "revoked": "You left the channel, so the XP was taken back.",
+      "needTelegram": "Connect Telegram first.",
+      "error": "Something went wrong. Try again."
+    }
   }
 }

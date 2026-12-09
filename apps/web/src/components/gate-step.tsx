@@ -1,22 +1,23 @@
 'use client';
 
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { type GateChannel, gateApi } from '@/lib/gate';
+import { taskTitle } from '@/lib/tasks';
 import { currentTelegramWebApp } from '@/lib/telegram';
 
 /**
- * Channel gate (TZ 5.1): shown only in the Mini App, only before creating own content.
+ * Channel gate (TZ 5.1): Davra's own channel, shown only in the Mini App, only before creating own content.
  * Any technical failure lets the user through (fail-open).
  */
 export function GateStep({ channels, onDone }: { channels: GateChannel[]; onDone(): void }) {
   const t = useTranslations('gate');
+  const locale = useLocale();
   const [open, setOpen] = useState(channels.filter((c) => !c.passed));
   const [pending, setPending] = useState(false);
   const [notYet, setNotYet] = useState(false);
 
-  function link(channel: string) {
-    const url = `https://t.me/${channel.replace(/^@/, '')}`;
+  function link(url: string) {
     const app = currentTelegramWebApp();
     if (app) app.openTelegramLink(url);
     else window.open(url, '_blank', 'noopener');
@@ -27,7 +28,7 @@ export function GateStep({ channels, onDone }: { channels: GateChannel[]; onDone
     setNotYet(false);
     try {
       const results = await Promise.all(
-        open.map(async (c) => ({ c, passed: (await gateApi.check(c.campaignId)).passed })),
+        open.map(async (c) => ({ c, passed: (await gateApi.check(c.taskId)).passed })),
       );
       const left = results.filter((r) => !r.passed).map((r) => r.c);
       setOpen(left);
@@ -45,13 +46,9 @@ export function GateStep({ channels, onDone }: { channels: GateChannel[]; onDone
       <h2>{t('title')}</h2>
       <p>{t('hint')}</p>
       {open.map((c) => (
-        <button
-          key={c.campaignId}
-          type="button"
-          className="secondary"
-          onClick={() => link(c.channel)}
-        >
-          {t('open', { channel: c.channel })}
+        <button key={c.taskId} type="button" className="secondary" onClick={() => link(c.url)}>
+          {t('open', { channel: taskTitle(c.titles, locale) || c.channel })}
+          {c.xp > 0 && ` · ${t('xp', { xp: c.xp })}`}
         </button>
       ))}
       {notYet && <p role="status">{t('notYet')}</p>}

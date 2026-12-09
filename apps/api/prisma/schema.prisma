@@ -61,6 +61,7 @@ model User {
   restrictions          UserRestriction[]
   dataRequests          DataRequest[]
   channelSubscriptions  ChannelSubscription[]
+  taskCompletions       TaskCompletion[]
   broadcastDeliveries   BroadcastDelivery[]
   vouchers              Voucher[]
   gameSessions          GameSession[]
@@ -868,6 +869,7 @@ model Sponsor {
   campaigns Campaign[]
   invoices  Invoice[]
   prizes    Prize[]
+  tasks     SponsorTask[]
 
   @@index([status])
   @@map("sponsors")
@@ -947,6 +949,7 @@ model Campaign {
   sponsor       Sponsor               @relation(fields: [sponsorId], references: [id], onDelete: Restrict)
   events        CampaignEvent[]
   subscriptions ChannelSubscription[]
+  tasks         SponsorTask[]
   broadcasts    Broadcast[]
   adStats       AdStat[]
   invoices      Invoice[]
@@ -983,8 +986,8 @@ enum SubscriptionState {
   skipped
 }
 
-/// One person passing one channel gate (TZ 5.1). Re-checked 24 h and 7 d later; the sponsor pays only
-/// for people still subscribed after 7 days (net subscribers).
+/// Legacy (read-only): one person passing a sponsor channel gate under the old campaign-based gate. Channel
+/// tasks (`TaskCompletion`) replaced it on 2026-12-09; the rows are kept for old campaign reports.
 model ChannelSubscription {
   id               String            @id @default(uuid()) @db.Uuid
   campaignId       String            @map("campaign_id") @db.Uuid
@@ -1007,6 +1010,94 @@ model ChannelSubscription {
   @@index([passedAt])
   @@index([userId])
   @@map("channel_subscriptions")
+}
+
+/// Telegram: the bot checks membership with `getChatMember`. Instagram: a follow cannot be checked.
+enum TaskKind {
+  telegram_channel
+  instagram
+}
+
+enum TaskState {
+  /// Instagram: the link was opened; confirming it later finishes the task.
+  opened
+  /// Telegram: `getChatMember` says the person is a member. XP is granted.
+  verified
+  /// Instagram: confirmed after opening. XP is granted (it cannot be checked, so it never counts for prizes).
+  done
+  /// A closed channel: a join request was sent. It passes the gate; XP waits until membership is seen.
+  join_requested
+  /// The check failed technically: it passes the gate (fail-open), no XP until a later check sees membership.
+  skipped
+  /// Left the channel at a re-check: the XP was taken back and is never granted again.
+  revoked
+}
+
+/// A task a person may do for XP (TZ 3 "homiy vazifalari", 5.1, 6.5): join a Telegram channel or follow an
+/// Instagram page. A platform task has no sponsor (the Davra channel); only a platform Telegram task may be
+/// `required`, which makes it the channel gate before creating one's own content in the Mini App.
+model SponsorTask {
+  id         String    @id @default(uuid()) @db.Uuid
+  kind       TaskKind
+  /// Null = a platform (Davra) task.
+  sponsorId  String?   @map("sponsor_id") @db.Uuid
+  /// A paid campaign this task delivers (its report and limit); the task runs only while it is active.
+  campaignId String?   @map("campaign_id") @db.Uuid
+  /// Telegram: `@username` or a numeric `-100…` id the bot can check.
+  channel    String?   @db.VarChar(64)
+  /// Link the person opens: `https://t.me/...` (an invite link for a closed channel) or the Instagram page.
+  url        String    @db.VarChar(300)
+  /// `{ uz, ru, en }`
+  titles     Json
+  xp         Int       @default(0)
+  required   Boolean   @default(false)
+  active     Boolean   @default(true)
+  startsAt   DateTime? @map("starts_at") @db.Timestamptz(3)
+  endsAt     DateTime? @map("ends_at") @db.Timestamptz(3)
+  /// Most completions; reaching it switches the task off (and finishes the linked campaign).
+  maxCompletions Int?  @map("max_completions")
+  sort       Int       @default(0)
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  sponsor     Sponsor?         @relation(fields: [sponsorId], references: [id], onDelete: Restrict)
+  campaign    Campaign?        @relation(fields: [campaignId], references: [id], onDelete: Restrict)
+  completions TaskCompletion[]
+
+  @@index([active, sort])
+  @@index([campaignId])
+  @@map("sponsor_tasks")
+}
+
+/// One person's progress on one task. XP itself lives in the append-only `xp_transactions` journal.
+model TaskCompletion {
+  id               String    @id @default(uuid()) @db.Uuid
+  taskId           String    @map("task_id") @db.Uuid
+  userId           String    @map("user_id") @db.Uuid
+  state            TaskState
+  /// XP granted by the task (0 until granted); a revoke does not change it, the journal has the minus row.
+  xp               Int       @default(0)
+  openedAt         DateTime? @map("opened_at") @db.Timestamptz(3)
+  /// When it passed (verified, done, join request or fail-open); the re-checks count from here.
+  passedAt         DateTime? @map("passed_at") @db.Timestamptz(3)
+  recheck24At      DateTime? @map("recheck_24h_at") @db.Timestamptz(3)
+  stillIn24        Boolean?  @map("still_in_24h")
+  recheck7dAt      DateTime? @map("recheck_7d_at") @db.Timestamptz(3)
+  stillIn7d        Boolean?  @map("still_in_7d")
+  revokedAt        DateTime? @map("revoked_at") @db.Timestamptz(3)
+  /// Gate only: set when the person created own content after passing it (abandonment tracking).
+  createdContentAt DateTime? @map("created_content_at") @db.Timestamptz(3)
+  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  task SponsorTask @relation(fields: [taskId], references: [id], onDelete: Restrict)
+  user User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([taskId, userId])
+  @@index([taskId, state])
+  @@index([state, passedAt])
+  @@index([userId])
+  @@map("task_completions")
 }
 
 // ------------------------------------------------------------------ broadcast center (TZ 5.2)
@@ -1751,8 +1842,8 @@ model MilestoneAward {
   @@map("milestone_awards")
 }
 
-/// The optional, one-time "follow us on Instagram" offer on Web (TZ 5.1). A click cannot be verified,
-/// so it only lets the person continue and never earns anything.
+/// Legacy (read-only): the old one-time "follow us on Instagram" offer on Web. Instagram tasks
+/// (`SponsorTask` kind `instagram`) replaced it on 2026-12-09; the rows are kept as history.
 model InstagramOffer {
   userId     String   @id @map("user_id") @db.Uuid
   clickedAt  DateTime @default(now()) @map("clicked_at") @db.Timestamptz(3)

@@ -429,7 +429,8 @@
       "sponsors": "Homiylar va reklama",
       "live": "Jonli",
       "growth": "O‘sish va manbalar",
-      "promo": "Promo-kodlar"
+      "promo": "Promo-kodlar",
+      "tasks": "Vazifalar va kanallar"
     },
     "reauth": {
       "label": "Muhim amallar uchun 2FA kodi"
@@ -723,7 +724,6 @@
         "adnet_control_percent": "Reklama ko‘rsatilmaydigan nazorat guruhi ulushi (%)",
         "regions_points_per_quiz": "Har bir yaratilgan test uchun viloyat ballari",
         "rooms_max_players": "Bitta jonli xonada eng ko‘p odam",
-        "instagram_follow_url": "Instagram sahifasi havolasi (vebda bir martalik obuna taklifi); bo‘sh — o‘chiq",
         "milestones_thresholds": "O‘yinchilar soni bosqichlari (story kartasi beriladi), vergul bilan",
         "channel_posts_max_active_per_user": "Bir kishi bir vaqtda kanalda nechta faol post saqlay oladi",
         "regions_user_daily_cap": "Bir kishi kuniga viloyatga eng ko‘p necha ball qo‘sha oladi",
@@ -969,7 +969,7 @@
       "prizeInactive": "Nofaol",
       "creativeImage": "Reklama rasmi (PNG, JPEG yoki WebP, 2 MB gacha, ixtiyoriy)",
       "instagramUrl": "Instagram sahifangiz (ixtiyoriy)",
-      "instagramHint": "Yangi web o‘yinchilarga bir marta «kuzatib boring» deb taklif qilinadi. Mukofot bilan bog‘lanmaydi."
+      "instagramHint": "Admin uni «Vazifalar» bo‘limida Instagram vazifasi sifatida qo‘shadi; tekshirib bo‘lmagani uchun u faqat XP beradi, sovringa ta’sir qilmaydi."
     },
     "finance": {
       "summary": "Umumiy",
@@ -1792,15 +1792,73 @@
     },
     "table": {
       "empty": "Hozircha hech narsa yo‘q"
+    },
+    "tasks": {
+      "intro": "Davra kanali majburiy bo‘lishi mumkin: Mini App’da o‘z testini yaratishdan oldin so‘raladi. Homiy kanallari va Instagram — ixtiyoriy vazifalar, XP beradi. Vazifa XP’si faqat darajaga qo‘shiladi; haftalik liga va sovrin reytingida hisoblanmaydi. Kanaldan chiqqanning XP’si 24 soat yoki 7 kunlik tekshiruvda qaytariladi.",
+      "gateOn": "Majburiy kanal yoqilgan: {channels}",
+      "gateOff": "Majburiy kanal yo‘q — test yaratish to‘siqsiz.",
+      "create": "Vazifa qo‘shish",
+      "editTitle": "Tahrirlash: {title}",
+      "save": "Saqlash",
+      "cancel": "Bekor qilish",
+      "kind": "Turi",
+      "kinds": {
+        "telegram_channel": "Telegram kanal",
+        "instagram": "Instagram sahifa"
+      },
+      "owner": "Kimniki",
+      "platform": "Davra (o‘zimiz)",
+      "campaign": "Kampaniya (hisobot va to‘lov uchun)",
+      "noCampaign": "Kampaniyasiz",
+      "channel": "Kanal (@username yoki -100… ID)",
+      "urlTelegram": "Havola (yopiq kanal uchun taklif havolasi; ochiq kanalda bo‘sh qoldiring)",
+      "urlInstagram": "Instagram havolasi",
+      "titleUz": "Nomi (o‘zbekcha)",
+      "titleRu": "Nomi (ruscha)",
+      "titleEn": "Nomi (inglizcha)",
+      "xp": "XP",
+      "starts": "Boshlanishi",
+      "ends": "Tugashi",
+      "limit": "Limit (necha kishi)",
+      "noLimit": "Cheksiz",
+      "sort": "Tartib",
+      "required": "Majburiy: test yaratishdan oldin so‘ralsin",
+      "requiredShort": "majburiy",
+      "active": "Faol",
+      "hintPlatform": "Bot kanalda admin bo‘lishi shart. Majburiy kanal faqat Davra’ning o‘zi uchun; ko‘pi bilan 2 ta.",
+      "hintSponsor": "Homiy kanali majburiy bo‘lmaydi. Bot kanalda admin bo‘lishi shart, aks holda tekshiruv ishlamaydi.",
+      "hintInstagram": "Instagram obunasini tekshirib bo‘lmaydi: XP faqat darajaga ta’sir qiladi, sovringa emas. Pul yoki sovg‘a berilmaydi.",
+      "botCheck": "Botni tekshirish",
+      "botOk": "Bot admin: {title}",
+      "botNotAdmin": "Bot bu kanalda admin emas — uni admin qiling.",
+      "botError": "Kanal topilmadi yoki bot qo‘shilmagan: {error}",
+      "botBadChannel": "Kanal nomi noto‘g‘ri.",
+      "task": "Vazifa",
+      "state": "Holati",
+      "states": {
+        "running": "Ishlamoqda",
+        "waiting": "Kutilmoqda",
+        "off": "O‘chiq"
+      },
+      "passed": "Bajardi",
+      "after24h": "24 soat: qoldi / chiqdi",
+      "after7d": "7 kun: qoldi / chiqdi",
+      "xpGranted": "Berilgan XP",
+      "edit": "Tahrirlash",
+      "turnOff": "O‘chirish",
+      "turnOn": "Yoqish",
+      "delete": "O‘chirib tashlash",
+      "statsHint": "Homiyga faqat umumiy raqamlar ko‘rinadi. To‘lov (agar bo‘lsa) 7 kundan keyin kanalda qolganlar bo‘yicha hisoblanadi."
     }
   },
   "gate": {
     "title": "Bitta kichik qadam",
-    "hint": "Test yaratishdan oldin homiy kanaliga obuna bo‘l, so‘ng «Tekshirish»ni bos.",
-    "open": "{channel} kanalini ochish",
+    "hint": "Test yaratishdan oldin Davra kanaliga qo‘shiling, so‘ng «Tekshirish»ni bosing.",
+    "open": "{channel} — ochish",
     "check": "Tekshirish",
     "notYet": "Hali obuna ko‘rinmayapti. Obuna bo‘lib, qaytadan bos.",
-    "free": "Bepul. Ro‘yxatdan o‘tish shart emas."
+    "free": "Bepul. Ro‘yxatdan o‘tish shart emas.",
+    "xp": "+{xp} XP"
   },
   "ads": {
     "label": "Reklama",
@@ -2022,12 +2080,6 @@
     "download": "Story rasmini yuklab olish",
     "home": "Bosh sahifa",
     "noticeLink": "Siz Davra’ning {number}-o‘yinchisisiz — kartangizni oching"
-  },
-  "instagram": {
-    "title": "Bizni Instagram’da kuzating",
-    "hint": "Ixtiyoriy: yangi o‘yinlar va sovg‘alardan xabardor bo‘lish uchun. Bu majburiy emas va hech qanday mukofot bilan bog‘liq emas.",
-    "follow": "Instagram’ni ochish",
-    "continue": "Davom etish"
   },
   "groupChallenge": {
     "loading": "Yuklanmoqda…",
@@ -2262,5 +2314,35 @@
   },
   "shareCard": {
     "sponsor": "Homiy: {name}"
+  },
+  "tasks": {
+    "title": "Vazifalar",
+    "hint": "Kanallarga qo‘shiling va XP oling. XP darajangizni oshiradi.",
+    "left": "+{xp} XP qoldi",
+    "sponsor": "Homiy · {name}",
+    "davra": "Davra",
+    "required": "majburiy",
+    "xp": "+{xp} XP",
+    "done": "Bajarildi",
+    "join": "Qo‘shilish",
+    "openPage": "Ochish",
+    "check": "Tekshirish",
+    "confirm": "Bajardim",
+    "gained": "+{xp} XP qo‘shildi!",
+    "needTelegram": "XP faqat Telegram ulangan profilga beriladi.",
+    "rules": "Har bir vazifa uchun XP bir marta beriladi. Kanaldan chiqsangiz, XP qaytariladi. Haftalik liga va sovrinlar o‘yindagi ball bilan hisoblanadi.",
+    "teaserTitle": "{count, plural, one {# ta vazifa} other {# ta vazifa}}",
+    "teaserHint": "Bajaring va +{xp} XP oling",
+    "prizesTitle": "Sovrin uchun kanallarga qo‘shiling",
+    "prizesHint": "Sovrin ro‘yxatiga faqat homiy kanallariga obuna bo‘lganlar kiradi.",
+    "notes": {
+      "notYet": "Hali qo‘shilganingiz ko‘rinmayapti. Kanalga qo‘shilib, qaytadan bosing.",
+      "checkFailed": "Telegram hozir javob bermadi. Birozdan keyin qayta bosing.",
+      "tooSoon": "Avval sahifani ochib, kuzatib qo‘ying, keyin «Bajardim»ni bosing.",
+      "pending": "So‘rovingiz yuborildi. Kanal qabul qilgach, XP beriladi.",
+      "revoked": "Kanaldan chiqqansiz, shuning uchun XP qaytarildi.",
+      "needTelegram": "Avval Telegramni ulang.",
+      "error": "Xatolik. Qayta urinib ko‘ring."
+    }
   }
 }

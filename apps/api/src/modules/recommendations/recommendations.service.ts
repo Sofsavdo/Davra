@@ -1,7 +1,7 @@
 import { ConflictException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { Prisma, type RecTier } from '../../generated/prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
-import { GateService } from '../gate/gate.service';
+import { TASK_XP_SOURCE, TasksService } from '../tasks/tasks.service';
 import { PrizeAwardService } from '../prizes/prize-award.service';
 import { PrizeFraudService } from '../prizes/prize-fraud.service';
 import { ReferralService } from '../prizes/referral.service';
@@ -64,7 +64,7 @@ export class RecommendationsService {
     private readonly settings: SettingsService,
     private readonly referrals: ReferralService,
     private readonly fraud: PrizeFraudService,
-    private readonly gate: GateService,
+    private readonly tasks: TasksService,
     private readonly awards: PrizeAwardService,
   ) {}
 
@@ -98,17 +98,12 @@ export class RecommendationsService {
     };
   }
 
-  /** Active channel gates: the "mandatory" and sponsor channels a recommended person must belong to. */
+  /**
+   * Running Telegram channel tasks (the mandatory Davra channel and sponsor channels): a recommended
+   * person must belong to each. Instagram tasks cannot be checked, so they never count here.
+   */
   private async requiredGates(now: Date) {
-    return this.prisma.campaign.findMany({
-      where: {
-        format: 'channel_gate',
-        status: 'active',
-        startsAt: { lte: now },
-        endsAt: { gt: now },
-      },
-      select: { id: true, creative: true },
-    });
+    return (await this.tasks.active(now)).filter((t) => t.kind === 'telegram_channel' && t.channel);
   }
 
   /**
@@ -125,6 +120,7 @@ export class RecommendationsService {
     const byXp = await this.prisma.$queryRaw<{ user_id: string; xp: bigint }[]>`
       SELECT user_id, SUM(amount) AS xp FROM xp_transactions
       WHERE created_at >= ${start} AND created_at < ${end} AND amount > 0 AND source_type <> 'user_merge'
+        AND source_type <> ${TASK_XP_SOURCE}
       GROUP BY user_id ORDER BY xp DESC LIMIT ${CANDIDATES}`;
     const byInvites = await this.prisma.$queryRaw<{ user_id: string }[]>`
       SELECT signup_ref_user_id AS user_id FROM users
@@ -149,6 +145,7 @@ export class RecommendationsService {
       this.prisma.$queryRaw<{ user_id: string; xp: bigint }[]>`
         SELECT user_id, SUM(amount) AS xp FROM xp_transactions
         WHERE created_at >= ${start} AND created_at < ${end} AND amount > 0 AND source_type <> 'user_merge'
+        AND source_type <> ${TASK_XP_SOURCE}
           AND user_id = ANY(${ids}::uuid[]) GROUP BY user_id`,
       this.requiredGates(now),
       this.prisma.prizeRecommendation.findMany({
@@ -160,10 +157,10 @@ export class RecommendationsService {
     const won = new Set(winners.map((w) => w.userId));
     const gateIds = gates.map((g) => g.id);
     const subs = gateIds.length
-      ? await this.prisma.channelSubscription.findMany({
+      ? await this.prisma.taskCompletion.findMany({
           where: {
             userId: { in: ids },
-            campaignId: { in: gateIds },
+            taskId: { in: gateIds },
             state: { in: ['verified', 'join_requested'] },
             // A person who left the channel at a recheck no longer counts as subscribed.
             AND: [
@@ -171,12 +168,12 @@ export class RecommendationsService {
               { OR: [{ stillIn7d: null }, { stillIn7d: true }] },
             ],
           },
-          select: { userId: true, campaignId: true },
+          select: { userId: true, taskId: true },
         })
       : [];
     const passedOf = new Map<string, Set<string>>();
     for (const s of subs)
-      passedOf.set(s.userId, (passedOf.get(s.userId) ?? new Set()).add(s.campaignId));
+      passedOf.set(s.userId, (passedOf.get(s.userId) ?? new Set()).add(s.taskId));
     const games = await this.prisma.gameSession.groupBy({
       by: ['userId'],
       where: {
@@ -403,8 +400,7 @@ export class RecommendationsService {
     if (!telegramId) return { id, ok: false, code: 'NOT_VERIFIED' };
     // Left a required channel since the list was made: not given (a failed check lets the person through, Q54).
     for (const gate of await this.requiredGates(new Date())) {
-      const channel = (gate.creative as { channel?: string } | null)?.channel;
-      if (channel && (await this.gate.membership(channel, telegramId)) === 'not_member') {
+      if ((await this.tasks.membership(gate.channel!, telegramId)) === 'not_member') {
         return { id, ok: false, code: 'LEFT_CHANNEL' };
       }
     }

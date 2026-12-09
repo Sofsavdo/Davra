@@ -7,7 +7,7 @@ import { type AuthUser } from '../../common/request';
 import { GateService } from './gate.service';
 
 class CheckDto {
-  @IsUUID() campaignId!: string;
+  @IsUUID() taskId!: string;
 }
 
 /** Channel gate for Telegram users before they create their own content (TZ 5.1). */
@@ -27,8 +27,7 @@ export class GateController {
   @HttpCode(200)
   @UseGuards(RateLimitGuard)
   @RateLimit({ name: 'gate.check', limit: 30, windowSec: 600, by: 'user' })
-  async check(@CurrentUser() user: AuthUser, @Body() dto: CheckDto) {
-    const result = await this.gate.check(user.id, dto.campaignId);
-    return { passed: result.passed };
+  check(@CurrentUser() user: AuthUser, @Body() dto: CheckDto) {
+    return this.gate.check(user.id, dto.taskId);
   }
 }

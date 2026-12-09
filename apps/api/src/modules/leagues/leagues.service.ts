@@ -137,11 +137,15 @@ export class LeaguesService implements OnModuleInit {
     });
   }
 
-  /** XP earned inside the week by the members of one group (merges and removals are not "earned"). */
+  /**
+   * XP earned inside the week by the members of one group (merges and removals are not "earned"; task XP
+   * is for joining a channel, not for skill, so the league leaves it out).
+   */
   private standings(tx: Tx | PrismaService, week: string, tier: number, groupNo: number) {
     return tx.$queryRaw<Row[]>`
       SELECT m.user_id, u.display_name AS name, m.joined_at,
-             COALESCE(SUM(x.amount) FILTER (WHERE x.amount > 0 AND x.reason <> 'user_merge'), 0)::int AS xp
+             COALESCE(SUM(x.amount) FILTER (WHERE x.amount > 0 AND x.reason <> 'user_merge'
+               AND x.source_type <> 'sponsor_task'), 0)::int AS xp
       FROM league_members m
       JOIN users u ON u.id = m.user_id
       LEFT JOIN xp_transactions x ON x.user_id = m.user_id
