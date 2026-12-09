@@ -10,6 +10,7 @@ import { fetchQuery, setQueryData } from '@/lib/query';
 import { KEYS, useProgressQuery, useTasksQuery } from '@/lib/queries';
 import { type TasksList, type TaskStatus, tasksApi, taskTitle, type UserTask } from '@/lib/tasks';
 import { currentTelegramWebApp } from '@/lib/telegram';
+import { PageSkeleton } from './page-skeleton';
 
 /** Instagram's glyph (brand icons are not part of the icon set). */
 function InstagramGlyph({ size = 20 }: { size?: number }) {
@@ -204,6 +205,22 @@ export function TasksCard() {
   );
 }
 
+/** The Vazifalar screen: every running task, or a calm note when there are none yet. */
+export function TasksView() {
+  const t = useTranslations('tasks');
+  const q = useTasksQuery();
+  if (!q.settled) return <PageSkeleton />;
+  if (!q.data || q.data.tasks.length === 0) {
+    return (
+      <section className="card stack tasks-card" data-testid="tasks-empty">
+        <h2>{t('title')}</h2>
+        <p className="hint">{t('empty')}</p>
+      </section>
+    );
+  }
+  return <TasksCard />;
+}
+
 /** A one-line pointer to the tasks (home, prizes); hidden when nothing is left to do. */
 export function TasksTeaser({ prizes = false }: { prizes?: boolean }) {
   const t = useTranslations('tasks');
@@ -214,7 +231,7 @@ export function TasksTeaser({ prizes = false }: { prizes?: boolean }) {
   const channels = open.filter((x) => x.kind === 'telegram_channel');
   if (prizes ? channels.length === 0 : data.xpLeft <= 0) return null;
   return (
-    <Link className="card tasks-teaser" href="/progress#tasks" data-testid="tasks-teaser">
+    <Link className="card tasks-teaser" href="/tasks" data-testid="tasks-teaser">
       <span className="task-icon tg" aria-hidden="true">
         <Send size={18} />
       </span>

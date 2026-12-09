@@ -1,6 +1,6 @@
 'use client';
 
-import { BadgeCheck, ChevronRight, Flame, Gift, Mail, Sparkles, Users } from 'lucide-react';
+import { BadgeCheck, ChevronRight, Flame, Gift, ListChecks, Mail, Sparkles, Users } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { levelRatio } from '@/lib/progress';
@@ -11,16 +11,17 @@ import { ErrorText } from './error-text';
 import { HeroAvatar } from './hero-avatar';
 import { PageSkeleton } from './page-skeleton';
 import { useSession } from './session-provider';
-import { TasksCard } from './tasks-card';
 import { XpRanking } from './xp-ranking';
 
 /** Profile: hero and rank by XP, streak, friends, top 3 + my place, tasks, shortcuts (TZ 2.3). */
 export function ProgressView() {
   const t = useTranslations('hub');
   const tr = useTranslations('rank');
+  const tt = useTranslations('tasks');
   const { status, me, isMiniApp } = useSession();
   const { data, error } = useProgressQuery();
-  useTasksQuery();
+  const tasksData = useTasksQuery().data;
+  const tasksLeft = tasksData?.xpLeft ?? 0;
   // Level and tasks appear in one frame (the tasks card never pops in under the rest).
   const tasksReady = useScreenReady([KEYS.tasks], 1200);
 
@@ -96,12 +97,12 @@ export function ProgressView() {
 
       <XpRanking />
 
-      <TasksCard />
       {!isMiniApp && me && !me.isTelegramVerified && <ConnectTelegram />}
       <section className="card settings-list" data-testid="profile-settings">
         <h2>{t('settings')}</h2>
         {(
           [
+            ['/tasks', ListChecks, 'settingsTasks'],
             ['/letters', Mail, 'settingsLetters'],
             ['/prizes', Gift, 'settingsPrizes'],
             ['/cards', Sparkles, 'settingsCards'],
@@ -110,6 +111,11 @@ export function ProgressView() {
           <Link key={href} className="settings-row" href={href}>
             <Icon size={20} aria-hidden="true" />
             <span>{t(key)}</span>
+            {href === '/tasks' && tasksLeft > 0 && (
+              <span className="chip" data-testid="tasks-left">
+                {tt('left', { xp: tasksLeft })}
+              </span>
+            )}
             <ChevronRight size={18} aria-hidden="true" />
           </Link>
         ))}

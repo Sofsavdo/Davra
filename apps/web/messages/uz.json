@@ -2249,7 +2249,8 @@
       "progress": "Yutuqlarim",
       "prizes": "Sovrinlar",
       "externalGames": "Hamkor o‘yinlar",
-      "iq": "IQ test"
+      "iq": "IQ test",
+      "tasks": "Vazifalar"
     },
     "tags": {
       "daily": "Bugungi savollar hamma uchun bir xil",
@@ -2264,7 +2265,8 @@
       "progress": "Daraja, seriya va liga",
       "prizes": "Yutgan sovrinlaring",
       "externalGames": "Hamkorlarimiz o‘yinlari",
-      "iq": "Bepul mantiq testi, 30 ta topshiriq"
+      "iq": "Bepul mantiq testi, 30 ta topshiriq",
+      "tasks": "Kanallarga qo‘shiling, XP oling"
     },
     "exit": "O‘yindan chiqish"
   },
@@ -2333,7 +2335,8 @@
       "error": "Xatolik. Qayta urinib ko‘ring."
     },
     "effect": "Hammasini bajarsangiz +{xp} XP: {rank}gacha {left} XP qoladi.",
-    "effectTop": "Hammasini bajarsangiz +{xp} XP olasiz."
+    "effectTop": "Hammasini bajarsangiz +{xp} XP olasiz.",
+    "empty": "Hozircha vazifa yo‘q. Yangi vazifalar paydo bo‘lganda shu yerda ko‘rinadi."
   },
   "iq": {
     "title": "IQ test",
@@ -2437,7 +2440,8 @@
     "settingsLetters": "Maktublar: kim yoza oladi",
     "settingsPrizes": "Sovrinlarim",
     "settingsCards": "Kartalarim",
-    "you": "Siz"
+    "you": "Siz",
+    "settingsTasks": "Vazifalar"
   },
   "rank": {
     "bronze": "Bronza",

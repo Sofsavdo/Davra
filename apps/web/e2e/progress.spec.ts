@@ -44,6 +44,13 @@ test.describe('streak, level and league screen (TZ 2.3)', () => {
     await page.getByTestId('ranking-tab-friends').click();
     await expect(page.getByTestId('xp-ranking')).toContainText('Do‘st chaqiring');
 
+    // Tasks live on their own screen, one tap from the profile and from the games hub.
+    await page.getByRole('link', { name: 'Vazifalar' }).click();
+    await expect(page).toHaveURL(/\/tasks$/);
+    await expect(page.getByTestId('tasks-empty')).toBeVisible();
+    await page.getByTestId('nav-play').click();
+    await expect(page.getByTestId('tasks-link')).toBeVisible();
+
     if (process.env.SHOT_DIR) {
       await page.screenshot({ path: `${process.env.SHOT_DIR}/hub.png`, fullPage: true });
     }
