@@ -7,7 +7,7 @@ import { Link } from '@/i18n/navigation';
 import { api, ApiError } from '@/lib/api';
 import { type Progress } from '@/lib/progress';
 import { fetchQuery, setQueryData } from '@/lib/query';
-import { KEYS, useTasksQuery } from '@/lib/queries';
+import { KEYS, useProgressQuery, useTasksQuery } from '@/lib/queries';
 import { type TasksList, type TaskStatus, tasksApi, taskTitle, type UserTask } from '@/lib/tasks';
 import { currentTelegramWebApp } from '@/lib/telegram';
 
@@ -147,7 +147,9 @@ function TaskRow({
 /** Profile card with every running task (TZ 3: "homiy vazifalari" in the profile). */
 export function TasksCard() {
   const t = useTranslations('tasks');
+  const tr = useTranslations('rank');
   const { data } = useTasksQuery();
+  const progress = useProgressQuery().data;
   if (!data || data.tasks.length === 0) return null;
 
   function changed(id: string, status: TaskStatus, xpGranted: number) {
@@ -176,6 +178,20 @@ export function TasksCard() {
         {data.xpLeft > 0 && <span className="chip">{t('left', { xp: data.xpLeft })}</span>}
       </div>
       <p className="hint">{t('hint')}</p>
+      {data.xpLeft > 0 && progress && (
+        <p data-testid="tasks-effect">
+          {progress.xp.rank.nextCode
+            ? t('effect', {
+                xp: data.xpLeft,
+                rank: tr(progress.xp.rank.nextCode),
+                left: Math.max(
+                  0,
+                  (progress.xp.rank.nextXp ?? 0) - progress.xp.xpTotal - data.xpLeft,
+                ),
+              })
+            : t('effectTop', { xp: data.xpLeft })}
+        </p>
+      )}
       {/* The profile shows its own "Connect Telegram" button right under this card. */}
       {!data.telegramVerified && <p className="hint">{t('needTelegram')}</p>}
       <ul className="task-list">

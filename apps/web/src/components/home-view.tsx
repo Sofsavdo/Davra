@@ -34,6 +34,7 @@ import { BrandMark } from './brand-mark';
 import { LanguageSwitcher } from './language-switcher';
 import { GameIcon, type GameLook } from './game-icon';
 import { levelRatio, useProgress } from '@/lib/progress';
+import { HeroAvatar } from './hero-avatar';
 
 /** The home hero: the running season's hero mechanic (TZ 2.3) or the BIZ test when no season runs. */
 function HeroCard({ compact = false, cta = true }: { compact?: boolean; cta?: boolean }) {
@@ -128,6 +129,7 @@ function QuickGames() {
 /** Level, XP, streak and league in one card (desktop side column, phone stat chips). */
 function ClimbCard() {
   const t = useTranslations('home');
+  const tr = useTranslations('rank');
   const { status } = useSession();
   const p = useProgress(status === 'signed-in');
   if (p === undefined) return <div className="skeleton climb-skeleton" aria-hidden="true" />;
@@ -136,15 +138,17 @@ function ClimbCard() {
   return (
     <Link className="climb-card" href="/progress" data-testid="climb-card">
       <span className="climb-ring" style={{ ['--p' as string]: ratio }}>
-        <b>{p.xp.level}</b>
+        <HeroAvatar gender={p.heroGender ?? 'male'} rank={p.xp.rank.code} size={36} />
       </span>
       <span className="climb-body">
-        <strong>{t('levelShort', { level: p.xp.level })}</strong>
+        <strong>{tr(p.xp.rank.code)}</strong>
         <span className="climb-bar">
           <i style={{ width: `${Math.round(ratio * 100)}%` }} />
         </span>
         <span className="hint">
-          {t('xpToNext', { xp: Math.max(0, p.xp.nextLevelXp - p.xp.xpTotal) })}
+          {p.xp.rank.nextXp === null
+            ? t('topRank', { xp: p.xp.xpTotal })
+            : t('xpToNext', { xp: Math.max(0, p.xp.rank.nextXp - p.xp.xpTotal) })}
         </span>
       </span>
       <span className={p.streak.current > 0 ? 'climb-streak on' : 'climb-streak'}>

@@ -33,6 +33,8 @@ model User {
   lang               String     @default("uz") @db.VarChar(8)
   regionCode         String?    @map("region_code") @db.VarChar(8)
   ageGroup           String?    @map("age_group") @db.VarChar(8)
+  /// Hero picked in the profile: `male` or `female`. Its outfit follows the XP rank.
+  heroGender         String?    @map("hero_gender") @db.VarChar(8)
   status             UserStatus @default(active)
   isTelegramVerified Boolean    @default(false) @map("is_telegram_verified")
   mergedIntoId       String?    @map("merged_into_id") @db.Uuid

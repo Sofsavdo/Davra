@@ -25,6 +25,7 @@ export function toMeDto(user: User & { telegramIdentity?: TelegramIdentity | nul
     lang: user.lang,
     regionCode: user.regionCode ?? undefined,
     ageGroup: user.ageGroup ?? undefined,
+    heroGender: user.heroGender ?? undefined,
     status: user.status,
     isTelegramVerified: user.isTelegramVerified,
     telegram: user.telegramIdentity
@@ -69,6 +70,7 @@ export class UsersService {
     if (dto.lang !== undefined) data.lang = dto.lang;
     if (dto.regionCode !== undefined) data.regionCode = dto.regionCode;
     if (dto.ageGroup !== undefined) data.ageGroup = dto.ageGroup;
+    if (dto.heroGender !== undefined) data.heroGender = dto.heroGender;
     await this.prisma.user.update({ where: { id: userId }, data });
     return this.getMe(userId);
   }

@@ -38,11 +38,12 @@
     "seeAll": "See all",
     "levelShort": "Level {level}",
     "streakShort": "{days} days",
-    "xpToNext": "{xp} XP to the next level",
+    "xpToNext": "{xp} XP to the next rank",
     "myStats": "My climb",
     "leagueRank": "#{rank} in your league",
     "noLeague": "Play one game to join a league",
-    "playNow": "Play"
+    "playNow": "Play",
+    "topRank": "{xp} XP — top rank"
   },
   "start": {
     "title": "What is your name?",
@@ -1928,47 +1929,6 @@
     }
   },
   "progress": {
-    "title": "My progress",
-    "loading": "Loading…",
-    "needName": "Enter your name first to see your progress.",
-    "signIn": "Start",
-    "level": "Level {level}",
-    "levelProgress": "To the next level",
-    "xp": "{xp} XP · next level at {next} XP",
-    "streak": "Streak",
-    "streakDays": "{days} days in a row",
-    "streakBest": "Best: {days} days",
-    "streakPlayToday": "Play one game today to keep the streak going.",
-    "streakNext": "{days} more days to the {goal}-day reward.",
-    "freezeReady": "Your free weekly freeze is ready: one missed day is forgiven.",
-    "freezeUsed": "This week's freeze is used.",
-    "reward": "{days}-day streak reward",
-    "league": "{tier} league",
-    "leagueEnds": "{days} days left this week.",
-    "leagueJoinHint": "Play one game to join the league: earn XP and climb your group.",
-    "leagueUp": "Place {rank} · {xp} XP — you are in the promotion zone!",
-    "leagueSafe": "Place {rank} · {xp} XP — the top {slots} move up.",
-    "lastPromoted": "Last week: place {rank}, you moved up!",
-    "lastStayed": "Last week: place {rank}.",
-    "tiers": {
-      "1": "Bronze",
-      "2": "Silver",
-      "3": "Gold",
-      "4": "Sapphire",
-      "5": "Ruby",
-      "6": "Emerald",
-      "7": "Amethyst",
-      "8": "Pearl",
-      "9": "Obsidian",
-      "10": "Diamond"
-    },
-    "telegramVerified": "Verified with Telegram",
-    "telegramNot": "Telegram not linked: link it for prizes",
-    "settings": "Settings",
-    "settingsRegion": "My region",
-    "settingsLetters": "Letters: who may write",
-    "settingsPrizes": "My prizes",
-    "settingsCards": "My cards",
     "data": {
       "title": "My data",
       "text": "You can ask for a copy of your data or for your account to be deleted. The team reviews each request.",
@@ -2348,7 +2308,7 @@
   },
   "tasks": {
     "title": "Tasks",
-    "hint": "Join channels and earn XP. XP raises your level.",
+    "hint": "Join channels and earn XP. XP raises your rank (Bronze up to Emperor).",
     "left": "+{xp} XP left",
     "sponsor": "Sponsor · {name}",
     "davra": "Davra",
@@ -2374,7 +2334,9 @@
       "revoked": "You left the channel, so the XP was taken back.",
       "needTelegram": "Connect Telegram first.",
       "error": "Something went wrong. Try again."
-    }
+    },
+    "effect": "Finish them all for +{xp} XP: {left} XP left to {rank}.",
+    "effectTop": "Finish them all for +{xp} XP."
   },
   "iq": {
     "title": "IQ test",
@@ -2450,5 +2412,72 @@
     "continue": "Continue",
     "challengeHint": "They solve the same tasks and your scores are compared.",
     "duelCreated": "Challenge ready"
+  },
+  "hub": {
+    "heroLabel": "Hero: {rank}",
+    "xpTotal": "{xp} XP",
+    "levelProgress": "Progress to the next rank",
+    "toNext": "{xp} XP to {rank}",
+    "topRank": "Top rank reached!",
+    "ladder": "Ranks",
+    "pickHero": "Choose your hero",
+    "gender": {
+      "male": "Male",
+      "female": "Female"
+    },
+    "invited": "{n} friends",
+    "inviteCta": "Invite a friend",
+    "rankingTitle": "Ranking (by XP)",
+    "scope": {
+      "all": "Everyone",
+      "region": "Region",
+      "friends": "Friends"
+    },
+    "pickRegion": "Choose your region",
+    "empty": {
+      "all": "Nobody here yet.",
+      "region": "No players in your region yet.",
+      "friends": "Invite a friend or play a duel: they show up here."
+    },
+    "myPlace": "You are #{rank} (of {n})",
+    "regionsContest": "Regions contest →",
+    "leagueLine": "#{rank} · {xp} XP · {days} days left",
+    "leagueUpShort": "You are in the promotion zone!",
+    "leagueSafeShort": "The top {slots} move up a league.",
+    "title": "My progress",
+    "needName": "Enter your name first to see your progress.",
+    "signIn": "Start",
+    "telegramVerified": "Verified with Telegram",
+    "telegramNot": "Telegram not linked: link it for prizes",
+    "streakDays": "{days} days in a row",
+    "streakPlayToday": "Play one game today to keep the streak going.",
+    "streakNext": "{days} more days to the {goal}-day reward.",
+    "streakBest": "Best: {days} days",
+    "league": "{tier} league",
+    "leagueJoinHint": "Play one game to join the league: earn XP and climb your group.",
+    "tiers": {
+      "1": "Bronze",
+      "2": "Silver",
+      "3": "Gold",
+      "4": "Sapphire",
+      "5": "Ruby",
+      "6": "Emerald",
+      "7": "Amethyst",
+      "8": "Pearl",
+      "9": "Obsidian",
+      "10": "Diamond"
+    },
+    "settings": "Settings",
+    "settingsLetters": "Letters: who may write",
+    "settingsPrizes": "My prizes",
+    "settingsCards": "My cards"
+  },
+  "rank": {
+    "bronze": "Bronze",
+    "silver": "Silver",
+    "gold": "Gold",
+    "diamond": "Diamond",
+    "boss": "Boss",
+    "emperor": "Emperor"
   }
 }

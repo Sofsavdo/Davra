@@ -167,4 +167,62 @@ describe('Streaks and weekly leagues (TZ 2.3)', () => {
     for (const d of ['2026-12-06', '2026-12-07']) await streaks.count(b.id, d);
     expect(await streaks.remindBurning(new Date('2026-12-08T14:00:00Z'))).toBe(1);
   });
+  it('shows rank, invited count and one XP ranking for all, region and friends', async () => {
+    const a = await guest('Anvar');
+    const b = await guest('Bobur');
+    const c = await guest('Dilnoza');
+    await prisma.userLevel.upsert({
+      where: { userId: a.id },
+      create: { userId: a.id, xpTotal: 1200 },
+      update: { xpTotal: 1200 },
+    });
+    await prisma.userLevel.upsert({
+      where: { userId: b.id },
+      create: { userId: b.id, xpTotal: 300 },
+      update: { xpTotal: 300 },
+    });
+    await prisma.userLevel.upsert({
+      where: { userId: c.id },
+      create: { userId: c.id, xpTotal: 50 },
+      update: { xpTotal: 50 },
+    });
+    await prisma.user.update({ where: { id: b.id }, data: { signupRefUserId: a.id } });
+
+    const pa = await progress(a);
+    expect(pa.xp.rank).toMatchObject({ code: 'silver', nextCode: 'gold', nextXp: 5000 });
+    expect(pa.invited).toBe(1);
+
+    const all = (await http().get('/api/v1/progress/ranking').set(as(b)).expect(200)).body;
+    expect(all.top.map((r: { name: string }) => r.name)).toEqual(['Anvar', 'Bobur', 'Dilnoza']);
+    expect(all.me).toEqual({ rank: 2, xp: 300 });
+
+    const friends = (
+      await http().get('/api/v1/progress/ranking?scope=friends').set(as(b)).expect(200)
+    ).body;
+    expect(friends.top.map((r: { name: string }) => r.name)).toEqual(['Anvar', 'Bobur']);
+
+    const noRegion = (
+      await http().get('/api/v1/progress/ranking?scope=region').set(as(b)).expect(200)
+    ).body;
+    expect(noRegion.needRegion).toBe(true);
+
+    await http().patch('/api/v1/me').set(as(a)).send({ regionCode: 'TK' }).expect(200);
+    await http().patch('/api/v1/me').set(as(b)).send({ regionCode: 'TK' }).expect(200);
+    const region = (
+      await http().get('/api/v1/progress/ranking?scope=region').set(as(b)).expect(200)
+    ).body;
+    expect(region.top.map((r: { name: string }) => r.name)).toEqual(['Anvar', 'Bobur']);
+    expect(region.me.rank).toBe(2);
+  });
+
+  it('stores the hero gender and rejects anything else', async () => {
+    const a = await guest('Anvar');
+    const res = await http()
+      .patch('/api/v1/me')
+      .set(as(a))
+      .send({ heroGender: 'female' })
+      .expect(200);
+    expect(res.body.heroGender).toBe('female');
+    await http().patch('/api/v1/me').set(as(a)).send({ heroGender: 'dragon' }).expect(400);
+  });
 });
