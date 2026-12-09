@@ -85,3 +85,10 @@ Load scripts and how to run them: `infra/load/README.md`. Run `smoke.k6.js` afte
 - Profile picture: set `BOT_PROFILE_PHOTO_SYNC=true` for one deploy (the API uploads `avatar.jpg`), then remove it. Or upload `avatar.jpg` in BotFather: `/setuserpic`.
 - The big picture shown above the description in an empty chat cannot be set through the Bot API. In BotFather: `/setdescriptionpic`, choose the bot, send `apps/web/public/bot/welcome_uz.jpg`.
 - To change a picture, replace the file and deploy; Telegram caches by URL, so rename the file if an old one keeps showing.
+
+## Admin panel sign-in
+
+- Address: `<site>/admin` (production: `https://davra.up.railway.app/admin`), best on a computer.
+- First Super Admin: set `ADMIN_BOOTSTRAP_EMAIL` and `ADMIN_BOOTSTRAP_PASSWORD` (12+ characters, 3 character classes) on the `api` service. On start-up the API creates that account once, only while no admin exists (`ContentSyncService`, logged as `content synced: {"admin":1,...}`).
+- First sign-in: email + that password, then a new password, then a 2FA enrolment (scan the QR with Google Authenticator or similar and enter the code). Later sign-ins ask for the password and the 6-digit code. Keep the 2FA secret safe; there is no self-service reset.
+- After the account exists, remove `ADMIN_BOOTSTRAP_PASSWORD` from Railway.

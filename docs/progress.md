@@ -957,3 +957,7 @@ Archa went viral on "how well do you know me" and anonymous letters that open la
 
 - The friend's start screen, the bot invite and the channel post now speak to the friend: "Sen {name}ni qanchalik yaxshi bilasan?" (ru/en too). Before, the friend read "{name} seni qanchalik yaxshi biladi?", which is the author's line. The author's home tagline stays as it was.
 - Letter reveal: a word that opened since the owner's last visit pops in with a glow and "A new word opened"; a letter that just opened completely turns open with a glow and "The letter is open!". Remembered per device in `localStorage` (`davra.letters.seen`); the first visit celebrates nothing; reduced-motion users get no animation. E2E: `letter-reveal.spec.ts`.
+
+## Admin account on start-up (2026-12-09)
+
+- The first Super Admin is now created by the API itself at start-up (idempotent, only when no admin exists and the bootstrap env is set), because the manual `db:seed` step could not be relied on in production. Built-in roles and permissions are refreshed at the same time. Test: `content-sync.test.ts`. Sign-in steps: `docs/ops.md`.
