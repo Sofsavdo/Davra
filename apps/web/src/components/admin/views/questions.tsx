@@ -1,6 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
+import { Collapsible } from '../admin-ui';
 import { type FormEvent, useState } from 'react';
 import { adminApi } from '@/lib/admin';
 import { AdminError } from '../admin-error';
@@ -103,8 +104,16 @@ export function Questions({ writable, seasons }: { writable: boolean; seasons: s
         ))}
       </Table>
       <Pager page={page} pages={pages} setPage={setPage} />
-      {writable && <CreateForm seasons={seasons} onDone={list.reload} />}
-      {writable && <ImportCsv onDone={list.reload} />}
+      {writable && (
+        <Collapsible label={t('create')}>
+          <CreateForm seasons={seasons} onDone={list.reload} />
+        </Collapsible>
+      )}
+      {writable && (
+        <Collapsible label={t('import')}>
+          <ImportCsv onDone={list.reload} />
+        </Collapsible>
+      )}
     </div>
   );
 }
@@ -144,7 +153,6 @@ function CreateForm({ seasons, onDone }: { seasons: string[]; onDone: () => void
 
   return (
     <form className="card stack" onSubmit={submit}>
-      <h4>{t('create')}</h4>
       <p className="hint">{t('createHint')}</p>
       <AdminError error={error} />
       {done && <p role="status">{t('created')}</p>}
@@ -251,7 +259,6 @@ function ImportCsv({ onDone }: { onDone: () => void }) {
 
   return (
     <div className="card stack">
-      <h4>{t('import')}</h4>
       <p className="hint">{t('importHint')}</p>
       <AdminError error={error} />
       <input

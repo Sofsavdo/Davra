@@ -984,3 +984,14 @@ Archa went viral on "how well do you know me" and anonymous letters that open la
 - **O‘sish va manbalar (Growth)**: new users by day (new, via friend, active), signup sources with quality (verified, returned next day, active 7 d), platforms, the friend-link funnel (share → open → answer → signup → returned → created own) with step rates, by object type and by link `src`, and the top 50 inviters (brought, returned, verified, shares, opens, conversion).
 - **Promo-kodlar (Promo)**: how the Sellzen code flow works (6 steps), connection state, stock/given/redeemed/expired per prize with redeem rate and low-stock flag, given vs redeemed by day, last 15 Sellzen orders with errors and reconcile state, last 25 status changes. Codes are never shown.
 - API: `apps/api/src/modules/insights` (`/admin/insights/{live,referrers,funnel,sources,vouchers}`, permissions dashboard/users/analytics/prizes.read). Tests: `test/insights.test.ts`, `e2e/admin-insights.spec.ts`. Design: `views/insights.css`, SVG charts without a chart library.
+
+## Admin audit: every section (2026-12-09)
+
+- Walked all 20 admin sections in a browser (also at 6× CPU slowdown): every section opens in 0.3–0.6 s, API calls take 10–60 ms, no errors. The "stuck" feeling came from the screens, not from speed.
+- **Bug fixed**: Sozlamalar sent number settings as text, so every number save failed with `SETTING_INVALID`. Now it sends numbers. Covered in `e2e/admin.spec.ts`.
+- Every save now shows a "Saqlandi ✓" or "Saqlanmadi" toast. A thin bar at the top shows while a request runs, and buttons are disabled while busy.
+- Nav is split into 6 groups (overview, growth, people, content, prizes and sponsors, system).
+- Long sections are split into tabs that render only the open tab: Kontent (games, questions, TAXMIN, partner games), Xodimlar (staff, roles), Sozlamalar (9 groups plus translations). Create and import forms stay folded until opened.
+- Settings show plain-language names in uz/ru/en with the key in small text, mark changed values with their default, and save on Enter.
+- Games show names instead of codes, with an on/off chip.
+- With `ADMIN_REQUIRE_2FA=false` the 2FA code box and "enter the code above" hints are hidden (`/admin/auth/me` returns `twoFactor`).

@@ -10,6 +10,8 @@ interface AdminCtx {
   takeTotp: () => void;
   /** Opens another section of the panel (used by the "needs attention" links). */
   go: (section: SectionId) => void;
+  /** Shows a short confirmation at the bottom of the screen ("Saved"). */
+  notify: (message: string, tone?: 'ok' | 'error') => void;
 }
 
 export const AdminContext = createContext<AdminCtx | null>(null);

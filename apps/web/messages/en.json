@@ -635,6 +635,23 @@
         "importErrors": "{count} errors. Fix them and check again.",
         "imported": "{rows} rows added.",
         "line": "Line {line}"
+      },
+      "on": "On",
+      "off": "Off",
+      "eAdd": "Add a partner game",
+      "questionsTab": "Questions",
+      "gameNames": {
+        "biz": "How well you know us",
+        "letters": "Letters",
+        "blitz": "Blitz",
+        "word_top": "Word top",
+        "memory": "Memory",
+        "taxmin": "Predictions",
+        "external": "Partner games",
+        "duel": "Duel",
+        "group_challenge": "Group challenge",
+        "live_room": "Live room",
+        "daily": "Daily challenge"
       }
     },
     "settings": {
@@ -644,7 +661,58 @@
       "value": "Value",
       "save": "Save",
       "translations": "Translation overrides",
-      "reset": "Reset"
+      "reset": "Reset",
+      "changedFrom": "changed (default: {value})",
+      "translationsHint": "Replace any app text here: pick a language, a key (e.g. home.title) and the new text.",
+      "groups": {
+        "platform": "Platform",
+        "letters": "Letters",
+        "moderation": "Moderation & fraud",
+        "prizes": "Prize rules",
+        "rec": "Prize recommendations",
+        "broadcast": "Broadcasts",
+        "ads": "Ads & Instagram",
+        "game": "Games, regions, XP",
+        "other": "Other"
+      },
+      "labels": {
+        "platform_name": "Platform name",
+        "platform_logo_url": "Logo URL",
+        "letters_per_box_per_day": "Letters one person may send to one box per day",
+        "letters_open_every_weeks": "Letters open every N weeks (Sunday 21:00; 1 = weekly, 2 = every two weeks, 4 = monthly)",
+        "moderation_auto_hide_reports": "Distinct reports that hide a letter or quiz automatically",
+        "moderation_letter_restriction_days": "Days a letter-writing restriction lasts",
+        "broadcast_paid_mode": "Telegram paid broadcast mode: 1 = allowed, 0 = off",
+        "broadcast_paid_rate_per_sec": "Messages per second in paid mode",
+        "prizes_max_accounts_per_device": "More accounts than this on one device: suspicious, no prizes",
+        "prizes_max_accounts_per_ip": "More accounts than this behind one IP: suspicious, no prizes",
+        "prizes_sponsor_period_days": "Per-sponsor prize cap period (days)",
+        "prizes_sponsor_period_cap": "Prizes one person may get from one sponsor in the period",
+        "prizes_new_account_tg_id_above": "Telegram IDs above this are new accounts; their prizes wait for staff (0 = off)",
+        "rec_day_vip": "Daily list: people recommended for VIP",
+        "rec_day_premium": "Daily list: people recommended for Premium",
+        "rec_day_starter": "Daily list: people recommended for Starter",
+        "rec_week_vip": "Weekly list: people recommended for VIP",
+        "rec_week_premium": "Weekly list: people recommended for Premium",
+        "rec_week_starter": "Weekly list: people recommended for Starter",
+        "rec_min_invites": "Friends needed in the period to be recommended",
+        "rec_min_xp": "XP needed in the period to be recommended",
+        "rec_invite_weight": "Points one counted friend is worth in the ranking",
+        "rec_prize_vip": "Prize for VIP recommendations",
+        "rec_prize_premium": "Prize for Premium recommendations",
+        "rec_prize_starter": "Prize for Starter recommendations",
+        "referral_min_active_days": "Different days a friend must play before the invite counts",
+        "fraud_device_answers_per_quiz": "Answers one device may give to one quiz before Telegram sign-in",
+        "adnet_slot_url": "Web ad network page (https); empty = off",
+        "adnet_control_percent": "Control group share that never sees ads (%)",
+        "regions_points_per_quiz": "Region points per created quiz",
+        "rooms_max_players": "Most people in one live room",
+        "instagram_follow_url": "Instagram link for the one-time follow offer on web; empty = off",
+        "milestones_thresholds": "Player-count milestones that earn a Story card, comma separated",
+        "channel_posts_max_active_per_user": "Live channel posts one person may keep at a time",
+        "regions_user_daily_cap": "Most region points one person can add per day",
+        "xp_level_base": "Level curve step (level L starts at base × L × (L−1) / 2 XP)"
+      }
     },
     "staff": {
       "title": "Staff",
@@ -1691,6 +1759,18 @@
         "sponsor": "Sponsor",
         "webhook": "Sellzen webhook"
       }
+    },
+    "toast": {
+      "saved": "Saved ✓",
+      "failed": "Not saved — see the error below"
+    },
+    "navGroups": {
+      "overview": "Overview",
+      "growth": "Growth",
+      "people": "People",
+      "content": "Content",
+      "prizes": "Prizes & sponsors",
+      "system": "System"
     }
   },
   "gate": {

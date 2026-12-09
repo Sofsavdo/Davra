@@ -9,6 +9,7 @@ import { AdminError } from '../admin-error';
 import { PrizeEdit } from './prize-edit';
 import { PrizeSellzen } from './prize-sellzen';
 import { PrizeVouchers } from './prize-vouchers';
+import { TotpHint } from '../admin-ui';
 
 // prizes (TZ 6, 8.2.9)
 
@@ -141,7 +142,7 @@ export function Prizes() {
           {canWrite && (
             <div className="stack">
               <p className="hint">{t('webhookHint')}</p>
-              <p className="hint">{t('needsCode')}</p>
+              <TotpHint>{t('needsCode')}</TotpHint>
               <button
                 type="button"
                 onClick={async () => {
@@ -173,7 +174,7 @@ export function Prizes() {
           {canImport && (
             <div className="stack">
               <p className="hint">{t('importHint')}</p>
-              <p className="hint">{t('needsCode')}</p>
+              <TotpHint>{t('needsCode')}</TotpHint>
               <input
                 type="file"
                 accept=".csv,text/csv,text/plain"

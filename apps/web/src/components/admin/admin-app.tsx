@@ -29,7 +29,7 @@ import {
   TicketPercent,
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { type FormEvent, useCallback, useEffect, useState } from 'react';
+import { type FormEvent, Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import { ApiError } from '@/lib/api';
 import {
   type AdminMe,
@@ -43,6 +43,7 @@ import { AdminContext } from './admin-context';
 import { AdminError } from './admin-error';
 import { SectionView } from './sections';
 import { AlertsBadge } from './views/alerts';
+import './admin-shell.css';
 
 const SECTION_ICONS: Record<SectionId, LucideIcon> = {
   dashboard: LayoutDashboard,
@@ -86,6 +87,31 @@ export function AdminApp({ mode = 'admin' }: { mode?: 'admin' | 'sponsor' }) {
   const [section, setSection] = useState<SectionId>(mode === 'sponsor' ? 'overview' : 'dashboard');
   const [error, setError] = useState<unknown>(null);
   const [totp, setTotp] = useState('');
+  const [toast, setToast] = useState<{ message: string; tone: 'ok' | 'error'; id: number } | null>(
+    null,
+  );
+  const toastTimer = useRef<number | undefined>(undefined);
+  const notify = useCallback((message: string, tone: 'ok' | 'error' = 'ok') => {
+    window.clearTimeout(toastTimer.current);
+    setToast({ message, tone, id: Date.now() });
+    toastTimer.current = window.setTimeout(() => setToast(null), 2600);
+  }, []);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    let timer: number | undefined;
+    const onBusy = (e: Event) => {
+      const n = (e as CustomEvent<number>).detail;
+      window.clearTimeout(timer);
+      // a short delay keeps fast requests from flashing the bar
+      if (n > 0) timer = window.setTimeout(() => setBusy(true), 150);
+      else setBusy(false);
+    };
+    window.addEventListener('davra-admin-busy', onBusy);
+    return () => {
+      window.removeEventListener('davra-admin-busy', onBusy);
+      window.clearTimeout(timer);
+    };
+  }, []);
 
   const loadMe = useCallback(async () => {
     try {
@@ -131,8 +157,21 @@ export function AdminApp({ mode = 'admin' }: { mode?: 'admin' | 'sponsor' }) {
 
   const allowed = SECTION_LIST.filter((s) => can(me, s.permission));
   return (
-    <AdminContext.Provider value={{ me, totp, takeTotp: () => setTotp(''), go: setSection }}>
-      <div className={`admin admin-${mode}`}>
+    <AdminContext.Provider
+      value={{ me, totp, takeTotp: () => setTotp(''), go: setSection, notify }}
+    >
+      <div className={`admin admin-${mode}`} aria-busy={busy}>
+        <div className={busy ? 'admin-busy on' : 'admin-busy'} aria-hidden="true" />
+        {toast && (
+          <div
+            key={toast.id}
+            className={`admin-toast ${toast.tone}`}
+            role={toast.tone === 'error' ? 'alert' : 'status'}
+            data-testid="admin-toast"
+          >
+            {toast.message}
+          </div>
+        )}
         <aside className="admin-side">
           <div className="admin-brand">
             <Sparkles size={22} aria-hidden="true" />
@@ -142,18 +181,27 @@ export function AdminApp({ mode = 'admin' }: { mode?: 'admin' | 'sponsor' }) {
             </span>
           </div>
           <nav className="admin-nav" aria-label={t('nav.label')}>
-            {allowed.map((s) => {
+            {allowed.map((s, i) => {
               const Icon = SECTION_ICONS[s.id];
+              const group = 'group' in s ? s.group : null;
+              const prev = allowed[i - 1];
+              const newGroup = group && (!prev || !('group' in prev) || prev.group !== group);
               return (
-                <button
-                  key={s.id}
-                  className={s.id === section ? 'tab on' : 'tab'}
-                  onClick={() => setSection(s.id)}
-                >
-                  <Icon size={18} aria-hidden="true" />
-                  <span>{t(`nav.${s.id}`)}</span>
-                  {s.id === 'alerts' && <AlertsBadge />}
-                </button>
+                <Fragment key={s.id}>
+                  {newGroup && <span className="admin-nav-group">{t(`navGroups.${group}`)}</span>}
+                  <button
+                    className={s.id === section ? 'tab on' : 'tab'}
+                    aria-current={s.id === section ? 'page' : undefined}
+                    onClick={() => {
+                      setSection(s.id);
+                      window.scrollTo({ top: 0 });
+                    }}
+                  >
+                    <Icon size={18} aria-hidden="true" />
+                    <span>{t(`nav.${s.id}`)}</span>
+                    {s.id === 'alerts' && <AlertsBadge />}
+                  </button>
+                </Fragment>
               );
             })}
           </nav>
@@ -167,17 +215,19 @@ export function AdminApp({ mode = 'admin' }: { mode?: 'admin' | 'sponsor' }) {
               <strong>{me.displayName}</strong>
               <span className="hint">{me.roles.join(', ')}</span>
             </span>
-            <label className="admin-totp">
-              <span className="hint">{t('reauth.label')}</span>
-              <input
-                inputMode="numeric"
-                autoComplete="one-time-code"
-                maxLength={6}
-                value={totp}
-                onChange={(e) => setTotp(e.target.value.replace(/\D/g, ''))}
-                aria-label={t('reauth.label')}
-              />
-            </label>
+            {me.twoFactor !== false && (
+              <label className="admin-totp">
+                <span className="hint">{t('reauth.label')}</span>
+                <input
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  maxLength={6}
+                  value={totp}
+                  onChange={(e) => setTotp(e.target.value.replace(/\D/g, ''))}
+                  aria-label={t('reauth.label')}
+                />
+              </label>
+            )}
             <button
               className="link-button"
               onClick={async () => {

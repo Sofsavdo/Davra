@@ -9,6 +9,7 @@ import { useAdmin } from '../admin-context';
 import { AdminError } from '../admin-error';
 import { ExternalGames } from './external-games';
 import { Predictions } from './predictions';
+import { SubTabs } from '../admin-ui';
 
 // content
 
@@ -37,59 +38,82 @@ export function Content() {
     games.reload();
     seasons.reload();
   }, [games, seasons]);
-  const { run, error } = useAction(reloadAll);
+  const { run, error, busy } = useAction(reloadAll);
   const writable = can(me, 'content.write');
 
   return (
-    <section className="stack">
+    <section className="stack admin-section">
       <h2>{t('title')}</h2>
       <AdminError error={games.error ?? seasons.error ?? error} />
-      <h3>{t('games')}</h3>
-      <Table head={[t('game'), t('live'), t('enabled'), 'XP', t('attempts'), '']}>
-        {(games.data ?? []).map((g) => (
-          <tr key={g.code}>
-            <td>{g.code}</td>
-            <td>{g.live ? '✓' : ''}</td>
-            <td>{g.enabled ? '✓' : '✗'}</td>
-            <td>{g.xpReward}</td>
-            <td>{g.attemptLimit}</td>
-            <td>
-              {writable ? (
-                <button
-                  className="link-button"
-                  onClick={() =>
-                    run('PUT', `/games/${g.code}`, {
-                      enabled: !g.enabled,
-                      xpReward: g.xpReward,
-                      attemptLimit: g.attemptLimit,
-                      durationSec: g.durationSec,
-                    })
-                  }
-                >
-                  {g.enabled ? t('switchOff') : t('switchOn')}
-                </button>
-              ) : null}
-            </td>
-          </tr>
-        ))}
-      </Table>
-
-      <h3>{t('seasons')}</h3>
-      <Table head={[t('code'), t('starts'), t('ends')]}>
-        {(seasons.data ?? []).map((s) => (
-          <tr key={s.id}>
-            <td>{s.code}</td>
-            <td>{new Date(s.startsAt).toLocaleDateString()}</td>
-            <td>{new Date(s.endsAt).toLocaleDateString()}</td>
-          </tr>
-        ))}
-      </Table>
-
-      <Predictions />
-
-      <ExternalGames />
-
-      <Questions writable={writable} seasons={(seasons.data ?? []).map((x) => x.code)} />
+      <SubTabs
+        tabs={[
+          {
+            id: 'games',
+            label: t('games'),
+            content: (
+              <>
+                <Table head={[t('game'), t('live'), t('enabled'), 'XP', t('attempts'), '']}>
+                  {(games.data ?? []).map((g) => (
+                    <tr key={g.code}>
+                      <td>
+                        <strong>
+                          {t.has(`gameNames.${g.code}`) ? t(`gameNames.${g.code}`) : g.code}
+                        </strong>{' '}
+                        <small className="hint">{g.code}</small>
+                      </td>
+                      <td>{g.live ? '✓' : ''}</td>
+                      <td>
+                        <span className={g.enabled ? 'chip success' : 'chip error'}>
+                          {g.enabled ? t('on') : t('off')}
+                        </span>
+                      </td>
+                      <td>{g.xpReward}</td>
+                      <td>{g.attemptLimit}</td>
+                      <td>
+                        {writable ? (
+                          <button
+                            className="link-button"
+                            disabled={busy}
+                            onClick={() =>
+                              run('PUT', `/games/${g.code}`, {
+                                enabled: !g.enabled,
+                                xpReward: g.xpReward,
+                                attemptLimit: g.attemptLimit,
+                                durationSec: g.durationSec,
+                              })
+                            }
+                          >
+                            {g.enabled ? t('switchOff') : t('switchOn')}
+                          </button>
+                        ) : null}
+                      </td>
+                    </tr>
+                  ))}
+                </Table>
+                <h3>{t('seasons')}</h3>
+                <Table head={[t('code'), t('starts'), t('ends')]}>
+                  {(seasons.data ?? []).map((s) => (
+                    <tr key={s.id}>
+                      <td>{s.code}</td>
+                      <td>{new Date(s.startsAt).toLocaleDateString()}</td>
+                      <td>{new Date(s.endsAt).toLocaleDateString()}</td>
+                    </tr>
+                  ))}
+                </Table>
+              </>
+            ),
+          },
+          {
+            id: 'questions',
+            label: t('questionsTab'),
+            content: (
+              <Questions writable={writable} seasons={(seasons.data ?? []).map((x) => x.code)} />
+            ),
+          },
+          { id: 'predictions', label: t('predictions'), content: <Predictions /> },
+          { id: 'external', label: t('external'), content: <ExternalGames /> },
+        ]}
+      />
     </section>
   );
 }

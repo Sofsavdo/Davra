@@ -6,6 +6,7 @@ import { can } from '@/lib/admin';
 import { useAdmin } from '../admin-context';
 import { Pager, Table, useAction, useLoad, usePaged } from '../admin-hooks';
 import { AdminError } from '../admin-error';
+import { TotpHint } from '../admin-ui';
 
 interface VoucherRow {
   id: string;
@@ -90,7 +91,7 @@ export function PrizeVouchers({ prizeId, onChanged }: { prizeId: string; onChang
             }
           }}
         >
-          <p className="hint">{t('needsCode')}</p>
+          <TotpHint>{t('needsCode')}</TotpHint>
           <label>
             {t('reason')}
             <input

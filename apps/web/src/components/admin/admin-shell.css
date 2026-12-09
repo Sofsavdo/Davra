@@ -1,0 +1,198 @@
+/* Admin shell: grouped nav, progress bar, toast, sub-tabs and folded forms. */
+.admin-nav-group {
+  display: none;
+}
+@media (min-width: 900px) {
+  .admin-nav {
+    gap: 2px;
+  }
+  .admin-nav .tab {
+    min-height: 38px;
+    font-size: 0.9rem;
+  }
+  .admin-nav-group {
+    display: block;
+    margin: 12px 14px 4px;
+    color: #6f7594;
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .admin-nav-group:first-child {
+    margin-top: 0;
+  }
+}
+.admin-who {
+  margin-right: auto;
+}
+.admin-totp {
+  margin-left: 0;
+}
+.admin-busy {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 60;
+  height: 3px;
+  background: linear-gradient(90deg, var(--accent), var(--mint), var(--accent));
+  background-size: 200% 100%;
+  opacity: 0;
+  transition: opacity 0.15s;
+  pointer-events: none;
+}
+.admin-busy.on {
+  opacity: 1;
+  animation: admin-busy 1s linear infinite;
+}
+@keyframes admin-busy {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+.admin-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  z-index: 70;
+  transform: translateX(-50%);
+  padding: 10px 18px;
+  border-radius: 12px;
+  font-weight: 700;
+  font-size: 0.9rem;
+  background: #10261f;
+  color: var(--success);
+  border: 1px solid rgb(62 224 161 / 40%);
+  box-shadow: 0 12px 30px -10px rgb(0 0 0 / 70%);
+  animation: admin-toast-in 0.18s ease-out;
+}
+.admin-toast.error {
+  background: #2a1218;
+  color: var(--danger);
+  border-color: rgb(255 122 140 / 40%);
+}
+@keyframes admin-toast-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 8px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .admin-busy.on,
+  .admin-toast {
+    animation: none;
+  }
+}
+
+.admin-subtabs {
+  display: grid;
+  gap: 16px;
+}
+.admin-subtabs-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+.admin-subtabs-bar button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--glass);
+  color: var(--muted);
+  font-weight: 700;
+  font-size: 0.875rem;
+}
+.admin-subtabs-bar button.on {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--fg);
+}
+.admin-subtabs-badge {
+  min-width: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 0.7rem;
+  line-height: 18px;
+  text-align: center;
+}
+
+.admin-fold {
+  border: 1px dashed var(--line-strong);
+  border-radius: 14px;
+}
+.admin-fold.open {
+  border-style: solid;
+  background: var(--card);
+}
+.admin-fold-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 46px;
+  padding: 0 14px;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  font-weight: 800;
+  text-align: left;
+}
+.admin-fold-body {
+  padding: 0 14px 14px;
+}
+.admin-fold-body > form.card,
+.admin-fold-body > .card {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+/* Settings */
+.admin-setting {
+  display: grid;
+  gap: 6px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+.admin-setting:last-child {
+  border-bottom: 0;
+}
+@media (min-width: 900px) {
+  .admin-setting {
+    grid-template-columns: minmax(0, 1fr) 220px auto;
+    align-items: center;
+    gap: 16px;
+  }
+}
+.admin-setting-text strong {
+  display: block;
+}
+.admin-setting-text code {
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+.admin-setting-text .changed {
+  margin-left: 6px;
+  color: var(--amber);
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+.admin-main .row {
+  justify-content: flex-start;
+}
+
+/* Row actions line up with the row text instead of floating below it. */
+.admin-main td {
+  vertical-align: middle;
+}

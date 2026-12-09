@@ -6,6 +6,7 @@ import { can, uploadFile } from '@/lib/admin';
 import { useAdmin } from '../admin-context';
 import { AdminError } from '../admin-error';
 import { Pager, Table, useAction, useLoad, usePaged } from '../admin-hooks';
+import { TotpHint } from '../admin-ui';
 
 interface SponsorRow {
   id: string;
@@ -101,7 +102,7 @@ function CampaignReview({ canWrite }: { canWrite: boolean }) {
       </label>
       {list.data && list.data.length === 0 && <p className="hint">{t('noCampaigns')}</p>}
       {status === 'submitted' && canWrite && list.data && list.data.length > 0 && (
-        <p className="hint">{t('confirmNote')}</p>
+        <TotpHint>{t('confirmNote')}</TotpHint>
       )}
       <Table head={[t('campaign'), t('creative'), t('period'), t('amount'), '']}>
         {paged.rows.map((c) => (

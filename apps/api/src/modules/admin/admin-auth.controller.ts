@@ -94,7 +94,7 @@ export class AdminAuthController {
   @AllowPasswordChange()
   me(
     @CurrentAdmin() admin: AdminPrincipal,
-  ): Omit<AdminSummary, 'permissions'> & { permissions: string[] } {
+  ): Omit<AdminSummary, 'permissions'> & { permissions: string[]; twoFactor: boolean } {
     return {
       id: admin.id,
       email: admin.email,
@@ -103,6 +103,8 @@ export class AdminAuthController {
       permissions: [...admin.permissions].sort(),
       mustChangePassword: admin.mustChangePassword,
       sponsorId: admin.sponsorId,
+      /** False when ADMIN_REQUIRE_2FA is off: the panel then hides the 2FA code box. */
+      twoFactor: this.config.get('ADMIN_REQUIRE_2FA', { infer: true }),
     };
   }
 

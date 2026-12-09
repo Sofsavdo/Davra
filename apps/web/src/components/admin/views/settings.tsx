@@ -6,6 +6,7 @@ import { can } from '@/lib/admin';
 import { Table, useAction, useLoad } from '../admin-hooks';
 import { useAdmin } from '../admin-context';
 import { AdminError } from '../admin-error';
+import { SubTabs } from '../admin-ui';
 
 // settings
 
@@ -23,6 +24,20 @@ interface TranslationRow {
   value: string;
 }
 
+const GROUPS: [string, string[]][] = [
+  ['platform', ['platform.']],
+  ['letters', ['letters.']],
+  ['moderation', ['moderation.', 'fraud.']],
+  ['prizes', ['prizes.', 'referral.']],
+  ['rec', ['rec.']],
+  ['broadcast', ['broadcast.']],
+  ['ads', ['adnet.', 'instagram.']],
+  ['game', ['regions.', 'rooms.', 'milestones.', 'channel_posts.', 'xp.']],
+];
+const groupOf = (key: string) =>
+  GROUPS.find(([, prefixes]) => prefixes.some((p) => key.startsWith(p)))?.[0] ?? 'other';
+const labelKey = (key: string) => `labels.${key.replace(/\./g, '_')}`;
+
 export function Settings() {
   const t = useTranslations('admin.settings');
   const { me } = useAdmin();
@@ -32,46 +47,78 @@ export function Settings() {
     settings.reload();
     translations.reload();
   }, [settings, translations]);
-  const { run, error } = useAction(reloadAll);
+  const { run, error, busy } = useAction(reloadAll);
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [tr, setTr] = useState({ lang: 'uz', key: '', value: '' });
+  const writable = can(me, 'settings.write');
 
-  return (
-    <section className="stack">
-      <h2>{t('title')}</h2>
-      <AdminError error={settings.error ?? translations.error ?? error} />
-      <Table head={[t('key'), t('description'), t('value'), '']}>
-        {(settings.data ?? []).map((s) => (
-          <tr key={s.key}>
-            <td>{s.key}</td>
-            <td>{s.description}</td>
-            <td>
-              <input
-                value={drafts[s.key] ?? String(s.value)}
-                onChange={(e) => setDrafts({ ...drafts, [s.key]: e.target.value })}
-                aria-label={s.key}
-                disabled={!can(me, 'settings.write')}
-              />
-            </td>
-            <td>
-              {can(me, 'settings.write') ? (
-                <button
-                  className="link-button"
-                  onClick={() =>
-                    run('PUT', `/settings/${s.key}`, {
-                      value: s.type === 'number' ? Number(drafts[s.key] ?? s.value) : drafts[s.key],
-                    })
-                  }
-                >
-                  {t('save')}
-                </button>
-              ) : null}
-            </td>
-          </tr>
-        ))}
-      </Table>
+  const save = async (s: SettingRow) => {
+    const raw = drafts[s.key] ?? String(s.value ?? '');
+    // Integer settings must reach the API as numbers; a string is rejected as SETTING_INVALID.
+    const value = s.type === 'int' ? Number(raw.trim()) : raw;
+    if (s.type === 'int' && !Number.isInteger(value)) return;
+    if (await run('PUT', `/settings/${s.key}`, { value })) {
+      setDrafts((d) => {
+        const next = { ...d };
+        delete next[s.key];
+        return next;
+      });
+    }
+  };
 
-      <h3>{t('translations')}</h3>
+  const rows = settings.data ?? [];
+  const groups = [...GROUPS.map(([g]) => g), 'other']
+    .map((g) => ({ g, items: rows.filter((r) => groupOf(r.key) === g) }))
+    .filter((x) => x.items.length > 0);
+
+  const settingsTab = (items: SettingRow[]) => (
+    <div className="card">
+      {items.map((s) => {
+        const draft = drafts[s.key];
+        const dirty = draft !== undefined && draft !== String(s.value ?? '');
+        const changed = String(s.value ?? '') !== String(s.default ?? '');
+        return (
+          <div className="admin-setting" key={s.key} data-testid={`setting-${s.key}`}>
+            <div className="admin-setting-text">
+              <strong>{t.has(labelKey(s.key)) ? t(labelKey(s.key)) : s.description}</strong>
+              <code>{s.key}</code>
+              {changed && (
+                <span className="changed">
+                  {t('changedFrom', { value: String(s.default ?? '—') })}
+                </span>
+              )}
+            </div>
+            <input
+              value={draft ?? String(s.value ?? '')}
+              inputMode={s.type === 'int' ? 'numeric' : undefined}
+              onChange={(e) => setDrafts({ ...drafts, [s.key]: e.target.value })}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && writable && dirty) void save(s);
+              }}
+              aria-label={s.key}
+              disabled={!writable}
+            />
+            {writable ? (
+              <button
+                type="button"
+                className={dirty ? 'button primary' : 'button secondary'}
+                disabled={!dirty || busy}
+                onClick={() => void save(s)}
+              >
+                {t('save')}
+              </button>
+            ) : (
+              <span />
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+
+  const translationsTab = (
+    <>
+      <p className="hint">{t('translationsHint')}</p>
       {can(me, 'translations.write') ? (
         <form
           className="inline"
@@ -99,7 +146,9 @@ export function Settings() {
             aria-label={t('value')}
             required
           />
-          <button className="button secondary">{t('save')}</button>
+          <button className="button secondary" disabled={busy}>
+            {t('save')}
+          </button>
         </form>
       ) : null}
       <Table head={['', t('key'), t('value'), '']}>
@@ -121,6 +170,26 @@ export function Settings() {
           </tr>
         ))}
       </Table>
+    </>
+  );
+
+  return (
+    <section className="stack admin-section">
+      <h2>{t('title')}</h2>
+      <AdminError error={settings.error ?? translations.error ?? error} />
+      {settings.data && (
+        <SubTabs
+          tabs={[
+            ...groups.map(({ g, items }) => ({
+              id: g,
+              label: t(`groups.${g}`),
+              badge: items.length,
+              content: settingsTab(items),
+            })),
+            { id: 'translations', label: t('translations'), content: translationsTab },
+          ]}
+        />
+      )}
     </section>
   );
 }

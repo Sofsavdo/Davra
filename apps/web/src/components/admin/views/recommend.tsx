@@ -6,6 +6,7 @@ import { adminApi, can } from '@/lib/admin';
 import { useAdmin } from '../admin-context';
 import { AdminError } from '../admin-error';
 import { Table, useAction, useLoad } from '../admin-hooks';
+import { TotpHint } from '../admin-ui';
 
 // prize recommendations (Q92): who deserves a prize, in plain words
 
@@ -286,7 +287,7 @@ function Lists({ period }: { period: 'day' | 'week' }) {
           </div>
         </form>
       )}
-      <p className="hint">{t('needsCode')}</p>
+      <TotpHint>{t('needsCode')}</TotpHint>
     </div>
   );
 }

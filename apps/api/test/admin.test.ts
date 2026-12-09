@@ -101,7 +101,8 @@ describe('Admin panel: auth, RBAC, audit (TZ 8, 7.3, 13.4.1, 13.4.2)', () => {
           .expect(200);
         expect(res.body.step).toBe('session');
         const cookie = (res.headers['set-cookie'] as unknown as string[])[0]!.split(';')[0]!;
-        await http().get('/api/v1/admin/auth/me').set('Cookie', cookie).expect(200);
+        const me = await http().get('/api/v1/admin/auth/me').set('Cookie', cookie).expect(200);
+        expect(me.body.twoFactor).toBe(false);
       } finally {
         spy.mockRestore();
       }

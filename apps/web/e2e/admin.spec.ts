@@ -40,8 +40,25 @@ test.describe('admin panel (TZ 8, 13.4.1)', () => {
     }
 
     await nav.getByRole('button', { name: 'Kontent' }).click();
-    await expect(page.getByRole('heading', { name: 'O‘yinlar', exact: true })).toBeVisible();
-    await expect(page.getByRole('cell', { name: 'letters', exact: true })).toBeVisible();
+    await expect(page.getByRole('tab', { name: 'O‘yinlar', exact: true })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    await expect(page.getByRole('cell', { name: 'Maktublar letters' })).toBeVisible();
+    // Forms stay folded until asked for; tabs switch without a reload.
+    await page.getByRole('tab', { name: 'Savollar', exact: true }).click();
+    await expect(page.getByRole('tab', { name: 'Savollar', exact: true })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+
+    // Integer settings are saved as numbers and confirmed with a toast.
+    await nav.getByRole('button', { name: 'Sozlamalar' }).click();
+    await page.getByRole('tab', { name: /^Maktublar/ }).click();
+    const row = page.getByTestId('setting-letters.per_box_per_day');
+    await row.getByRole('textbox').fill('4');
+    await row.getByRole('button', { name: 'Saqlash' }).click();
+    await expect(page.getByTestId('admin-toast')).toContainText('Saqlandi');
 
     await nav.getByRole('button', { name: 'Audit' }).click();
     await expect(page.getByRole('cell', { name: 'admin.password_changed' })).toBeVisible();

@@ -33,8 +33,10 @@ export function useLoad<T>(path: string | null, base: 'admin' | 'cabinet' = 'adm
 
 /** Runs a mutation, sending (and consuming) the header 2FA code when `critical`. */
 export function useAction(reload: () => void, base: 'admin' | 'cabinet' = 'admin') {
-  const { totp, takeTotp } = useAdmin();
+  const { totp, takeTotp, notify } = useAdmin();
+  const tt = useTranslations('admin');
   const [error, setError] = useState<unknown>(null);
+  const [busy, setBusy] = useState(false);
   const run = useCallback(
     async (
       method: 'POST' | 'PUT' | 'DELETE',
@@ -43,6 +45,7 @@ export function useAction(reload: () => void, base: 'admin' | 'cabinet' = 'admin
       critical = false,
     ): Promise<boolean> => {
       setError(null);
+      setBusy(true);
       try {
         await (base === 'cabinet' ? cabinetApi : adminApi)(
           method,
@@ -52,16 +55,20 @@ export function useAction(reload: () => void, base: 'admin' | 'cabinet' = 'admin
         );
         if (critical) takeTotp();
         reload();
+        notify(tt('toast.saved'));
         return true;
       } catch (e) {
         if (critical) takeTotp();
         setError(e);
+        notify(tt('toast.failed'), 'error');
         return false;
+      } finally {
+        setBusy(false);
       }
     },
-    [totp, takeTotp, reload, base],
+    [totp, takeTotp, reload, base, notify, tt],
   );
-  return { run, error };
+  return { run, error, busy };
 }
 
 export function Table({ head, children }: { head: string[]; children: ReactNode }) {

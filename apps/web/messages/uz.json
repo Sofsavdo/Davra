@@ -635,6 +635,23 @@
         "importErrors": "Xatolar: {count} ta. To‘g‘rilab, qayta tekshiring.",
         "imported": "{rows} qator qo‘shildi.",
         "line": "{line}-qator"
+      },
+      "on": "Yoqilgan",
+      "off": "O‘chirilgan",
+      "eAdd": "Hamkor o‘yin qo‘shish",
+      "questionsTab": "Savollar",
+      "gameNames": {
+        "biz": "Bizni qanchalik bilasan",
+        "letters": "Maktublar",
+        "blitz": "Blits",
+        "word_top": "So‘z top",
+        "memory": "Xotira",
+        "taxmin": "TAXMIN (bashorat)",
+        "external": "Hamkor o‘yinlar",
+        "duel": "Duel",
+        "group_challenge": "Guruh bellashuvi",
+        "live_room": "Jonli xona",
+        "daily": "Kunlik sinov"
       }
     },
     "settings": {
@@ -644,7 +661,58 @@
       "value": "Qiymat",
       "save": "Saqlash",
       "translations": "Tarjima o‘zgartirishlari",
-      "reset": "Asliga qaytarish"
+      "reset": "Asliga qaytarish",
+      "changedFrom": "o‘zgartirilgan (asli: {value})",
+      "translationsHint": "Ilovadagi istalgan matnni shu yerda almashtirish mumkin: tilni, kalitni (masalan home.title) va yangi matnni kiriting.",
+      "groups": {
+        "platform": "Platforma",
+        "letters": "Maktublar",
+        "moderation": "Moderatsiya va firibgarlik",
+        "prizes": "Sovrin qoidalari",
+        "rec": "Sovringa tavsiya",
+        "broadcast": "Ommaviy xabarlar",
+        "ads": "Reklama va Instagram",
+        "game": "O‘yin, viloyat, XP",
+        "other": "Boshqa"
+      },
+      "labels": {
+        "platform_name": "Platforma nomi",
+        "platform_logo_url": "Logotip havolasi (URL)",
+        "letters_per_box_per_day": "Bir kishi bir qutiga kuniga nechta maktub yoza oladi",
+        "letters_open_every_weeks": "Maktublar necha haftada bir ochiladi (yakshanba 21:00; 1 — har hafta, 2 — ikki haftada, 4 — oyda)",
+        "moderation_auto_hide_reports": "Nechta turli shikoyatdan keyin maktub yoki test avtomatik yashiriladi",
+        "moderation_letter_restriction_days": "Maktub yozish taqiqi necha kun davom etadi",
+        "broadcast_paid_mode": "Pullik tezkor yuborish (Telegram): 1 — ruxsat, 0 — yo‘q",
+        "broadcast_paid_rate_per_sec": "Pullik rejimda soniyasiga nechta xabar",
+        "prizes_max_accounts_per_device": "Bitta qurilmada shundan ko‘p hisob bo‘lsa — shubhali, sovrin berilmaydi",
+        "prizes_max_accounts_per_ip": "Bitta IP ortida shundan ko‘p hisob bo‘lsa — shubhali, sovrin berilmaydi",
+        "prizes_sponsor_period_days": "Bir homiydan sovrin cheklovi davri (kun)",
+        "prizes_sponsor_period_cap": "Bir kishi shu davrda bir homiydan nechta sovrin olishi mumkin",
+        "prizes_new_account_tg_id_above": "Telegram ID shu sondan katta bo‘lsa — yangi hisob, sovrini xodim tasdig‘ini kutadi (0 — o‘chiq)",
+        "rec_day_vip": "Kunlik ro‘yxat: VIP uchun nechta odam tavsiya qilinadi",
+        "rec_day_premium": "Kunlik ro‘yxat: Premium uchun nechta odam",
+        "rec_day_starter": "Kunlik ro‘yxat: Starter uchun nechta odam",
+        "rec_week_vip": "Haftalik ro‘yxat: VIP uchun nechta odam",
+        "rec_week_premium": "Haftalik ro‘yxat: Premium uchun nechta odam",
+        "rec_week_starter": "Haftalik ro‘yxat: Starter uchun nechta odam",
+        "rec_min_invites": "Tavsiyaga tushish uchun davrda kamida nechta do‘st olib kelgan bo‘lishi kerak",
+        "rec_min_xp": "Tavsiyaga tushish uchun davrda kamida necha XP",
+        "rec_invite_weight": "Ro‘yxat tartibida bitta do‘st necha ballga teng",
+        "rec_prize_vip": "VIP tavsiyasiga beriladigan sovrin",
+        "rec_prize_premium": "Premium tavsiyasiga beriladigan sovrin",
+        "rec_prize_starter": "Starter tavsiyasiga beriladigan sovrin",
+        "referral_min_active_days": "Taklif hisoblanishi uchun do‘st necha xil kunda o‘ynagan bo‘lishi kerak",
+        "fraud_device_answers_per_quiz": "Bitta qurilma bitta testga Telegram’siz nechta javob bera oladi",
+        "adnet_slot_url": "Veb reklama tarmog‘i sahifasi (https); bo‘sh — o‘chiq",
+        "adnet_control_percent": "Reklama ko‘rsatilmaydigan nazorat guruhi ulushi (%)",
+        "regions_points_per_quiz": "Har bir yaratilgan test uchun viloyat ballari",
+        "rooms_max_players": "Bitta jonli xonada eng ko‘p odam",
+        "instagram_follow_url": "Instagram sahifasi havolasi (vebda bir martalik obuna taklifi); bo‘sh — o‘chiq",
+        "milestones_thresholds": "O‘yinchilar soni bosqichlari (story kartasi beriladi), vergul bilan",
+        "channel_posts_max_active_per_user": "Bir kishi bir vaqtda kanalda nechta faol post saqlay oladi",
+        "regions_user_daily_cap": "Bir kishi kuniga viloyatga eng ko‘p necha ball qo‘sha oladi",
+        "xp_level_base": "Daraja egri chizig‘i qadami (L-daraja: asos × L × (L−1) / 2 XP)"
+      }
     },
     "staff": {
       "title": "Xodimlar",
@@ -1691,6 +1759,18 @@
         "sponsor": "Homiy",
         "webhook": "Sellzen webhook"
       }
+    },
+    "toast": {
+      "saved": "Saqlandi ✓",
+      "failed": "Saqlanmadi — xatoni pastda ko‘ring"
+    },
+    "navGroups": {
+      "overview": "Umumiy",
+      "growth": "O‘sish",
+      "people": "Odamlar",
+      "content": "Kontent",
+      "prizes": "Sovrin va homiylar",
+      "system": "Tizim"
     }
   },
   "gate": {

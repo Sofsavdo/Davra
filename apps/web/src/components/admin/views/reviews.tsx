@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { AdminError } from '../admin-error';
 import { Pager, Table, useAction, useLoad, usePaged } from '../admin-hooks';
+import { TotpHint } from '../admin-ui';
 
 interface Review {
   id: string;
@@ -40,7 +41,7 @@ export function Reviews() {
     <section className="stack admin-section">
       <h2>{t('title')}</h2>
       <p className="hint">{t('hint')}</p>
-      <p className="hint">{t('confirmNote')}</p>
+      <TotpHint>{t('confirmNote')}</TotpHint>
       <AdminError error={list.error ?? error} />
       <div className="row">
         {TABS.map((x) => (

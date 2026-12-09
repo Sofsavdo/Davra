@@ -6,6 +6,7 @@ import { can } from '@/lib/admin';
 import { Pager, Table, useAction, useLoad, usePaged } from '../admin-hooks';
 import { useAdmin } from '../admin-context';
 import { AdminError } from '../admin-error';
+import { TotpHint } from '../admin-ui';
 
 // finance (TZ 8.2.10)
 
@@ -163,7 +164,7 @@ export function Finance() {
           }}
         >
           <h3>{t('recordPayment')}</h3>
-          <p className="hint">{t('needsCode')}</p>
+          <TotpHint>{t('needsCode')}</TotpHint>
           <label>
             {t('paymentAmount')}
             <input

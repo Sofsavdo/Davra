@@ -5,6 +5,7 @@ import { type FormEvent, useState } from 'react';
 import { can } from '@/lib/admin';
 import { useAdmin } from '../admin-context';
 import { AdminError } from '../admin-error';
+import { Collapsible } from '../admin-ui';
 import { Table, useAction, useLoad } from '../admin-hooks';
 
 interface EventRow {
@@ -61,45 +62,47 @@ export function Predictions() {
       <h3>{t('predictions')}</h3>
       <AdminError error={events.error ?? error} />
       {writable && (
-        <form className="stack" onSubmit={(e) => void submit(e)} data-testid="prediction-form">
-          <input
-            value={uz}
-            onChange={(e) => setUz(e.target.value)}
-            placeholder={t('pTitle')}
-            required
-          />
-          <input value={ru} onChange={(e) => setRu(e.target.value)} placeholder={t('pTitleRu')} />
-          <input value={en} onChange={(e) => setEn(e.target.value)} placeholder={t('pTitleEn')} />
-          <textarea
-            value={lines}
-            onChange={(e) => setLines(e.target.value)}
-            placeholder={t('pOptions')}
-            rows={4}
-            required
-          />
-          <label>
-            {t('pCloses')}
+        <Collapsible label={t('pCreate')}>
+          <form className="stack" onSubmit={(e) => void submit(e)} data-testid="prediction-form">
             <input
-              type="datetime-local"
-              value={closes}
-              onChange={(e) => setCloses(e.target.value)}
+              value={uz}
+              onChange={(e) => setUz(e.target.value)}
+              placeholder={t('pTitle')}
               required
             />
-          </label>
-          <label>
-            {t('pXp')}
-            <input
-              type="number"
-              min={1}
-              max={1000}
-              value={xp}
-              onChange={(e) => setXp(e.target.value)}
+            <input value={ru} onChange={(e) => setRu(e.target.value)} placeholder={t('pTitleRu')} />
+            <input value={en} onChange={(e) => setEn(e.target.value)} placeholder={t('pTitleEn')} />
+            <textarea
+              value={lines}
+              onChange={(e) => setLines(e.target.value)}
+              placeholder={t('pOptions')}
+              rows={4}
+              required
             />
-          </label>
-          <button className="button primary" type="submit">
-            {t('pCreate')}
-          </button>
-        </form>
+            <label>
+              {t('pCloses')}
+              <input
+                type="datetime-local"
+                value={closes}
+                onChange={(e) => setCloses(e.target.value)}
+                required
+              />
+            </label>
+            <label>
+              {t('pXp')}
+              <input
+                type="number"
+                min={1}
+                max={1000}
+                value={xp}
+                onChange={(e) => setXp(e.target.value)}
+              />
+            </label>
+            <button className="button primary" type="submit">
+              {t('pCreate')}
+            </button>
+          </form>
+        </Collapsible>
       )}
       <Table head={[t('text'), t('pPhase'), t('pCloses'), 'XP', t('pPicks'), '']}>
         {(events.data ?? []).map((e) => (

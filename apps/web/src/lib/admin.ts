@@ -7,6 +7,8 @@ export interface AdminMe {
   roles: string[];
   permissions: string[];
   mustChangePassword: boolean;
+  /** False when the server runs without admin 2FA: the code box is hidden. */
+  twoFactor?: boolean;
 }
 
 export interface LoginStep {
@@ -41,7 +43,32 @@ export function cabinetApi<T>(
   return call<T>(CABINET_BASE, method, path, body, totp);
 }
 
+/** Requests in flight, for the panel's top progress bar. */
+let inFlight = 0;
+const busyEvent = () => {
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('davra-admin-busy', { detail: inFlight }));
+  }
+};
+
 async function call<T>(
+  base: string,
+  method: string,
+  path: string,
+  body?: unknown,
+  totp?: string,
+): Promise<T> {
+  inFlight += 1;
+  busyEvent();
+  try {
+    return await request<T>(base, method, path, body, totp);
+  } finally {
+    inFlight -= 1;
+    busyEvent();
+  }
+}
+
+async function request<T>(
   base: string,
   method: string,
   path: string,
@@ -71,26 +98,26 @@ export const can = (me: AdminMe, permission: string): boolean =>
 
 /** Sections of the panel and the permission that opens each one (TZ 8.1). */
 export const SECTIONS = [
-  { id: 'dashboard', permission: 'dashboard.read' },
-  { id: 'live', permission: 'dashboard.read' },
-  { id: 'alerts', permission: 'dashboard.read' },
-  { id: 'health', permission: 'dashboard.read' },
-  { id: 'growth', permission: 'analytics.read' },
-  { id: 'analytics', permission: 'analytics.read' },
-  { id: 'reports', permission: 'analytics.read' },
-  { id: 'users', permission: 'users.read' },
-  { id: 'moderation', permission: 'moderation.read' },
-  { id: 'content', permission: 'content.read' },
-  { id: 'broadcasts', permission: 'broadcast.read' },
-  { id: 'prizes', permission: 'prizes.read' },
-  { id: 'promo', permission: 'prizes.read' },
-  { id: 'sponsors', permission: 'sponsors.read' },
-  { id: 'reviews', permission: 'prizes.review' },
-  { id: 'recommend', permission: 'recommendations.read' },
-  { id: 'finance', permission: 'finance.read' },
-  { id: 'settings', permission: 'settings.read' },
-  { id: 'staff', permission: 'admins.read' },
-  { id: 'audit', permission: 'audit.read' },
+  { id: 'dashboard', permission: 'dashboard.read', group: 'overview' },
+  { id: 'live', permission: 'dashboard.read', group: 'overview' },
+  { id: 'alerts', permission: 'dashboard.read', group: 'overview' },
+  { id: 'health', permission: 'dashboard.read', group: 'overview' },
+  { id: 'growth', permission: 'analytics.read', group: 'growth' },
+  { id: 'analytics', permission: 'analytics.read', group: 'growth' },
+  { id: 'reports', permission: 'analytics.read', group: 'growth' },
+  { id: 'users', permission: 'users.read', group: 'people' },
+  { id: 'moderation', permission: 'moderation.read', group: 'people' },
+  { id: 'content', permission: 'content.read', group: 'content' },
+  { id: 'broadcasts', permission: 'broadcast.read', group: 'content' },
+  { id: 'prizes', permission: 'prizes.read', group: 'prizes' },
+  { id: 'promo', permission: 'prizes.read', group: 'prizes' },
+  { id: 'sponsors', permission: 'sponsors.read', group: 'prizes' },
+  { id: 'reviews', permission: 'prizes.review', group: 'prizes' },
+  { id: 'recommend', permission: 'recommendations.read', group: 'prizes' },
+  { id: 'finance', permission: 'finance.read', group: 'prizes' },
+  { id: 'settings', permission: 'settings.read', group: 'system' },
+  { id: 'staff', permission: 'admins.read', group: 'system' },
+  { id: 'audit', permission: 'audit.read', group: 'system' },
 ] as const;
 
 /** Sections of the sponsor cabinet (TZ 8.3). */

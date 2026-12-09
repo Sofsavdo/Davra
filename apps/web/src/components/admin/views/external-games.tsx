@@ -5,6 +5,7 @@ import { type FormEvent, useState } from 'react';
 import { can } from '@/lib/admin';
 import { useAdmin } from '../admin-context';
 import { AdminError } from '../admin-error';
+import { Collapsible } from '../admin-ui';
 import { Table, useAction, useLoad } from '../admin-hooks';
 
 interface GameRow {
@@ -57,45 +58,55 @@ export function ExternalGames() {
       <h3>{t('external')}</h3>
       <AdminError error={games.error ?? error} />
       {writable && (
-        <form className="stack" onSubmit={(e) => void submit(e)} data-testid="external-form">
-          <input
-            value={code}
-            onChange={(e) => setCode(e.target.value)}
-            placeholder={t('eCode')}
-            required
-          />
-          <input
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            placeholder={t('text')}
-            required
-          />
-          <input
-            value={url}
-            onChange={(e) => setUrl(e.target.value)}
-            placeholder={t('eUrl')}
-            required
-          />
-          <textarea
-            value={key}
-            onChange={(e) => setKey(e.target.value)}
-            placeholder={t('eKey')}
-            rows={3}
-            required
-          />
-          <label>
-            {t('eUntil')}
-            <input type="datetime-local" value={until} onChange={(e) => setUntil(e.target.value)} />
-          </label>
-          <input value={ads} onChange={(e) => setAds(e.target.value)} placeholder={t('eAds')} />
-          <label>
-            <input type="checkbox" checked={active} onChange={(e) => setActive(e.target.checked)} />{' '}
-            {t('eActive')}
-          </label>
-          <button className="button primary" type="submit">
-            {t('eSave')}
-          </button>
-        </form>
+        <Collapsible label={t('eAdd')}>
+          <form className="stack" onSubmit={(e) => void submit(e)} data-testid="external-form">
+            <input
+              value={code}
+              onChange={(e) => setCode(e.target.value)}
+              placeholder={t('eCode')}
+              required
+            />
+            <input
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              placeholder={t('text')}
+              required
+            />
+            <input
+              value={url}
+              onChange={(e) => setUrl(e.target.value)}
+              placeholder={t('eUrl')}
+              required
+            />
+            <textarea
+              value={key}
+              onChange={(e) => setKey(e.target.value)}
+              placeholder={t('eKey')}
+              rows={3}
+              required
+            />
+            <label>
+              {t('eUntil')}
+              <input
+                type="datetime-local"
+                value={until}
+                onChange={(e) => setUntil(e.target.value)}
+              />
+            </label>
+            <input value={ads} onChange={(e) => setAds(e.target.value)} placeholder={t('eAds')} />
+            <label>
+              <input
+                type="checkbox"
+                checked={active}
+                onChange={(e) => setActive(e.target.checked)}
+              />{' '}
+              {t('eActive')}
+            </label>
+            <button className="button primary" type="submit">
+              {t('eSave')}
+            </button>
+          </form>
+        </Collapsible>
       )}
       <Table head={[t('code'), t('text'), t('eActive'), t('eUntil'), 'XP']}>
         {(games.data ?? []).map((g) => (
