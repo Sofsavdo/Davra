@@ -100,10 +100,14 @@ export class DuelsService implements OnModuleInit {
   }
 
   /**
-   * A duel out of a test the person has just finished (the IQ test): the same items, and that
+   * A duel out of a round the person has just finished (IQ, BLITZ, SO‘Z TOP): the same items, and that
    * finished session is the creator's own play, so nobody sits the test twice to send a challenge.
    */
-  async createFromSession(userId: string, sessionId: string): Promise<DuelView> {
+  async createFromSession(
+    userId: string,
+    sessionId: string,
+    params: Record<string, unknown> = {},
+  ): Promise<DuelView> {
     await this.settings.assertGameEnabled('duel');
     const session = await this.prisma.gameSession.findUnique({ where: { id: sessionId } });
     const bad = () =>
@@ -116,7 +120,7 @@ export class DuelsService implements OnModuleInit {
     ) {
       throw bad();
     }
-    if (session.game !== 'iq') throw bad();
+    if (!(DUEL_GAMES as readonly string[]).includes(session.game)) throw bad();
     const spec = this.engine.fixedSpecOf(session.game, session.privateState);
     if (!spec) throw bad();
     const existing = await this.prisma.duelPlay.findUnique({
@@ -128,7 +132,7 @@ export class DuelsService implements OnModuleInit {
       data: {
         publicId: newPublicId(),
         game: session.game,
-        params: {},
+        params: pickParams(params) as Prisma.InputJsonObject,
         spec: spec as Prisma.InputJsonObject,
         creatorId: userId,
         expiresAt: new Date(Date.now() + DUEL_TTL_MS),
@@ -318,6 +322,16 @@ export class DuelsService implements OnModuleInit {
       })(),
     };
   }
+}
+
+/** Only the start settings a duel may carry, as plain values (the rest of the body is ignored). */
+function pickParams(params: Record<string, unknown>): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const key of ['mode', 'category', 'lang', 'level', 'from', 'to']) {
+    const v = params[key];
+    if (typeof v === 'string' && v.length <= 32) out[key] = v;
+  }
+  return out;
 }
 
 function notFound(): NotFoundException {

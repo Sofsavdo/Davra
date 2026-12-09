@@ -3,9 +3,9 @@
 import { Flag } from './game-icon';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { Link, useRouter } from '@/i18n/navigation';
+import { Link } from '@/i18n/navigation';
 import { api } from '@/lib/api';
-import { challenge } from '@/lib/duel';
+import { ChallengeButton } from './challenge-button';
 import { ErrorText } from './error-text';
 import { LettersRound } from './letters-round';
 import { QuizRound, type RoundAnswer, type RoundQuestion } from './quiz-round';
@@ -49,7 +49,6 @@ export function WordTopView() {
   const [translate, setTranslate] = useState<TranslateStarted | null>(null);
   const [outcome, setOutcome] = useState<Done | null>(null);
   const [last, setLast] = useState<Record<string, unknown> | null>(null);
-  const router = useRouter();
 
   const complete = async (id: string, token: string, submission: unknown) => {
     try {
@@ -145,14 +144,14 @@ export function WordTopView() {
           {t('again')}
         </button>
         {last && (
-          <button
-            type="button"
-            className="button secondary"
-            data-testid="challenge"
-            onClick={() => void challenge('word_top', last, router.push, setError)}
-          >
-            {t('challenge')}
-          </button>
+          <ChallengeButton
+            game="word_top"
+            sessionId={outcome.sessionId}
+            params={last}
+            score={outcome.score}
+            counted={!outcome.suspicious}
+            label={t('challenge')}
+          />
         )}
         {!outcome.suspicious && (
           <Link

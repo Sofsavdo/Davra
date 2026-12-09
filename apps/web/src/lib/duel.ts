@@ -47,8 +47,11 @@ export function duelTelegramLink(
 }
 
 /** Makes a duel out of a test just finished, so the person does not sit it twice. */
-export function duelFromSession(sessionId: string): Promise<DuelInfo> {
-  return api<DuelInfo>('POST', '/duels/from-session', { sessionId });
+export function duelFromSession(
+  sessionId: string,
+  params: Record<string, unknown> = {},
+): Promise<DuelInfo> {
+  return api<DuelInfo>('POST', '/duels/from-session', { sessionId, params });
 }
 
 /**

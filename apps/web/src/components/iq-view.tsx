@@ -3,9 +3,9 @@
 import { type IqItem } from '@davra/shared';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
-import { Link, useRouter } from '@/i18n/navigation';
+import { Link } from '@/i18n/navigation';
 import { api } from '@/lib/api';
-import { duelFromSession, sendDuelInvite } from '@/lib/duel';
+import { ChallengeButton } from './challenge-button';
 import { ErrorText } from './error-text';
 import { IqCertificate } from './iq-certificate';
 import { IqRound, type IqSubmission } from './iq-round';
@@ -126,9 +126,7 @@ function Skills({ result }: { result: IqResult }) {
 /** IQ TEST: 25 original reasoning tasks, scored on the server. */
 export function IqView() {
   const t = useTranslations('iq');
-  const tDuel = useTranslations('duel');
-  const { status, me, isMiniApp } = useSession();
-  const router = useRouter();
+  const { status, me } = useSession();
   const [phase, setPhase] = useState<'intro' | 'play' | 'done'>('intro');
   const [session, setSession] = useState<Started | null>(null);
   const [outcome, setOutcome] = useState<Done | null>(null);
@@ -160,23 +158,6 @@ export function IqView() {
     } catch (e) {
       setError(e);
       setPhase('intro');
-    }
-  };
-
-  /** One tap: the duel is made from this very test and the share sheet opens with the score in it. */
-  const inviteFriends = async (done: Done) => {
-    setError(null);
-    try {
-      const duel = await duelFromSession(done.sessionId);
-      const text = tDuel('shareScore', {
-        name: me?.displayName ?? '',
-        game: tDuel('games.iq'),
-        score: done.result.iq,
-      });
-      await sendDuelInvite(duel.publicId, me?.publicId, text, isMiniApp);
-      router.push(`/d/${duel.publicId}`);
-    } catch (e) {
-      setError(e);
     }
   };
 
@@ -222,15 +203,16 @@ export function IqView() {
         <Skills result={r} />
         {!outcome.suspicious && (
           <>
-            <button
-              type="button"
-              className="button primary"
-              data-testid="iq-challenge"
-              onClick={() => void inviteFriends(outcome)}
-            >
-              {t('challenge')}
-            </button>
-            <p className="hint">{t('challengeHint')}</p>
+            <ChallengeButton
+              game="iq"
+              sessionId={outcome.sessionId}
+              params={{}}
+              score={outcome.result.iq}
+              label={t('challenge')}
+              hint={t('challengeHint')}
+              primary
+              testId="iq-challenge"
+            />
             <Link
               className="button secondary"
               data-testid="make-card"

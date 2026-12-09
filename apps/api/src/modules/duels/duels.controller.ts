@@ -1,6 +1,6 @@
 import { Body, Controller, Get, HttpCode, Param, Post, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
-import { IsIn, IsObject, IsUUID, Matches } from 'class-validator';
+import { IsIn, IsObject, IsOptional, IsUUID, Matches } from 'class-validator';
 import {
   AuthGuard,
   CurrentUser,
@@ -19,6 +19,8 @@ class CreateDuelDto {
 
 class FromSessionDto {
   @IsUUID() sessionId!: string;
+  /** The start settings of the finished round (category, language, ...): the friend plays the same. */
+  @IsOptional() @IsObject() params?: Record<string, unknown>;
 }
 
 const ID = /^[A-Za-z0-9]{10}$/;
@@ -46,7 +48,7 @@ export class DuelsController {
   @UseGuards(AuthGuard, RateLimitGuard)
   @RateLimit({ name: 'duel.create', limit: 30, windowSec: 3600, by: 'user' })
   fromSession(@Body() dto: FromSessionDto, @CurrentUser() user: AuthUser) {
-    return this.duels.createFromSession(user.id, dto.sessionId);
+    return this.duels.createFromSession(user.id, dto.sessionId, dto.params ?? {});
   }
 
   @Get('mine')

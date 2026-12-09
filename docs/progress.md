@@ -1077,3 +1077,5 @@ Owner decision: the only mandatory gate is Davra's own Telegram channel, and onl
 - IQ test v2 (TZ 4.x): 25 varied tasks, level breaks, rushed detection, certificate result, rating endpoint and list. Tests, e2e and build pass.
 
 - Growth (TZ 2.1): IQ duel is made from the finished test (`POST /duels/from-session`, no second sitting), one tap opens the share sheet with the score in the text (invitation first, link below), the friend sees the score to beat, IQ result card is a certificate. See docs/growth-and-costs.md.
+
+- Growth (TZ 2.1): a duel can be made from a finished IQ, BLITZ or SO'Z TOP round (`POST /duels/from-session`, optional `params`), so nobody plays twice; counted rounds only (flagged rounds keep the old "play first" duel). IQ rating has a Friends/Everyone tab; after an IQ duel the player can chain the next friend. Region points already come from XP of every game, so IQ and BLITZ feed the regions contest.

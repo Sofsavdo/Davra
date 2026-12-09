@@ -3,9 +3,9 @@
 import { Flag, GameIcon } from './game-icon';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { Link, useRouter } from '@/i18n/navigation';
+import { Link } from '@/i18n/navigation';
 import { api } from '@/lib/api';
-import { challenge } from '@/lib/duel';
+import { ChallengeButton } from './challenge-button';
 import { ErrorText } from './error-text';
 import { QuizRound, type RoundAnswer, type RoundQuestion } from './quiz-round';
 import { useSession } from './session-provider';
@@ -37,7 +37,6 @@ export function BlitzView() {
   const [session, setSession] = useState<Started | null>(null);
   const [outcome, setOutcome] = useState<Done | null>(null);
   const [last, setLast] = useState<Record<string, unknown> | null>(null);
-  const router = useRouter();
 
   const finish = async (s: Started, answers: RoundAnswer[]) => {
     try {
@@ -108,14 +107,14 @@ export function BlitzView() {
           {t('again')}
         </button>
         {last && (
-          <button
-            type="button"
-            className="button secondary"
-            data-testid="challenge"
-            onClick={() => void challenge('blitz', last, router.push, setError)}
-          >
-            {t('challenge')}
-          </button>
+          <ChallengeButton
+            game="blitz"
+            sessionId={outcome.sessionId}
+            params={last}
+            score={outcome.score}
+            counted={!outcome.suspicious}
+            label={t('challenge')}
+          />
         )}
         {!outcome.suspicious && (
           <Link

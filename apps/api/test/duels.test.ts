@@ -229,4 +229,36 @@ describe('Async duel and rematch (TZ 2.1, 4.4)', () => {
       .send({ sessionId: started.body.sessionId })
       .expect(400);
   });
+
+  it('makes a BLITZ duel from a finished round with the same settings', async () => {
+    const a = await guest('Alisher');
+    const b = await guest('Bekzod');
+    const params = { category: 'general', lang: 'en' };
+    const started = await http()
+      .post('/api/v1/games/blitz/sessions')
+      .set(as(a))
+      .send({ params })
+      .expect(201);
+    const done = await finish(a, started.body, 8);
+    expect(done.body.suspicious).toBe(false);
+    const made = await http()
+      .post('/api/v1/duels/from-session')
+      .set(as(a))
+      .send({ sessionId: started.body.sessionId, params })
+      .expect(201);
+    expect(made.body.game).toBe('blitz');
+    expect(made.body.params).toMatchObject(params);
+    expect(made.body.creatorScore).toBe(done.body.score);
+    const friend = await play(b, made.body.publicId).expect(200);
+    // The friend gets exactly the creator's questions.
+    const first = await prisma.gameSession.findUniqueOrThrow({
+      where: { id: started.body.sessionId },
+    });
+    const second = await prisma.gameSession.findUniqueOrThrow({
+      where: { id: friend.body.session.sessionId },
+    });
+    const ids = (s: { privateState: unknown }) =>
+      (s.privateState as { key: { id: string }[] }).key.map((k) => k.id);
+    expect(ids(second)).toEqual(ids(first));
+  });
 });
