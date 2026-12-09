@@ -392,7 +392,7 @@ describe('Telegram bot and notifications (TZ 3.3, 9.2)', () => {
         orderBy: { createdAt: 'asc' },
       });
       responder = (c) =>
-        c.method === 'sendMessage' || method === 'sendPhoto'
+        c.method === 'sendMessage'
           ? { ok: false, error_code: 403, description: 'Forbidden: bot was blocked by the user' }
           : undefined;
 
@@ -423,7 +423,7 @@ describe('Telegram bot and notifications (TZ 3.3, 9.2)', () => {
       });
       const row = await prisma.notification.findFirstOrThrow({ where: { userId: author.id } });
       responder = (c) =>
-        c.method === 'sendMessage' || method === 'sendPhoto'
+        c.method === 'sendMessage'
           ? {
               ok: false,
               error_code: 429,
