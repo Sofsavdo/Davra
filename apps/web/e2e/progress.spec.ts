@@ -34,6 +34,11 @@ test.describe('streak, level and league screen (TZ 2.3)', () => {
     // One hero per rank: bronze starts out as the explorer kid.
     await expect(page.getByTestId('hero-avatar').first()).toHaveAttribute('data-rank', 'bronze');
 
+    // The profile stays short: no rank ladder, no data box, no legal links.
+    await expect(page.getByTestId('my-data')).toHaveCount(0);
+    await expect(page.getByTestId('legal-inline')).toHaveCount(0);
+    await expect(page.getByTestId('legal-links')).toBeHidden();
+
     // One ranking: everybody and friends.
     await expect(page.getByTestId('xp-ranking')).toBeVisible();
     await page.getByTestId('ranking-tab-friends').click();

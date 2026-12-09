@@ -2417,10 +2417,9 @@
     "levelProgress": "Progress to the next rank",
     "toNext": "{xp} XP to {rank}",
     "topRank": "Top rank reached!",
-    "ladder": "Ranks",
     "invited": "{n} friends",
     "inviteCta": "Invite a friend",
-    "rankingTitle": "Ranking (by XP)",
+    "rankingTitle": "Ranking",
     "scope": {
       "all": "Everyone",
       "friends": "Friends"
@@ -2429,20 +2428,17 @@
       "all": "Nobody here yet.",
       "friends": "Invite a friend or play a duel: they show up here."
     },
-    "myPlace": "You are #{rank} (of {n})",
     "title": "My progress",
     "needName": "Enter your name first to see your progress.",
     "signIn": "Start",
     "telegramVerified": "Verified with Telegram",
     "telegramNot": "Telegram not linked: link it for prizes",
     "streakDays": "{days} days in a row",
-    "streakPlayToday": "Play one game today to keep the streak going.",
-    "streakNext": "{days} more days to the {goal}-day reward.",
-    "streakBest": "Best: {days} days",
     "settings": "Settings",
     "settingsLetters": "Letters: who may write",
     "settingsPrizes": "My prizes",
-    "settingsCards": "My cards"
+    "settingsCards": "My cards",
+    "you": "You"
   },
   "rank": {
     "bronze": "Bronze",

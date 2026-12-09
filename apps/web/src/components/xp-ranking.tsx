@@ -16,7 +16,7 @@ type Ranking = {
 const key = (scope: Scope) => `progress.ranking.${scope}`;
 const load = (scope: Scope) => api<Ranking>('GET', `/progress/ranking?scope=${scope}`);
 
-/** One XP ranking with three tabs: everybody, my region, my friends. Replaces the scattered boards. */
+/** One XP ranking: the top 3 and my own place (never the whole list), for everybody or my friends. */
 export function XpRanking() {
   const t = useTranslations('hub');
   const [scope, setScope] = useState<Scope>('all');
@@ -46,7 +46,7 @@ export function XpRanking() {
             <p className="hint">{t(`empty.${scope}`)}</p>
           ) : (
             <ol className="rank-board compact" data-testid="ranking-list">
-              {data.top.slice(0, 10).map((r) => (
+              {data.top.slice(0, 3).map((r) => (
                 <li key={`${r.rank}-${r.name}`} aria-current={r.isMe ? 'true' : undefined}>
                   <span className="rb-rank">{r.rank}</span>
                   <span className="rb-name">{r.name}</span>
@@ -55,10 +55,16 @@ export function XpRanking() {
                   </span>
                 </li>
               ))}
+              {data.me && data.me.rank > 3 && (
+                <li aria-current="true" data-testid="ranking-me">
+                  <span className="rb-rank">{data.me.rank}</span>
+                  <span className="rb-name">{t('you')}</span>
+                  <span className="rb-stats">
+                    <b>{data.me.xp} XP</b>
+                  </span>
+                </li>
+              )}
             </ol>
-          )}
-          {data.me && (
-            <p data-testid="ranking-me">{t('myPlace', { rank: data.me.rank, n: data.players })}</p>
           )}
         </>
       )}

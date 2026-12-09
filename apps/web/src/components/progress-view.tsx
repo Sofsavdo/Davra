@@ -8,18 +8,16 @@ import { KEYS, useProgressQuery, useTasksQuery } from '@/lib/queries';
 import { useScreenReady } from '@/lib/query';
 import { ConnectTelegram } from './connect-telegram';
 import { ErrorText } from './error-text';
-import { HeroAvatar, RANK_CODES } from './hero-avatar';
-import { MyData } from './my-data';
+import { HeroAvatar } from './hero-avatar';
 import { PageSkeleton } from './page-skeleton';
 import { useSession } from './session-provider';
 import { TasksCard } from './tasks-card';
 import { XpRanking } from './xp-ranking';
 
-/** One profile hub: hero and rank by XP, streak, invited friends, one ranking, tasks (TZ 2.3). */
+/** Profile: hero and rank by XP, streak, friends, top 3 + my place, tasks, shortcuts (TZ 2.3). */
 export function ProgressView() {
   const t = useTranslations('hub');
   const tr = useTranslations('rank');
-  const tl = useTranslations('legal');
   const { status, me, isMiniApp } = useSession();
   const { data, error } = useProgressQuery();
   useTasksQuery();
@@ -69,18 +67,6 @@ export function ProgressView() {
         <p className="hint" data-testid="hub-next">
           {rank.nextCode ? t('toNext', { xp: toNext, rank: tr(rank.nextCode) }) : t('topRank')}
         </p>
-        <ol className="rank-ladder" aria-label={t('ladder')}>
-          {RANK_CODES.map((c, i) => (
-            <li
-              key={c}
-              data-on={i <= rank.index}
-              aria-current={i === rank.index ? 'step' : undefined}
-            >
-              <HeroAvatar rank={c} size={34} />
-              <span>{tr(c)}</span>
-            </li>
-          ))}
-        </ol>
       </section>
 
       <div className="stat-pair hub-chips">
@@ -93,16 +79,6 @@ export function ProgressView() {
           </span>
           <p data-testid="streak-current" className="big-num">
             {t('streakDays', { days: streak.current })}
-          </p>
-          <p className="hint">
-            {streak.current > 0 && !streak.playedToday
-              ? t('streakPlayToday')
-              : streak.nextMilestone !== null
-                ? t('streakNext', {
-                    days: streak.nextMilestone - streak.current,
-                    goal: streak.nextMilestone,
-                  })
-                : t('streakBest', { days: streak.best })}
           </p>
         </section>
         <section className="card stack stat-card" data-testid="progress-invites">
@@ -138,12 +114,6 @@ export function ProgressView() {
           </Link>
         ))}
       </section>
-      <MyData />
-      <nav className="hint legal-inline" aria-label={tl('terms.title')} data-testid="legal-inline">
-        <Link href="/legal/terms">{tl('terms.title')}</Link> ·{' '}
-        <Link href="/legal/privacy">{tl('privacy.title')}</Link> ·{' '}
-        <Link href="/legal/rules">{tl('rules.title')}</Link>
-      </nav>
     </div>
   );
 }

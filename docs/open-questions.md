@@ -232,3 +232,7 @@ provisional item difficulty (`docs/iq-test.md`). Open: (1) recalibrate from real
 1,000 completions; (2) age norms and whether under-18 results may be shown or shared (conservative
 default today: same adult scale, with the disclaimer); (3) a lawyer should check the wording
 ("IQ" is not a protected term, "official/certified" must never be used).
+
+## Data copy / deletion requests (TZ 10.1) — profile no longer has the box
+
+The owner asked to remove "My data" (copy, delete) from the profile. The privacy policy still promises both. The API (`/me/data-requests`) and the admin queue are untouched. Needs a new entry point (e.g. bot command or a link inside the privacy page). Owner to decide.

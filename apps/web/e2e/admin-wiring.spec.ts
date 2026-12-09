@@ -24,35 +24,6 @@ test.describe('admin panel → user side', () => {
     await expect(page.getByTestId('memory-link')).toHaveCount(0);
   });
 
-  test('a person asks for a copy of their data and for deletion; staff see the requests', async ({
-    page,
-  }) => {
-    const name = uniqueName('Malumot');
-    await newGuest(page, name);
-    await page.goto('/progress');
-    const box = page.getByTestId('my-data');
-    await expect(box).toBeVisible();
-
-    await box.getByTestId('data-export').click();
-    await expect(box.getByTestId('data-export-pending')).toBeVisible();
-
-    await box.getByTestId('data-delete').click();
-    await box.getByTestId('data-delete-confirm').click();
-    await expect(box.getByTestId('data-delete-pending')).toBeVisible();
-
-    const rows = execFileSync('psql', [
-      E2E_DATABASE_URL.replace(/\?.*$/, ''),
-      '-At',
-      '-c',
-      `SELECT r.kind || ':' || r.status FROM data_requests r JOIN users u ON u.id = r.user_id
-       WHERE u.display_name = '${name}' ORDER BY 1`,
-    ])
-      .toString()
-      .trim()
-      .split('\n');
-    expect(rows).toEqual(['delete:open', 'export:open']);
-  });
-
   test('a person blocked by staff sees one plain screen, not a fresh guest start', async ({
     page,
   }) => {

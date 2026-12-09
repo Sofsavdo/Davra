@@ -1088,3 +1088,11 @@ Owner decision: the only mandatory gate is Davra's own Telegram channel, and onl
 - Tasks card shows what finishing all tasks does to the next rank.
 - Profile simplified (2026-12-10): weekly league card and the region tab removed from the profile and the home card (the rank is the only ladder); ranking has two tabs (all / friends). `/regions` page stays reachable from the play hub; the league API is unchanged. Owner to decide whether the regions contest and leagues are kept at all.
 - Tests: `ranks.test.ts`, `progress.test.ts` (rank, invited, three ranking scopes, hero gender), e2e `progress.spec.ts` (hub).
+
+## Profile redesign (2026-12-09, TZ 2.3)
+
+- Profile is now one short screen: hero + rank + XP + "XP to next rank" bar (the six-rank ladder is gone), two chips (streak days, friends), ranking top 3 + my own place (never the full list), tasks, shortcuts (letters, prizes, cards).
+- Removed from the profile: streak explanation text, "my data" box (copy / delete requests), legal links (the global footer is hidden on the profile; legal pages stay reachable from every other screen).
+- Friends count (`GET /progress` → `invited`) now means everybody tied to me: signup referrals, people who solved my BIZ tests (and authors of tests I solved), duel opponents. Before, it counted only referral signups, so it showed 0 for guests who solved a test. The "friends" ranking tab uses the same set.
+- Test: `apps/api/test/progress.test.ts` (quiz answerers count as friends).
+- Figma: MCP connected (file "Davra — Profile heroes"), but Figma AI credits are exhausted until 2026-12-10 00:00 UTC, so the hero redraw is NOT done; `apps/web/public/heroes/*.svg` stay interim.
