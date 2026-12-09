@@ -40,8 +40,6 @@
     "streakShort": "{days} days",
     "xpToNext": "{xp} XP to the next rank",
     "myStats": "My climb",
-    "leagueRank": "#{rank} in your league",
-    "noLeague": "Play one game to join a league",
     "playNow": "Play",
     "topRank": "{xp} XP — top rank"
   },
@@ -2425,20 +2423,13 @@
     "rankingTitle": "Ranking (by XP)",
     "scope": {
       "all": "Everyone",
-      "region": "Region",
       "friends": "Friends"
     },
-    "pickRegion": "Choose your region",
     "empty": {
       "all": "Nobody here yet.",
-      "region": "No players in your region yet.",
       "friends": "Invite a friend or play a duel: they show up here."
     },
     "myPlace": "You are #{rank} (of {n})",
-    "regionsContest": "Regions contest →",
-    "leagueLine": "#{rank} · {xp} XP · {days} days left",
-    "leagueUpShort": "You are in the promotion zone!",
-    "leagueSafeShort": "The top {slots} move up a league.",
     "title": "My progress",
     "needName": "Enter your name first to see your progress.",
     "signIn": "Start",
@@ -2448,20 +2439,6 @@
     "streakPlayToday": "Play one game today to keep the streak going.",
     "streakNext": "{days} more days to the {goal}-day reward.",
     "streakBest": "Best: {days} days",
-    "league": "{tier} league",
-    "leagueJoinHint": "Play one game to join the league: earn XP and climb your group.",
-    "tiers": {
-      "1": "Bronze",
-      "2": "Silver",
-      "3": "Gold",
-      "4": "Sapphire",
-      "5": "Ruby",
-      "6": "Emerald",
-      "7": "Amethyst",
-      "8": "Pearl",
-      "9": "Obsidian",
-      "10": "Diamond"
-    },
     "settings": "Settings",
     "settingsLetters": "Letters: who may write",
     "settingsPrizes": "My prizes",

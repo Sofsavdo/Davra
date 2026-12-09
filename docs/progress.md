@@ -1086,4 +1086,5 @@ Owner decision: the only mandatory gate is Davra's own Telegram channel, and onl
 - One ranking in the profile (`GET /progress/ranking?scope=all|region|friends`) replaces the scattered boards; the regions contest stays one tap away. Weekly league and streak shrank to compact lines; invited-friends count is a visible chip.
 - Hero: one character per XP rank (kid explorer ... emperor), no gender choice (migration `20261210120000_drop_hero_gender`). Art is `apps/web/public/heroes/<rank>.svg`, interim until the Figma AI redraw (credits reset 2026-12-10 00:00 UTC).
 - Tasks card shows what finishing all tasks does to the next rank.
+- Profile simplified (2026-12-10): weekly league card and the region tab removed from the profile and the home card (the rank is the only ladder); ranking has two tabs (all / friends). `/regions` page stays reachable from the play hub; the league API is unchanged. Owner to decide whether the regions contest and leagues are kept at all.
 - Tests: `ranks.test.ts`, `progress.test.ts` (rank, invited, three ranking scopes, hero gender), e2e `progress.spec.ts` (hub).

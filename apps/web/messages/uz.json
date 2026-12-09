@@ -40,8 +40,6 @@
     "streakShort": "{days} kun",
     "xpToNext": "Keyingi darajagacha {xp} XP",
     "myStats": "Mening yo‘lim",
-    "leagueRank": "Ligada {rank}-o‘rin",
-    "noLeague": "Ligaga kirish uchun bitta o‘yin o‘yna",
     "playNow": "O‘ynash",
     "topRank": "{xp} XP — eng yuqori daraja"
   },
@@ -2425,20 +2423,13 @@
     "rankingTitle": "Reyting (XP bo‘yicha)",
     "scope": {
       "all": "Hammasi",
-      "region": "Viloyat",
       "friends": "Do‘stlar"
     },
-    "pickRegion": "Viloyatingizni tanlang",
     "empty": {
       "all": "Hali hech kim yo‘q.",
-      "region": "Viloyatingizda hali o‘yinchi yo‘q.",
       "friends": "Do‘st chaqiring yoki duelda o‘ynang: ular shu yerda ko‘rinadi."
     },
     "myPlace": "Siz {rank}-o‘rindasiz ({n} kishidan)",
-    "regionsContest": "Viloyatlar bellashuvi →",
-    "leagueLine": "{rank}-o‘rin · {xp} XP · {days} kun qoldi",
-    "leagueUpShort": "Keyingi ligaga ko‘tarilish zonasidasiz!",
-    "leagueSafeShort": "Yuqori {slots} o‘rin keyingi ligaga o‘tadi.",
     "title": "Yutuqlarim",
     "needName": "Yutuqlarni ko‘rish uchun avval ismingizni kiriting.",
     "signIn": "Boshlash",
@@ -2448,20 +2439,6 @@
     "streakPlayToday": "Seriyani davom ettirish uchun bugun bitta o‘yin o‘ynang.",
     "streakNext": "{goal} kunlik mukofotga {days} kun qoldi.",
     "streakBest": "Eng yaxshi: {days} kun",
-    "league": "{tier} ligasi",
-    "leagueJoinHint": "Ligaga kirish uchun bitta o‘yin o‘ynang: XP yig‘ib, guruhingizda yuqoriga chiqing.",
-    "tiers": {
-      "1": "Bronza",
-      "2": "Kumush",
-      "3": "Oltin",
-      "4": "Safir",
-      "5": "Yoqut",
-      "6": "Zumrad",
-      "7": "Ametist",
-      "8": "Marvarid",
-      "9": "Obsidian",
-      "10": "Olmos"
-    },
     "settings": "Sozlamalar",
     "settingsLetters": "Maktublar: kim yoza oladi",
     "settingsPrizes": "Sovrinlarim",
