@@ -32,6 +32,14 @@ describe('startParamRoute (TZ 3.2)', () => {
     expect(startParamRoute('')).toBeNull();
     expect(startParamRoute('nonsense')).toBeNull();
     expect(startParamRoute('t_short')).toBeNull();
-    expect(startParamRoute(encodeStartParam({ kind: 'prize', objectId: ID }))).toBeNull();
+  });
+
+  it('opens cards and the prize page like the bot does', () => {
+    expect(
+      startParamRoute(encodeStartParam({ kind: 'card', objectId: ID, src: 'instagram' })),
+    ).toBe(`/c/${ID}?src=instagram`);
+    expect(startParamRoute(encodeStartParam({ kind: 'prize', objectId: ID }))).toBe(
+      '/prizes?src=telegram',
+    );
   });
 });

@@ -4,7 +4,8 @@ import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from '@/i18n/navigation';
 import { api } from '@/lib/api';
-import { duelTelegramLink, duelWebLink, type DuelInfo } from '@/lib/duel';
+import { duelTelegramLink, type DuelInfo } from '@/lib/duel';
+import { telegramShareUrl } from '@/lib/share-link';
 import { currentTelegramWebApp } from '@/lib/telegram';
 import { ErrorText } from './error-text';
 import { LettersRound } from './letters-round';
@@ -106,12 +107,10 @@ export function DuelView({ publicId }: { publicId: string }) {
     const ref = me?.publicId;
     const webApp = currentTelegramWebApp();
     if (isMiniApp && webApp) {
-      webApp.openTelegramLink(
-        `https://t.me/share/url?url=${encodeURIComponent(duelTelegramLink(publicId, ref))}&text=${encodeURIComponent(t('shareText'))}`,
-      );
+      webApp.openTelegramLink(telegramShareUrl(duelTelegramLink(publicId, ref), t('shareText')));
       return;
     }
-    const link = duelWebLink(window.location.origin, publicId, ref, 'other');
+    const link = duelTelegramLink(publicId, ref, 'other');
     if (navigator.share) {
       try {
         await navigator.share({ url: link, text: t('shareText') });

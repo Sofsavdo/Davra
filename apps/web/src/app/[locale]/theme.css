@@ -898,6 +898,13 @@ body:has(.bottom-nav) {
   text-decoration: none;
   box-shadow: var(--shadow-lift);
 }
+button.feature-card {
+  width: 100%;
+  border: 0;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
 .feature-card::after {
   content: '';
   position: absolute;
@@ -1372,17 +1379,21 @@ progress::-moz-progress-bar {
   }
   .game-grid > li:last-child:nth-child(odd) .game-card {
     grid-template-columns: auto 1fr;
-    grid-template-rows: auto auto;
-    column-gap: 14px;
+    grid-template-rows: auto;
+    column-gap: 18px;
     min-height: 0;
     align-items: center;
+    justify-items: start;
+    text-align: left;
+    padding: 14px 18px;
   }
   .game-grid > li:last-child:nth-child(odd) .game-card .g-icon {
-    grid-row: 1 / 3;
+    grid-row: 1;
   }
   .game-grid > li:last-child:nth-child(odd) .gc-name {
     margin-top: 0;
-    align-self: end;
+    align-self: center;
+    font-size: 1.05rem;
   }
   .game-grid > li:last-child:nth-child(odd) .gc-tag {
     align-self: start;
@@ -2109,25 +2120,28 @@ html[data-playing] .app-main > main :has(> .play-stage) {
 }
 
 /* ---------- Game tiles: the picture and the name say enough ---------- */
+/* Same weight as `.game-grid .game-card` above, so the centred layout wins (picture and name in the
+   middle of the tile, no empty corner). */
 .quick-card,
-.game-card {
+.game-card,
+.game-grid .game-card {
   grid-template-rows: auto auto;
   justify-items: center;
   align-content: center;
   text-align: center;
-  gap: 10px;
-  min-height: 0;
+  gap: 12px;
+  min-height: 150px;
   padding: 16px 10px 14px;
 }
 .quick-card .g-icon,
 .game-card .g-icon {
-  width: 72px;
-  height: 72px;
+  width: 88px;
+  height: 88px;
 }
 .gc-name,
 .quick-card strong {
   margin: 0;
-  font-size: 0.86rem;
+  font-size: 0.95rem;
 }
 @media (min-width: 1024px) {
   .quick-card,
@@ -2137,8 +2151,8 @@ html[data-playing] .app-main > main :has(> .play-stage) {
   }
   .quick-card .g-icon,
   .page.wide .game-card .g-icon {
-    width: 88px;
-    height: 88px;
+    width: 100px;
+    height: 100px;
   }
 }
 

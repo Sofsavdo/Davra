@@ -191,6 +191,7 @@ describe('Telegram bot and notifications (TZ 3.3, 9.2)', () => {
         [`d_${id}_${ref}_s`, `https://davra.test/d/${id}?ref=${ref}&src=telegram_story`],
         [`g_${id}`, `https://davra.test/g/${id}?src=group`],
         [`p_${id}`, `https://davra.test/prizes?src=telegram`],
+        [`c_${id}_${ref}_i`, `https://davra.test/c/${id}?ref=${ref}&src=instagram`],
       ];
       for (const [i, [payload, expected]] of cases.entries()) {
         await update(startMessage(5100 + i, `/start ${payload}`)).expect(200);
@@ -298,6 +299,35 @@ describe('Telegram bot and notifications (TZ 3.3, 9.2)', () => {
       expect((await prisma.botChat.findUniqueOrThrow({ where: { chatId: -100777n } })).status).toBe(
         'left',
       );
+    });
+
+    it('greets a group it joins with a start-challenge button (TZ 4.5)', async () => {
+      await update(member({ id: -100778, type: 'supergroup', title: '10-A' }, 'member')).expect(
+        200,
+      );
+      const sent = lastCall('sendMessage')!;
+      expect(sent.payload.chat_id).toBe(-100778);
+      expect(sent.payload.text).toContain('/challenge');
+      expect(JSON.stringify(sent.payload.reply_markup)).toContain('gc:start');
+    });
+
+    it('tells the person who made it a channel admin what to do next (TZ 2.1)', async () => {
+      const chat = { id: -100779, type: 'channel', title: 'Bizning kanal' };
+      await update(member(chat, 'administrator')).expect(200);
+      const sent = lastCall('sendMessage')!;
+      expect(sent.payload.chat_id).toBe(5020);
+      expect(sent.payload.text).toContain('Bizning kanal');
+    });
+
+    it('starts a challenge from an add-to-group link (`/start challenge`)', async () => {
+      const group = { id: -100780, type: 'group', title: '11-B' };
+      await update(startMessage(5022, '/start challenge', group)).expect(200);
+      // Not signed up yet: the bot asks to open the app first, it does not just say hello.
+      expect(lastCall('sendMessage')!.payload.text).toBe(
+        'Chellenj boshlash uchun avval Davra’ni oching.',
+      );
+      await update(startMessage(5022, '/start', group)).expect(200);
+      expect(JSON.stringify(lastCall('sendMessage')!.payload.reply_markup)).toContain('gc:start');
     });
 
     it('marks a user who blocks the bot as unreachable', async () => {

@@ -1,20 +1,32 @@
-import { encodeStartParam, type SharePayload } from '@davra/shared';
+import { botShareLink, type SharePayload } from '@davra/shared';
 
 export interface BotLinkConfig {
   botUsername: string;
   miniAppName: string;
   webBaseUrl: string;
+  /** The bot has a Main Mini App in BotFather (`getMe.has_main_web_app`); read at start-up. */
+  mainApp: boolean;
 }
 
 /**
- * Link into the product. Without a payload it is the Mini App link (needs the short name from
- * BotFather). With a share payload it is the bot's `?start=` form: it works for any bot setup,
- * and the bot replies with a button that opens the shared object with `ref` and `src`. The
- * `<app>?startapp=` form opens a fresh app when the short name is missing (TZ 3.2).
+ * Link into the product, always on the bot's address (TZ 3.2). With the Main Mini App switched on,
+ * `?startapp=` opens the app straight on the shared object; without it, `?start=` opens the bot
+ * chat, which answers with a button that opens the object with `ref` and `src`.
  */
 export function miniAppLink(cfg: BotLinkConfig, payload?: SharePayload): string {
-  if (payload) return `https://t.me/${cfg.botUsername}?start=${encodeStartParam(payload)}`;
+  if (payload) return botShareLink(cfg.botUsername, payload, cfg.mainApp);
+  if (cfg.mainApp) return `https://t.me/${cfg.botUsername}?startapp`;
   return `https://t.me/${cfg.botUsername}/${cfg.miniAppName}`;
+}
+
+/** "Add the bot to a group" link (TZ 3.3): Telegram then sends `/start <param>` in that group. */
+export function addToGroupLink(cfg: BotLinkConfig): string {
+  return `https://t.me/${cfg.botUsername}?startgroup=challenge`;
+}
+
+/** "Make the bot a channel admin" link (TZ 2.1): only the rights a channel post needs. */
+export function addToChannelLink(cfg: BotLinkConfig): string {
+  return `https://t.me/${cfg.botUsername}?startchannel&admin=post_messages+edit_messages`;
 }
 
 /** URL opened by a `web_app` button (private chats only); Telegram adds the signed initData. */

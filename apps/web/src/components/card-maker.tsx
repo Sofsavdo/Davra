@@ -10,7 +10,8 @@ import { bizApi } from '@/lib/biz';
 import { ALL_CARD_THUMBS, cardThumb } from '@/lib/card-art';
 import { useImagesReady } from '@/lib/images-ready';
 import { fetchQuery, setQueryData, useQuery } from '@/lib/query';
-import { cardsApi, cardWebLink, type CardTemplate, type PublicCard } from '@/lib/cards';
+import { cardsApi, type CardTemplate, type PublicCard } from '@/lib/cards';
+import { botLink, shortWebLink, telegramShareUrl } from '@/lib/share-link';
 import { currentTelegramWebApp } from '@/lib/telegram';
 import { ErrorText } from './error-text';
 import { useSession } from './session-provider';
@@ -110,7 +111,7 @@ export function CardMaker() {
 
   if (made) {
     const ref = me?.publicId;
-    const link = () => cardWebLink(window.location.origin, made.publicId, ref, 'other');
+    const link = (src: 'telegram' | 'other') => botLink('card', made.publicId, ref, src);
     const storyUrl = () =>
       new URL(`/card/card/${made.publicId}/story`, window.location.origin).toString();
     const event = (name: string, src: string) =>
@@ -125,9 +126,7 @@ export function CardMaker() {
     const shareStory = async () => {
       event('story_click', 'instagram');
       try {
-        await navigator.clipboard.writeText(
-          cardWebLink(window.location.origin, made.publicId, ref, 'instagram'),
-        );
+        await navigator.clipboard.writeText(shortWebLink('card', made.publicId, ref, 'instagram'));
       } catch {
         // the picture is still handed over below
       }
@@ -157,16 +156,17 @@ export function CardMaker() {
     };
 
     const shareElsewhere = async () => {
-      event('share_click', 'other');
-      const url = link();
       const webApp = currentTelegramWebApp();
-      if (isMiniApp && webApp) {
-        webApp.openTelegramLink(`https://t.me/share/url?url=${encodeURIComponent(url)}`);
+      const inTelegram = Boolean(isMiniApp && webApp);
+      event('share_click', inTelegram ? 'telegram' : 'other');
+      const url = link(inTelegram ? 'telegram' : 'other');
+      if (inTelegram && webApp) {
+        webApp.openTelegramLink(telegramShareUrl(url, t('inviteText')));
         return;
       }
       if (navigator.share) {
         try {
-          await navigator.share({ url });
+          await navigator.share({ url, text: t('inviteText') });
           return;
         } catch {
           // fall through to copying
@@ -184,11 +184,17 @@ export function CardMaker() {
       <section className="card stack" data-testid="card-made" data-public-id={made.publicId}>
         <h1>{t('ready')}</h1>
         <img
-          src={`/card/card/${made.publicId}/preview`}
+          src={`/card/card/${made.publicId}/frame`}
           alt={t('ready')}
-          width={1200}
-          height={630}
-          style={{ width: '100%', height: 'auto' }}
+          width={900}
+          height={1350}
+          style={{
+            width: '100%',
+            maxWidth: 360,
+            height: 'auto',
+            alignSelf: 'center',
+            borderRadius: 20,
+          }}
         />
         <button type="button" className="button primary" onClick={() => void shareStory()}>
           {t('shareStory')}

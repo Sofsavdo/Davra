@@ -177,3 +177,19 @@ Settings → `platform.name` and `platform.logo_url` can be edited, but the app,
 cards use the built-in "Davra" name (in the uz/ru/en dictionaries) and the built-in logo. Recommended: keep
 the built-in brand until a rename is planned; then serve both from a new public endpoint and use them in the top bar,
 the page titles and the cards. Until then the two settings change nothing for users.
+
+## Q114 — Bot links vs. web links, and the BotFather Main Mini App (TZ 3.2)
+
+Owner asked that shares go out "on the bot address". Done for Telegram shares and "share elsewhere".
+Instagram Story keeps a short web link (`/s/<payload>`), as Archa does: in Instagram's in-app browser a t.me
+link only shows "Open in Telegram", while the web link plays at once, guest-first. One tap into the app from
+Telegram needs the **Main Mini App** switched on in BotFather (Bot Settings → Configure Mini App → Enable,
+URL `https://davra.up.railway.app`); until then links use `?start=` (one extra tap through the bot chat).
+The `/myapps` Web App URL must also point at the new domain. Owner action; the API notices the switch
+within 10 minutes without a deploy.
+
+## Q115 — Sponsor line on share cards (TZ 5, multi-sponsor rule)
+
+Owner asked for "Homiy: Sellzen.uz" in small letters at the bottom of every share card. It is not hard-coded:
+the web service reads `CARD_SPONSOR` (set to `Sellzen.uz` in production; empty hides the line). Recommended
+later: move it to an admin setting (one sponsor per season/campaign) so staff can change it without a deploy.

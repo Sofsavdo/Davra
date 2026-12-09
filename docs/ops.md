@@ -64,7 +64,15 @@ guests and answers one quiz. The API under test needs `TRUST_PROXY_HOPS=1`.
 
 ## Files (uploads)
 
-Creative images and sponsor contracts are written to `UPLOAD_DIR` (default `./uploads`). **Mount a persistent volume there on Railway** (and include it in backups), otherwise files vanish at every deploy. Creative images are served publicly at `/api/v1/uploads/<id>` with a one-year cache; contracts only through the signed-in admin or cabinet.
+Creative images and sponsor contracts are written to `UPLOAD_DIR` (default `./uploads`). **Mount a persistent volume there on Railway** (and include it in backups), otherwise files vanish at every deploy. Production: volume `api-uploads` is mounted on the api service at `/data`, and `UPLOAD_DIR=/data/uploads` (since 2026-12-09). A volume pins the api to one replica on Railway; before adding api replicas, move uploads to S3-compatible storage (TZ 9.1). Creative images are served publicly at `/api/v1/uploads/<id>` with a one-year cache; contracts only through the signed-in admin or cabinet.
+
+## Domain
+
+Production web: `https://davra.up.railway.app` (Railway service domain of `web`, renamed with
+`update-domain`). On any domain change set `WEB_BASE_URL` on web, api and worker and `WEB_ORIGINS` on api and
+worker; the API re-registers the Telegram webhook and the chat menu button at start-up. Two BotFather URLs are
+manual: the Main Mini App URL and the `/myapps` Web App URL. A custom domain (e.g. `davra.uz`) is added with
+`generate-domain` + the DNS records Railway returns, then the same variables.
 
 ## Load scripts
 

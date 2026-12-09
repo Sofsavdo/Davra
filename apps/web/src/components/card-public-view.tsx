@@ -11,7 +11,7 @@ export function CardPublicView({ card }: { card: PublicCard }) {
     <section className="card stack" data-testid="card-public">
       {/* The picture is drawn by the server (Satori); a plain <img> is enough for a share preview. */}
       <img
-        src={`/card/card/${card.publicId}/preview`}
+        src={`/card/card/${card.publicId}/frame`}
         alt={
           card.kind === 'greeting'
             ? (card.name ?? '')
@@ -19,9 +19,15 @@ export function CardPublicView({ card }: { card: PublicCard }) {
               ? t('recapAlt')
               : t(`games.${card.game ?? 'blitz'}`)
         }
-        width={1200}
-        height={630}
-        style={{ width: '100%', height: 'auto' }}
+        width={900}
+        height={1350}
+        style={{
+          width: '100%',
+          maxWidth: 360,
+          height: 'auto',
+          alignSelf: 'center',
+          borderRadius: 20,
+        }}
       />
       <p className="hint">{t('from', { name: card.authorName })}</p>
       <Link className="button primary" href="/cards" data-testid="card-make-own">

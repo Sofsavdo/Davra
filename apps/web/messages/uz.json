@@ -313,7 +313,8 @@
     "done": "Tayyor",
     "tierLadder": "Darajalar",
     "lettersShare": "Menga sirli maktub yozdirish",
-    "lettersShareHint": "Do‘stlaring testni yechgach, sirli maktub ham yozishi mumkin. Bu havola faqat maktub uchun."
+    "lettersShareHint": "Do‘stlaring testni yechgach, sirli maktub ham yozishi mumkin. Bu havola faqat maktub uchun.",
+    "inviteText": "Meni qanchalik yaxshi bilasan? Testimni yechib ko‘r 👇"
   },
   "tiers": {
     "none": "Oddiy",
@@ -325,7 +326,10 @@
     "title": "{name}ni qanchalik yaxshi bilasan?",
     "subtitle": "{count} ta savol · do‘stlik testi",
     "linkHere": "Havola shu yerda",
-    "cta": "Javob ber va o‘zingnikini yarat"
+    "cta": "Javob ber va o‘zingnikini yarat",
+    "hookFirst": "Hali hech kim chiqmadi. Birinchi bo‘l ;)",
+    "hookSome": "Allaqachon {count} do‘st chiqdi — sen-chi?",
+    "question": "Tog‘imda sening joying qayerda?"
   },
   "letters": {
     "loading": "Yuklanmoqda…",
@@ -1626,7 +1630,8 @@
     "linkHere": "Havola shu yerda",
     "cta": "Sen ham o‘zingnikini yasa",
     "recapAlt": "Mavsum yakuni",
-    "recapLine": "{friends} do‘st · {xp} XP"
+    "recapLine": "{friends} do‘st · {xp} XP",
+    "inviteText": "Senga karta tayyorladim 🎁 Och va o‘zingnikini yarat 👇"
   },
   "season": {
     "banner": "Mavsum: {name}",
@@ -1899,5 +1904,14 @@
       "title": "Hisob bloklangan",
       "text": "Bu hisob jamoa qoidalari buzilgani uchun bloklangan. O‘yinlar va xabarlar endi ochilmaydi."
     }
+  },
+  "addBot": {
+    "groupTitle": "Guruhda o‘ynash",
+    "groupText": "Botni guruhingizga qo‘shing — hamma bitta kartada bellashadi, natijalar guruhda yangilanadi.",
+    "groupButton": "Guruhga qo‘shish",
+    "channelButton": "1. Botni kanalga admin qilish"
+  },
+  "shareCard": {
+    "sponsor": "Homiy: {name}"
   }
 }

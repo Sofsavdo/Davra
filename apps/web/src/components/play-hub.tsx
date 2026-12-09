@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { ChevronRight } from 'lucide-react';
+import { AddToGroupCard } from './add-bot';
 import { GameIcon, type GameLook } from './game-icon';
 import { useSession } from './session-provider';
 import { useGameEnabled } from '@/lib/queries';
@@ -76,6 +77,7 @@ export function PlayHub() {
           {th('playNow')} <ChevronRight size={18} aria-hidden="true" />
         </span>
       </Link>
+      <AddToGroupCard />
       {SECTIONS.map((section) => (
         <section key={section.key} className="stack">
           <h2>{t(section.key)}</h2>

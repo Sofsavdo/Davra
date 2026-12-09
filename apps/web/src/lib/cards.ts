@@ -48,10 +48,3 @@ export const cardsApi = {
   }) => api<PublicCard>('POST', '/cards', body),
   visit: (code: string) => api<{ url: string }>('POST', `/cards/templates/${code}/visit`),
 };
-
-export function cardWebLink(origin: string, id: string, ref: string | undefined, src: string) {
-  const url = new URL(`/c/${id}`, origin);
-  if (ref) url.searchParams.set('ref', ref);
-  url.searchParams.set('src', src);
-  return url.toString();
-}

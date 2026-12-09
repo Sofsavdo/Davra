@@ -1,6 +1,7 @@
-import { encodeStartParam, type ShareSource } from '@davra/shared';
+import { type ShareSource } from '@davra/shared';
 import { invalidate } from './query';
 import { api } from './api';
+import { botLink } from './share-link';
 
 export interface QuestionOption {
   emoji: string;
@@ -132,36 +133,13 @@ export const bizApi = {
   }) => api<void>('POST', '/share-events', { objectType: 'quiz', ...body }).catch(() => undefined),
 };
 
-/** Web link with `ref` and `src` (TZ 2.2): opens in any browser, incl. Instagram's in-app one. */
-export function quizWebLink(
-  origin: string,
-  publicId: string,
-  ref: string | undefined,
-  src: ShareSource,
-  lang?: string,
-): string {
-  // The link opens in the quiz language (uz has no prefix), so the screen and questions match.
-  const prefix = lang && lang !== 'uz' ? `/${lang}` : '';
-  const url = new URL(`${prefix}/q/${publicId}`, origin);
-  if (ref) url.searchParams.set('ref', ref);
-  url.searchParams.set('src', src);
-  return url.toString();
-}
-
-/**
- * Telegram link that carries the share payload (Q10). It uses the bot's `?start=` form, which
- * works for any bot: the bot answers with a button that opens the shared test with `ref` and
- * `src`. The `t.me/<bot>/<app>?startapp=` form needs a Mini App short name registered in
- * BotFather and silently opens a fresh app when it is missing, so it is not used for sharing.
- */
+/** Bot link that carries the share payload (Q10, TZ 3.2); see `botLink`. */
 export function quizTelegramLink(
   publicId: string,
   ref: string | undefined,
   src: ShareSource,
 ): string {
-  const bot = process.env.NEXT_PUBLIC_TELEGRAM_BOT_USERNAME ?? 'davra_bot';
-  const payload = encodeStartParam({ kind: 'quiz', objectId: publicId, refUserId: ref, src });
-  return `https://t.me/${bot}?start=${payload}`;
+  return botLink('quiz', publicId, ref, src);
 }
 
 /** Seasonal skin (TZ 4.1): every answer adds one element. */

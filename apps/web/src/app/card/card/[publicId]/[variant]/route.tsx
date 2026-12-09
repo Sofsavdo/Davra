@@ -1,5 +1,6 @@
 import { getTranslations } from 'next-intl/server';
 import { ImageResponse } from 'next/og';
+import { CardFooter, footerText } from '@/lib/card-footer';
 import { CARD_SIZES, type CardVariant, artName, loadArt, loadFont, cachedPng } from '@/lib/og';
 import { fetchPublicCard } from '@/lib/server-api';
 
@@ -13,11 +14,14 @@ export async function GET(
   { params }: { params: Promise<{ publicId: string; variant: string }> },
 ) {
   const { publicId, variant } = await params;
-  if (!(variant in CARD_SIZES)) return new Response('Not found', { status: 404 });
+  // `frame`: the card alone (900×1350), text inside the template's frame; shown in the app.
+  const frame = variant === 'frame';
+  if (!(variant in CARD_SIZES) && !frame) return new Response('Not found', { status: 404 });
   const card = await fetchPublicCard(publicId);
   if (!card) return new Response('Not found', { status: 404 });
 
   const t = await getTranslations({ locale: card.lang, namespace: 'cardMaker' });
+  const foot = await footerText(card.lang);
   const story = variant === 'story';
   const { from, to } = card.style;
   const stats = card.kind === 'recap' ? card.stats : null;
@@ -35,6 +39,8 @@ export async function GET(
         : t('resultScore', { score: card.score ?? 0 });
   const author = card.kind !== 'greeting' ? card.authorName : null;
   const art = await loadArt(artName(card.templateCode, card.kind));
+  // Greeting text in the middle of the frame; a result stays above the trophy in the art.
+  const textTop = card.kind === 'greeting' ? 420 : 190;
   const backdrop = `linear-gradient(165deg, ${from} 0%, #120a2e 55%, ${to} 100%)`;
 
   const brand = (size: number) => (
@@ -90,7 +96,45 @@ export async function GET(
     </div>
   );
 
-  const image = story ? (
+  const framed = (
+    <div
+      style={{
+        display: 'flex',
+        position: 'relative',
+        width: 900,
+        height: 1350,
+        justifyContent: 'center',
+        color: '#ffffff',
+        fontFamily: 'Inter',
+        background: backdrop,
+      }}
+    >
+      <img
+        alt=""
+        src={art}
+        width={900}
+        height={1350}
+        style={{ position: 'absolute', top: 0, left: 0 }}
+      />
+      <div style={{ display: 'flex', marginTop: textTop }}>{text(1, 720)}</div>
+      <div
+        style={{
+          position: 'absolute',
+          bottom: 36,
+          left: 0,
+          width: 900,
+          display: 'flex',
+          justifyContent: 'center',
+        }}
+      >
+        <CardFooter text={foot} scale={0.9} />
+      </div>
+    </div>
+  );
+
+  const image = frame ? (
+    framed
+  ) : story ? (
     <div
       style={{
         width: '100%',
@@ -104,12 +148,12 @@ export async function GET(
         position: 'relative',
       }}
     >
-      <div style={{ display: 'flex', marginTop: 70 }}>{brand(40)}</div>
+      <div style={{ display: 'flex', marginTop: 46 }}>{brand(40)}</div>
       <div
         style={{
           display: 'flex',
           position: 'relative',
-          marginTop: 40,
+          marginTop: 30,
           width: 900,
           height: 1350,
           borderRadius: 36,
@@ -125,14 +169,14 @@ export async function GET(
           height={1350}
           style={{ position: 'absolute', top: 0, left: 0 }}
         />
-        <div style={{ display: 'flex', marginTop: 190 }}>{text(1, 720)}</div>
+        <div style={{ display: 'flex', marginTop: textTop }}>{text(1, 720)}</div>
       </div>
       <div
         style={{
           display: 'flex',
-          marginTop: 50,
+          marginTop: 30,
           width: 760,
-          height: 200,
+          height: 170,
           borderRadius: 50,
           border: '7px dashed rgba(255,255,255,0.9)',
           background: 'rgba(255,255,255,0.1)',
@@ -142,6 +186,9 @@ export async function GET(
         }}
       >
         {t('linkHere')}
+      </div>
+      <div style={{ display: 'flex', marginTop: 22 }}>
+        <CardFooter text={foot} scale={0.85} />
       </div>
     </div>
   ) : (
@@ -155,8 +202,24 @@ export async function GET(
         fontFamily: 'Inter',
       }}
     >
-      <div style={{ display: 'flex', width: 420, height: 630, position: 'relative' }}>
-        <img alt="" src={art} width={420} height={630} />
+      {/* The card itself on the left, its text inside the template's frame (as in the app). */}
+      <div
+        style={{
+          display: 'flex',
+          width: 420,
+          height: 630,
+          position: 'relative',
+          justifyContent: 'center',
+        }}
+      >
+        <img
+          alt=""
+          src={art}
+          width={420}
+          height={630}
+          style={{ position: 'absolute', top: 0, left: 0 }}
+        />
+        <div style={{ display: 'flex', marginTop: textTop * 0.46 }}>{text(0.46, 340)}</div>
       </div>
       <div
         style={{
@@ -164,23 +227,18 @@ export async function GET(
           flexDirection: 'column',
           justifyContent: 'center',
           alignItems: 'flex-start',
-          gap: 22,
+          gap: 26,
           padding: '0 60px',
           width: 780,
         }}
       >
         {brand(26)}
-        <div style={{ display: 'flex', fontSize: 64, lineHeight: 1.08, textShadow: SHADOW }}>
-          {headline}
+        <div style={{ display: 'flex', fontSize: 54, lineHeight: 1.1, textShadow: SHADOW }}>
+          {author ? t('from', { name: author }) : t('ready')}
         </div>
-        <div style={{ display: 'flex', fontSize: 34, color: '#ffd27a', lineHeight: 1.25 }}>
-          {body}
-        </div>
-        {author && <div style={{ display: 'flex', fontSize: 28, opacity: 0.85 }}>{author}</div>}
         <div
           style={{
             display: 'flex',
-            marginTop: 10,
             padding: '12px 28px',
             borderRadius: 999,
             background: 'linear-gradient(90deg, #8f7bff, #ff6b8b)',
@@ -189,16 +247,17 @@ export async function GET(
         >
           {t('cta')}
         </div>
+        <CardFooter text={foot} scale={0.7} align="flex-start" />
       </div>
     </div>
   );
 
   const font = await loadFont();
   return cachedPng(
-    `card:${variant}:${JSON.stringify(card)}`,
+    `card:${variant}:${JSON.stringify(card)}:${JSON.stringify(foot)}`,
     () =>
       new ImageResponse(image, {
-        ...CARD_SIZES[variant as CardVariant],
+        ...(frame ? { width: 900, height: 1350 } : CARD_SIZES[variant as CardVariant]),
         fonts: [{ name: 'Inter', data: font, weight: 700, style: 'normal' }],
       }),
   );

@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { renderNotification } from './notification-render';
 
-const https = { botUsername: 'b', miniAppName: 'app', webBaseUrl: 'https://davra.example' };
+const https = {
+  botUsername: 'b',
+  miniAppName: 'app',
+  webBaseUrl: 'https://davra.example',
+  mainApp: false,
+};
 const local = { ...https, webBaseUrl: 'http://localhost:3000' };
 
 describe('renderNotification pictures', () => {

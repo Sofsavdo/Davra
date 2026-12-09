@@ -1,5 +1,6 @@
 import { getTranslations } from 'next-intl/server';
 import { ImageResponse } from 'next/og';
+import { CardFooter, footerText } from '@/lib/card-footer';
 import { CARD_SIZES, type CardVariant, loadArt, loadFont, cachedPng } from '@/lib/og';
 import { fetchMilestone } from '@/lib/server-api';
 
@@ -19,6 +20,7 @@ export async function GET(
 
   const t = await getTranslations({ locale: award.lang, namespace: 'milestone' });
   const story = variant === 'story';
+  const foot = await footerText(award.lang);
   const number = new Intl.NumberFormat('en-US').format(award.playerNumber).replaceAll(',', ' ');
   const art = await loadArt('result');
 
@@ -99,7 +101,7 @@ export async function GET(
       <div
         style={{
           position: 'absolute',
-          bottom: 90,
+          bottom: 230,
           left: 160,
           width: 760,
           height: 200,
@@ -113,6 +115,17 @@ export async function GET(
         }}
       >
         {t('linkHere')}
+      </div>
+      <div
+        style={{
+          position: 'absolute',
+          bottom: 60,
+          width: '100%',
+          display: 'flex',
+          justifyContent: 'center',
+        }}
+      >
+        <CardFooter text={foot} />
       </div>
     </div>
   ) : (
@@ -141,13 +154,14 @@ export async function GET(
       >
         {words(0.55, 'flex-start')}
         <div style={{ display: 'flex', fontSize: 28, opacity: 0.9 }}>{t('cta')}</div>
+        <CardFooter text={foot} scale={0.7} align="flex-start" />
       </div>
     </div>
   );
 
   const font = await loadFont();
   return cachedPng(
-    `milestone:${variant}:${JSON.stringify(award)}`,
+    `milestone:${variant}:${JSON.stringify(award)}:${JSON.stringify(foot)}`,
     () =>
       new ImageResponse(image, {
         ...CARD_SIZES[variant as CardVariant],

@@ -2,9 +2,11 @@ import createMiddleware from 'next-intl/middleware';
 import { type NextRequest, NextResponse } from 'next/server';
 import { routing } from './i18n/routing';
 import { LANG_COOKIE } from './lib/lang-pref';
+import { startParamRoute } from './lib/start-route';
 
 const intl = createMiddleware(routing);
 const PREFIXED = new RegExp(`^/(${routing.locales.join('|')})(/|$)`);
+const SHORT = /^(\/(?:ru|en))?\/s\/([A-Za-z0-9_-]{1,64})$/;
 
 /**
  * Opens a returning person's own language on the server (the switcher and the profile keep the
@@ -14,6 +16,17 @@ const PREFIXED = new RegExp(`^/(${routing.locales.join('|')})(/|$)`);
 export default function proxy(req: NextRequest) {
   const lang = req.cookies.get(LANG_COOKIE)?.value;
   const { pathname } = req.nextUrl;
+  // Short share link for Instagram and other apps (`/s/<payload>`, TZ 2.2): it opens the shared
+  // object in the browser with `ref` and `src`, so a friend without Telegram can still play.
+  const short = SHORT.exec(pathname);
+  if (short) {
+    const target = startParamRoute(short[2]);
+    const prefix = short[1] ?? '';
+    return NextResponse.redirect(
+      new URL(target ? `${prefix}${target}` : `${prefix}/`, req.url),
+      307,
+    );
+  }
   if (
     lang &&
     lang !== routing.defaultLocale &&

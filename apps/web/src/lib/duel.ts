@@ -1,5 +1,6 @@
-import { encodeStartParam } from '@davra/shared';
+import { type ShareSource } from '@davra/shared';
 import { api } from './api';
+import { botLink } from './share-link';
 
 export interface DuelInfo {
   publicId: string;
@@ -33,16 +34,11 @@ export async function challenge(
   }
 }
 
-export function duelWebLink(origin: string, id: string, ref: string | undefined, src: string) {
-  const url = new URL(`/d/${id}`, origin);
-  if (ref) url.searchParams.set('ref', ref);
-  url.searchParams.set('src', src);
-  return url.toString();
-}
-
-/** `t.me/<bot>?start=...`: works without a Mini App short name, see `quizTelegramLink`. */
-export function duelTelegramLink(id: string, ref: string | undefined): string {
-  const bot = process.env.NEXT_PUBLIC_TELEGRAM_BOT_USERNAME ?? 'davra_bot';
-  const payload = encodeStartParam({ kind: 'duel', objectId: id, refUserId: ref, src: 'telegram' });
-  return `https://t.me/${bot}?start=${payload}`;
+/** Bot link for a duel (TZ 3.2); see `botLink`. */
+export function duelTelegramLink(
+  id: string,
+  ref: string | undefined,
+  src: ShareSource = 'telegram',
+): string {
+  return botLink('duel', id, ref, src);
 }
