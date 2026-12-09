@@ -14,7 +14,7 @@ export class ShareController {
 
   @Post()
   @HttpCode(204)
-  @RateLimit({ name: 'share.event', limit: 120, windowSec: 3600, by: 'ip' })
+  @RateLimit({ name: 'share.event', limit: 1200, windowSec: 3600, by: 'ip' })
   @ApiNoContentResponse({ description: 'Recorded (best effort)' })
   async record(@Body() dto: ShareEventDto, @ViewerUser() viewer?: AuthUser): Promise<void> {
     await this.events.record({

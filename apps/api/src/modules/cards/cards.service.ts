@@ -36,6 +36,8 @@ export interface TemplateView {
 
 export interface PublicCard {
   publicId: string;
+  /** Which template it was made from: the web picks the template's art by this code. */
+  templateCode: string;
   kind: 'greeting' | 'result' | 'recap';
   lang: string;
   authorName: string;
@@ -307,6 +309,7 @@ export class CardsService {
   private toPublic(
     card: {
       publicId: string;
+      templateCode: string;
       kind: string;
       lang: string;
       name: string | null;
@@ -320,6 +323,7 @@ export class CardsService {
   ): PublicCard {
     return {
       publicId: card.publicId,
+      templateCode: card.templateCode,
       kind: card.kind as 'greeting' | 'result' | 'recap',
       lang: card.lang,
       authorName,

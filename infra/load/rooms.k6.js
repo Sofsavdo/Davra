@@ -65,7 +65,7 @@ export default function () {
     tokens.push(t);
   }
   // Every player holds a live feed; the owner starts and everyone should see the countdown.
-  const wsUrl = `${BASE.replace(/^http/, 'ws')}/api/socket.io/?EIO=4&transport=websocket`;
+  const wsUrl = `${BASE.replace(/^http/, 'ws')}/api/socket.io?EIO=4&transport=websocket`;
   let pushes = 0;
   const res = ws.connect(wsUrl, {}, (socket) => {
     socket.on('message', (msg) => {

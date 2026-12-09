@@ -393,7 +393,10 @@ export class QuizService implements OnModuleInit {
           message: 'Authors do not answer their own quiz',
         });
       }
-      await this.lockQuiz(tx, quiz.id);
+      // KEY SHARE: answers to one quiz run side by side, yet wait for (and hold off) the author's
+      // "change my answers" rescoring, which takes FOR UPDATE. A plain FOR UPDATE here made every
+      // answer to a viral quiz queue behind the previous one.
+      await tx.$queryRaw`SELECT id FROM quizzes WHERE id = ${quiz.id}::uuid FOR KEY SHARE`;
       const questions = await tx.quizQuestion.findMany({
         where: { quizId: quiz.id },
         orderBy: { position: 'asc' },
@@ -422,27 +425,45 @@ export class QuizService implements OnModuleInit {
       const answer = await tx.quizAnswer.create({
         data: { quizId: quiz.id, userId, choices: dto.choices, score, deviceId: dto.deviceId },
       });
+      // Last statement before commit: the counter's row lock is the only one answers to the same
+      // quiz queue on, so it is held for as short a time as possible.
       const updated = await tx.quiz.update({
         where: { id: quiz.id },
         data: { friendsAnswered: { increment: 1 } },
         select: { friendsAnswered: true },
       });
-      const ids = questions.map((q) => q.questionId);
-      await tx.$executeRaw`
-        UPDATE question_bank qb
-        SET friend_answers = qb.friend_answers + 1, friend_correct = qb.friend_correct + v.hit
-        FROM unnest(${ids}::uuid[], ${hits}::int[]) AS v(id, hit)
-        WHERE qb.id = v.id`;
       return {
+        quizId: quiz.id,
+        createdAt: answer.createdAt,
+        questions,
+        hits,
         score,
         total: questions.length,
-        rank: await this.rankOf(tx, quiz.id, score, answer.createdAt),
         authorName: quiz.author.displayName,
         friendsAnswered: updated.friendsAnswered,
         authorId: quiz.authorId,
       };
     });
-    const { authorId, ...response } = result;
+    // Question statistics are shared by every quiz, so they are updated outside the answer's
+    // transaction (holding those rows until commit made all answers platform-wide queue), in id
+    // order so two concurrent updates cannot deadlock.
+    const stats = result.questions
+      .map((q, i) => ({ id: q.questionId, hit: result.hits[i]! }))
+      .sort((a, b) => (a.id < b.id ? -1 : 1));
+    await this.prisma.$executeRaw`
+      UPDATE question_bank qb
+      SET friend_answers = qb.friend_answers + 1, friend_correct = qb.friend_correct + v.hit
+      FROM unnest(${stats.map((x) => x.id)}::uuid[], ${stats.map((x) => x.hit)}::int[]) AS v(id, hit)
+      WHERE qb.id = v.id`;
+    const rank = await this.rankOf(this.prisma, result.quizId, result.score, result.createdAt);
+    const { authorId } = result;
+    const response: AnswerResultDto = {
+      score: result.score,
+      total: result.total,
+      rank,
+      authorName: result.authorName,
+      friendsAnswered: result.friendsAnswered,
+    };
     // TZ 4.1: the author hears about every new answer (≤ 5 a day, then a digest).
     const friend = await this.prisma.user.findUnique({
       where: { id: userId },

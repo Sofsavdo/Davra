@@ -12,8 +12,13 @@ test.describe('DAVRA live room (TZ 4.6)', () => {
     await page.getByTestId('nav-play').click();
 
     await page.getByTestId('room-link').click();
+    // The live feed must reach the API through the web app's /api proxy (it once got a redirect).
+    const socket = page.waitForEvent('websocket', (ws) => ws.url().includes('/api/socket.io'));
     await page.getByTestId('room-create-blitz').click();
     await expect(page.getByTestId('room')).toHaveAttribute('data-phase', 'lobby');
+    const ws = await socket;
+    await ws.waitForEvent('framereceived');
+    expect(ws.isClosed()).toBe(false);
     await expect(page.getByTestId('room-members').locator('li')).toHaveCount(1);
     await expect(page.getByTestId('room-start')).toBeDisabled();
   });

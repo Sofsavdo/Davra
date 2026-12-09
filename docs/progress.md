@@ -774,7 +774,7 @@ Tablets now use the same shell as desktop in compact form: a 76 px icon rail (ho
 ## Production pass (2026-12-08, after the owner approved the remaining libraries)
 
 - Sentry for API, worker and web (`common/monitoring.ts`, `instrumentation*.ts`), scrubbed of personal data, off without a DSN. PostHog forwarding was already built; tests added (`posthog-forward.test.ts`, `monitoring.test.ts`).
-- k6: `smoke.k6.js` added; the existing scripts had never run (bad deviceId, a game that does not exist, shared cookie jar) and are fixed. `LOAD_TEST_TOKEN` lets a single load generator skip the per-IP limits on staging. The first real run found a connection-pool deadlock on game completion (7 % of completions failed after 5 s); fixed by reading settings before the transaction and `DATABASE_POOL_MAX`.
+- k6: `smoke.k6.js` added; the existing scripts had never run (bad deviceId, a game that does not exist, shared cookie jar) and are fixed. `LOAD_TEST_TOKEN` lets a single load generator skip the per-IP limits on staging. The first real run found a connection-pool deadlock on game completion (7 % of completions failed after 5 s); fixed by reading settings before the transaction and `DB_POOL_MAX`.
 - Uploads (Q61): table `uploads`, `UploadsModule`, creative image upload in the sponsor order form, PDF contract upload and download for staff. Tests `uploads.test.ts`.
 - New staff section "Homiylar va reklama": sponsor applications (approve, reject, suspend), campaign review (approve, return, reject, pause), contracts, price list. The API existed, the panel did not.
 - Question editor: create in three languages, change status, CSV import with a dry run, export.
@@ -782,3 +782,68 @@ Tablets now use the same shell as desktop in compact form: a 76 px icon rail (ho
 - Q13: the test group is stored per new player; report "Reklama tarmog‘i ta’siri".
 - CSP: `script-src 'self'` plus Telegram; an e2e test fails on any violation on the main pages.
 - Not built on purpose: PDF invoices (owner said not needed now), refunds and VAT (Q62, accountant), S3 storage (volume is enough for now).
+
+## M13.15 — Screens appear once: no white boxes, no old versions, language in one tap
+
+- White flash found by a filmstrip crawl of every user page (slow 4G): the old light-theme rule
+  `[aria-busy='true']` painted whole-page skeletons near-white on daily, games, letters, predictions, prizes,
+  regions and recap. Now dark; the crawl shows no white frames on any user page.
+- Old versions first: HTML documents are sent `no-store` from `src/proxy.ts` (pages stay prerendered on the
+  server); the local data cache (`lib/query.ts`) is scoped to the build and shows stored data only when it
+  is under 30 minutes old, so a deploy never shows removed parts first.
+- Pictures: `/art/*` is cached for a week (was `max-age=0`, so every view re-asked the US server and images
+  appeared after the page). Card maker waits for all thumbnails and keeps both tabs' templates in the cache.
+- Language: switching worked only on the second try — the remounted page saw the old profile language and
+  sent the person back. The pick is now kept in a cookie, the session and the stored profile
+  (`lib/lang-pref.ts`), and the server opens a returning person's language directly (`src/proxy.ts`).
+
+## M13.14 — No white flash, back works, mountains, premium cards
+
+- First paint is dark: inline `html,body` background, `color-scheme: dark` and `theme-color` in `<head>`;
+  the Telegram SDK is injected early from an inline script only inside the Mini App; home hero and tile art
+  are preloaded; fonts use `display: block`. Filmstrip on slow 4G: dark skeleton → full page at once.
+- Leaving a round: the play-stage exit always goes to `/play` (word-top and memory exits used to point at
+  their own page and did nothing); the Telegram BackButton is shown on inner screens and presses the exit.
+- BIZ create/answer: compact options and mountain on short screens; the Mini App uses
+  `--tg-viewport-stable-height`.
+- "My mountain": 4 generated scenes (picked by the owner's name), 12 generated landmark props instead of
+  emoji, friends shown as names only, placed by rank with a no-overlap layout (`lib/mountain-layout.ts`).
+- Game tiles: art and name only.
+- Language pill moved into the home header (logo · language · avatar); home has no empty top row.
+- Card maker: every template is a framed art thumbnail (`public/art/cards`), locked ones dimmed with a lock.
+- Share cards (quiz, greeting/result/recap, milestone): drawn over generated art (`assets/cards`) with a
+  "link here" zone; rendered PNGs are kept in a 64 MB in-memory LRU (Q109).
+- Fixes: 10 tier dots no longer widen the page on a 360 px phone; bottom-nav labels stay on one line.
+
+## M13.16 — Amsterdam region and load for millions (TZ 7.3, 9.5)
+
+- Production moved from Railway US-East to Europe-West (Amsterdam): Postgres and Redis volumes migrated,
+  then api, worker and web. Data kept (content sync found the existing rows), Telegram webhook re-registered.
+  No manual backup was possible first: volume backups need Railway Pro (Q110).
+- Load test on 2 M users, 6 M games, 6 M XP rows, 1.2 M quiz answers, 300 k daily players and 500 k league
+  members (`infra/load/flows.mjs`, plain Node). Freezes found and fixed:
+  - **Weekly league join** counted every member of the tier under one lock on each player's first game of the
+    week (109 ms with 500 k members → about 9 joins/s for the whole platform; game completions timed out
+    at 5 s). Now a Redis seat counter (seat n → group ⌈n/30⌉), no lock, no scan; database path kept as the
+    fallback when Redis is down.
+  - **Daily challenge** read and sorted all of the day's players on every `GET /daily` (1.5 s at 300 k). Now
+    a Redis sorted set per challenge (total and earliest finish packed in the score), kept current as parts
+    finish, rebuilt once if lost; the viewer's own entry is rewritten on each view.
+  - **BIZ answers**: every answer locked the quiz row for the whole transaction and updated the shared
+    question statistics inside it, so answers to a viral quiz (and, through the shared question rows, all
+    answers) queued. Now `FOR KEY SHARE` + counter update last; statistics and rank after commit.
+  - **Home social proof** counted 2 M users on the request path whenever the cache expired, several
+    requests at once. Now one refresh at a time, stale value served meanwhile.
+  - **TAXMIN** counted all picks on every view; counts are shown only after picks close, so only closed
+    events are counted, cached for 10 minutes.
+  - **Indexes** for every per-user lookup and profile merge that scanned a table (`quiz_answers.user_id`,
+    `league_members.user_id`, …) and for the social-proof queries (migration `20261209000000_scale_indexes`).
+- CGNAT (Q35): sign-in limits per IP raised (guest 3000/h, Telegram 1200/10 min, refresh 2400/10 min) with a
+  tight per-device guest limit (60/h).
+- Live rooms never got their real-time feed in production: Socket.IO asked for `/api/socket.io/`, Next.js
+  redirected away the trailing slash and the API answered 404. Both sides now use the path without the slash;
+  the client is WebSocket-only so API replicas need no sticky sessions. The room e2e now checks the socket.
+- `DB_POOL_MAX` (default 10) sets Postgres connections per process; `docs/ops.md` → "Scaling" has the
+  numbers for adding replicas.
+- Result (one local API process on a shared 4-core box, 50 virtual users walking all flows): about 430 req/s,
+  0 errors, no lock waits in the database log. Gates: `pnpm verify` (442 API tests + web tests), 42 e2e (the room test now checks the live socket).

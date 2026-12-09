@@ -38,6 +38,13 @@ export class EnvVars {
   @IsNotEmpty()
   DATABASE_URL!: string;
 
+  /** Postgres connections per API or worker process (node-postgres pool size). */
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(200)
+  DB_POOL_MAX: number = 20;
+
   @IsString()
   @IsNotEmpty()
   REDIS_URL!: string;
@@ -122,12 +129,6 @@ export class EnvVars {
   @IsString()
   UPLOAD_DIR: string = './uploads';
 
-  /** Connections per process in the PostgreSQL pool. Keep (API instances x this) below the database limit. */
-  @IsInt()
-  @Min(2)
-  @Max(200)
-  @Type(() => Number)
-  DATABASE_POOL_MAX: number = 20;
 
   /** Staging only: lets k6 (header `x-load-test`) skip per-IP rate limits. Leave empty in production. */
   @IsOptional()

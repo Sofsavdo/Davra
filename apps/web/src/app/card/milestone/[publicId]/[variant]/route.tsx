@@ -1,90 +1,157 @@
-import { readFile } from 'node:fs/promises';
-import { join } from 'node:path';
 import { getTranslations } from 'next-intl/server';
 import { ImageResponse } from 'next/og';
+import { CARD_SIZES, type CardVariant, loadArt, loadFont, cachedPng } from '@/lib/og';
 import { fetchMilestone } from '@/lib/server-api';
 
 // Milestone Story card (TZ 2.2): 1 mln / 3 mln players, for the player who crosses it.
-const SIZES = {
-  story: { width: 1080, height: 1920 },
-  preview: { width: 1200, height: 630 },
-} as const;
-type Variant = keyof typeof SIZES;
+// Drawn over the trophy art (assets/cards/result.jpg); the number sits in the open sky above it.
 
-let font: Promise<Buffer> | null = null;
-const loadFont = () => (font ??= readFile(join(process.cwd(), 'assets/fonts/Inter-Bold.otf')));
+const SHADOW = '0 6px 24px rgba(10, 4, 40, 0.8)';
 
 export async function GET(
   _req: Request,
   { params }: { params: Promise<{ publicId: string; variant: string }> },
 ) {
   const { publicId, variant } = await params;
-  if (!(variant in SIZES)) return new Response('Not found', { status: 404 });
+  if (!(variant in CARD_SIZES)) return new Response('Not found', { status: 404 });
   const award = await fetchMilestone(publicId);
   if (!award) return new Response('Not found', { status: 404 });
 
   const t = await getTranslations({ locale: award.lang, namespace: 'milestone' });
   const story = variant === 'story';
   const number = new Intl.NumberFormat('en-US').format(award.playerNumber).replaceAll(',', ' ');
+  const art = await loadArt('result');
 
-  const image = (
+  const words = (scale: number, align: 'center' | 'flex-start') => (
+    <div
+      style={{
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: align,
+        gap: 20 * scale,
+        textAlign: align === 'center' ? 'center' : 'left',
+      }}
+    >
+      <div
+        style={{
+          display: 'flex',
+          padding: `${10 * scale}px ${30 * scale}px`,
+          borderRadius: 999,
+          background: 'rgba(255,255,255,0.16)',
+          border: '2px solid rgba(255,255,255,0.4)',
+          fontSize: 38 * scale,
+          letterSpacing: 2,
+        }}
+      >
+        DAVRA
+      </div>
+      <div style={{ display: 'flex', fontSize: 56 * scale, textShadow: SHADOW }}>{t('player')}</div>
+      <div
+        style={{
+          display: 'flex',
+          fontSize: 170 * scale,
+          lineHeight: 1,
+          color: '#ffd27a',
+          textShadow: '0 8px 40px rgba(255, 176, 32, 0.55)',
+        }}
+      >
+        {number}
+      </div>
+      <div style={{ display: 'flex', fontSize: 78 * scale, textShadow: SHADOW }}>
+        {award.displayName}
+      </div>
+      <div
+        style={{
+          display: 'flex',
+          fontSize: 40 * scale,
+          opacity: 0.92,
+          maxWidth: 860 * scale,
+          textShadow: SHADOW,
+        }}
+      >
+        {t('thanks')}
+      </div>
+    </div>
+  );
+
+  const image = story ? (
     <div
       style={{
         width: '100%',
         height: '100%',
         display: 'flex',
         flexDirection: 'column',
-        justifyContent: story ? 'space-between' : 'center',
         alignItems: 'center',
-        background: 'linear-gradient(160deg, #78350f 0%, #f59e0b 50%, #7c3aed 100%)',
         color: '#fffbeb',
-        padding: story ? '160px 90px' : '50px 80px',
-        textAlign: 'center',
         fontFamily: 'Inter',
+        position: 'relative',
+        background: '#1b1060',
       }}
     >
-      <div style={{ display: 'flex', fontSize: story ? 56 : 34, opacity: 0.9 }}>Davra</div>
+      <img
+        alt=""
+        src={art}
+        width={1280}
+        height={1920}
+        style={{ position: 'absolute', top: 0, left: -100 }}
+      />
+      <div style={{ display: 'flex', marginTop: 170, padding: '0 90px' }}>{words(1, 'center')}</div>
+      <div
+        style={{
+          position: 'absolute',
+          bottom: 90,
+          left: 160,
+          width: 760,
+          height: 200,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          borderRadius: 50,
+          border: '7px dashed rgba(255,251,235,0.95)',
+          background: 'rgba(20,10,60,0.45)',
+          fontSize: 54,
+        }}
+      >
+        {t('linkHere')}
+      </div>
+    </div>
+  ) : (
+    <div
+      style={{
+        width: '100%',
+        height: '100%',
+        display: 'flex',
+        color: '#fffbeb',
+        fontFamily: 'Inter',
+        background: 'linear-gradient(120deg, #120a2e 0%, #2a1a7a 100%)',
+      }}
+    >
+      <div style={{ display: 'flex', width: 420, height: 630 }}>
+        <img alt="" src={art} width={420} height={630} />
+      </div>
       <div
         style={{
           display: 'flex',
           flexDirection: 'column',
-          alignItems: 'center',
-          gap: story ? 40 : 18,
+          justifyContent: 'center',
+          padding: '0 60px',
+          width: 780,
+          gap: 20,
         }}
       >
-        <div style={{ display: 'flex', fontSize: story ? 64 : 38 }}>{t('player')}</div>
-        <div style={{ display: 'flex', fontSize: story ? 190 : 110, lineHeight: 1.05 }}>
-          {number}
-        </div>
-        <div style={{ display: 'flex', fontSize: story ? 88 : 54 }}>{award.displayName}</div>
-        <div style={{ display: 'flex', fontSize: story ? 48 : 30, opacity: 0.92, maxWidth: 900 }}>
-          {t('thanks')}
-        </div>
+        {words(0.55, 'flex-start')}
+        <div style={{ display: 'flex', fontSize: 28, opacity: 0.9 }}>{t('cta')}</div>
       </div>
-      {story ? (
-        <div
-          style={{
-            display: 'flex',
-            width: 760,
-            height: 220,
-            border: '8px dashed #fffbeb',
-            borderRadius: 48,
-            alignItems: 'center',
-            justifyContent: 'center',
-            fontSize: 56,
-          }}
-        >
-          {t('linkHere')}
-        </div>
-      ) : (
-        <div style={{ display: 'flex', marginTop: 30, fontSize: 30, opacity: 0.9 }}>{t('cta')}</div>
-      )}
     </div>
   );
 
-  return new ImageResponse(image, {
-    ...SIZES[variant as Variant],
-    fonts: [{ name: 'Inter', data: await loadFont(), weight: 700, style: 'normal' }],
-    headers: { 'Cache-Control': 'public, max-age=300, s-maxage=86400' },
-  });
+  const font = await loadFont();
+  return cachedPng(
+    `milestone:${variant}:${JSON.stringify(award)}`,
+    () =>
+      new ImageResponse(image, {
+        ...CARD_SIZES[variant as CardVariant],
+        fonts: [{ name: 'Inter', data: font, weight: 700, style: 'normal' }],
+      }),
+  );
 }

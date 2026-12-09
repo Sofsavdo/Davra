@@ -1,5 +1,7 @@
-import { Injectable, Logger, type OnModuleInit } from '@nestjs/common';
-import { type Prisma } from '../../generated/prisma/client';
+import { Inject, Injectable, Logger, type OnModuleInit } from '@nestjs/common';
+import { Redis } from 'ioredis';
+import { Prisma } from '../../generated/prisma/client';
+import { REDIS } from '../../redis/redis.module';
 import { PrismaService } from '../../prisma/prisma.service';
 import { dayKey } from '../daily/daily-rules';
 import { GameEngineService } from '../game-engine/game-engine.service';
@@ -53,6 +55,7 @@ export class LeaguesService implements OnModuleInit {
     private readonly engine: GameEngineService,
     private readonly notifications: NotificationsService,
     private readonly merges: UserMergeService,
+    @Inject(REDIS) private readonly redis: Redis,
   ) {}
 
   onModuleInit(): void {
@@ -71,6 +74,21 @@ export class LeaguesService implements OnModuleInit {
     await this.ensureMember(userId, weekStartOf(dayKey(earned.createdAt)));
   }
 
+  /**
+   * The week's seat number in a tier, from one Redis counter: seat n sits in group ⌈n / 30⌉.
+   * Every new player of the week joins here, so it must not lock or scan (the database path below
+   * counted all of the tier's members under one lock and made all first games of the week queue).
+   * If the counter was lost mid-week it restarts from the members already placed.
+   */
+  private async nextSeat(week: string, tier: number): Promise<number> {
+    const key = `league:seats:${week}:${tier}`;
+    const seat = await this.redis.incr(key);
+    if (seat !== 1) return seat;
+    await this.redis.expire(key, 14 * 86_400);
+    const placed = await this.prisma.leagueMember.count({ where: { week: toDate(week), tier } });
+    return placed > 0 ? this.redis.incrby(key, placed) : seat;
+  }
+
   /** Puts the person into a group with room in their tier; one place per week. */
   async ensureMember(userId: string, week: string): Promise<void> {
     const existing = await this.prisma.leagueMember.findUnique({
@@ -78,6 +96,23 @@ export class LeaguesService implements OnModuleInit {
     });
     if (existing) return;
     const tier = (await this.prisma.userLeague.findUnique({ where: { userId } }))?.tier ?? 1;
+    const seat = await this.nextSeat(week, tier).catch((e: Error) => {
+      this.logger.warn(`league seat counter unavailable, using the database: ${e.message}`);
+      return null;
+    });
+    if (seat !== null) {
+      try {
+        await this.prisma.leagueMember.create({
+          data: { week: toDate(week), tier, groupNo: Math.ceil(seat / GROUP_SIZE), userId },
+        });
+      } catch (error) {
+        // Already placed by a concurrent request: the seat stays empty, nothing else changes.
+        if (!(error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002')) {
+          throw error;
+        }
+      }
+      return;
+    }
     await this.prisma.$transaction(async (tx) => {
       // One writer per week and tier, so two people cannot overfill the same group.
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`league:${week}:${tier}`}))`;

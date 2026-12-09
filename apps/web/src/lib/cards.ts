@@ -18,6 +18,7 @@ export interface CardTemplate {
 
 export interface PublicCard {
   publicId: string;
+  templateCode: string;
   kind: 'greeting' | 'result' | 'recap';
   lang: string;
   authorName: string;

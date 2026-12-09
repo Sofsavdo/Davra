@@ -17,12 +17,26 @@ import { type AppRequest, clientIp } from '../request';
 /**
  * A fixed-window limit (TZ 7.3: by IP, user and endpoint). `by: 'user'` falls back to the IP
  * when the request is anonymous, so a limit can never be skipped by not logging in.
+ * `by: 'device'` keys on the `deviceId` in the body (falling back to the IP): mobile carriers put
+ * thousands of people behind one IP (CGNAT, Q35), so per-IP limits on sign-in paths stay high and
+ * the tight limit is per device.
  */
 export interface RateLimitRule {
   name: string;
   limit: number;
   windowSec: number;
-  by: 'ip' | 'user';
+  by: 'ip' | 'user' | 'device';
+}
+
+const DEVICE_ID = /^[A-Za-z0-9-]{8,64}$/;
+
+function subjectOf(rule: RateLimitRule, req: AppRequest): string {
+  if (rule.by === 'user' && req.user) return `u:${req.user.id}`;
+  if (rule.by === 'device') {
+    const id = (req.body as { deviceId?: unknown } | undefined)?.deviceId;
+    if (typeof id === 'string' && DEVICE_ID.test(id)) return `d:${id}`;
+  }
+  return `ip:${clientIp(req)}`;
 }
 
 const RATE_LIMIT_RULES = 'rate-limit:rules';
@@ -60,7 +74,7 @@ export class RateLimitGuard implements CanActivate {
     const loadTest = this.isLoadTest(req);
     for (const rule of rules) {
       if (loadTest && rule.by === 'ip') continue;
-      const subject = rule.by === 'user' && req.user ? `u:${req.user.id}` : `ip:${clientIp(req)}`;
+      const subject = subjectOf(rule, req);
       const windowStart = nowSec - (nowSec % rule.windowSec);
       const key = `rl:${rule.name}:${subject}:${windowStart}`;
       const [[, count]] = (await this.redis

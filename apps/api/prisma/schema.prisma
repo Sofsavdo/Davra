@@ -89,6 +89,8 @@ model User {
   level                 UserLevel?
 
   @@index([status])
+  @@index([signupSrc, status])
+  @@index([signupRefUserId])
   @@map("users")
 }
 
@@ -396,6 +398,8 @@ model QuizAnswer {
 
   @@unique([quizId, userId])
   @@index([quizId, score(sort: Desc), createdAt])
+  @@index([userId, createdAt])
+  @@index([createdAt])
   @@map("quiz_answers")
 }
 
@@ -809,6 +813,7 @@ model DataRequest {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([status, createdAt])
+  @@index([userId])
   @@map("data_requests")
 }
 
@@ -1000,6 +1005,7 @@ model ChannelSubscription {
   @@unique([campaignId, userId])
   @@index([campaignId, state])
   @@index([passedAt])
+  @@index([userId])
   @@map("channel_subscriptions")
 }
 
@@ -1487,6 +1493,7 @@ model DuelPlay {
   session GameSession? @relation(fields: [sessionId], references: [id])
 
   @@unique([duelId, userId])
+  @@index([userId])
   @@map("duel_plays")
 }
 
@@ -1581,6 +1588,7 @@ model LeagueMember {
 
   @@unique([week, userId])
   @@index([week, tier, groupNo])
+  @@index([userId])
   @@map("league_members")
 }
 
@@ -1600,6 +1608,7 @@ model LeagueResult {
 
   @@unique([week, userId])
   @@index([week, tier, groupNo, rank])
+  @@index([userId])
   @@map("league_results")
 }
 
@@ -1782,6 +1791,7 @@ model GroupChallenge {
 
   @@index([status, endsAt])
   @@index([chatId, createdAt])
+  @@index([creatorId])
   @@map("group_challenges")
 }
 
@@ -1798,6 +1808,7 @@ model GroupChallengeMember {
   session   GameSession?   @relation(fields: [sessionId], references: [id])
 
   @@unique([challengeId, userId])
+  @@index([userId])
   @@map("group_challenge_members")
 }
 
@@ -1821,6 +1832,7 @@ model Room {
   members RoomMember[]
 
   @@index([state, lastActivityAt])
+  @@index([ownerId])
   @@map("rooms")
 }
 
@@ -1838,6 +1850,7 @@ model RoomMember {
   session GameSession? @relation(fields: [sessionId], references: [id])
 
   @@unique([roomId, userId])
+  @@index([userId])
   @@map("room_members")
 }
 
@@ -1890,6 +1903,7 @@ model PredictionPick {
 
   @@unique([eventId, userId])
   @@index([optionId])
+  @@index([userId])
   @@map("prediction_picks")
 }
 

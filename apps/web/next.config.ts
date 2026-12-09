@@ -31,8 +31,13 @@ const csp = [
   "frame-ancestors 'self' https://web.telegram.org https://*.telegram.org https://telegram.org",
 ].join('; ');
 
+// Names this build in the browser: the local data cache (lib/query.ts) drops what an older
+// version of the app stored, so a deploy never shows removed parts first.
+const buildId = process.env.RAILWAY_GIT_COMMIT_SHA ?? process.env.GIT_COMMIT ?? String(Date.now());
+
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  env: { NEXT_PUBLIC_BUILD_ID: buildId.slice(0, 12) },
   poweredByHeader: false,
   // Baseline hardening (TZ 7, M11.2): the CSP above, nosniff, referrer policy, HSTS in production.
   // Only Telegram clients may frame the page, which stops clickjacking of the admin panel.
@@ -46,7 +51,18 @@ const nextConfig: NextConfig = {
         ? [{ key: 'Strict-Transport-Security', value: 'max-age=31536000; includeSubDomains' }]
         : []),
     ];
-    return [{ source: '/:path*', headers: security }];
+    return [
+      { source: '/:path*', headers: security },
+      // Generated art is fetched on every screen. With the default `max-age=0` each view re-asked
+      // the server (a round trip to the US region) and pictures appeared after the page. Replaced
+      // art must get a new file name; a week is the longest anyone keeps an old picture.
+      {
+        source: '/art/:path*',
+        headers: [
+          { key: 'Cache-Control', value: 'public, max-age=604800, stale-while-revalidate=2592000' },
+        ],
+      },
+    ];
   },
   async rewrites() {
     return [{ source: '/api/:path*', destination: `${apiOrigin}/api/:path*` }];

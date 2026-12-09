@@ -7,6 +7,9 @@ import { useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { Link } from '@/i18n/navigation';
 import { bizApi } from '@/lib/biz';
+import { ALL_CARD_THUMBS, cardThumb } from '@/lib/card-art';
+import { useImagesReady } from '@/lib/images-ready';
+import { fetchQuery, setQueryData, useQuery } from '@/lib/query';
 import { cardsApi, cardWebLink, type CardTemplate, type PublicCard } from '@/lib/cards';
 import { currentTelegramWebApp } from '@/lib/telegram';
 import { ErrorText } from './error-text';
@@ -27,31 +30,39 @@ export function CardMaker() {
   const [kind, setKind] = useState<'greeting' | 'result'>(
     params.get('kind') === 'result' && sessionId ? 'result' : 'greeting',
   );
-  const [templates, setTemplates] = useState<CardTemplate[] | null>(null);
-  const [picked, setPicked] = useState<string | null>(null);
+  const [chosen, setChosen] = useState<string | null>(null);
   const [name, setName] = useState('');
   const [wish, setWish] = useState('');
   const [made, setMade] = useState<PublicCard | null>(null);
   const [error, setError] = useState<unknown>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (status !== 'signed-in') return;
-    let alive = true;
-    cardsApi.templates(kind).then(
-      (list) => {
-        if (!alive) return;
-        setTemplates(list);
-        setPicked((current) => current ?? list.find((x) => x.state === 'open')?.code ?? null);
-      },
-      (e) => alive && setError(e),
-    );
-    return () => {
-      alive = false;
-    };
-  }, [status, kind]);
+  // Both tabs' templates live in the shared cache and every thumbnail is loaded before the grid is
+  // drawn, so the screen appears once, complete, and switching tabs is instant.
+  const signedIn = status === 'signed-in';
+  const templatesKey = (k: 'greeting' | 'result') => `cards.templates.${k}`;
+  const loadTemplates = (k: 'greeting' | 'result') => cardsApi.templates(k);
+  const { data: templatesData, error: loadError } = useQuery<CardTemplate[]>(
+    signedIn ? templatesKey(kind) : null,
+    () => loadTemplates(kind),
+    { persist: false },
+  );
+  const templates = templatesData ?? null;
+  const thumbsReady = useImagesReady(signedIn ? ALL_CARD_THUMBS : null);
+  const refreshTemplates = async () =>
+    setQueryData(templatesKey(kind), await loadTemplates(kind), false);
 
-  if (status === 'loading') return <PageSkeleton />;
+  useEffect(() => {
+    if (!signedIn) return;
+    const other = kind === 'greeting' ? 'result' : 'greeting';
+    void fetchQuery(templatesKey(other), () => loadTemplates(other), false).catch(() => undefined);
+  }, [signedIn, kind]);
+
+  // The first open template is picked until the person chooses one.
+  const picked = chosen ?? templates?.find((x) => x.state === 'open')?.code ?? null;
+
+  if (status === 'loading' || (signedIn && !loadError && (!templates || !thumbsReady)))
+    return <PageSkeleton row tiles={1} />;
   if (status !== 'signed-in') {
     return (
       <div className="stack">
@@ -65,7 +76,7 @@ export function CardMaker() {
   }
 
   const pick = (tpl: CardTemplate) => {
-    if (tpl.state === 'open') setPicked(tpl.code);
+    if (tpl.state === 'open') setChosen(tpl.code);
   };
 
   const visit = async (tpl: CardTemplate) => {
@@ -74,7 +85,7 @@ export function CardMaker() {
       const webApp = currentTelegramWebApp();
       if (isMiniApp && webApp) webApp.openLink(url);
       else window.open(url, '_blank', 'noopener');
-      setTemplates(await cardsApi.templates(kind));
+      await refreshTemplates();
     } catch (e) {
       setError(e);
     }
@@ -93,7 +104,7 @@ export function CardMaker() {
       );
     } catch (e) {
       setError(e);
-      setTemplates(await cardsApi.templates(kind).catch(() => templates));
+      await refreshTemplates().catch(() => undefined);
     }
   };
 
@@ -213,7 +224,7 @@ export function CardMaker() {
     <section className="stack" data-testid="card-maker">
       <h1>{t('title')}</h1>
       <p className="hint">{t('intro')}</p>
-      <ErrorText error={error} />
+      <ErrorText error={error ?? loadError} />
 
       <div role="tablist" className="segmented">
         {(['greeting', 'result'] as const).map((k) => (
@@ -226,8 +237,7 @@ export function CardMaker() {
             className={kind === k ? 'on' : undefined}
             onClick={() => {
               setKind(k);
-              setTemplates(null);
-              setPicked(null);
+              setChosen(null);
             }}
           >
             {t(`kinds.${k}`)}
@@ -245,18 +255,25 @@ export function CardMaker() {
             data-state={tpl.state}
             aria-current={picked === tpl.code ? 'true' : undefined}
             className="tpl"
+            data-kind={kind}
             style={{
-              background: `linear-gradient(135deg, ${tpl.style.from}, ${tpl.style.to})`,
-              color: tpl.style.accent,
+              ['--tpl-from' as string]: tpl.style.from,
+              ['--tpl-to' as string]: tpl.style.to,
             }}
           >
             <button
               type="button"
-              className="button secondary"
+              className="tpl-pick"
               disabled={tpl.state === 'locked'}
               onClick={() => pick(tpl)}
             >
-              {tpl.style.emoji} {pickName(tpl.names, locale)}
+              <img src={cardThumb(tpl.code, kind)} alt="" width={240} height={360} loading="lazy" />
+              {tpl.state === 'locked' && (
+                <span className="tpl-lock" aria-hidden="true">
+                  <Lock size={18} />
+                </span>
+              )}
+              <span className="tpl-name">{pickName(tpl.names, locale)}</span>
             </button>
             {tpl.requirement && (
               <span className="hint" data-testid={`tpl-hint-${tpl.code}`}>

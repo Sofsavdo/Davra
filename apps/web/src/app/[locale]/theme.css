@@ -1532,7 +1532,8 @@ html[data-playing] body {
   padding-bottom: 0;
 }
 html[data-playing] .app-main > main {
-  height: 100dvh;
+  /* inside Telegram the SDK publishes the real visible height; elsewhere the dynamic viewport */
+  height: var(--tg-viewport-stable-height, 100dvh);
   min-height: 0;
   max-width: 560px;
   margin: 0 auto;
@@ -2105,4 +2106,296 @@ html[data-playing] .app-main > main :has(> .play-stage) {
 }
 .settings-row + .settings-row {
   border-top: 1px solid var(--line);
+}
+
+/* ---------- Game tiles: the picture and the name say enough ---------- */
+.quick-card,
+.game-card {
+  grid-template-rows: auto auto;
+  justify-items: center;
+  align-content: center;
+  text-align: center;
+  gap: 10px;
+  min-height: 0;
+  padding: 16px 10px 14px;
+}
+.quick-card .g-icon,
+.game-card .g-icon {
+  width: 72px;
+  height: 72px;
+}
+.gc-name,
+.quick-card strong {
+  margin: 0;
+  font-size: 0.86rem;
+}
+@media (min-width: 1024px) {
+  .quick-card,
+  .page.wide .game-card {
+    min-height: 0;
+    padding: 20px 12px 16px;
+  }
+  .quick-card .g-icon,
+  .page.wide .game-card .g-icon {
+    width: 88px;
+    height: 88px;
+  }
+}
+
+/* BIZ options in a round: emoji beside the label so a short Telegram viewport never stacks them
+   on top of each other; the mountain gives way first, and the card scrolls only as a last resort. */
+.play-stage > .card {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.play-stage > .card h2 {
+  flex: 0 0 auto;
+  font-size: clamp(1rem, 4.6vw, 1.3rem);
+  line-height: 1.25;
+}
+.play-stage > .card .options {
+  grid-auto-rows: minmax(56px, 1fr);
+}
+.play-stage > .card .option {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  text-align: left;
+  overflow: hidden;
+}
+.play-stage > .card .option .emoji {
+  flex: none;
+  font-size: 1.7rem;
+  line-height: 1;
+}
+.play-stage > .card .option > span:last-child {
+  min-width: 0;
+  font-size: 0.92rem;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+@media (max-height: 700px) {
+  .play-stage .mountain {
+    height: 22dvh;
+  }
+  .play-stage > .card {
+    padding: 12px;
+    gap: 8px;
+  }
+}
+@media (max-height: 560px) {
+  .play-stage .mountain {
+    height: 16dvh;
+  }
+  .play-stage > .card .hint {
+    display: none;
+  }
+}
+
+/* ---------- My mountain: generated scene, 3D props, friends' names only ---------- */
+.mountain {
+  background: #1d1a3d;
+}
+.mountain .mt-scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.mountain .mt-item {
+  position: absolute;
+  width: 9%;
+  height: auto;
+  aspect-ratio: 1;
+  transform: translate(-50%, -100%);
+  font-size: 0;
+  filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.35));
+  z-index: 1;
+}
+.mountain .mt-item.fresh {
+  animation: mt-prop-pop 0.6s cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+@keyframes mt-prop-pop {
+  from {
+    transform: translate(-50%, -100%) scale(0);
+    opacity: 0;
+  }
+}
+.mountain .mt-climber {
+  position: absolute;
+  z-index: 2;
+  transform: translate(-50%, -50%);
+  display: block;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(20, 16, 52, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  color: #fff;
+  font: 700 clamp(0.58rem, 2.6vw, 0.72rem) / 1.25 var(--font-ui);
+  white-space: nowrap;
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+}
+.mountain .mt-climber.me {
+  background: var(--accent);
+  border-color: #fff;
+}
+.mountain .mt-climber.top {
+  background: linear-gradient(180deg, #ffe17a, #ffb020);
+  color: #3b2400;
+  border-color: #fff6d0;
+  box-shadow:
+    0 0 0 3px rgba(255, 210, 90, 0.35),
+    0 2px 8px rgba(0, 0, 0, 0.35);
+}
+.mountain .mt-banner {
+  top: auto;
+  bottom: 8px;
+  padding: 4px 14px;
+}
+
+/* Card maker (TZ 4.3): every template is a framed art thumbnail, like a premium postcard. */
+.tpl-grid {
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+.tpl {
+  padding: 0;
+  gap: 4px;
+  border: 0;
+  background: none;
+}
+.tpl > .tpl-pick {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  padding: 0;
+  border: 2px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+  overflow: hidden;
+  background: #1a1440;
+  cursor: pointer;
+  transition:
+    transform 0.15s ease,
+    border-color 0.15s ease;
+}
+.tpl > .tpl-pick img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* All result templates share the trophy art; tint it with the template's own colours. */
+.tpl[data-kind='result'] > .tpl-pick::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(160deg, var(--tpl-from), var(--tpl-to));
+  mix-blend-mode: color;
+  opacity: 0.85;
+}
+.tpl-name {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 1;
+  padding: 18px 6px 6px;
+  background: linear-gradient(transparent, rgba(8, 5, 24, 0.85));
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-align: center;
+}
+.tpl-lock {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  background: rgba(8, 5, 24, 0.5);
+  color: #fff;
+}
+.tpl[aria-current='true'] {
+  border: 0;
+  box-shadow: none;
+}
+.tpl[aria-current='true'] > .tpl-pick {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+  transform: translateY(-2px);
+}
+.tpl[data-state='locked'] {
+  opacity: 1;
+}
+.tpl .hint {
+  font-size: 0.7rem;
+  color: var(--muted, rgba(255, 255, 255, 0.7));
+}
+@media (min-width: 1024px) {
+  .tpl-grid {
+    grid-template-columns: repeat(5, 1fr);
+  }
+}
+
+/* Home header: logo on the left, language pill and avatar on the right (no separate top bar). */
+.home .app-header {
+  padding-top: 8px;
+}
+.app-header-end {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.app-header-end .lang-list {
+  right: 0;
+  left: auto;
+}
+
+/* Tier dots: up to 10 friends must fit a 320 px phone without sideways scroll. */
+.dots {
+  gap: 6px;
+}
+.dots li {
+  flex: 1 1 0;
+  width: auto;
+  max-width: 36px;
+  min-width: 0;
+  height: auto;
+  aspect-ratio: 1;
+  font-size: 0.8rem;
+}
+
+/* Nav labels stay on one line on a 360 px phone ("Bosh sahifa" used to wrap). */
+.bottom-nav a {
+  min-width: 0;
+}
+.bottom-nav a > span:last-child {
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 0.64rem;
+  letter-spacing: -0.01em;
+}
+
+/* Loading states: the old light-theme rule painted every aria-busy element with a near-white
+   shimmer, so a page waiting for its data flashed a big white box. Small busy blocks get the night
+   shimmer; whole-screen skeletons draw their own blocks and stay transparent. */
+[aria-busy='true'] {
+  background: linear-gradient(100deg, var(--glass) 20%, var(--glass-2) 40%, var(--glass) 60%);
+  background-size: 220% 100%;
+}
+main[aria-busy='true'],
+.page-skeleton[aria-busy='true'],
+.boot-skeleton[aria-busy='true'],
+.home-skeleton[aria-busy='true'] {
+  min-height: 0;
+  background: none;
+  animation: none;
 }
