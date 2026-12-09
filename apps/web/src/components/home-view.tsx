@@ -126,7 +126,7 @@ function QuickGames() {
   );
 }
 
-/** Level, XP, streak and league in one card (desktop side column, phone stat chips). */
+/** Rank, XP and streak in one card (desktop side column, phone stat chips). */
 function ClimbCard() {
   const t = useTranslations('home');
   const tr = useTranslations('rank');
@@ -154,9 +154,6 @@ function ClimbCard() {
       <span className={p.streak.current > 0 ? 'climb-streak on' : 'climb-streak'}>
         <Flame size={20} aria-hidden="true" />
         <b>{p.streak.current}</b>
-      </span>
-      <span className="climb-league hint">
-        {p.league.me ? t('leagueRank', { rank: p.league.me.rank }) : t('noLeague')}
       </span>
     </Link>
   );

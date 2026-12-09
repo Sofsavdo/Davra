@@ -14,10 +14,12 @@ test.describe('streak, level and league screen (TZ 2.3)', () => {
     await page.getByTestId('progress-link').click();
     await expect(page.getByTestId('progress-level')).toContainText('Bronza');
     await expect(page.getByTestId('streak-current')).toContainText('0 kun');
-    await expect(page.getByTestId('progress-league')).toHaveAttribute('data-joined', 'false');
+    await expect(page.getByTestId('progress-league')).toHaveCount(0);
   });
 
-  test('the profile hub: rank by XP, hero, invites and one ranking with tabs', async ({ page }) => {
+  test('the profile hub: rank by XP, hero, invites and one ranking (all / friends)', async ({
+    page,
+  }) => {
     await page.goto('/start');
     await page.getByPlaceholder('Ismingni yoz').fill(uniqueName('Hub'));
     await page.getByRole('button', { name: 'Davom etish' }).click();
@@ -32,11 +34,8 @@ test.describe('streak, level and league screen (TZ 2.3)', () => {
     // One hero per rank: bronze starts out as the explorer kid.
     await expect(page.getByTestId('hero-avatar').first()).toHaveAttribute('data-rank', 'bronze');
 
-    // One ranking: everybody, region (asks for a region first), friends.
+    // One ranking: everybody and friends.
     await expect(page.getByTestId('xp-ranking')).toBeVisible();
-    await page.getByTestId('ranking-tab-region').click();
-    await page.getByTestId('ranking-region-select').selectOption('TK');
-    await expect(page.getByTestId('regions-link')).toBeVisible();
     await page.getByTestId('ranking-tab-friends').click();
     await expect(page.getByTestId('xp-ranking')).toContainText('Do‘st chaqiring');
 

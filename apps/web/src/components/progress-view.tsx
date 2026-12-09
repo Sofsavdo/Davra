@@ -3,10 +3,9 @@
 import { BadgeCheck, ChevronRight, Flame, Gift, Mail, Sparkles, Users } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
-import { api } from '@/lib/api';
-import { levelRatio, type Progress } from '@/lib/progress';
+import { levelRatio } from '@/lib/progress';
 import { KEYS, useProgressQuery, useTasksQuery } from '@/lib/queries';
-import { fetchQuery, useScreenReady } from '@/lib/query';
+import { useScreenReady } from '@/lib/query';
 import { ConnectTelegram } from './connect-telegram';
 import { ErrorText } from './error-text';
 import { HeroAvatar, RANK_CODES } from './hero-avatar';
@@ -16,7 +15,7 @@ import { useSession } from './session-provider';
 import { TasksCard } from './tasks-card';
 import { XpRanking } from './xp-ranking';
 
-/** Level and XP, streak and the weekly league on one screen (TZ 2.3). */
+/** One profile hub: hero and rank by XP, streak, invited friends, one ranking, tasks (TZ 2.3). */
 export function ProgressView() {
   const t = useTranslations('hub');
   const tr = useTranslations('rank');
@@ -41,7 +40,7 @@ export function ProgressView() {
   }
   if (!data || !tasksReady) return error ? <ErrorText error={error} /> : <PageSkeleton row />;
 
-  const { xp, streak, league } = data;
+  const { xp, streak } = data;
   const rank = xp.rank;
   const ratio = levelRatio(xp);
   const toNext = rank.nextXp === null ? 0 : Math.max(0, rank.nextXp - xp.xpTotal);
@@ -53,15 +52,11 @@ export function ProgressView() {
           <HeroAvatar rank={rank.code} size={104} label={t('heroLabel', { rank: tr(rank.code) })} />
           <div className="profile-who">
             <h1>{me?.displayName ?? t('title')}</h1>
-            <p className="hint">
-              {me?.isTelegramVerified ? (
-                <>
-                  <BadgeCheck size={14} aria-hidden="true" /> {t('telegramVerified')}
-                </>
-              ) : (
-                t('telegramNot')
-              )}
-            </p>
+            {me?.isTelegramVerified && (
+              <p className="hint">
+                <BadgeCheck size={14} aria-hidden="true" /> {t('telegramVerified')}
+              </p>
+            )}
             <p className="hub-rank" data-testid="hub-rank" data-rank={rank.code}>
               {tr(rank.code)}
             </p>
@@ -123,28 +118,8 @@ export function ProgressView() {
         </section>
       </div>
 
-      <XpRanking
-        regionCode={data.regionCode}
-        onRegionChosen={() =>
-          void fetchQuery(KEYS.progress, () => api<Progress>('GET', '/progress'))
-        }
-      />
+      <XpRanking />
 
-      <section className="card stack" data-testid="progress-league" data-joined={league.joined}>
-        <h2>{t('league', { tier: t(`tiers.${league.tier}`) })}</h2>
-        <p className="hint">
-          {league.me
-            ? t('leagueLine', { rank: league.me.rank, xp: league.me.xp, days: league.daysLeft })
-            : t('leagueJoinHint')}
-        </p>
-        {league.me && (
-          <p data-testid="league-me">
-            {league.me.zone === 'promotion'
-              ? t('leagueUpShort')
-              : t('leagueSafeShort', { slots: league.promotionSlots })}
-          </p>
-        )}
-      </section>
       <TasksCard />
       {!isMiniApp && me && !me.isTelegramVerified && <ConnectTelegram />}
       <section className="card settings-list" data-testid="profile-settings">
