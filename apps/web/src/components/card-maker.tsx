@@ -184,11 +184,17 @@ export function CardMaker() {
       <section className="card stack" data-testid="card-made" data-public-id={made.publicId}>
         <h1>{t('ready')}</h1>
         <img
-          src={`/card/card/${made.publicId}/preview`}
+          src={`/card/card/${made.publicId}/frame`}
           alt={t('ready')}
-          width={1200}
-          height={630}
-          style={{ width: '100%', height: 'auto' }}
+          width={900}
+          height={1350}
+          style={{
+            width: '100%',
+            maxWidth: 360,
+            height: 'auto',
+            alignSelf: 'center',
+            borderRadius: 20,
+          }}
         />
         <button type="button" className="button primary" onClick={() => void shareStory()}>
           {t('shareStory')}

@@ -1,7 +1,8 @@
 import { getTranslations } from 'next-intl/server';
 import { ImageResponse } from 'next/og';
 import { CARD_SIZES, type CardVariant, loadArt, loadFont, cachedPng } from '@/lib/og';
-import { fetchPublicQuiz, webBaseUrl } from '@/lib/server-api';
+import { CardFooter, footerText } from '@/lib/card-footer';
+import { fetchPublicQuiz } from '@/lib/server-api';
 
 // Share cards (TZ 2.2, 13.1.5): Story 1080×1920 with a "link here" frame, preview 1200×630.
 // Rendered by Satori + resvg (bundled in next/og) over generated art (assets/cards/quiz-story.jpg).
@@ -23,7 +24,7 @@ export async function GET(
   // The hook under the link frame: "be the first" on an empty test, social proof after (TZ 2.2).
   const hook =
     quiz.friendsAnswered > 0 ? t('hookSome', { count: quiz.friendsAnswered }) : t('hookFirst');
-  const site = webBaseUrl().host;
+  const foot = await footerText(quiz.lang);
   const size = CARD_SIZES[variant as CardVariant];
   const story = variant === 'story';
   const bg = await loadArt('quiz-story');
@@ -102,7 +103,7 @@ export async function GET(
       <div
         style={{
           position: 'absolute',
-          bottom: 410,
+          bottom: 500,
           display: 'flex',
           width: '100%',
           justifyContent: 'center',
@@ -115,7 +116,7 @@ export async function GET(
       <div
         style={{
           position: 'absolute',
-          bottom: 160,
+          bottom: 250,
           left: 160,
           width: 760,
           height: 230,
@@ -144,8 +145,8 @@ export async function GET(
         }}
       >
         <div style={{ display: 'flex', opacity: 0.9 }}>{t('cta')}</div>
-        {/* The address for anyone who cannot tap the sticker. */}
-        <div style={{ display: 'flex', fontSize: 30, opacity: 0.6 }}>{site}</div>
+        {/* The bot's address for anyone who cannot tap the sticker, and the sponsor. */}
+        <CardFooter text={foot} />
       </div>
     </div>
   ) : (
@@ -208,13 +209,14 @@ export async function GET(
         >
           {t('cta')}
         </div>
+        <CardFooter text={foot} scale={0.7} align="flex-start" />
       </div>
     </div>
   );
 
   const font = await loadFont();
   return cachedPng(
-    `quiz:${variant}:${JSON.stringify(quiz)}`,
+    `quiz:${variant}:${JSON.stringify(quiz)}:${JSON.stringify(foot)}`,
     () =>
       new ImageResponse(body, {
         ...size,

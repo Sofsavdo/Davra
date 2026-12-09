@@ -8,7 +8,7 @@ interface ShareConfig {
 }
 
 let config: ShareConfig = {
-  bot: process.env.NEXT_PUBLIC_TELEGRAM_BOT_USERNAME ?? 'davra_bot',
+  bot: process.env.NEXT_PUBLIC_TELEGRAM_BOT_USERNAME ?? 'Davra_robot',
   mainApp: false,
 };
 let loading: Promise<void> | null = null;

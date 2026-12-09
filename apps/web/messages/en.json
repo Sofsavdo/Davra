@@ -1885,5 +1885,8 @@
     "groupText": "Add the bot to your group — everyone competes on one card and the results update in the group.",
     "groupButton": "Add to a group",
     "channelButton": "1. Make the bot a channel admin"
+  },
+  "shareCard": {
+    "sponsor": "Sponsor: {name}"
   }
 }

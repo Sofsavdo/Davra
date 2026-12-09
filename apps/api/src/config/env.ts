@@ -139,6 +139,11 @@ export class EnvVars {
   @MinLength(24)
   LOAD_TEST_TOKEN?: string;
 
+  /** Set to `true` once to upload the bot's profile picture (`/bot/avatar.jpg`) at start-up; remove afterwards. */
+  @IsOptional()
+  @IsString()
+  BOT_PROFILE_PHOTO_SYNC?: string;
+
   /** Sentry DSN for error monitoring. Off while empty. */
   @IsOptional()
   @IsUrl({ require_tld: false })

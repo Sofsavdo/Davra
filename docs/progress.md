@@ -905,3 +905,20 @@ Tablets now use the same shell as desktop in compact form: a 76 px icon rail (ho
   (`WEB_BASE_URL` on web/api/worker, `WEB_ORIGINS` on api/worker). Webhook and all bot buttons follow it.
 - Tests: `bot-links.test.ts`, bot integration (group greeting, `/start challenge`, channel admin, card
   payload), `share/config`, start-route; e2e: share link is a bot link, `/s/` redirect, add-to-group card.
+
+## Bot look (2026-12-09)
+
+- Welcome message now arrives with a picture, a friendlier text and the language buttons; falls back to text if the picture cannot be fetched.
+- Bot profile set automatically: descriptions and menu button in uz/ru/en; optional one-off profile picture upload (`BOT_PROFILE_PHOTO_SYNC`). Notifications for prizes, milestones, streak rewards and league promotions carry a banner. Tests: `bot-setup.service.test.ts`, `bot.messages.test.ts`, `notification-render.test.ts`.
+
+### M13.18 follow-ups (owner feedback, same day)
+
+- **Cards wrote outside the frame**: the app showed the landscape link preview (art left, text on the plain
+  right side). New `/card/card/<id>/frame` (900×1350, text inside the template frame) is what the app shows;
+  the link preview also draws the text inside the art. Greetings sit in the middle of the frame, results above
+  the trophy.
+- **Game tiles**: an older `.game-grid .game-card` rule out-weighed the centred layout, so icon and name stuck
+  in the top-left corner. Now centred, larger icons; the single wide tile lays out icon + name in one row.
+- **Every share card** (quiz, card, milestone; story, preview, frame) shows the bot address
+  (`t.me/<bot>` with the Telegram mark) and, in small letters at the very bottom, "Homiy: <CARD_SPONSOR>".
+  Production: `CARD_SPONSOR=Sellzen.uz` on the web service; empty = no line, any sponsor can take it.

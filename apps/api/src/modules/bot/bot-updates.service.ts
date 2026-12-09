@@ -8,7 +8,7 @@ import { GateService } from '../gate/gate.service';
 import { AuthService } from '../auth/auth.service';
 import { type TelegramUserData } from '../auth/telegram-auth';
 import { GroupChallengesService } from '../group-challenges/group-challenges.service';
-import { miniAppLink, webAppUrl } from './bot-links';
+import { botImageUrl, miniAppLink, webAppUrl } from './bot-links';
 import {
   type BotLocale,
   botLocale,
@@ -145,9 +145,19 @@ export class BotUpdatesService implements OnModuleInit {
       }
     }
 
-    await ctx.reply(botText(locale, 'welcome', { name: ctx.from.first_name }), {
-      reply_markup: this.welcomeKeyboard(locale),
-    });
+    const text = botText(locale, 'welcome', { name: ctx.from.first_name });
+    const reply_markup = this.welcomeKeyboard(locale);
+    const photo = botImageUrl(links, 'welcome');
+    if (photo) {
+      try {
+        await ctx.replyWithPhoto(photo, { caption: text, reply_markup });
+        return;
+      } catch (error) {
+        // A picture that cannot be fetched must never stop the first message.
+        this.logger.warn(`welcome photo failed: ${String(error)}`);
+      }
+    }
+    await ctx.reply(text, { reply_markup });
   }
 
   /** Group buttons: start a challenge right here, or open the app (URL buttons only in groups). */

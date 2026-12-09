@@ -187,3 +187,9 @@ Telegram needs the **Main Mini App** switched on in BotFather (Bot Settings → 
 URL `https://davra.up.railway.app`); until then links use `?start=` (one extra tap through the bot chat).
 The `/myapps` Web App URL must also point at the new domain. Owner action; the API notices the switch
 within 10 minutes without a deploy.
+
+## Q115 — Sponsor line on share cards (TZ 5, multi-sponsor rule)
+
+Owner asked for "Homiy: Sellzen.uz" in small letters at the bottom of every share card. It is not hard-coded:
+the web service reads `CARD_SPONSOR` (set to `Sellzen.uz` in production; empty hides the line). Recommended
+later: move it to an admin setting (one sponsor per season/campaign) so staff can change it without a deploy.

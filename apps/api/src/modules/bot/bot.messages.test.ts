@@ -24,6 +24,16 @@ describe('bot messages', () => {
   });
 });
 
+describe('Telegram profile texts', () => {
+  it('fit Telegram limits (description 512, short description 120)', () => {
+    for (const locale of ['uz', 'ru', 'en'] as const) {
+      expect(BOT_MESSAGES[locale].welcomeAbout.length).toBeLessThanOrEqual(512);
+      expect(BOT_MESSAGES[locale].welcomeShort.length).toBeLessThanOrEqual(120);
+      expect(BOT_MESSAGES[locale].menuButton.length).toBeLessThanOrEqual(16);
+    }
+  });
+});
+
 describe('localizedPath', () => {
   it('keeps Uzbek unprefixed and prefixes the other languages', () => {
     expect(localizedPath('uz', '/q/abc')).toBe('/q/abc');

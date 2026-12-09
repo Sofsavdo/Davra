@@ -1885,5 +1885,8 @@
     "groupText": "Botni guruhingizga qo‘shing — hamma bitta kartada bellashadi, natijalar guruhda yangilanadi.",
     "groupButton": "Guruhga qo‘shish",
     "channelButton": "1. Botni kanalga admin qilish"
+  },
+  "shareCard": {
+    "sponsor": "Homiy: {name}"
   }
 }

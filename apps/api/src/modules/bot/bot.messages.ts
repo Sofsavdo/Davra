@@ -7,7 +7,12 @@ export const BOT_LOCALES = ['uz', 'ru', 'en'] as const;
 export type BotLocale = (typeof BOT_LOCALES)[number];
 
 const uz = {
-  welcome: 'Salom, {name}! Davra — do‘stlar bilan bepul o‘yinlar. Boshlash uchun tugmani bos.',
+  welcome:
+    'Salom, {name}! 👋\n\n🏔 Davra — do‘stlar bilan bepul o‘yinlar: do‘stlik testi, BLITZ, so‘z o‘yini, duel va sovrinlar.\n\n👇 Boshlash uchun tugmani bos!',
+  welcomeShort: 'Do‘stlar bilan bepul o‘yinlar: do‘stlik testi, BLITZ, duel va sovrinlar.',
+  welcomeAbout:
+    '🏔 Davra — do‘stlar bilan o‘ynaydigan bepul o‘yinlar!\n\n• Do‘stlik testi: do‘sting seni qanchalik biladi?\n• BLITZ va SO‘Z TOP — tezkor bilim o‘yinlari\n• Duel, guruh chellenji, kunlik vazifa\n• Sovrinlar va yutuqlar — hammasi bepul\n\nBoshlash uchun START ni bos.',
+  menuButton: 'O‘ynash',
   openApp: 'Davra’ni ochish',
   openQuiz: 'Testni ochish',
   createQuiz: 'Test yaratish',
@@ -70,7 +75,12 @@ const uz = {
 export type BotMessageKey = keyof typeof uz;
 
 const ru: Record<BotMessageKey, string> = {
-  welcome: 'Привет, {name}! Davra — бесплатные игры с друзьями. Нажми на кнопку, чтобы начать.',
+  welcome:
+    'Привет, {name}! 👋\n\n🏔 Davra — бесплатные игры с друзьями: тест дружбы, BLITZ, игра в слова, дуэли и призы.\n\n👇 Нажми на кнопку, чтобы начать!',
+  welcomeShort: 'Бесплатные игры с друзьями: тест дружбы, BLITZ, дуэли и призы.',
+  welcomeAbout:
+    '🏔 Davra — бесплатные игры с друзьями!\n\n• Тест дружбы: насколько друг знает тебя?\n• BLITZ и SO‘Z TOP — быстрые игры на знания\n• Дуэли, групповые челленджи, ежедневное задание\n• Призы и достижения — всё бесплатно\n\nНажми START, чтобы начать.',
+  menuButton: 'Играть',
   openApp: 'Открыть Davra',
   openQuiz: 'Открыть тест',
   createQuiz: 'Создать тест',
@@ -130,7 +140,12 @@ const ru: Record<BotMessageKey, string> = {
 };
 
 const en: Record<BotMessageKey, string> = {
-  welcome: 'Hi, {name}! Davra is free games with friends. Tap the button to start.',
+  welcome:
+    'Hi, {name}! 👋\n\n🏔 Davra is free games with friends: the friendship test, BLITZ, word games, duels and prizes.\n\n👇 Tap the button to start!',
+  welcomeShort: 'Free games with friends: friendship test, BLITZ, duels and prizes.',
+  welcomeAbout:
+    '🏔 Davra — free games to play with friends!\n\n• Friendship test: how well does your friend know you?\n• BLITZ and SO‘Z TOP — quick knowledge games\n• Duels, group challenges, the daily task\n• Prizes and achievements — all free\n\nTap START to begin.',
+  menuButton: 'Play',
   openApp: 'Open Davra',
   openQuiz: 'Open the test',
   createQuiz: 'Create a test',
