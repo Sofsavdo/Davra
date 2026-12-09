@@ -5,6 +5,31 @@ import { PrismaService } from '../src/prisma/prisma.service';
 import { createTestApp, resetState } from './helpers/app';
 
 describe('content sync on start-up (production content safety net)', () => {
+  it('creates the first Super Admin once from the bootstrap env, never a second one', async () => {
+    const app2 = await createTestApp();
+    const db = app2.get(PrismaService);
+    await resetState(app2);
+    await db.adminUser.deleteMany({});
+    const old = [process.env.ADMIN_BOOTSTRAP_EMAIL, process.env.ADMIN_BOOTSTRAP_PASSWORD];
+    process.env.ADMIN_BOOTSTRAP_EMAIL = 'Owner@Davra.test';
+    process.env.ADMIN_BOOTSTRAP_PASSWORD = 'Strong-Boot-Pass-2027';
+    try {
+      const sync = app2.get(ContentSyncService);
+      expect((await sync.sync())?.admin).toBe(1);
+      const admin = await db.adminUser.findFirstOrThrow({});
+      expect(admin.email).toBe('owner@davra.test');
+      expect(admin.mustChangePassword).toBe(true);
+      expect((await sync.sync())?.admin).toBe(0);
+      expect(await db.adminUser.count()).toBe(1);
+    } finally {
+      process.env.ADMIN_BOOTSTRAP_EMAIL = old[0];
+      process.env.ADMIN_BOOTSTRAP_PASSWORD = old[1];
+      if (old[0] === undefined) delete process.env.ADMIN_BOOTSTRAP_EMAIL;
+      if (old[1] === undefined) delete process.env.ADMIN_BOOTSTRAP_PASSWORD;
+      await app2.close();
+    }
+  });
+
   let app: INestApplication;
   let prisma: PrismaService;
 
