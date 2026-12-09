@@ -4,16 +4,18 @@ import { type ShareSource, TIERS } from '@davra/shared';
 import { Camera, Mail, Medal, Share2 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
-import { meApi } from '@/lib/api';
+import { api, meApi } from '@/lib/api';
 import { bizApi, quizTelegramLink, type TierProgress } from '@/lib/biz';
 import { lettersApi } from '@/lib/letters';
-import { botLink, shortWebLink, telegramShareUrl } from '@/lib/share-link';
+import { botLink, botMention, shortWebLink, telegramShareUrl } from '@/lib/share-link';
 import { currentTelegramWebApp } from '@/lib/telegram';
 import { useSession } from './session-provider';
 
 const GUIDE_MS = 3000;
 const MAX_DOTS = 10;
-const INSTAGRAM_STORY_URL = 'https://www.instagram.com/create/story/';
+// Opens Instagram's Story camera on phones; the web address is the fallback where the app is missing.
+const INSTAGRAM_STORY_APP = 'instagram://story-camera';
+const INSTAGRAM_WEB = 'https://www.instagram.com/';
 const WRITE_ACCESS_FLAG = 'davra.writeAccessAsked';
 
 async function copy(text: string): Promise<boolean> {
@@ -52,6 +54,21 @@ export function ShareView({ publicId, progress }: { publicId: string; progress: 
     return () => clearTimeout(timer);
   }, [notice]);
 
+  // The picture is fetched ahead: share sheets need the tap that opens them, so no waiting after it.
+  const [card, setCard] = useState<File | null>(null);
+  useEffect(() => {
+    let alive = true;
+    fetch(new URL(`/card/quiz/${publicId}/story`, window.location.origin).toString())
+      .then((r) => r.blob())
+      .then((blob) => {
+        if (alive) setCard(new File([blob], `davra-${publicId}.png`, { type: 'image/png' }));
+      })
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, [publicId]);
+
   const goal = TIERS.find((x) => x.tier === progress.nextTier);
   const done = goal ? progress.friendsAnswered : 0;
   const storyUrl = () => new URL(`/card/quiz/${publicId}/story`, window.location.origin).toString();
@@ -66,7 +83,8 @@ export function ShareView({ publicId, progress }: { publicId: string; progress: 
     event('story_click', 'telegram_story');
     // Story captions are short (200 characters without Premium): the invitation, then the bot link.
     webApp.shareToStory(storyUrl(), {
-      text: `${t('inviteText')} ${link}`.slice(0, 200),
+      // A link in a story caption is not tappable (only Premium widgets are), a mention always is.
+      text: `${t('inviteText')} ${botMention()}`.slice(0, 200),
       ...(webApp.initDataUnsafe.user?.is_premium ? { widget_link: { url: link } } : {}),
     });
   }
@@ -75,44 +93,73 @@ export function ShareView({ publicId, progress }: { publicId: string; progress: 
   async function shareStory() {
     const webApp = currentTelegramWebApp();
     event('story_click', 'instagram');
-    await copy(shortWebLink('quiz', publicId, ref, 'instagram', locale));
+    const link = shortWebLink('quiz', publicId, ref, 'instagram', locale);
+    // The share sheet must open inside the tap, so it goes first; copying runs alongside it.
+    const copied = copy(link);
+    if (!(isMiniApp && webApp) && card && navigator.canShare?.({ files: [card] })) {
+      try {
+        await navigator.share({ files: [card], text: `${t('inviteText')}\n${link}` });
+      } catch {
+        // The user closed the share sheet.
+      }
+      await copied;
+      return;
+    }
+    await copied;
     setNotice(t('storyGuide'));
     try {
       if (isMiniApp && webApp) {
-        // Telegram's WebView has no share sheet: save the picture, then open Instagram's Story editor.
+        // Telegram's WebView has no share sheet: save the picture, then open Instagram's Story camera.
         webApp.downloadFile?.({ url: storyUrl(), file_name: `davra-${publicId}.png` });
         await new Promise((r) => setTimeout(r, GUIDE_MS));
-        webApp.openLink(INSTAGRAM_STORY_URL);
-        return;
-      }
-      const blob = await (await fetch(storyUrl())).blob();
-      const file = new File([blob], `davra-${publicId}.png`, { type: 'image/png' });
-      if (navigator.canShare?.({ files: [file] })) {
-        await new Promise((r) => setTimeout(r, GUIDE_MS));
-        await navigator.share({ files: [file] });
+        webApp.openLink(INSTAGRAM_STORY_APP);
+        window.setTimeout(() => webApp.openLink(INSTAGRAM_WEB), 1200);
         return;
       }
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = file.name;
+      a.href = card ? URL.createObjectURL(card) : storyUrl();
+      a.download = `davra-${publicId}.png`;
       a.click();
-      URL.revokeObjectURL(a.href);
+      if (card) URL.revokeObjectURL(a.href);
     } catch {
-      // The user cancelled the share sheet or the browser blocked it; the link is copied anyway.
+      // The browser blocked the download; the link is copied anyway.
     }
   }
 
+  /** The card picture with the invitation and the link under it, to any chat (Mini App) or app. */
   async function shareElsewhere() {
     const webApp = currentTelegramWebApp();
     if (isMiniApp && webApp) {
       const link = quizTelegramLink(publicId, ref, 'telegram');
       event('share_click', 'telegram');
+      if (webApp.shareMessage) {
+        try {
+          const prepared = await api<{ id: string }>('POST', '/share/prepared', {
+            quizId: publicId,
+            text: t('inviteText'),
+            url: link,
+            button: t('openTest'),
+          });
+          webApp.shareMessage(prepared.id);
+          return;
+        } catch {
+          // Old client or the picture could not be prepared: the text share below still works.
+        }
+      }
       webApp.openTelegramLink(telegramShareUrl(link, t('inviteText')));
       return;
     }
     const link = quizTelegramLink(publicId, ref, 'other');
     event('share_click', 'other');
-    if (navigator.share) {
+    const text = `${t('inviteText')}\n${link}`;
+    if (card && navigator.canShare?.({ files: [card] })) {
+      try {
+        await navigator.share({ files: [card], text });
+        return;
+      } catch {
+        // fall through to copying
+      }
+    } else if (navigator.share) {
       try {
         await navigator.share({ url: link, text: t('inviteText') });
         return;

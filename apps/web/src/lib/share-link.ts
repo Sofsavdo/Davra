@@ -74,3 +74,8 @@ export function addToGroupLink(): string {
 export function addToChannelLink(): string {
   return `https://t.me/${config.bot}?startchannel&admin=post_messages+edit_messages`;
 }
+
+/** The bot's `@username`: a mention in a story caption is tappable even where a link is not. */
+export function botMention(): string {
+  return `@${config.bot}`;
+}

@@ -290,7 +290,10 @@
     "recapMiss": "Missed this one",
     "verdictHigh": "You know them really well! 🔥",
     "verdictMid": "Not bad, you almost know them 👏",
-    "verdictLow": "Time to get to know them better 😄"
+    "verdictLow": "Time to get to know them better 😄",
+    "botTitle": "Keep your result in Telegram",
+    "botText": "Start the bot: results and friends’ answers arrive there, so coming back is easy.",
+    "botButton": "Open the Telegram bot"
   },
   "share": {
     "ready": "Your test is ready!",
@@ -317,7 +320,8 @@
     "tierLadder": "Tiers",
     "lettersShare": "Ask for secret letters",
     "lettersShareHint": "Friends can write you secret letters without taking the test. This link is for letters only.",
-    "inviteText": "How well do you know me? Take my test 👇"
+    "inviteText": "How well do you know me? Take my test 👇",
+    "openTest": "Open the test"
   },
   "tiers": {
     "none": "Basic",

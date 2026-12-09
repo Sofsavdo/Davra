@@ -1027,3 +1027,11 @@ Archa went viral on "how well do you know me" and anonymous letters that open la
 - The secret-letter button became secondary so the create button is the single main action.
 
 - The author's share screen also shows "Test your friends: how well do they know you? Send them the link." (uz, ru, en).
+
+## Sharing: bot for web friends, picture + link, stories (2026-12-09)
+
+- A friend who plays in the browser had no way back: the result page now has "Open the Telegram bot" (`?start=` with the quiz payload; its Start button follows). In the Mini App the person is asked once to let the bot write to them (`requestWriteAccess`).
+- Mini App "send to Telegram" now sends the card picture with the invitation and the link under it: `POST /share/prepared` calls `savePreparedInlineMessage` (Bot API 8.0) and the client opens `shareMessage`. Old clients fall back to the text share. Browsers use the Web Share API with the picture file plus text and link.
+- Telegram Story: a link in a story caption is not tappable (only Premium widget links are), so the caption now carries the bot's `@mention`, which is always tappable; Premium still gets the widget link.
+- Instagram Story: the share sheet was opened after a 3 s wait, so browsers had dropped the tap permission. The picture is now loaded ahead and the share sheet opens inside the tap. In the Mini App the picture is saved, then Instagram's Story camera (`instagram://story-camera`) is opened. Needs a real-phone check: Instagram has no web way to open Story with a picture.
+- Tests: `share-prepared.test.ts`, `biz.spec.ts` (open-bot link).
