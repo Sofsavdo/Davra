@@ -90,13 +90,13 @@ export function Recommend() {
     <section className="stack admin-section" data-testid="recommend">
       <h2>{t('title')}</h2>
       <p className="hint">{t('intro')}</p>
-      <div className="tabs" role="tablist">
+      <div className="admin-subtabs-bar" role="tablist">
         {tabs.map((x) => (
           <button
             key={x}
             role="tab"
             aria-selected={tab === x}
-            className={tab === x ? 'tab on' : 'tab'}
+            className={tab === x ? 'on' : ''}
             onClick={() => setTab(x)}
           >
             {t(`tabs.${x}`)}

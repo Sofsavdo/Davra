@@ -49,7 +49,7 @@ function PrizeEditForm({ initial, onSaved }: { initial: PrizeDetail; onSaved: ()
 
   return (
     <form
-      className="stack"
+      className="stack admin-form-grid"
       onSubmit={async (e) => {
         e.preventDefault();
         await run('PUT', `/prizes/${prizeId}`, {
@@ -123,7 +123,7 @@ function PrizeEditForm({ initial, onSaved }: { initial: PrizeDetail; onSaved: ()
         />
       </label>
       <label>
-        {t('deepLink')}
+        {t('deepLink', { code: '{code}' })}
         <input
           value={form.deepLinkTemplate ?? ''}
           onChange={(e) => set('deepLinkTemplate', e.target.value || null)}

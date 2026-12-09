@@ -2,10 +2,18 @@
 
 import { useTranslations } from 'next-intl';
 import { type FormEvent, useState } from 'react';
-import { can } from '@/lib/admin';
+import { can, fmtDateTime } from '@/lib/admin';
 import { Pager, Table, useAction, useLoad, usePaged } from '../admin-hooks';
 import { useAdmin } from '../admin-context';
 import { AdminError } from '../admin-error';
+import { TotpHint } from '../admin-ui';
+
+const STATUS_TONE: Record<string, string> = {
+  active: 'success',
+  blocked: 'error',
+  restricted: 'warning',
+  suspicious: 'warning',
+};
 
 // users
 
@@ -29,7 +37,7 @@ export function Users() {
   const { rows, pager } = usePaged(data ?? []);
 
   return (
-    <section className="stack">
+    <section className="stack admin-section">
       <h2>{t('title')}</h2>
       <form
         className="inline"
@@ -47,14 +55,18 @@ export function Users() {
         <button className="button secondary">{t('find')}</button>
       </form>
       <AdminError error={error ?? actionError} />
-      {writable ? <p className="hint">{t('blockHint')}</p> : null}
+      {writable ? <TotpHint>{t('blockHint')}</TotpHint> : null}
       <Table head={[t('name'), t('publicId'), t('status'), t('lang'), t('telegram'), '']}>
         {rows.map((u) => (
           <tr key={u.id}>
             <td>{u.displayName}</td>
             <td>{u.publicId}</td>
-            <td>{u.status}</td>
-            <td>{u.lang}</td>
+            <td>
+              <span className={`chip ${STATUS_TONE[u.status] ?? 'muted'}`}>
+                {t.has(`statuses.${u.status}`) ? t(`statuses.${u.status}`) : u.status}
+              </span>
+            </td>
+            <td>{u.lang.toUpperCase()}</td>
             <td>{u.isTelegramVerified ? '✓' : ''}</td>
             <td>
               {writable ? (
@@ -114,7 +126,7 @@ function DataRequests() {
           <tr key={r.id}>
             <td>{r.user?.displayName ?? '—'}</td>
             <td>{r.kind}</td>
-            <td>{new Date(r.createdAt).toLocaleString()}</td>
+            <td>{fmtDateTime(r.createdAt)}</td>
             <td>
               <button
                 className="link-button"

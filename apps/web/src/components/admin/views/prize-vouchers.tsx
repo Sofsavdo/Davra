@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { can } from '@/lib/admin';
+import { can, fmtDate } from '@/lib/admin';
 import { useAdmin } from '../admin-context';
 import { Pager, Table, useAction, useLoad, usePaged } from '../admin-hooks';
 import { AdminError } from '../admin-error';
@@ -35,7 +35,7 @@ export function PrizeVouchers({ prizeId, onChanged }: { prizeId: string; onChang
   });
   const [revoking, setRevoking] = useState<string | null>(null);
   const [reason, setReason] = useState('');
-  const date = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString() : '—');
+  const date = (iso: string | null) => (iso ? fmtDate(iso) : '—');
 
   return (
     <div className="stack">

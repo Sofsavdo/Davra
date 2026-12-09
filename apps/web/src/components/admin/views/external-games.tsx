@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { type FormEvent, useState } from 'react';
-import { can } from '@/lib/admin';
+import { can, fmtDate } from '@/lib/admin';
 import { useAdmin } from '../admin-context';
 import { AdminError } from '../admin-error';
 import { Collapsible } from '../admin-ui';
@@ -114,7 +114,7 @@ export function ExternalGames() {
             <td>{g.code}</td>
             <td>{g.title}</td>
             <td>{g.playable ? '✓' : g.active ? '⏰' : '✗'}</td>
-            <td>{g.licenseUntil ? new Date(g.licenseUntil).toLocaleDateString() : '—'}</td>
+            <td>{g.licenseUntil ? fmtDate(g.licenseUntil) : '—'}</td>
             <td>{g.xpReward}</td>
           </tr>
         ))}

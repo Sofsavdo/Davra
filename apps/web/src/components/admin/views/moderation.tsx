@@ -40,7 +40,7 @@ export function Moderation() {
   const writable = can(me, 'moderation.write');
 
   return (
-    <section className="stack">
+    <section className="stack admin-section">
       <h2>{t('title')}</h2>
       <AdminError error={queue.error ?? words.error ?? error} />
       <h3>{t('queue')}</h3>
@@ -94,6 +94,7 @@ export function Moderation() {
           </li>
         ))}
       </ul>
+      <Pager {...queuePaged.pager} />
 
       <h3>{t('words')}</h3>
       {writable ? (
@@ -143,7 +144,6 @@ export function Moderation() {
         ))}
       </Table>
       <Pager {...wordsPaged.pager} />
-      <Pager {...queuePaged.pager} />
     </section>
   );
 }

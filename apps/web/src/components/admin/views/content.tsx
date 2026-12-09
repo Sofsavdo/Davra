@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { useCallback } from 'react';
-import { can } from '@/lib/admin';
+import { can, fmtDate } from '@/lib/admin';
 import { Questions } from './questions';
 import { Table, useAction, useLoad } from '../admin-hooks';
 import { useAdmin } from '../admin-context';
@@ -95,8 +95,8 @@ export function Content() {
                   {(seasons.data ?? []).map((s) => (
                     <tr key={s.id}>
                       <td>{s.code}</td>
-                      <td>{new Date(s.startsAt).toLocaleDateString()}</td>
-                      <td>{new Date(s.endsAt).toLocaleDateString()}</td>
+                      <td>{fmtDate(s.startsAt)}</td>
+                      <td>{fmtDate(s.endsAt)}</td>
                     </tr>
                   ))}
                 </Table>

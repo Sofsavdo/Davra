@@ -518,3 +518,19 @@
   color: var(--danger);
   font-weight: 800;
 }
+
+/* A word value (for example "Not connected") must fit its tile instead of being cut. */
+.ins-stat-value {
+  overflow-wrap: anywhere;
+}
+.ins-stat-value.word {
+  font-size: 1.35rem;
+  line-height: 1.25;
+  overflow-wrap: normal;
+  hyphens: auto;
+}
+@media (max-width: 599px) {
+  .ins-stat-value.word {
+    font-size: 1.05rem;
+  }
+}

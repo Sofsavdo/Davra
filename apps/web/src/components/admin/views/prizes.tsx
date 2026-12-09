@@ -9,7 +9,7 @@ import { AdminError } from '../admin-error';
 import { PrizeEdit } from './prize-edit';
 import { PrizeSellzen } from './prize-sellzen';
 import { PrizeVouchers } from './prize-vouchers';
-import { TotpHint } from '../admin-ui';
+import { TotpHint, Collapsible } from '../admin-ui';
 
 // prizes (TZ 6, 8.2.9)
 
@@ -32,6 +32,7 @@ const stockOf = (items: PrizeRow[] | undefined, id: string): string => {
 
 export function Prizes() {
   const t = useTranslations('admin.prizes');
+  const tn = useTranslations('admin.nav');
   const { me } = useAdmin();
   const canWrite = can(me, 'prizes.write');
   const canImport = can(me, 'vouchers.import');
@@ -73,7 +74,8 @@ export function Prizes() {
   };
 
   return (
-    <div className="stack">
+    <section className="stack admin-section">
+      <h2>{tn('prizes')}</h2>
       <AdminError error={prizes.error ?? actionError ?? importError} />
       <Table
         head={[t('name'), t('sponsor'), t('stock'), t('validity'), t('limitMode'), t('status'), '']}
@@ -196,68 +198,69 @@ export function Prizes() {
       )}
 
       {canWrite && (
-        <form
-          className="card stack"
-          onSubmit={async (e) => {
-            e.preventDefault();
-            const ok = await run('POST', '/prizes', {
-              sponsorId: form.sponsorId,
-              code: form.code,
-              name: form.name,
-              validityDays: Number(form.validityDays),
-            });
-            if (ok) setForm({ sponsorId: '', code: '', name: '', validityDays: '30' });
-          }}
-        >
-          <h3>{t('create')}</h3>
-          <label>
-            {t('sponsor')}
-            <select
-              value={form.sponsorId}
-              onChange={(e) => setForm({ ...form, sponsorId: e.target.value })}
-              required
-            >
-              <option value="">—</option>
-              {(sponsors.data ?? []).map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.name}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label>
-            {t('code')}
-            <input
-              value={form.code}
-              onChange={(e) => setForm({ ...form, code: e.target.value.toLowerCase() })}
-              pattern="[a-z0-9_-]{2,32}"
-              required
-            />
-          </label>
-          <label>
-            {t('name')}
-            <input
-              value={form.name}
-              onChange={(e) => setForm({ ...form, name: e.target.value })}
-              minLength={2}
-              maxLength={120}
-              required
-            />
-          </label>
-          <label>
-            {t('validity')}
-            <input
-              inputMode="numeric"
-              value={form.validityDays}
-              onChange={(e) =>
-                setForm({ ...form, validityDays: e.target.value.replace(/\D/g, '') })
-              }
-              required
-            />
-          </label>
-          <button type="submit">{t('create')}</button>
-        </form>
+        <Collapsible label={t('create')}>
+          <form
+            className="card stack"
+            onSubmit={async (e) => {
+              e.preventDefault();
+              const ok = await run('POST', '/prizes', {
+                sponsorId: form.sponsorId,
+                code: form.code,
+                name: form.name,
+                validityDays: Number(form.validityDays),
+              });
+              if (ok) setForm({ sponsorId: '', code: '', name: '', validityDays: '30' });
+            }}
+          >
+            <label>
+              {t('sponsor')}
+              <select
+                value={form.sponsorId}
+                onChange={(e) => setForm({ ...form, sponsorId: e.target.value })}
+                required
+              >
+                <option value="">—</option>
+                {(sponsors.data ?? []).map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              {t('code')}
+              <input
+                value={form.code}
+                onChange={(e) => setForm({ ...form, code: e.target.value.toLowerCase() })}
+                pattern="[a-z0-9_-]{2,32}"
+                required
+              />
+            </label>
+            <label>
+              {t('name')}
+              <input
+                value={form.name}
+                onChange={(e) => setForm({ ...form, name: e.target.value })}
+                minLength={2}
+                maxLength={120}
+                required
+              />
+            </label>
+            <label>
+              {t('validity')}
+              <input
+                inputMode="numeric"
+                value={form.validityDays}
+                onChange={(e) =>
+                  setForm({ ...form, validityDays: e.target.value.replace(/\D/g, '') })
+                }
+                required
+              />
+            </label>
+            <button type="submit">{t('create')}</button>
+          </form>
+        </Collapsible>
       )}
-    </div>
+    </section>
   );
 }

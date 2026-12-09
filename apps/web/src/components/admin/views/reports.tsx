@@ -135,18 +135,22 @@ export function Reports() {
     <section className="stack admin-section">
       <h2>{t('title')}</h2>
       <p className="hint">{t(`about.${kind}`)}</p>
-      <div className="row">
+      <div className="admin-subtabs-bar" role="tablist">
         {allowed.map((k) => (
           <button
             key={k.id}
             type="button"
-            className={k.id === kind ? 'tab on' : 'tab'}
+            role="tab"
+            aria-selected={k.id === kind}
+            className={k.id === kind ? 'on' : ''}
             onClick={() => setKind(k.id)}
           >
             {t(`kinds.${k.id}`)}
           </button>
         ))}
-        <label>
+      </div>
+      <div className="admin-toolbar">
+        <label className="admin-inline-field">
           {t('period')}
           <select value={days} onChange={(e) => setDays(Number(e.target.value))}>
             {DAY_OPTIONS.map((d) => (
@@ -182,39 +186,45 @@ export function Reports() {
           {data.rows.length === 0 ? (
             <p className="hint">{t('empty')}</p>
           ) : (
-            <table>
-              <thead>
-                <tr>
-                  {data.columns.map((c) => (
-                    <th key={c.key}>{t(`cols.${c.key}`)}</th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {data.rows.map((r, i) => (
-                  <tr key={i}>
-                    {data.columns.map((c) => (
-                      <td key={c.key}>{cell(c.type, r[c.key], c.key)}</td>
-                    ))}
-                  </tr>
-                ))}
-                {data.totals && (
+            <div className="admin-table">
+              <table>
+                <thead>
                   <tr>
-                    {data.columns.map((c, i) => (
-                      <td key={c.key}>
-                        <strong>
-                          {i === 0
-                            ? t('total')
-                            : data.totals![c.key] === undefined
-                              ? ''
-                              : cell(c.type, data.totals![c.key], c.key)}
-                        </strong>
-                      </td>
+                    {data.columns.map((c) => (
+                      <th key={c.key} className={c.type === 'text' ? undefined : 'num'}>
+                        {t(`cols.${c.key}`)}
+                      </th>
                     ))}
                   </tr>
-                )}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {data.rows.map((r, i) => (
+                    <tr key={i}>
+                      {data.columns.map((c) => (
+                        <td key={c.key} className={c.type === 'text' ? undefined : 'num'}>
+                          {cell(c.type, r[c.key], c.key)}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                  {data.totals && (
+                    <tr>
+                      {data.columns.map((c, i) => (
+                        <td key={c.key} className={c.type === 'text' ? undefined : 'num'}>
+                          <strong>
+                            {i === 0
+                              ? t('total')
+                              : data.totals![c.key] === undefined
+                                ? ''
+                                : cell(c.type, data.totals![c.key], c.key)}
+                          </strong>
+                        </td>
+                      ))}
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
           )}
         </>
       )}

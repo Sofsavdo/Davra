@@ -58,7 +58,9 @@ export function Stat({
   return (
     <div className={`ins-stat ins-t-${tone}`}>
       <span className="ins-stat-label">{label}</span>
-      <strong className="ins-stat-value">{value}</strong>
+      <strong className={/\p{L}{3,}/u.test(value) ? 'ins-stat-value word' : 'ins-stat-value'}>
+        {value}
+      </strong>
       {sub && <span className="ins-stat-sub">{sub}</span>}
     </div>
   );
@@ -169,7 +171,9 @@ export function DayColumns({
   const pad = 22;
   const max = Math.max(1, ...rows.flatMap((r) => r.values));
   const slot = rows.length === 0 ? 0 : (W - pad) / rows.length;
-  const bw = Math.max(2, (slot * 0.72) / series.length);
+  // A few days must not turn into giant blocks: columns are at most 22 units wide.
+  const bw = Math.min(22, Math.max(2, (slot * 0.72) / series.length));
+  const groupW = bw * series.length;
   const every = Math.ceil(rows.length / 10);
   return (
     <figure className="ins-chart">
@@ -196,7 +200,7 @@ export function DayColumns({
             return (
               <rect
                 key={`${r.day}-${j}`}
-                x={pad + i * slot + slot * 0.14 + j * bw}
+                x={pad + i * slot + (slot - groupW) / 2 + j * bw}
                 y={H - h}
                 width={bw}
                 height={h}

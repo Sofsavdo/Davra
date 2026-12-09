@@ -155,3 +155,17 @@ export async function uploadFile<T>(path: string, file: File): Promise<T> {
   }
   return json as T;
 }
+
+const pad2 = (n: number) => String(n).padStart(2, '0');
+
+/** One date format across the panel: 10.12.2026. */
+export function fmtDate(iso: string | Date): string {
+  const d = new Date(iso);
+  return `${pad2(d.getDate())}.${pad2(d.getMonth() + 1)}.${d.getFullYear()}`;
+}
+
+/** One date-time format across the panel: 10.12.2026 09:32. */
+export function fmtDateTime(iso: string | Date): string {
+  const d = new Date(iso);
+  return `${fmtDate(d)} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+}

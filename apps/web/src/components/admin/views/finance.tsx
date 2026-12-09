@@ -2,11 +2,11 @@
 
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { can } from '@/lib/admin';
+import { can, fmtDate } from '@/lib/admin';
 import { Pager, Table, useAction, useLoad, usePaged } from '../admin-hooks';
 import { useAdmin } from '../admin-context';
 import { AdminError } from '../admin-error';
-import { TotpHint } from '../admin-ui';
+import { TotpHint, Collapsible } from '../admin-ui';
 
 // finance (TZ 8.2.10)
 
@@ -39,6 +39,7 @@ const uzs = (n: number) => `${n.toLocaleString('ru-RU')} UZS`;
 
 export function Finance() {
   const t = useTranslations('admin.finance');
+  const tn = useTranslations('admin.nav');
   const { me } = useAdmin();
   const canWrite = can(me, 'finance.write');
   const invoices = useLoad<{ items: InvoiceRow[] }>('/finance/invoices');
@@ -61,7 +62,8 @@ export function Finance() {
   const [reference, setReference] = useState('');
 
   return (
-    <div className="stack">
+    <section className="stack admin-section">
+      <h2>{tn('finance')}</h2>
       <AdminError error={invoices.error ?? summary.error ?? actionError} />
       {summary.data && (
         <dl className="admin-kv" aria-label={t('summary')}>
@@ -113,7 +115,7 @@ export function Finance() {
             <td>{i.campaignName}</td>
             <td>{uzs(i.amountUzs)}</td>
             <td>{uzs(i.balanceUzs)}</td>
-            <td>{new Date(i.dueAt).toLocaleDateString()}</td>
+            <td>{fmtDate(i.dueAt)}</td>
             <td>{i.overdue ? t('overdue') : t(`statuses.${i.status}`)}</td>
             <td>
               {canWrite && i.status === 'issued' && (
@@ -195,34 +197,38 @@ export function Finance() {
       )}
 
       {canWrite && (
-        <form
-          className="card stack"
-          onSubmit={async (e) => {
-            e.preventDefault();
-            if (await run('POST', '/finance/invoices', { campaignId })) setCampaignId('');
-          }}
-        >
-          <h3>{t('issue')}</h3>
-          <label>
-            {t('campaign')}
-            <select value={campaignId} onChange={(e) => setCampaignId(e.target.value)} required>
-              <option value="">—</option>
-              {(campaigns.data ?? []).map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
-          </label>
-          <button type="submit">{t('issue')}</button>
-        </form>
+        <Collapsible label={t('issue')}>
+          <form
+            className="card stack"
+            onSubmit={async (e) => {
+              e.preventDefault();
+              if (await run('POST', '/finance/invoices', { campaignId })) setCampaignId('');
+            }}
+          >
+            <label>
+              {t('campaign')}
+              <select value={campaignId} onChange={(e) => setCampaignId(e.target.value)} required>
+                <option value="">—</option>
+                {(campaigns.data ?? []).map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <button type="submit">{t('issue')}</button>
+          </form>
+        </Collapsible>
       )}
 
-      <p>
-        <a href="/api/v1/admin/finance/export.csv?kind=invoices">{t('exportInvoices')}</a>
-        {' · '}
-        <a href="/api/v1/admin/finance/export.csv?kind=payments">{t('exportPayments')}</a>
-      </p>
-    </div>
+      <div className="admin-toolbar">
+        <a className="link-button" href="/api/v1/admin/finance/export.csv?kind=invoices">
+          {t('exportInvoices')}
+        </a>
+        <a className="link-button" href="/api/v1/admin/finance/export.csv?kind=payments">
+          {t('exportPayments')}
+        </a>
+      </div>
+    </section>
   );
 }

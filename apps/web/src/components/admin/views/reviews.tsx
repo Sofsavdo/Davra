@@ -1,6 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
+import { fmtDateTime } from '@/lib/admin';
 import { useState } from 'react';
 import { AdminError } from '../admin-error';
 import { Pager, Table, useAction, useLoad, usePaged } from '../admin-hooks';
@@ -43,14 +44,9 @@ export function Reviews() {
       <p className="hint">{t('hint')}</p>
       <TotpHint>{t('confirmNote')}</TotpHint>
       <AdminError error={list.error ?? error} />
-      <div className="row">
+      <div className="admin-subtabs-bar">
         {TABS.map((x) => (
-          <button
-            key={x}
-            type="button"
-            className={x === tab ? 'tab on' : 'tab'}
-            onClick={() => setTab(x)}
-          >
+          <button key={x} type="button" className={x === tab ? 'on' : ''} onClick={() => setTab(x)}>
             {t(`tabs.${x}`)}
           </button>
         ))}
@@ -79,7 +75,7 @@ export function Reviews() {
                 <br />
                 <span className="hint">{r.sponsor}</span>
               </td>
-              <td>{t(`reasons.${r.reason}`)}</td>
+              <td>{t.has(`reasons.${r.reason}`) ? t(`reasons.${r.reason}`) : r.reason}</td>
               <td>
                 {t('age', { days: r.user.accountAgeDays })}
                 <br />
@@ -87,7 +83,7 @@ export function Reviews() {
                 <br />
                 <span className="hint">Telegram ID: {r.user.telegramId ?? '—'}</span>
               </td>
-              <td>{new Date(r.createdAt).toLocaleString()}</td>
+              <td>{fmtDateTime(r.createdAt)}</td>
               <td>
                 {tab === 'pending' ? (
                   <div className="stack">

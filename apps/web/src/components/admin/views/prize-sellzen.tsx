@@ -1,6 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
+import { fmtDateTime } from '@/lib/admin';
 import { useState } from 'react';
 import { useAction, useLoad } from '../admin-hooks';
 import { AdminError } from '../admin-error';
@@ -66,7 +67,7 @@ function SellzenForm({
   const connected = data.connector === 'sellzen';
 
   return (
-    <div className="stack">
+    <div className="stack admin-form-grid">
       <h4>{t('title')}</h4>
       <p className="muted">{t('hint', { days: data.validityDays })}</p>
       {!data.enabled && <p className="error">{t('off')}</p>}
@@ -139,7 +140,7 @@ function SellzenForm({
               <tbody>
                 {data.batches.map((b) => (
                   <tr key={b.id}>
-                    <td>{new Date(b.createdAt).toLocaleString()}</td>
+                    <td>{fmtDateTime(b.createdAt)}</td>
                     <td>{b.requested}</td>
                     <td>{b.imported}</td>
                     <td title={b.error ?? undefined}>{t(`states.${b.status}`)}</td>

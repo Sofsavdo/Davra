@@ -2,10 +2,11 @@
 
 import { useTranslations } from 'next-intl';
 import { type FormEvent, useState } from 'react';
-import { adminApi, can } from '@/lib/admin';
+import { adminApi, can, fmtDateTime } from '@/lib/admin';
 import { Pager, Table, useAction, useLoad, usePaged } from '../admin-hooks';
 import { useAdmin } from '../admin-context';
 import { AdminError } from '../admin-error';
+import { Collapsible } from '../admin-ui';
 
 // broadcasts (TZ 5.2, 8.2.7)
 
@@ -35,6 +36,7 @@ const BROADCAST_LANGS = ['uz', 'ru', 'en'] as const;
 
 export function Broadcasts() {
   const t = useTranslations('admin.broadcasts');
+  const tn = useTranslations('admin.nav');
   const { me } = useAdmin();
   const canWrite = can(me, 'broadcast.write');
   const { data, error, reload } = useLoad<{ items: BroadcastRow[] }>('/broadcasts');
@@ -90,7 +92,8 @@ export function Broadcasts() {
   }
 
   return (
-    <div className="stack">
+    <section className="stack admin-section">
+      <h2>{tn('broadcasts')}</h2>
       <AdminError error={error ?? actionError} />
       <Table head={[t('name'), t('status'), t('mode'), t('scheduled'), '']}>
         {broadcastsPaged.rows.map((b) => (
@@ -102,7 +105,7 @@ export function Broadcasts() {
             </td>
             <td>{t(`statuses.${b.status}`)}</td>
             <td>{b.paid ? t('paid') : t('free')}</td>
-            <td>{b.scheduledAt ? new Date(b.scheduledAt).toLocaleString() : '—'}</td>
+            <td>{b.scheduledAt ? fmtDateTime(b.scheduledAt) : '—'}</td>
             <td>
               {canWrite && b.status === 'draft' && (
                 <button
@@ -157,82 +160,87 @@ export function Broadcasts() {
       )}
 
       {canWrite && (
-        <form className="card stack" onSubmit={create}>
-          <h3>{t('new')}</h3>
-          <label>
-            {t('name')}
-            <input
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              required
-              maxLength={120}
-            />
-          </label>
-          {BROADCAST_LANGS.map((lang) => (
-            <label key={lang}>
-              {t('text', { lang: lang.toUpperCase() })}
-              <textarea
-                value={texts[lang]}
-                onChange={(e) => setTexts({ ...texts, [lang]: e.target.value })}
-                required={lang === 'uz'}
-                maxLength={900}
-                rows={3}
+        <Collapsible label={t('new')}>
+          <form className="card stack" onSubmit={create}>
+            <label>
+              {t('name')}
+              <input
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                required
+                maxLength={120}
               />
             </label>
-          ))}
-          <label>
-            {t('buttonText')}
-            <input
-              value={buttonText}
-              onChange={(e) => setButtonText(e.target.value)}
-              maxLength={40}
-            />
-          </label>
-          <label>
-            {t('buttonUrl')}
-            <input
-              value={buttonUrl}
-              onChange={(e) => setButtonUrl(e.target.value)}
-              placeholder="https://"
-            />
-          </label>
-          <fieldset>
-            <legend>{t('segmentLangs')}</legend>
             {BROADCAST_LANGS.map((lang) => (
               <label key={lang}>
-                <input
-                  type="checkbox"
-                  checked={langs.includes(lang)}
-                  onChange={(e) =>
-                    setLangs(e.target.checked ? [...langs, lang] : langs.filter((l) => l !== lang))
-                  }
-                />{' '}
-                {lang.toUpperCase()}
+                {t('text', { lang: lang.toUpperCase() })}
+                <textarea
+                  value={texts[lang]}
+                  onChange={(e) => setTexts({ ...texts, [lang]: e.target.value })}
+                  required={lang === 'uz'}
+                  maxLength={900}
+                  rows={3}
+                />
               </label>
             ))}
-          </fieldset>
-          <label>
-            {t('activeDays')}
-            <select value={activeDays} onChange={(e) => setActiveDays(e.target.value)}>
-              <option value="">{t('anyActivity')}</option>
-              <option value="7">{t('last7')}</option>
-              <option value="30">{t('last30')}</option>
-            </select>
-          </label>
-          <label>
-            <input type="checkbox" checked={paid} onChange={(e) => setPaid(e.target.checked)} />{' '}
-            {t('paidMode')}
-          </label>
-          <div>
-            <button type="button" className="secondary" onClick={() => void preview()}>
-              {t('preview')}
-            </button>
-            {audience !== null && <span role="status"> {t('audience', { count: audience })}</span>}
-          </div>
-          <AdminError error={formError} />
-          <button type="submit">{t('save')}</button>
-        </form>
+            <label>
+              {t('buttonText')}
+              <input
+                value={buttonText}
+                onChange={(e) => setButtonText(e.target.value)}
+                maxLength={40}
+              />
+            </label>
+            <label>
+              {t('buttonUrl')}
+              <input
+                value={buttonUrl}
+                onChange={(e) => setButtonUrl(e.target.value)}
+                placeholder="https://"
+              />
+            </label>
+            <fieldset>
+              <legend>{t('segmentLangs')}</legend>
+              {BROADCAST_LANGS.map((lang) => (
+                <label key={lang}>
+                  <input
+                    type="checkbox"
+                    checked={langs.includes(lang)}
+                    onChange={(e) =>
+                      setLangs(
+                        e.target.checked ? [...langs, lang] : langs.filter((l) => l !== lang),
+                      )
+                    }
+                  />{' '}
+                  {lang.toUpperCase()}
+                </label>
+              ))}
+            </fieldset>
+            <label>
+              {t('activeDays')}
+              <select value={activeDays} onChange={(e) => setActiveDays(e.target.value)}>
+                <option value="">{t('anyActivity')}</option>
+                <option value="7">{t('last7')}</option>
+                <option value="30">{t('last30')}</option>
+              </select>
+            </label>
+            <label>
+              <input type="checkbox" checked={paid} onChange={(e) => setPaid(e.target.checked)} />{' '}
+              {t('paidMode')}
+            </label>
+            <div>
+              <button type="button" className="secondary" onClick={() => void preview()}>
+                {t('preview')}
+              </button>
+              {audience !== null && (
+                <span role="status"> {t('audience', { count: audience })}</span>
+              )}
+            </div>
+            <AdminError error={formError} />
+            <button type="submit">{t('save')}</button>
+          </form>
+        </Collapsible>
       )}
-    </div>
+    </section>
   );
 }

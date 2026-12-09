@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useState } from 'react';
-import { type SectionId } from '@/lib/admin';
+import { type SectionId, fmtDateTime } from '@/lib/admin';
 import { useAdmin } from '../admin-context';
 import { AdminError } from '../admin-error';
 import { Pager, useAction, useLoad, usePaged } from '../admin-hooks';
@@ -97,10 +97,7 @@ export function Alerts() {
             {text(a)}
             <span className="hint">
               {' '}
-              —{' '}
-              {new Date(
-                showResolved ? (a.resolvedAt ?? a.updatedAt) : a.createdAt,
-              ).toLocaleString()}
+              — {fmtDateTime(showResolved ? (a.resolvedAt ?? a.updatedAt) : a.createdAt)}
               {a.status === 'acked' ? ` · ${t('acked')}` : ''}
             </span>{' '}
             {!showResolved && (

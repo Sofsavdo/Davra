@@ -2,7 +2,15 @@
 
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { type ReactNode, useCallback, useEffect, useState } from 'react';
+import {
+  Children,
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
 import { adminApi, cabinetApi } from '@/lib/admin';
 import { useAdmin } from './admin-context';
 
@@ -71,18 +79,79 @@ export function useAction(reload: () => void, base: 'admin' | 'cabinet' = 'admin
   return { run, error, busy };
 }
 
+const NUMERIC = /^[-+−]?[\d\s.,/]+(\s?(UZS|so‘m|сум|%|ms|s|kun|XP))?$/;
+
+/**
+ * Marks cells after each render so the CSS can lay them out: short values never break,
+ * long text gets room, action cells stay on one line, all-number columns align right.
+ */
+function markCells(table: HTMLTableElement) {
+  const rows = Array.from(table.tBodies[0]?.rows ?? []);
+  const numericCols = new Map<number, boolean>();
+  // A column keeps its values on one line only when every value in it is short.
+  const longestText = new Map<number, number>();
+  for (const row of rows) {
+    Array.from(row.cells).forEach((cell, i) => {
+      const text = (cell.textContent ?? '').trim();
+      longestText.set(i, Math.max(longestText.get(i) ?? 0, text.length));
+    });
+  }
+  for (const row of rows) {
+    Array.from(row.cells).forEach((cell, i) => {
+      const text = (cell.textContent ?? '').trim();
+      const hasField = cell.querySelector('input, select, textarea') !== null;
+      const controls = cell.querySelectorAll('button, a').length;
+      const controlText = Array.from(cell.querySelectorAll('button, a'))
+        .map((el) => el.textContent ?? '')
+        .join('')
+        .trim();
+      cell.toggleAttribute(
+        'data-actions',
+        controls > 0 && !hasField && controlText.length >= text.length,
+      );
+      cell.toggleAttribute(
+        'data-nw',
+        !hasField && text.length > 0 && (longestText.get(i) ?? 0) <= 22,
+      );
+      cell.toggleAttribute('data-long', text.length > 60);
+      if (text && text !== '—') {
+        numericCols.set(i, (numericCols.get(i) ?? true) && NUMERIC.test(text));
+      }
+    });
+  }
+  for (const row of Array.from(table.rows)) {
+    Array.from(row.cells).forEach((cell, i) => {
+      cell.classList.toggle('num', numericCols.get(i) === true);
+    });
+  }
+}
+
 export function Table({ head, children }: { head: string[]; children: ReactNode }) {
+  const t = useTranslations('admin');
+  const ref = useRef<HTMLTableElement>(null);
+  useLayoutEffect(() => {
+    if (ref.current) markCells(ref.current);
+  });
+  const empty = Children.toArray(children).length === 0;
   return (
     <div className="admin-table">
-      <table>
+      <table ref={ref}>
         <thead>
           <tr>
-            {head.map((h) => (
-              <th key={h}>{h}</th>
+            {head.map((h, i) => (
+              <th key={`${h}-${i}`}>{h}</th>
             ))}
           </tr>
         </thead>
-        <tbody>{children}</tbody>
+        <tbody>
+          {empty ? (
+            <tr className="admin-empty-row">
+              <td colSpan={head.length}>{t('table.empty')}</td>
+            </tr>
+          ) : (
+            children
+          )}
+        </tbody>
       </table>
     </div>
   );

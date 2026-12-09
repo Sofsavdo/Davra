@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { type FormEvent, useState } from 'react';
-import { can } from '@/lib/admin';
+import { can, fmtDateTime } from '@/lib/admin';
 import { useAdmin } from '../admin-context';
 import { AdminError } from '../admin-error';
 import { Collapsible } from '../admin-ui';
@@ -108,8 +108,12 @@ export function Predictions() {
         {(events.data ?? []).map((e) => (
           <tr key={e.publicId}>
             <td>{e.title}</td>
-            <td>{e.phase}</td>
-            <td>{new Date(e.closesAt).toLocaleString()}</td>
+            <td>
+              <span className={e.phase === 'open' ? 'chip success' : 'chip muted'}>
+                {t.has(`pPhases.${e.phase}`) ? t(`pPhases.${e.phase}`) : e.phase}
+              </span>
+            </td>
+            <td>{fmtDateTime(e.closesAt)}</td>
             <td>{e.xpReward}</td>
             <td>{e.options.map((o) => `${o.label}: ${o.picks}`).join(' · ')}</td>
             <td>

@@ -995,3 +995,27 @@ Archa went viral on "how well do you know me" and anonymous letters that open la
 - Settings show plain-language names in uz/ru/en with the key in small text, mark changed values with their default, and save on Enter.
 - Games show names instead of codes, with an on/off chip.
 - With `ADMIN_REQUIRE_2FA=false` the 2FA code box and "enter the code above" hints are hidden (`/admin/auth/me` returns `twoFactor`).
+
+## Admin design pass: every page (2026-12-09)
+
+- Filled a separate local database with realistic data (400 people, sponsors, prizes, codes, reports, invoices, broadcasts). Took screenshots of every admin section and every inner tab at 1440 px and 390 px, then fixed what they showed.
+- **Tables**
+  - Short values and amounts no longer break over two lines. Action buttons stay on one line. All-number columns align right.
+  - Empty tables say "Hozircha hech narsa yo‘q".
+  - A table that is too wide scrolls inside its own box. The page never scrolls sideways.
+- **Controls**
+  - Buttons and inputs are compact (the app's 52 px touch size made every table row twice as tall).
+  - Check boxes no longer stretch across the row.
+  - Filters sit in one row.
+- **Forms**
+  - Labels sit above their fields. Fields form a grid on wide screens.
+  - Create forms in Sovrinlar, Xabarlar and Moliya fold until opened. Sovrinlar, Xabarlar and Moliya now have a page title.
+- **Tabs and pages**
+  - The same tab bar is used in Hisobotlar, Homiylar, Audit, G‘oliblar and Tavsiya. In Tavsiya the tabs were stacked; in Hisobotlar they wrapped.
+  - The moderation queue is a grid of cards. Before, its buttons were spread across the whole width.
+- **Text and values**
+  - One date format everywhere: 10.12.2026 09:32.
+  - User statuses and TAXMIN phases show as coloured chips with uz/ru/en names.
+  - A missing translation for the activation link label is fixed.
+  - Word values in stat tiles ("Ulanmagan") are no longer cut.
+  - Daily bar charts with only a few days no longer turn into giant blocks.

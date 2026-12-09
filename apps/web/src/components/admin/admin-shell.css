@@ -196,3 +196,353 @@
 .admin-main td {
   vertical-align: middle;
 }
+
+/* ---- Compact controls: the app's big touch buttons and inputs are too tall for a data panel ---- */
+.admin-main button,
+.admin-main .button {
+  min-height: 40px;
+  padding: 8px 16px;
+  font-size: 0.9rem;
+  border-radius: 10px;
+}
+.admin-main input:not([type='checkbox']):not([type='radio']),
+.admin-main select {
+  min-height: 42px;
+  padding: 8px 12px;
+  font-size: 0.95rem;
+}
+.admin-main textarea {
+  padding: 10px 12px;
+  font-size: 0.95rem;
+}
+.admin-main .link-button,
+.admin-main button.link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  min-height: 32px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-align: left;
+  white-space: nowrap;
+}
+.admin-main .link-button:hover:not(:disabled) {
+  background: var(--accent-soft);
+}
+.admin-main .link-button.danger:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--danger) 14%, transparent);
+}
+/* "Text then actions" rows: actions sit in one line on the left, never spread over the width. */
+.admin-main .inline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+.admin-main .inline > input,
+.admin-main .inline > select {
+  flex: 1 1 220px;
+}
+
+/* Forms: label above its field, fields in a grid on wide screens. */
+.admin-main form label:not(:has(input[type='checkbox'])):not(:has(input[type='radio'])),
+.admin-main .card label:not(:has(input[type='checkbox'])):not(:has(input[type='radio'])) {
+  display: grid;
+  gap: 6px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+.admin-main form label > :is(input:not([type='checkbox']):not([type='radio']), select, textarea) {
+  width: 100%;
+  color: var(--fg);
+  font-weight: 400;
+}
+@media (min-width: 900px) {
+  .admin-main form.card,
+  .admin-fold-body > form {
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    align-items: end;
+  }
+  /* Everything but a plain field takes the whole row: headings, notes, groups of boxes, buttons. */
+  .admin-main form.card > :not(label),
+  .admin-main form.card > label:has(textarea),
+  .admin-main form.card > label:has(input[type='checkbox']),
+  .admin-fold-body > form > :not(label),
+  .admin-fold-body > form > label:has(textarea),
+  .admin-fold-body > form > label:has(input[type='checkbox']) {
+    grid-column: 1 / -1;
+  }
+  .admin-main form.card > button[type='submit'],
+  .admin-fold-body > form > button[type='submit'] {
+    grid-column: 1 / -1;
+    justify-self: start;
+    min-width: 200px;
+  }
+}
+.admin-main fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin: 0;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.admin-main fieldset legend {
+  padding: 0 6px;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+/* Tables: short values never break, actions stay on one line, numbers line up on the right. */
+.admin-table td,
+.admin-table th {
+  padding: 10px 12px;
+}
+.admin-table td[data-nw],
+.admin-table td.num {
+  white-space: nowrap;
+}
+.admin-table th {
+  white-space: nowrap;
+}
+.admin-table td:not([data-nw]):not([data-actions]) {
+  min-width: 120px;
+}
+.admin-table td[data-long] {
+  min-width: 220px;
+}
+.admin-table td[data-actions] {
+  white-space: nowrap;
+  width: 1%;
+}
+.admin-table td[data-actions] > :is(.inline, .row, div) {
+  flex-wrap: nowrap;
+}
+.admin-table :is(td, th).num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.admin-table tbody tr:hover td {
+  background: rgb(255 255 255 / 2.5%);
+}
+.admin-table td > .link-button:only-child,
+.admin-table td > button.link:only-child {
+  margin: -4px -8px;
+}
+.admin-table small.hint,
+.admin-table td .hint {
+  font-size: 0.75rem;
+}
+.admin-empty-row td {
+  color: var(--muted);
+  text-align: center;
+  padding: 18px;
+}
+
+/* Lists of cards (moderation queue and the like). */
+.admin-main ul.list > li.stack {
+  gap: 8px;
+  padding: 14px 16px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  color: var(--fg);
+}
+
+/* Key/value summary rows (finance totals and the like). */
+.admin-main .admin-kv {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 12px;
+  margin: 0;
+}
+.admin-main .admin-kv > div {
+  padding: 14px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.admin-main .admin-kv dt {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+.admin-main .admin-kv dd {
+  margin: 4px 0 0;
+  font-size: 1.25rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+/* Toolbar under the tabs: period and downloads side by side. */
+.admin-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+.admin-inline-field {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.admin-inline-field select {
+  width: auto;
+}
+
+/* Status chips used in tables. */
+.admin-main .chip.muted {
+  background: rgb(255 255 255 / 6%);
+  color: var(--muted);
+}
+
+/* Moderation queue: cards side by side on wide screens. */
+@media (min-width: 900px) {
+  .admin-main ul.list:has(> li.stack) {
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 12px;
+  }
+}
+.admin-main ul.list > li.stack > span:first-child {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.admin-main .row {
+  flex-wrap: wrap;
+}
+.admin-main label:has(> input[type='checkbox']),
+.admin-main label:has(> input[type='radio']) {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  font-size: 0.9rem;
+}
+.admin-main .row:has(> label > input[type='checkbox']) {
+  gap: 6px 18px;
+}
+
+/* Number tiles with an input (prize recommendation settings). */
+.admin-main .admin-tiles:has(> label.admin-tile) {
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+}
+.admin-main label.admin-tile .hint {
+  white-space: normal;
+  line-height: 1.3;
+  min-height: 2.6em;
+}
+.admin-main label.admin-tile input {
+  width: 100%;
+  min-width: 0;
+}
+
+.admin-main input:is([type='checkbox'], [type='radio']) {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--accent);
+}
+.admin-main fieldset {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 6px 18px;
+}
+.admin-main fieldset > label {
+  align-items: flex-start !important;
+  line-height: 1.35;
+}
+.admin-main fieldset > label > input {
+  margin-top: 2px;
+}
+
+/* A lone button in a column keeps its own width instead of stretching across the page. */
+.admin-main .stack > :is(button, .button):not(.admin-fold-head),
+.admin-main .card > :is(button, .button) {
+  justify-self: start;
+}
+/* A filter (label + select) outside a form sits inline, it is not a full-width field. */
+.admin-main .stack > label:has(> select):not(:has(input, textarea)) {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  justify-self: start;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+.admin-main .stack > label:has(> select):not(:has(input, textarea)) > select {
+  width: auto;
+  min-width: 200px;
+  color: var(--fg);
+}
+/* Tables that are not wrapped in .admin-table still read as tables. */
+.admin-main table:not(.admin-table table) {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+.admin-main table:not(.admin-table table) :is(th, td) {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+.admin-main table:not(.admin-table table) th {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+/* Filters in a row: each control keeps a sensible width instead of taking a full line. */
+.admin-main .row > :is(select, input:not([type='checkbox']):not([type='radio'])) {
+  width: auto;
+  flex: 0 1 240px;
+  min-width: 160px;
+}
+
+/* Explicit form grids (prize edit, Sellzen link): same layout as the create forms. */
+@media (min-width: 900px) {
+  .admin-main .admin-form-grid {
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    align-items: end;
+  }
+  .admin-main .admin-form-grid > :not(label),
+  .admin-main .admin-form-grid > label:has(input[type='checkbox']),
+  .admin-main .admin-form-grid > label:has(textarea) {
+    grid-column: 1 / -1;
+  }
+  .admin-main .admin-form-grid > :is(button, .button) {
+    justify-self: start;
+    min-width: 160px;
+  }
+}
+.admin-main .admin-form-grid > label:not(:has(input[type='checkbox'])) {
+  display: grid;
+  gap: 6px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+.admin-main .admin-form-grid > label > :is(input, select) {
+  color: var(--fg);
+  font-weight: 400;
+}
+/* Only groups of check boxes are laid out in columns; a group of text fields stays one column. */
+.admin-main fieldset:not(:has(> label > input:is([type='checkbox'], [type='radio']))) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.admin-main fieldset input:not([type='checkbox']):not([type='radio']) {
+  width: 100%;
+}

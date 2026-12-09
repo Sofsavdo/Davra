@@ -1,6 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
+import { fmtDateTime } from '@/lib/admin';
 import { AdminError } from '../admin-error';
 import { useLoad } from '../admin-hooks';
 
@@ -84,7 +85,7 @@ export function Health() {
             {data.sellzen.lastOrderAt && (
               <p className="hint">
                 {t('lastOrder', {
-                  when: new Date(data.sellzen.lastOrderAt).toLocaleString(),
+                  when: fmtDateTime(data.sellzen.lastOrderAt),
                   status: t(`batchStates.${data.sellzen.lastStatus ?? 'requested'}`),
                 })}
               </p>

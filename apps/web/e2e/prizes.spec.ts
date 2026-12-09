@@ -19,6 +19,8 @@ test.describe('prizes (TZ 6, 8.2.9)', () => {
     await nav.getByRole('button', { name: 'Sovrinlar' }).click();
 
     const run = Date.now().toString(36);
+    // The create form stays folded until it is opened.
+    await page.getByRole('button', { name: 'Sovrin yaratish' }).click();
     await page.getByLabel('Homiy').selectOption({ label: 'E2E Sellzen' });
     await page.getByLabel('Kod', { exact: true }).fill(`e2e-${run}`);
     await page.getByLabel('Nomi').fill(`Starter ${run}`);
@@ -36,7 +38,9 @@ test.describe('prizes (TZ 6, 8.2.9)', () => {
       buffer: Buffer.from(`code\nA-${run}-1\nA-${run}-2\nA-${run}-1\n`),
     });
     await page.getByRole('button', { name: 'Import qilish' }).click();
-    await expect(page.getByRole('status')).toContainText('Qo‘shildi: 2, takror: 1, yaroqsiz: 0');
+    await expect(page.getByRole('status').filter({ hasText: 'Qo‘shildi' })).toContainText(
+      'Qo‘shildi: 2, takror: 1, yaroqsiz: 0',
+    );
     await expect(row).toContainText('2 / 2');
 
     // The voucher list shows where each code is, never the code itself.

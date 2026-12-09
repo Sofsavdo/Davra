@@ -547,7 +547,17 @@
       "kind": "Turi",
       "created": "Yaratilgan",
       "resolve": "Bajarish",
-      "reject": "Rad etish"
+      "reject": "Rad etish",
+      "statuses": {
+        "active": "Faol",
+        "inactive": "Nofaol",
+        "bot_unreachable": "Botga yetib bo‘lmaydi",
+        "suspicious": "Shubhali",
+        "restricted": "Cheklangan",
+        "blocked": "Bloklangan",
+        "deletion_requested": "O‘chirish so‘ralgan",
+        "merged": "Birlashtirilgan"
+      }
     },
     "moderation": {
       "title": "Moderatsiya",
@@ -652,6 +662,12 @@
         "group_challenge": "Guruh bellashuvi",
         "live_room": "Jonli xona",
         "daily": "Kunlik sinov"
+      },
+      "pPhases": {
+        "open": "Ochiq",
+        "closed": "Yopilgan",
+        "resolved": "Natija chiqqan",
+        "cancelled": "Bekor qilingan"
       }
     },
     "settings": {
@@ -1104,7 +1120,8 @@
         "letter_box": "Maktub qutisi",
         "card": "Kartochka",
         "duel": "Duel",
-        "room": "Xona"
+        "room": "Xona",
+        "group_challenge": "Guruh bellashuvi"
       },
       "events": {
         "open": "Havola ochildi",
@@ -1115,7 +1132,8 @@
         "publish": "E’lon qildi",
         "write": "Yozdi",
         "finish": "Tugatdi",
-        "event": "Hodisa"
+        "event": "Hodisa",
+        "signup": "Ro‘yxatdan o‘tdi"
       },
       "retention": "{day}-kuni qaytganlar"
     },
@@ -1771,6 +1789,9 @@
       "content": "Kontent",
       "prizes": "Sovrin va homiylar",
       "system": "Tizim"
+    },
+    "table": {
+      "empty": "Hozircha hech narsa yo‘q"
     }
   },
   "gate": {

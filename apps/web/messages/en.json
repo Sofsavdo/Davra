@@ -547,7 +547,17 @@
       "kind": "Kind",
       "created": "Created",
       "resolve": "Resolve",
-      "reject": "Reject"
+      "reject": "Reject",
+      "statuses": {
+        "active": "Active",
+        "inactive": "Inactive",
+        "bot_unreachable": "Bot unreachable",
+        "suspicious": "Suspicious",
+        "restricted": "Restricted",
+        "blocked": "Blocked",
+        "deletion_requested": "Deletion requested",
+        "merged": "Merged"
+      }
     },
     "moderation": {
       "title": "Moderation",
@@ -652,6 +662,12 @@
         "group_challenge": "Group challenge",
         "live_room": "Live room",
         "daily": "Daily challenge"
+      },
+      "pPhases": {
+        "open": "Open",
+        "closed": "Closed",
+        "resolved": "Resolved",
+        "cancelled": "Cancelled"
       }
     },
     "settings": {
@@ -1104,7 +1120,8 @@
         "letter_box": "Letter box",
         "card": "Card",
         "duel": "Duel",
-        "room": "Room"
+        "room": "Room",
+        "group_challenge": "Group challenge"
       },
       "events": {
         "open": "Link opened",
@@ -1115,7 +1132,8 @@
         "publish": "Published",
         "write": "Wrote",
         "finish": "Finished",
-        "event": "Event"
+        "event": "Event",
+        "signup": "Signed up"
       },
       "retention": "Came back on day {day}"
     },
@@ -1771,6 +1789,9 @@
       "content": "Content",
       "prizes": "Prizes & sponsors",
       "system": "System"
+    },
+    "table": {
+      "empty": "Nothing here yet"
     }
   },
   "gate": {

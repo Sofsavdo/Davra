@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { can, uploadFile } from '@/lib/admin';
+import { can, uploadFile, fmtDate } from '@/lib/admin';
 import { useAdmin } from '../admin-context';
 import { AdminError } from '../admin-error';
 import { Pager, Table, useAction, useLoad, usePaged } from '../admin-hooks';
@@ -57,14 +57,9 @@ export function Sponsors() {
     <section className="stack admin-section">
       <h2>{t('title')}</h2>
       <p className="hint">{t('hint')}</p>
-      <div className="row">
+      <div className="admin-subtabs-bar">
         {tabs.map((x) => (
-          <button
-            key={x}
-            type="button"
-            className={x === tab ? 'tab on' : 'tab'}
-            onClick={() => setTab(x)}
-          >
+          <button key={x} type="button" className={x === tab ? 'on' : ''} onClick={() => setTab(x)}>
             {t(`tabs.${x}`)}
           </button>
         ))}
@@ -127,8 +122,7 @@ function CampaignReview({ canWrite }: { canWrite: boolean }) {
               )}
             </td>
             <td>
-              {new Date(c.startsAt).toLocaleDateString()} –{' '}
-              {new Date(c.endsAt).toLocaleDateString()}
+              {fmtDate(c.startsAt)} – {fmtDate(c.endsAt)}
             </td>
             <td>
               {c.quantity} · {new Intl.NumberFormat('en-US').format(c.priceUzs).replace(/,/g, ' ')}{' '}
