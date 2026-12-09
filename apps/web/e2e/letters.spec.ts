@@ -41,6 +41,26 @@ test.describe('secret letters (TZ 4.2, 7.1)', () => {
     await context.close();
   });
 
+  test('a failing inbox shows a retry message and recovers by itself (TZ 4.2)', async ({
+    page,
+  }) => {
+    await page.goto('/start');
+    await page.getByPlaceholder('Ismingni yoz').fill(uniqueName('Egasi'));
+    await page.getByRole('button', { name: 'Davom etish' }).click();
+    await page.getByRole('button', { name: 'Saqlab qo‘ydim' }).click();
+
+    let broken = true;
+    await page.route('**/api/v1/me/letters', (route) =>
+      broken ? route.fulfill({ status: 500, body: '{}' }) : route.continue(),
+    );
+    await page.getByTestId('nav-play').click();
+    await page.getByTestId('letters-link').click();
+    await expect(page.getByTestId('letters-error')).toBeVisible({ timeout: 15_000 });
+    broken = false;
+    await expect(page.getByTestId('letters-inbox')).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByTestId('letters-error')).toHaveCount(0);
+  });
+
   test('rude text is not sent and asks to write differently', async ({ page, browser }) => {
     await page.goto('/start');
     await page.getByPlaceholder('Ismingni yoz').fill(uniqueName('Egasi'));

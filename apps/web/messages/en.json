@@ -401,7 +401,8 @@
     "openNow": "Letters are open!",
     "wordsOpen": "{open} / {total} words revealed",
     "guessHint": "One word opens every day. Guess who wrote it!",
-    "whoMayWrite": "Who can write?"
+    "whoMayWrite": "Who can write?",
+    "retrying": "Trying again…"
   },
   "moderation": {
     "open": "Report / block",

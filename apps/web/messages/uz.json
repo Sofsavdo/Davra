@@ -401,7 +401,8 @@
     "openNow": "Maktublar ochildi!",
     "wordsOpen": "{open} / {total} so‘z ochildi",
     "guessHint": "Har kuni bitta so‘z ochiladi. Kim yozganini top!",
-    "whoMayWrite": "Kim yoza oladi?"
+    "whoMayWrite": "Kim yoza oladi?",
+    "retrying": "Qayta urinilmoqda…"
   },
   "moderation": {
     "open": "Shikoyat / bloklash",
