@@ -132,9 +132,9 @@
     "taken": "This duel already has two players.",
     "waitingCreator": "The challenger has not played yet. Come back later.",
     "waitingOpponentPlay": "Your opponent is playing…",
-    "shareHint": "Send it to a friend: they play the same questions.",
+    "shareHint": "Send it to a friend: they play the same questions. Lost? There is a rematch.",
     "share": "Challenge a friend",
-    "shareText": "Try to beat me!",
+    "shareText": "{name} challenges you to a {game} duel: can you beat me? 👇",
     "copied": "Link copied",
     "nameTitle": "Type your name",
     "nameSubmit": "Continue",
@@ -152,7 +152,8 @@
       "them": "You lost this time",
       "draw": "A draw",
       "void": "The result does not count"
-    }
+    },
+    "titleMine": "Challenge a friend to a duel"
   },
   "errors": {
     "GAME_DISABLED": "This game is switched off right now.",
