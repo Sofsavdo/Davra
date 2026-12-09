@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { addToChannelLink, addToGroupLink, type BotLinkConfig, miniAppLink } from './bot-links';
 
 const cfg = (mainApp: boolean): BotLinkConfig => ({
-  botUsername: 'Davra_robot',
+  botUsername: 'davra_bot',
   miniAppName: 'app',
   webBaseUrl: 'https://davra.example',
   mainApp,

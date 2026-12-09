@@ -7,7 +7,7 @@ const base = {
   JWT_SECRET: 'j'.repeat(32),
   TOKEN_PEPPER: 'p'.repeat(32),
   TELEGRAM_BOT_TOKEN: '123456:ABC-def_1',
-  TELEGRAM_BOT_USERNAME: 'Davra_robot',
+  TELEGRAM_BOT_USERNAME: 'davra_bot',
 };
 
 describe('validateEnv', () => {
