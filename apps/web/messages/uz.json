@@ -132,7 +132,7 @@
     "taken": "Bu duelda ikki o‘yinchi allaqachon bor.",
     "waitingCreator": "Duel egasi hali o‘ynamadi. Birozdan keyin qayta kiring.",
     "waitingOpponentPlay": "Raqib o‘ynayapti…",
-    "shareHint": "Do‘stingga yubor: u xuddi shu savollarda o‘ynaydi. Yutib bo‘lmasa, revansh bor.",
+    "shareHint": "Do‘stingga yubor: u xuddi shu savollarni yechadi.",
     "share": "Do‘stni chorlash",
     "shareText": "{name} seni {game} duelida chorlayapti: o‘ta olasanmi? 👇",
     "copied": "Havola nusxalandi",
@@ -2383,8 +2383,8 @@
     "start": "Testni boshlash",
     "resultTitle": "Natijangiz",
     "yourIq": "Sizning IQ balingiz",
-    "range": "Ehtimoliy oraliq: {low}–{high}",
-    "percentile": "Bu shkalada siz odamlarning taxminan {percent}% idan yuqori natija ko‘rsatdingiz.",
+    "range": "Oraliq: {low}–{high}",
+    "percentile": "odamlarning {percent}% idan yuqori",
     "challenge": "Do‘stlaringni duelga chaqir",
     "makeCard": "Natija kartasini yasash",
     "again": "Orqaga",
@@ -2396,7 +2396,7 @@
     "option": "Javob",
     "intro": "25 ta qisqa mantiq topshirig‘i: shakllar, sonlar, naqshlar. Taxminan 15 daqiqa, bepul. Oxirida IQ sertifikatingizni olasiz.",
     "disclaimerShort": "Onlayn mantiq testi, klinik tashxis emas.",
-    "disclaimer": "Bu onlayn mantiq testi, klinik IQ tashxisi emas. Shkala: o‘rtacha 100, og‘ish 15; test topshirganlar ko‘paygani sari aniqlashtirib boriladi. Shoshilib berilgan javoblar natijani ishonchsiz qiladi.",
+    "disclaimer": "Onlayn mantiq testi, klinik tashxis emas. Shkala: o‘rtacha 100, og‘ish 15; ko‘proq odam yechgani sari aniqlashadi.",
     "notCounted": "Bu natija reyting va XP ga qo‘shilmadi: javoblar juda kam yoki topshiriqni o‘qishga ulgurmay juda tez berilgan. Shoshilmay qayta urinib ko‘ring.",
     "levelOf": "{level}-daraja / 5",
     "done": "{done} / {total} bajarildi",
@@ -2409,7 +2409,10 @@
     "rating": {
       "title": "IQ reytingi",
       "me": "Sizning o‘rningiz: {rank} / {players}",
-      "none": "Reytingga kirish uchun testni yakunlang."
+      "none": "Reytingga kirish uchun testni yakunlang.",
+      "friends": "Do‘stlar",
+      "all": "Hammasi",
+      "noFriends": "Hali do‘stlaring yo‘q. Chaqirsang, shu yerda raqobatlashasizlar."
     },
     "skills": {
       "reasoning": "Mantiqiy fikrlash",
@@ -2423,7 +2426,7 @@
       "average": "O‘rtacha",
       "you": "Siz",
       "einstein": "Eynshteyn (rivoyat)",
-      "funBelow": "Rivoyatlarga ko‘ra Eynshteyn taxminan 160 ball to‘plagan (rasmiy o‘lchanmagan): bu sizdan {gap} ball yuqori.",
+      "funBelow": "Eynshteyn (rivoyatga ko‘ra ~160) sizdan {gap} ball oldinda.",
       "funAbove": "Siz Eynshteynning rivoyat qilingan 160 balidan {gap} ball yuqorisiz!",
       "title": {
         "0": "Yangi boshlovchi",
@@ -2431,13 +2434,6 @@
         "2": "O‘tkir aql",
         "3": "Strateg",
         "4": "Daho yo‘lida"
-      },
-      "line": {
-        "0": "Mantiq mushak kabi: mashq bilan o‘sadi. Blitz mantiqni sinab, qaytib keling!",
-        "1": "Mustahkam asos. Bir necha hafta mashq bu sonni oshiradi.",
-        "2": "Siz ko‘pchilik turgan keng o‘rtada turibsiz, bu kuchli o‘rin.",
-        "3": "O‘rtachadan yuqori! Do‘stingizni chaqiring: kim tezroq o‘ylaydi?",
-        "4": "Siz eng yuqori bir necha foiz ichidasiz. Do‘stlaringizni sinab ko‘ring!"
       }
     },
     "prompts": {

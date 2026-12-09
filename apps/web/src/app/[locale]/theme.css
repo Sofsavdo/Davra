@@ -2899,7 +2899,7 @@ main[aria-busy='true'],
 }
 .iq-skills {
   list-style: none;
-  padding: 0;
+  padding: 14px 16px;
   margin: 0;
   display: grid;
   gap: 8px;
@@ -3098,4 +3098,26 @@ main[aria-busy='true'],
   text-align: center;
   background: var(--sunrise);
   color: #1d1740;
+}
+
+.iq-tabs {
+  display: flex;
+  gap: 6px;
+}
+.iq-tabs button {
+  flex: 1;
+  padding: 8px;
+  border-radius: 12px;
+  border: 2px solid transparent;
+  background: rgba(127, 120, 180, 0.16);
+  font-weight: 700;
+}
+.iq-tabs button.on {
+  border-color: var(--accent);
+  background: #efeaff;
+  color: #1d1740;
+}
+.iq-rating-list li.me {
+  font-weight: 800;
+  color: var(--accent);
 }
