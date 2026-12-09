@@ -72,7 +72,8 @@ describe('BLITZ QUIZ (TZ 4.4, 7.4, 13.2.1)', () => {
     const before = await prisma.blitzQuestion.count();
     await seedBlitz(prisma);
     expect(await prisma.blitzQuestion.count()).toBe(before);
-  });
+    // It seeds thousands of rows twice, so it needs more than the default 5 s when the machine is busy.
+  }, 60_000);
 
   it('deals questions without the key and keeps the key on the server', async () => {
     const user = await person();
