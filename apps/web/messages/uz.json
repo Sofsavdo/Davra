@@ -264,7 +264,7 @@
     "accept": "Roziman"
   },
   "quiz": {
-    "intro": "{name} seni qanchalik yaxshi biladi?",
+    "intro": "Sen {name}ni qanchalik yaxshi bilasan?",
     "introHint": "{count} ta savol. Har biriga bitta urinish.",
     "start": "Boshlash",
     "question": "{name} qaysi birini tanlagan?",
@@ -332,6 +332,8 @@
     "question": "Tog‘imda sening joying qayerda?"
   },
   "letters": {
+    "newWord": "Yangi so‘z ochildi",
+    "justOpened": "Maktub ochildi!",
     "loading": "Yuklanmoqda…",
     "notFound": "Maktub qutisi topilmadi.",
     "writeTitle": "{name}ga sirli maktub yoz",

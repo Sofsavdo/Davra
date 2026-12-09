@@ -952,3 +952,8 @@ Archa went viral on "how well do you know me" and anonymous letters that open la
 - Checked: `pnpm verify`, build, full e2e (48/48, mobile + desktop), Prisma migrations (40, schema up to date), uz/ru/en dictionaries (same keys, none empty), internal routes and the `/s/` short link (handled in `proxy.ts`), share payloads (`letter_box`), Railway production (api, worker, web healthy; webhook registered; Mini App on; content synced).
 - Fixed: 5 dependency advisories in production packages (`ws`, `unzipper`, `uuid`, `glob`, `effect`) with `pnpm.overrides`; `pnpm audit --prod` is clean.
 - Left for the owner (not code): the lawyer's retention rules for erasure (Q43, staff run erasure by hand), BotFather `/setdescriptionpic`, Sentry DSNs, backups/PITR and a restore drill, domain, GitHub billing (CI cannot start), a real-Telegram manual pass.
+
+## Friend wording and letter reveal (2026-12-09)
+
+- The friend's start screen, the bot invite and the channel post now speak to the friend: "Sen {name}ni qanchalik yaxshi bilasan?" (ru/en too). Before, the friend read "{name} seni qanchalik yaxshi biladi?", which is the author's line. The author's home tagline stays as it was.
+- Letter reveal: a word that opened since the owner's last visit pops in with a glow and "A new word opened"; a letter that just opened completely turns open with a glow and "The letter is open!". Remembered per device in `localStorage` (`davra.letters.seen`); the first visit celebrates nothing; reduced-motion users get no animation. E2E: `letter-reveal.spec.ts`.

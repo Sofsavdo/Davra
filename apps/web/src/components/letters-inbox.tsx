@@ -1,8 +1,8 @@
 'use client';
 
-import { Lock, MailOpen, Share2 } from 'lucide-react';
+import { Lock, MailOpen, Share2, Sparkles } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from '@/i18n/navigation';
 import { botLink } from '@/lib/share-link';
 import { formatDateTime } from '@/lib/dates';
@@ -15,6 +15,60 @@ import { PageSkeleton } from './page-skeleton';
 
 const BOX_KEY = 'letters.box';
 const INBOX_KEY = 'letters.inbox';
+
+const SEEN_KEY = 'davra.letters.seen';
+
+/** What the owner has already seen of each letter: the opened word positions, or `open`. */
+type Seen = Record<string, number[] | 'open'>;
+
+function readSeen(): Seen | null {
+  try {
+    const raw = window.localStorage.getItem(SEEN_KEY);
+    return raw ? (JSON.parse(raw) as Seen) : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Finds what opened since the last visit, so the reveal can be celebrated once: the word
+ * positions that just opened in a locked letter, and letters that just opened completely.
+ * The very first visit celebrates nothing (there is no "before").
+ */
+function useFreshReveals(letters: InboxLetter[] | undefined) {
+  // What was seen when this screen opened: fixed for the visit, so a refetch keeps the reveal.
+  const [before] = useState(readSeen);
+  const fresh = useMemo(() => {
+    const words: Record<string, number[]> = {};
+    const opened: string[] = [];
+    for (const l of letters ?? []) {
+      const prev = before?.[l.id];
+      if (prev === undefined || prev === 'open') continue;
+      if (l.state === 'open') {
+        opened.push(l.id);
+        continue;
+      }
+      const added = (l.words ?? []).flatMap((w, i) => (w === null || prev.includes(i) ? [] : [i]));
+      if (added.length > 0) words[l.id] = added;
+    }
+    return { words, opened };
+  }, [letters, before]);
+  useEffect(() => {
+    // Wait for the inbox: an empty list before it loads must not wipe what was seen.
+    if (!letters) return;
+    const now: Seen = {};
+    for (const l of letters) {
+      now[l.id] =
+        l.state === 'open' ? 'open' : (l.words ?? []).flatMap((w, i) => (w === null ? [] : [i]));
+    }
+    try {
+      window.localStorage.setItem(SEEN_KEY, JSON.stringify(now));
+    } catch {
+      // Private mode: the celebration simply does not persist.
+    }
+  }, [letters]);
+  return fresh;
+}
 
 /** Days, hours, minutes, seconds until `target`; ticks every second with fixed-width digits. */
 function useCountdown(target: string | undefined) {
@@ -71,7 +125,7 @@ function LetterDay({ inbox }: { inbox: Inbox }) {
 }
 
 /** A locked letter: revealed words in clear, the rest as sealed tiles. */
-function LockedWords({ letter }: { letter: InboxLetter }) {
+function LockedWords({ letter, fresh }: { letter: InboxLetter; fresh: number[] }) {
   const t = useTranslations('letters');
   const words = letter.words ?? [];
   const open = words.filter((w) => w !== null).length;
@@ -82,12 +136,17 @@ function LockedWords({ letter }: { letter: InboxLetter }) {
           w === null ? (
             <span key={i} className="sealed" aria-hidden="true" />
           ) : (
-            <span key={i} className="revealed">
+            <span key={i} className={fresh.includes(i) ? 'revealed fresh' : 'revealed'}>
               {w}
             </span>
           ),
         )}
       </p>
+      {fresh.length > 0 && (
+        <p className="new-word" role="status" data-testid="letter-new-word">
+          <Sparkles size={14} aria-hidden="true" /> {t('newWord', { count: fresh.length })}
+        </p>
+      )}
       <p className="hint">
         <Lock size={13} aria-hidden="true" /> {t('wordsOpen', { open, total: words.length })} ·{' '}
         {t('guessHint')}
@@ -103,6 +162,7 @@ export function LettersInbox() {
   const enabled = status === 'signed-in' && authReady;
   const box = useQuery<LetterBox>(BOX_KEY, () => lettersApi.mine(), { enabled }).data;
   const inbox = useQuery<Inbox>(INBOX_KEY, () => lettersApi.inbox(), { enabled }).data;
+  const reveals = useFreshReveals(inbox?.letters);
   const ready = useScreenReady([BOX_KEY, INBOX_KEY]);
   const [error, setError] = useState<unknown>(null);
   const [saved, setSaved] = useState(false);
@@ -166,11 +226,18 @@ export function LettersInbox() {
         {inbox.letters.map((letter) => (
           <article
             key={letter.id}
-            className={`letter-card ${letter.state === 'open' ? 'open' : 'locked'}`}
+            className={`letter-card ${letter.state === 'open' ? 'open' : 'locked'}${
+              reveals.opened.includes(letter.id) ? ' just-opened' : ''
+            }`}
             data-testid="letter"
           >
             {letter.state === 'open' ? (
               <>
+                {reveals.opened.includes(letter.id) && (
+                  <p className="new-word" role="status" data-testid="letter-just-opened">
+                    <Sparkles size={14} aria-hidden="true" /> {t('justOpened')}
+                  </p>
+                )}
                 <p data-testid="letter-text">{letter.body}</p>
                 <p className="hint">
                   {letter.anonymous
@@ -179,7 +246,7 @@ export function LettersInbox() {
                 </p>
               </>
             ) : (
-              <LockedWords letter={letter} />
+              <LockedWords letter={letter} fresh={reveals.words[letter.id] ?? []} />
             )}
             <div className="letter-actions">
               <ReportMenu
