@@ -961,3 +961,7 @@ Archa went viral on "how well do you know me" and anonymous letters that open la
 ## Admin account on start-up (2026-12-09)
 
 - The first Super Admin is now created by the API itself at start-up (idempotent, only when no admin exists and the bootstrap env is set), because the manual `db:seed` step could not be relied on in production. Built-in roles and permissions are refreshed at the same time. Test: `content-sync.test.ts`. Sign-in steps: `docs/ops.md`.
+
+## Compact profile on phones (2026-12-09)
+
+- The profile screen (Mini App and phones) was too tall and the first screen was a banner plus a big level ring. On screens under 1024 px the banner is hidden on the profile, the name is aligned next to the avatar, and the level and streak cards are compact (page about 15% shorter, no horizontal overflow at 360 px, also with 130% text size). The banner glow no longer reaches past the screen edge.

@@ -2492,3 +2492,61 @@ main[aria-busy='true'],
     animation: none;
   }
 }
+
+/* Profile on phones and the Mini App: the screen opens with the person and their numbers, not a banner,
+   and the cards stay compact so the page is not three screens tall. */
+@media (max-width: 1023px) {
+  body:has([data-testid='progress']) .route-art {
+    display: none;
+  }
+  .profile-head {
+    padding: 4px 2px 0;
+  }
+  .profile-avatar {
+    width: 56px;
+    height: 56px;
+    font-size: 1.4rem;
+  }
+  .profile-who {
+    flex: 1;
+  }
+  .profile-who h1,
+  .profile-head .profile-who h1 {
+    text-align: left;
+    font-size: 1.3rem;
+  }
+  .stat-pair {
+    gap: 12px;
+  }
+  .stat-pair .stat-card {
+    gap: 6px;
+    padding: 14px 16px;
+  }
+  .stat-pair .climb-ring.xl {
+    width: 64px;
+    height: 64px;
+  }
+  .stat-pair .climb-ring.xl b {
+    font-size: 1.5rem;
+  }
+  .stat-pair .flame-badge {
+    width: 52px;
+    height: 52px;
+    border-radius: 18px;
+  }
+  .stat-pair .flame-badge svg {
+    width: 26px;
+    height: 26px;
+  }
+  .stat-pair .big-num {
+    font-size: 1.3rem;
+  }
+  .stat-pair .stat-card h2 {
+    margin: 0;
+    font-size: 1.05rem;
+  }
+}
+/* The decorative glow of the banner never reaches past the screen edge. */
+.route-art .ra-glow {
+  inset-inline: 0;
+}
