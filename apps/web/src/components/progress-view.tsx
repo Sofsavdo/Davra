@@ -6,6 +6,7 @@ import { Link } from '@/i18n/navigation';
 import { useProgressQuery } from '@/lib/queries';
 import { ConnectTelegram } from './connect-telegram';
 import { ErrorText } from './error-text';
+import { MyData } from './my-data';
 import { PageSkeleton } from './page-skeleton';
 import { useSession } from './session-provider';
 
@@ -154,6 +155,7 @@ export function ProgressView() {
           </Link>
         ))}
       </section>
+      <MyData />
       <nav className="hint legal-inline" aria-label={tl('terms.title')} data-testid="legal-inline">
         <Link href="/legal/terms">{tl('terms.title')}</Link> ·{' '}
         <Link href="/legal/privacy">{tl('privacy.title')}</Link> ·{' '}

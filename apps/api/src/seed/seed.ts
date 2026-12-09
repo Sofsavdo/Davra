@@ -18,9 +18,12 @@ async function main(): Promise<void> {
     create: { key: 'platform.name', value: 'Davra' },
     update: {},
   });
-  const questions = await seedBiz(prisma);
+  // Production runs this seed before every deploy: it may only add missing rows there, never undo
+  // what staff changed in the admin panel. Locally it also corrects text from the code.
+  const overwrite = process.env.NODE_ENV !== 'production';
+  const questions = await seedBiz(prisma, overwrite);
   console.warn(`seed: ${questions} BIZ questions`);
-  console.warn(`seed: ${await seedBlitz(prisma)} BLITZ questions`);
+  console.warn(`seed: ${await seedBlitz(prisma, overwrite)} BLITZ questions`);
   console.warn(`seed: ${await seedWordTop(prisma)} SO'Z TOP rows`);
   console.warn(`seed: ${await seedSeasons(prisma)} seasons`);
   console.warn(`seed: ${await seedCards(prisma)} card templates`);

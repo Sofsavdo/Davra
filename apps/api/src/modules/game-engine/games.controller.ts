@@ -2,19 +2,42 @@ import {
   Body,
   Controller,
   Get,
+  Header,
   HttpCode,
   Param,
   ParseUUIDPipe,
   Post,
   UseGuards,
 } from '@nestjs/common';
-import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiOkResponse, ApiProperty, ApiTags } from '@nestjs/swagger';
 import { IsDefined, IsObject, IsOptional, IsString, MaxLength } from 'class-validator';
 import { AuthGuard, CurrentUser } from '../../common/auth/auth.guard';
 import { RateLimit, RateLimitGuard } from '../../common/rate-limit/rate-limit';
 import { type AuthUser } from '../../common/request';
 import { GameEngineService } from './game-engine.service';
 import { XpService } from './xp.service';
+import { SettingsService } from '../settings/settings.service';
+
+export class GameStatusDto {
+  /** Game codes staff switched off in the admin panel (Content → Games); the app hides their tiles. */
+  @ApiProperty({ type: [String], example: ['live_room'] })
+  disabled!: string[];
+}
+
+/** Which games are on, for the app's menus (TZ 8.2.3). Public: a visitor sees the same menu. */
+@ApiTags('games')
+@Controller('games')
+export class GameStatusController {
+  constructor(private readonly settings: SettingsService) {}
+
+  @Get('status')
+  @Header('Cache-Control', 'public, max-age=30')
+  @ApiOkResponse({ type: GameStatusDto })
+  async status(): Promise<GameStatusDto> {
+    const games = await this.settings.games();
+    return { disabled: games.filter((g) => !g.enabled).map((g) => g.code) };
+  }
+}
 
 class StartDto {
   @IsOptional() @IsObject() params?: Record<string, unknown>;

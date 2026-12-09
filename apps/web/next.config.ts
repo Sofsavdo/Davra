@@ -8,6 +8,10 @@ const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');
 // working inside Instagram/Telegram in-app browsers and avoids CORS preflights.
 const apiOrigin = process.env.API_ORIGIN ?? 'http://localhost:4000';
 
+// Names this build in the browser: the local data cache (lib/query.ts) drops what an older
+// version of the app stored, so a deploy never shows removed parts first.
+const buildId = process.env.RAILWAY_GIT_COMMIT_SHA ?? process.env.GIT_COMMIT ?? String(Date.now());
+
 /**
  * Content Security Policy (TZ 7). Scripts come only from this origin: Next.js needs inline bootstrap
  * scripts, which a nonce would cover but only by making every page dynamic, so `'unsafe-inline'` stays
@@ -31,10 +35,6 @@ const csp = [
   "frame-ancestors 'self' https://web.telegram.org https://*.telegram.org https://telegram.org",
 ].join('; ');
 
-// Names this build in the browser: the local data cache (lib/query.ts) drops what an older
-// version of the app stored, so a deploy never shows removed parts first.
-const buildId = process.env.RAILWAY_GIT_COMMIT_SHA ?? process.env.GIT_COMMIT ?? String(Date.now());
-
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   env: { NEXT_PUBLIC_BUILD_ID: buildId.slice(0, 12) },
@@ -54,7 +54,7 @@ const nextConfig: NextConfig = {
     return [
       { source: '/:path*', headers: security },
       // Generated art is fetched on every screen. With the default `max-age=0` each view re-asked
-      // the server (a round trip to the US region) and pictures appeared after the page. Replaced
+      // the server (a full round trip) and pictures appeared after the page. Replaced
       // art must get a new file name; a week is the longest anyone keeps an old picture.
       {
         source: '/art/:path*',

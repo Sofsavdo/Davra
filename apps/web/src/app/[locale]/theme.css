@@ -1974,7 +1974,7 @@ html[data-playing] .app-main > main :has(> .play-stage) {
   border-radius: 14px;
   border: 1px solid var(--line);
   background: var(--glass);
-  color: var(--text);
+  color: var(--fg);
   font: 700 0.95rem var(--font-ui);
   text-align: left;
   cursor: pointer;
@@ -2096,7 +2096,7 @@ html[data-playing] .app-main > main :has(> .play-stage) {
   min-height: 48px;
   padding: 10px 12px;
   border-radius: 12px;
-  color: var(--text);
+  color: var(--fg);
   text-decoration: none;
   font-weight: 600;
 }
@@ -2398,4 +2398,16 @@ main[aria-busy='true'],
   min-height: 0;
   background: none;
   animation: none;
+}
+
+/* Account blocked by staff: one calm screen instead of the app. */
+.blocked-screen {
+  min-height: 70dvh;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: var(--fg);
+}
+.blocked-screen svg {
+  color: var(--danger);
 }

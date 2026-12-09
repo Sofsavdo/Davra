@@ -29,14 +29,6 @@
 - `main` deploys to Railway; the pre-deploy command applies migrations (`db:deploy`). A migration must be backward compatible with the previous build for one deploy.
 - Partitions: the worker job `analytics-partitions` creates the next 3 months of `analytics_events` and `share_events` every night. If it fails, rows land in the `_default` partition and the next month's partition cannot be created until they are moved.
 
-## Files (uploads)
-
-Creative images and sponsor contracts are written to `UPLOAD_DIR` (default `./uploads`). **Mount a persistent volume there on Railway** (and include it in backups), otherwise files vanish at every deploy. Creative images are served publicly at `/api/v1/uploads/<id>` with a one-year cache; contracts only through the signed-in admin or cabinet.
-
-## Database pool and load
-
-Each API and worker process opens `DB_POOL_MAX` connections (default 20). Keep (processes x pool) below the PostgreSQL connection limit. A k6 run found that a pool smaller than the number of concurrent transactions made game completions time out; settings are now read before transactions, but do not set the pool below 10. Load scripts and how to run them: `infra/load/README.md`. Run `smoke.k6.js` after every deploy.
-
 ## Scaling (2–3 M registered users)
 
 Region: everything runs in Railway Europe-West (Amsterdam). Keep Postgres, Redis, api, worker and web in one
@@ -48,8 +40,11 @@ sessions are needed. Keep `worker` at 1 replica (its ticks assume one runner; Bu
 
 **Connections:** each api/worker process opens up to `DB_POOL_MAX` (default 20) Postgres connections.
 `(api replicas + worker replicas) × DB_POOL_MAX` must stay below Postgres `max_connections` (100 by default,
-leave ~10 for admin and migrations). Example: 8 api + 1 worker at 10 = 90 (default pool is 20, so set it lower when running many replicas). Beyond that, put PgBouncer
-(Railway offers it on its Postgres) in front, or raise `max_connections` with the database's memory.
+leave ~10 for admin and migrations). Example: 4 api + 1 worker at 20 = 100 is already too many, so set
+`DB_POOL_MAX=10` once there are more than 3 api replicas (8 api + 1 worker at 10 = 90). Do not go below 10:
+a k6 run showed that a pool smaller than the number of concurrent transactions makes game completions time
+out. Beyond that, put PgBouncer (Railway offers it on its Postgres) in front, or raise `max_connections` with
+the database's memory.
 
 **Rough capacity:** one api process served about 430 req/s of mixed user flows in the local load test
 (`infra/load/flows.mjs`). A busy evening with 30 000 people online, each making a request every few seconds,
@@ -66,3 +61,11 @@ migration ran before launch, on small tables.
 
 **Load test:** `node infra/load/flows.mjs <base-url> <concurrency> <seconds>` against staging only; it creates
 guests and answers one quiz. The API under test needs `TRUST_PROXY_HOPS=1`.
+
+## Files (uploads)
+
+Creative images and sponsor contracts are written to `UPLOAD_DIR` (default `./uploads`). **Mount a persistent volume there on Railway** (and include it in backups), otherwise files vanish at every deploy. Creative images are served publicly at `/api/v1/uploads/<id>` with a one-year cache; contracts only through the signed-in admin or cabinet.
+
+## Load scripts
+
+Load scripts and how to run them: `infra/load/README.md`. Run `smoke.k6.js` after every deploy.

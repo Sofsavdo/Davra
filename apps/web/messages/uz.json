@@ -226,7 +226,16 @@
     "EXTERNAL_URL": "https sahifa manzilini kiriting.",
     "EXTERNAL_KEY": "Ed25519 ochiq kalit kerak.",
     "EXTERNAL_LICENSE": "Litsenziya tugashi boshlanishidan keyin bo‘lishi kerak.",
-    "EXTERNAL_LIMITS": "Chegara noto‘g‘ri."
+    "EXTERNAL_LIMITS": "Chegara noto‘g‘ri.",
+    "USER_BLOCKED": "Bu hisob bloklangan.",
+    "SESSION_EXPIRED": "O‘yin vaqti tugadi. Yangi o‘yin boshlang.",
+    "DAILY_NOT_AVAILABLE": "Bugungi sinov hali tayyor emas. Birozdan keyin kiring.",
+    "CARD_LOCKED": "Bu karta hali ochilmagan.",
+    "CARD_REJECTED": "Matn qoidalarga to‘g‘ri kelmadi. Boshqacha yozib ko‘ring.",
+    "AGE_GROUP_REQUIRED": "Avval yosh guruhingizni tanlang.",
+    "CONSENT_REQUIRED": "Avval shartlarga rozilik bering.",
+    "TERMS_REQUIRED": "Davom etish uchun shartlarga rozilik bering.",
+    "GAME_NOT_AVAILABLE": "Bu o‘yin hozir mavjud emas."
   },
   "create": {
     "nameTitle": "Isming nima?",
@@ -1505,7 +1514,18 @@
     "settingsRegion": "Viloyatim",
     "settingsLetters": "Maktublar: kim yoza oladi",
     "settingsPrizes": "Sovrinlarim",
-    "settingsCards": "Kartalarim"
+    "settingsCards": "Kartalarim",
+    "data": {
+      "title": "Ma’lumotlarim",
+      "text": "Ma’lumotlaringiz nusxasini yoki hisobingizni o‘chirishni so‘rashingiz mumkin. So‘rovni jamoa ko‘rib chiqadi.",
+      "export": "Ma’lumotlarim nusxasini so‘rash",
+      "delete": "Hisobimni o‘chirishni so‘rash",
+      "deleteConfirm": "Hisob o‘chirilsa, ball, daraja, testlar va maktublar qaytmaydi. So‘rov yuborilsinmi?",
+      "deleteYes": "Ha, o‘chirishni so‘rayman",
+      "cancel": "Bekor qilish",
+      "exportPending": "Nusxa so‘rovi qabul qilingan ({date}). Jamoa ko‘rib chiqmoqda.",
+      "deletePending": "O‘chirish so‘rovi qabul qilingan ({date}). Jamoa ko‘rib chiqmoqda."
+    }
   },
   "regions": {
     "title": "Viloyatlar bellashuvi",
@@ -1848,5 +1868,11 @@
     "label": "{name}ning tog‘i",
     "title": "{name}ning tog‘i",
     "progress": "{placed}/{total} belgi"
+  },
+  "session": {
+    "blocked": {
+      "title": "Hisob bloklangan",
+      "text": "Bu hisob jamoa qoidalari buzilgani uchun bloklangan. O‘yinlar va xabarlar endi ochilmaydi."
+    }
   }
 }

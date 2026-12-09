@@ -774,7 +774,7 @@ Tablets now use the same shell as desktop in compact form: a 76 px icon rail (ho
 ## Production pass (2026-12-08, after the owner approved the remaining libraries)
 
 - Sentry for API, worker and web (`common/monitoring.ts`, `instrumentation*.ts`), scrubbed of personal data, off without a DSN. PostHog forwarding was already built; tests added (`posthog-forward.test.ts`, `monitoring.test.ts`).
-- k6: `smoke.k6.js` added; the existing scripts had never run (bad deviceId, a game that does not exist, shared cookie jar) and are fixed. `LOAD_TEST_TOKEN` lets a single load generator skip the per-IP limits on staging. The first real run found a connection-pool deadlock on game completion (7 % of completions failed after 5 s); fixed by reading settings before the transaction and `DB_POOL_MAX`.
+- k6: `smoke.k6.js` added; the existing scripts had never run (bad deviceId, a game that does not exist, shared cookie jar) and are fixed. `LOAD_TEST_TOKEN` lets a single load generator skip the per-IP limits on staging. The first real run found a connection-pool deadlock on game completion (7 % of completions failed after 5 s); fixed by reading settings before the transaction and `DATABASE_POOL_MAX`.
 - Uploads (Q61): table `uploads`, `UploadsModule`, creative image upload in the sponsor order form, PDF contract upload and download for staff. Tests `uploads.test.ts`.
 - New staff section "Homiylar va reklama": sponsor applications (approve, reject, suspend), campaign review (approve, return, reject, pause), contracts, price list. The API existed, the panel did not.
 - Question editor: create in three languages, change status, CSV import with a dry run, export.
@@ -812,14 +812,14 @@ Tablets now use the same shell as desktop in compact form: a 76 px icon rail (ho
 - Language pill moved into the home header (logo · language · avatar); home has no empty top row.
 - Card maker: every template is a framed art thumbnail (`public/art/cards`), locked ones dimmed with a lock.
 - Share cards (quiz, greeting/result/recap, milestone): drawn over generated art (`assets/cards`) with a
-  "link here" zone; rendered PNGs are kept in a 64 MB in-memory LRU (Q109).
+  "link here" zone; rendered PNGs are kept in a 64 MB in-memory LRU (Q111).
 - Fixes: 10 tier dots no longer widen the page on a 360 px phone; bottom-nav labels stay on one line.
 
 ## M13.16 — Amsterdam region and load for millions (TZ 7.3, 9.5)
 
 - Production moved from Railway US-East to Europe-West (Amsterdam): Postgres and Redis volumes migrated,
   then api, worker and web. Data kept (content sync found the existing rows), Telegram webhook re-registered.
-  No manual backup was possible first: volume backups need Railway Pro (Q110).
+  No manual backup was possible first: volume backups need Railway Pro (Q112).
 - Load test on 2 M users, 6 M games, 6 M XP rows, 1.2 M quiz answers, 300 k daily players and 500 k league
   members (`infra/load/flows.mjs`, plain Node). Freezes found and fixed:
   - **Weekly league join** counted every member of the tier under one lock on each player's first game of the
@@ -843,8 +843,8 @@ Tablets now use the same shell as desktop in compact form: a 76 px icon rail (ho
 - Live rooms never got their real-time feed in production: Socket.IO asked for `/api/socket.io/`, Next.js
   redirected away the trailing slash and the API answered 404. Both sides now use the path without the slash;
   the client is WebSocket-only so API replicas need no sticky sessions. The room e2e now checks the socket.
-- `DB_POOL_MAX` (default 10) sets Postgres connections per process; `docs/ops.md` → "Scaling" has the
-  numbers for adding replicas.
+- `DB_POOL_MAX` sets Postgres connections per process (default 20 since the admin branch merge, see M13.17);
+  `docs/ops.md` → "Scaling" has the numbers for adding replicas.
 - Result (one local API process on a shared 4-core box, 50 virtual users walking all flows): about 430 req/s,
   0 errors, no lock waits in the database log. Gates: `pnpm verify` (442 API tests + web tests), 42 e2e (the room test now checks the live socket).
 
@@ -853,3 +853,30 @@ Tablets now use the same shell as desktop in compact form: a 76 px icon rail (ho
 - Merged `origin/main` (scale work: indexes, Redis daily boards, share-card art, REAKSIYA removal, region move) into the audit branch. Conflicts resolved keeping both sides: one pool setting `DB_POOL_MAX` (default now 20; main had 10), k6 scripts keep the UUID/CookieJar/MEMORY fixes, open questions renumbered (main's share-card and region notes are Q111/Q112; Q35 takes main's newer per-device wording).
 - `pnpm verify` green after the merge (498 API tests).
 - Status audit refreshed. Honest remaining list is in `docs/launch-checklist.md` (owner items) and `docs/status-audit.md` (build items).
+
+## M13.17 — Admin work merged; every admin control reaches the user side (TZ 8.2, 10.1)
+
+- The admin branch (sponsors and ads, prize recommendations, Sellzen connector, reports, alerts, uploads,
+  question editor, Sentry, CSP) is merged with the user-side branch. One pool setting remains,
+  `DB_POOL_MAX` (default 20, the k6 finding); the load-test token now skips per-IP and per-device limits.
+- Audit of admin → user wiring. Already connected: game on/off, attempt limit and round length; question
+  bank status; moderation (hidden quizzes and letters); prizes and Sellzen activation links in "Sovrinlarim";
+  `prize_won` bot message; letter day; translation overrides; seasons; ad network; channel gate.
+- Fixed:
+  - **Content sync undid admin edits**: on every deploy the production content sync rewrote the text of
+    BIZ questions, BLITZ answers and season dates that staff had changed. It now only adds missing rows
+    (`seedBiz/seedBlitz(…, false)`). The pre-deploy `prisma db seed` did the same and now also only adds
+    rows when `NODE_ENV=production`; a local seed still corrects. Test in `content-sync.test.ts`.
+  - **Switched-off games stayed in the menus** (tap → "o‘chirilgan"). New public `GET /api/v1/games/status`
+    (`{ disabled: [...] }`, 30 s cache); home and the games hub hide those tiles.
+  - **Data export / deletion**: the privacy policy promises it and staff see requests in Users, but the app
+    had no way to ask. Profile → "Ma’lumotlarim": ask for a copy, or for deletion (with a confirmation);
+    an open request shows its date.
+  - **Blocked accounts** silently became a fresh guest. The app now shows one "Hisob bloklangan" screen
+    (on start-up and as soon as any request answers `USER_BLOCKED`).
+  - Error texts in uz/ru/en for codes users can meet: `USER_BLOCKED`, `SESSION_EXPIRED`,
+    `DAILY_NOT_AVAILABLE`, `CARD_LOCKED`, `CARD_REJECTED`, `AGE_GROUP_REQUIRED`, `CONSENT_REQUIRED`,
+    `TERMS_REQUIRED`, `GAME_NOT_AVAILABLE`.
+- Not wired, owner to decide: `platform.name` and `platform.logo_url` can be edited but the app shows the
+  built-in name and logo (Q113).
+- e2e: `admin-wiring.spec.ts` (hidden tile, data requests, blocked screen).

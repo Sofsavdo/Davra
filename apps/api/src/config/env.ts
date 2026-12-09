@@ -38,10 +38,14 @@ export class EnvVars {
   @IsNotEmpty()
   DATABASE_URL!: string;
 
-  /** Postgres connections per API or worker process (node-postgres pool size). */
+  /**
+   * Postgres connections per API or worker process (node-postgres pool size). Keep
+   * (processes x this) below the database limit, and at least 10: fewer than the concurrent
+   * transactions made game completions time out under load (infra/load/README.md).
+   */
   @Type(() => Number)
   @IsInt()
-  @Min(1)
+  @Min(2)
   @Max(200)
   DB_POOL_MAX: number = 20;
 

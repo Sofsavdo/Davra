@@ -5,6 +5,7 @@ import { Link } from '@/i18n/navigation';
 import { ChevronRight } from 'lucide-react';
 import { GameIcon, type GameLook } from './game-icon';
 import { useSession } from './session-provider';
+import { useGameEnabled } from '@/lib/queries';
 
 interface Tile {
   key: GameLook & TagKey;
@@ -62,6 +63,7 @@ export function PlayHub() {
   const t = useTranslations('play');
   const th = useTranslations('home');
   const { me } = useSession();
+  const enabled = useGameEnabled();
   return (
     <main className="page wide play-hub" data-testid="play-hub">
       <h1>{t('title')}</h1>
@@ -79,7 +81,7 @@ export function PlayHub() {
           <h2>{t(section.key)}</h2>
           <ul className="game-grid">
             {section.tiles
-              .filter((g) => !g.verified || me?.isTelegramVerified)
+              .filter((g) => (!g.verified || me?.isTelegramVerified) && enabled(g.key))
               .map((g) => (
                 <li key={g.key}>
                   <Link className="game-card" href={g.href} data-testid={g.testid}>

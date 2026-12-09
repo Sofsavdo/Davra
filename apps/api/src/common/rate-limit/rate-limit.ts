@@ -70,10 +70,10 @@ export class RateLimitGuard implements CanActivate {
     const res = context.switchToHttp().getResponse<Response>();
     const nowSec = Math.floor(Date.now() / 1000);
 
-    // Load tests (infra/load) run from one IP: with the shared secret they skip the per-IP rules only.
+    // Load tests (infra/load) run from one IP: with the shared secret they skip the per-IP and per-device rules only.
     const loadTest = this.isLoadTest(req);
     for (const rule of rules) {
-      if (loadTest && rule.by === 'ip') continue;
+      if (loadTest && rule.by !== 'user') continue;
       const subject = subjectOf(rule, req);
       const windowStart = nowSec - (nowSec % rule.windowSec);
       const key = `rl:${rule.name}:${subject}:${windowStart}`;

@@ -18,6 +18,7 @@ export const KEYS = {
   regions: 'regions.board',
   prizes: 'prizes.mine',
   predictions: 'predictions.list',
+  games: 'games.status',
 } as const;
 
 /** A test's live ranking (home "my test" card). */
@@ -75,4 +76,32 @@ export function useMilestones() {
   return useQuery<Award[]>(KEYS.milestones, () => api<Award[]>('GET', '/milestones/mine'), {
     enabled: useAuthed(),
   });
+}
+
+/** Menu tile → the game code staff switch on and off in the admin panel (Content → Games). */
+const GAME_CODE_OF: Record<string, string> = {
+  blitz: 'blitz',
+  wordTop: 'word_top',
+  memory: 'memory',
+  predictions: 'taxmin',
+  rooms: 'live_room',
+  letters: 'letters',
+  externalGames: 'external',
+};
+
+/**
+ * Hides tiles of games staff switched off. Until the answer is known (and if it fails) every tile
+ * shows: the game itself still refuses a switched-off play with a translated message.
+ */
+export function useGameEnabled(): (tile: string) => boolean {
+  const q = useQuery<{ disabled: string[] }>(KEYS.games, () =>
+    fetch('/api/v1/games/status').then((r) =>
+      r.ok ? (r.json() as Promise<{ disabled: string[] }>) : { disabled: [] },
+    ),
+  );
+  const off = new Set(q.data?.disabled ?? []);
+  return (tile) => {
+    const code = GAME_CODE_OF[tile];
+    return !code || !off.has(code);
+  };
 }

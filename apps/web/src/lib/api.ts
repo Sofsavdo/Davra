@@ -33,6 +33,9 @@ export class ApiError extends Error {
 }
 
 const BASE = '/api/v1';
+/** Fired when the API answers USER_BLOCKED; the session provider listens. */
+export const BLOCKED_EVENT = 'davra:blocked';
+
 let accessToken: string | null = null;
 let refreshing: Promise<boolean> | null = null;
 
@@ -53,6 +56,10 @@ async function send<T>(method: string, path: string, body?: unknown, auth = true
   const json: unknown = await res.json().catch(() => ({}));
   if (!res.ok) {
     const error = (json as { error?: { code?: string; details?: unknown } }).error;
+    // Staff blocked this account (admin panel → Users): the session shows the blocked screen.
+    if (error?.code === 'USER_BLOCKED' && typeof window !== 'undefined') {
+      window.dispatchEvent(new Event(BLOCKED_EVENT));
+    }
     throw new ApiError(res.status, error?.code ?? 'NETWORK_ERROR', error?.details);
   }
   return json as T;

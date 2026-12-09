@@ -226,7 +226,16 @@
     "EXTERNAL_URL": "Use an https page URL.",
     "EXTERNAL_KEY": "An Ed25519 public key is required.",
     "EXTERNAL_LICENSE": "Licence end must follow its start.",
-    "EXTERNAL_LIMITS": "A limit is out of range."
+    "EXTERNAL_LIMITS": "A limit is out of range.",
+    "USER_BLOCKED": "This account is blocked.",
+    "SESSION_EXPIRED": "Time is up for this game. Start a new one.",
+    "DAILY_NOT_AVAILABLE": "Today’s challenge is not ready yet. Come back a little later.",
+    "CARD_LOCKED": "This card is not unlocked yet.",
+    "CARD_REJECTED": "The text did not pass the rules check. Try writing it differently.",
+    "AGE_GROUP_REQUIRED": "Choose your age group first.",
+    "CONSENT_REQUIRED": "Accept the terms first.",
+    "TERMS_REQUIRED": "Accept the terms to continue.",
+    "GAME_NOT_AVAILABLE": "This game is not available right now."
   },
   "create": {
     "nameTitle": "What’s your name?",
@@ -1505,7 +1514,18 @@
     "settingsRegion": "My region",
     "settingsLetters": "Letters: who may write",
     "settingsPrizes": "My prizes",
-    "settingsCards": "My cards"
+    "settingsCards": "My cards",
+    "data": {
+      "title": "My data",
+      "text": "You can ask for a copy of your data or for your account to be deleted. The team reviews each request.",
+      "export": "Ask for a copy of my data",
+      "delete": "Ask to delete my account",
+      "deleteConfirm": "Once deleted, points, level, tests and letters cannot be restored. Send the request?",
+      "deleteYes": "Yes, delete my account",
+      "cancel": "Cancel",
+      "exportPending": "Copy request received ({date}). The team is reviewing it.",
+      "deletePending": "Deletion request received ({date}). The team is reviewing it."
+    }
   },
   "regions": {
     "title": "Regions contest",
@@ -1848,5 +1868,11 @@
     "label": "{name}'s mountain",
     "title": "{name}'s mountain",
     "progress": "{placed}/{total} landmarks"
+  },
+  "session": {
+    "blocked": {
+      "title": "Account blocked",
+      "text": "This account was blocked for breaking the community rules. Games and messages are no longer available."
+    }
   }
 }
