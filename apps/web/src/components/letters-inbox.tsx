@@ -119,7 +119,7 @@ function LetterDay({ inbox }: { inbox: Inbox }) {
           </span>
         ))}
       </div>
-      <p className="ld-waiting">{t('waiting', { count: waiting })}</p>
+      {waiting > 0 && <p className="ld-waiting">{t('waiting', { count: waiting })}</p>}
     </section>
   );
 }
