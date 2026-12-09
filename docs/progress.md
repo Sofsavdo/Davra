@@ -946,3 +946,9 @@ Archa went viral on "how well do you know me" and anonymous letters that open la
 ## Letter link beside the test link (2026-12-09)
 
 - The author's share screen has a second button, "Menga sirli maktub yozdirish": it shares the author's letter box link (`/l/{box}`, or the bot `letter_box` deep link inside the Mini App) so friends can write secret letters without taking the test. Tracked as a `share` event on the letter box. E2E: `biz.spec.ts` (`share-letters`).
+
+## Production audit (2026-12-09)
+
+- Checked: `pnpm verify`, build, full e2e (48/48, mobile + desktop), Prisma migrations (40, schema up to date), uz/ru/en dictionaries (same keys, none empty), internal routes and the `/s/` short link (handled in `proxy.ts`), share payloads (`letter_box`), Railway production (api, worker, web healthy; webhook registered; Mini App on; content synced).
+- Fixed: 5 dependency advisories in production packages (`ws`, `unzipper`, `uuid`, `glob`, `effect`) with `pnpm.overrides`; `pnpm audit --prod` is clean.
+- Left for the owner (not code): the lawyer's retention rules for erasure (Q43, staff run erasure by hand), BotFather `/setdescriptionpic`, Sentry DSNs, backups/PITR and a restore drill, domain, GitHub billing (CI cannot start), a real-Telegram manual pass.
