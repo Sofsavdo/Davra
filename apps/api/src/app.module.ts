@@ -16,7 +16,7 @@ import { ReportsModule } from './modules/reports/reports.module';
 import { AdsModule } from './modules/ads/ads.module';
 import { BroadcastsModule } from './modules/broadcast/broadcasts.module';
 import { GateModule } from './modules/gate/gate.module';
-import { TasksModule } from './modules/tasks/tasks.module';
+import { TasksHttpModule } from './modules/tasks/tasks-http.module';
 import { LettersModule } from './modules/letters/letters.module';
 import { SponsorsModule } from './modules/sponsors/sponsors.module';
 import { UploadsModule } from './modules/uploads/uploads.module';
@@ -83,7 +83,7 @@ import { RedisModule } from './redis/redis.module';
     BizModule,
     LettersModule,
     GateModule,
-    TasksModule,
+    TasksHttpModule,
     BroadcastsModule,
     AdsModule,
     FinanceModule,
