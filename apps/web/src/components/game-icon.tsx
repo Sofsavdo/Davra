@@ -1,5 +1,8 @@
 import {
   Brain,
+  Calculator,
+  FlaskConical,
+  Landmark,
   Gamepad2,
   Gift,
   Globe,
@@ -49,6 +52,9 @@ export const GAME_LOOKS = {
   milestone: { Icon: Trophy, tone: 'gold' },
   general: { Icon: Globe, tone: 'ocean' },
   logic: { Icon: Puzzle, tone: 'grape' },
+  math: { Icon: Calculator, tone: 'sunrise' },
+  science: { Icon: FlaskConical, tone: 'mint' },
+  uzbekistan: { Icon: Landmark, tone: 'gold' },
 } satisfies Record<string, { Icon: LucideIcon; tone: string }>;
 
 export type GameLook = keyof typeof GAME_LOOKS;

@@ -5,6 +5,13 @@
  */
 
 import { moreBlitz } from './blitz-questions-more';
+import { EXTRA_GENERAL } from './blitz-extra-general';
+import { extraEnglish } from './blitz-extra-english';
+import { logicNumberItems, logicWordItems, mathItems } from './blitz-extra-numbers';
+import { GENERAL_2, SCIENCE_2, UZBEKISTAN_2 } from './blitz-extra-more';
+import { SCIENCE } from './blitz-extra-science';
+import { factsToItems } from './blitz-extra-types';
+import { UZBEKISTAN } from './blitz-extra-uzbekistan';
 
 export interface SeedBlitz {
   category: string;
@@ -232,5 +239,21 @@ export function blitzSeed(): SeedBlitz[] {
       items.push({ category: 'logic', lang, text: l.text, options: l.options });
     }
   }
-  return items;
+  items.push(
+    ...factsToItems('general', [...EXTRA_GENERAL, ...GENERAL_2]),
+    ...factsToItems('science', [...SCIENCE, ...SCIENCE_2]),
+    ...factsToItems('uzbekistan', [...UZBEKISTAN, ...UZBEKISTAN_2]),
+    ...extraEnglish(),
+    ...mathItems(),
+    ...logicNumberItems(),
+    ...logicWordItems(),
+  );
+  // The same question text in one category and language is stored once.
+  const seen = new Set<string>();
+  return items.filter((q) => {
+    const key = `${q.lang}|${q.category}|${q.text}`;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
 }

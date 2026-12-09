@@ -83,9 +83,16 @@
     "categories": {
       "general": "General knowledge",
       "logic": "Logic",
-      "english": "English"
+      "english": "English",
+      "math": "Math",
+      "science": "Science & nature",
+      "uzbekistan": "Uzbekistan"
     },
-    "makeCard": "Make a result card"
+    "makeCard": "Make a result card",
+    "listen": "Listen",
+    "autoRead": "Auto-read",
+    "soundOn": "Mute sound",
+    "soundOff": "Unmute sound"
   },
   "wordTop": {
     "title": "SO‘Z TOP",

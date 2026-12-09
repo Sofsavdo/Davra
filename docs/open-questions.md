@@ -203,3 +203,10 @@ or move it to an admin setting.
 ## Q117 — Live presence in the admin panel (TZ 8.2, 11)
 
 - Conservative choice: a person is "online" for 90 s after their last heartbeat; a gap over 150 s starts a new visit. Only signed-in app users (guests included) are counted; anonymous visitors before the first answer are not. Names are shown only to staff with `users.read`; the data lives only in Redis and is never written to the database. Confirm the window and whether Analysts should see names.
+
+## Q117 — Learn mode shows correct answers (TZ 4.4, rule "correct answers never sent to the client")
+
+Ranked BLITZ must keep answers server-side. A learning/"mistakes notebook" mode needs to show the correct answer
+after the round. Conservative default: not built. Proposal in `docs/game-ideas.md` §2.1: a separate unranked mode that
+reveals the answer only for questions the user already answered in a finished (completed) session, with no score/XP.
+Owner decision needed.
