@@ -922,3 +922,23 @@ Tablets now use the same shell as desktop in compact form: a 76 px icon rail (ho
 - **Every share card** (quiz, card, milestone; story, preview, frame) shows the bot address
   (`t.me/<bot>` with the Telegram mark) and, in small letters at the very bottom, "Homiy: <CARD_SPONSOR>".
   Production: `CARD_SPONSOR=Sellzen.uz` on the web service; empty = no line, any sponsor can take it.
+
+## Viral core: "who knows me" + secret letters (2026-12-09)
+
+Archa went viral on "how well do you know me" and anonymous letters that open later, not on games. Both already existed but were separate; now they are one loop:
+
+- A friend's result screen offers "write a secret letter to {author}" (anonymous allowed) before "create yours". `GET /quizzes/:id` returns `authorLetterBoxId`.
+- When a letter arrives the owner gets a bot message ("a new secret letter, who wrote it? one word opens every day") with the banner picture, max 3 a day; held letters are not announced; the text and author are never in the message.
+- The author's own test page shows how many letters are waiting and links to the inbox.
+- Home hero text now says the whole loop in one sentence (make a test, put the link in Story, friends answer and write you a letter).
+- Tests: biz (box id), letters (notification), notification-render, e2e (write-letter on the result).
+- Measure next: letter_sent from `src=quiz_result` per answered quiz (share events) and the share of friends who write a letter.
+
+## Welcome picture with text (2026-12-09)
+
+- The welcome message picture now has the headline and the three steps written on it, one image per language (`apps/web/public/bot/welcome_{uz,ru,en}.jpg`), chosen by the user's language.
+
+## Viral loop report (2026-12-09)
+
+- Admin > Hisobotlar > "Viral halqa" (also Excel/CSV): published tests, people who answered, share who then wrote the author a letter, share who then made their own test, and the north star (authors with 3+ friends in 7 days), plus a daily chart of answers, letters and new tests. Aggregates only. Test: `reports.test.ts`.
+- Read it after launch: if "answered -> letter" is low, make the letter card on the result screen louder; if "answered -> own test" is low, shorten the create flow.

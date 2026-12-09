@@ -12,6 +12,7 @@ const TITLES: Record<Report['kind'], Record<Lang, string>> = {
   levels: { uz: 'Darajalar hisoboti', ru: 'Отчёт по уровням', en: 'Levels report' },
   regions: { uz: 'Viloyatlar hisoboti', ru: 'Отчёт по регионам', en: 'Regions report' },
   growth: { uz: 'O‘sish hisoboti', ru: 'Отчёт по росту', en: 'Growth report' },
+  viral: { uz: 'Viral halqa', ru: 'Вирусный цикл', en: 'Viral loop' },
   adimpact: {
     uz: 'Reklama tarmog‘i ta’siri',
     ru: 'Влияние рекламной сети',
@@ -64,6 +65,13 @@ const HEAD: Record<string, Record<Lang, string>> = {
   group: { uz: 'Guruh', ru: 'Группа', en: 'Group' },
   activeRate: { uz: 'Faol ulushi, %', ru: 'Доля активных, %', en: 'Active share, %' },
   plays: { uz: 'O‘yinlar', ru: 'Игры', en: 'Plays' },
+  step: { uz: 'Qadam', ru: 'Шаг', en: 'Step' },
+  people: { uz: 'Odamlar / testlar', ru: 'Люди / тесты', en: 'People / tests' },
+  rate: {
+    uz: 'Javob berganlardan ulushi, %',
+    ru: 'Доля ответивших, %',
+    en: 'Share of those who answered, %',
+  },
   returnRate: { uz: 'Qaytish ulushi, %', ru: 'Доля вернувшихся, %', en: 'Came-back share, %' },
 };
 

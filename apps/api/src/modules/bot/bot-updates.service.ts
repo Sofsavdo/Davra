@@ -147,7 +147,7 @@ export class BotUpdatesService implements OnModuleInit {
 
     const text = botText(locale, 'welcome', { name: ctx.from.first_name });
     const reply_markup = this.welcomeKeyboard(locale);
-    const photo = botImageUrl(links, 'welcome');
+    const photo = botImageUrl(links, 'welcome', locale);
     if (photo) {
       try {
         await ctx.replyWithPhoto(photo, { caption: text, reply_markup });

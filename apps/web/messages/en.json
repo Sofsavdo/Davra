@@ -31,7 +31,7 @@
     "predictions": "TAXMIN",
     "externalGames": "Partner games",
     "heroTitle": "How well do you know your friends?",
-    "heroText": "Find out with the BIZ test!",
+    "heroText": "Make a test in a minute and put the link in your Story: friends answer and write you a secret letter.",
     "moreGames": "All games",
     "resumeDraft": "Continue your unfinished test",
     "quickPlay": "Quick games",
@@ -278,6 +278,9 @@
     "you": "you",
     "createYours": "Now create yours",
     "createHint": "1 minute. See how well your friends know you.",
+    "writeLetterTitle": "Write a secret letter to {name}",
+    "writeLetterHint": "You can stay anonymous. {name} will try to guess who wrote it.",
+    "writeLetterButton": "Write a letter",
     "notFound": "Test not found or deleted.",
     "recapTitle": "What did {name} really pick?",
     "recapYou": "You",
@@ -298,6 +301,10 @@
     "copied": "Link copied",
     "storyGuide": "Link copied. Add the image to your Story, tap the “Link” sticker and paste it.",
     "friends": "{count} friends answered",
+    "lettersWaiting": "{count} secret letters are waiting",
+    "lettersWaitingHint": "Who wrote them? One word opens every day.",
+    "lettersNone": "Want secret letters from your friends?",
+    "lettersOpen": "Open letters",
     "results": "Results",
     "editAnswers": "Change my answers",
     "editWarning": "If you change your answers, your friends’ scores will be recalculated. Continue?",
@@ -1174,7 +1181,8 @@
         "levels": "Levels",
         "regions": "Regions",
         "growth": "Growth sources",
-        "adimpact": "Ad network impact"
+        "adimpact": "Ad network impact",
+        "viral": "Viral loop"
       },
       "about": {
         "prizes": "How many of each prize are in stock, given, used or expired. The chart shows codes given and used per day.",
@@ -1185,14 +1193,16 @@
         "levels": "How many players are on each level.",
         "regions": "Players by region: all, new in the period and active in the last 7 days.",
         "growth": "Where new players came from and how many came back the next day. The ad network's effect on groups is not measured here.",
-        "adimpact": "Players who signed up after the ad network was switched on are split into two groups: those who see ads and a control group (~10 %) who never do. Next-day return and activity are compared. Only players at least one day old are counted."
+        "adimpact": "Players who signed up after the ad network was switched on are split into two groups: those who see ads and a control group (~10 %) who never do. Next-day return and activity are compared. Only players at least one day old are counted.",
+        "viral": "The core loop: a friend answers a test, then writes the author a secret letter or makes their own test. The share is of the people who answered. The north star is authors who got 3+ friends in the last 7 days."
       },
       "chartTitle": {
         "prizes": "Prizes per day",
         "ads": "Advertising per day",
         "finance": "Money per day",
         "moderation": "Reports per day",
-        "growth": "New players per day"
+        "growth": "New players per day",
+        "viral": "Answers, letters and new tests per day"
       },
       "series": {
         "given": "Given",
@@ -1202,7 +1212,10 @@
         "invoicedDaily": "Invoiced, UZS",
         "receivedDaily": "Received, UZS",
         "reports": "Reports",
-        "newUsers": "New players"
+        "newUsers": "New players",
+        "answers": "Answers",
+        "letters": "Letters",
+        "newQuizzes": "New tests"
       },
       "cols": {
         "prize": "Prize",
@@ -1244,7 +1257,10 @@
         "returnRate": "Return rate",
         "group": "Group",
         "activeRate": "Active share",
-        "plays": "Plays"
+        "plays": "Plays",
+        "step": "Step",
+        "people": "People / tests",
+        "rate": "Share of those who answered"
       },
       "values": {
         "format": {
@@ -1289,6 +1305,13 @@
         "group": {
           "network": "Sees ads",
           "control": "Control (no ads)"
+        },
+        "step": {
+          "quizzes": "Published tests",
+          "answerers": "Friends (finished a test)",
+          "letterAfter": "…then wrote the author a letter",
+          "createAfter": "…then made their own test",
+          "northStar": "North star: authors with 3+ friends in 7 days"
         }
       },
       "adimpactGap": "The came-back share of players who see ads differs from control by {gap} points (negative = ads reduce return).",

@@ -12,7 +12,8 @@ export type ReportKind =
   | 'levels'
   | 'regions'
   | 'growth'
-  | 'adimpact';
+  | 'adimpact'
+  | 'viral';
 export type ColType = 'text' | 'int' | 'uzs' | 'pct';
 
 export interface Report {
@@ -46,6 +47,7 @@ export class ReportsService {
     if (kind === 'regions') return this.regions(days);
     if (kind === 'growth') return this.growth(days);
     if (kind === 'adimpact') return this.adImpact(days);
+    if (kind === 'viral') return this.viral(days);
     return this.financeReport(days);
   }
 
@@ -514,6 +516,81 @@ export class ReportsService {
         enough: rows.every((r) => r.users >= MIN_GROUP) ? 1 : 0,
       },
       chart: null,
+    };
+  }
+
+  /**
+   * The core loop in numbers: a friend answers a test, then writes a secret letter to the author and/or
+   * makes their own test. Counts people in the period; the two "after answering" steps are shares of
+   * the people who answered. `northStar` is the TZ 11 headline: authors who got 3+ friends in 7 days.
+   */
+  private async viral(days: number): Promise<Report> {
+    const since = new Date(Date.now() - days * 86_400_000);
+    const week = new Date(Date.now() - 7 * 86_400_000);
+    const [[funnel], [star], perDay] = await Promise.all([
+      this.prisma.$queryRaw<
+        { quizzes: number; answerers: number; letter_after: number; create_after: number }[]
+      >(Prisma.sql`
+        WITH a AS (
+          SELECT qa.user_id, qa.created_at, q.author_id
+          FROM quiz_answers qa JOIN quizzes q ON q.id = qa.quiz_id
+          WHERE qa.created_at >= ${since} AND qa.user_id <> q.author_id)
+        SELECT
+          (SELECT count(*) FROM quizzes WHERE status = 'published' AND published_at >= ${since})::int AS quizzes,
+          (SELECT count(DISTINCT user_id) FROM a)::int AS answerers,
+          (SELECT count(DISTINCT a.user_id) FROM a
+             JOIN letter_boxes b ON b.owner_id = a.author_id
+             JOIN letters l ON l.box_id = b.id AND l.author_id = a.user_id AND l.created_at >= a.created_at
+          )::int AS letter_after,
+          (SELECT count(DISTINCT a.user_id) FROM a
+             JOIN quizzes mine ON mine.author_id = a.user_id AND mine.status = 'published'
+                              AND mine.published_at >= a.created_at
+          )::int AS create_after`),
+      this.prisma.$queryRaw<{ stars: number }[]>(Prisma.sql`
+        SELECT count(*)::int AS stars FROM (
+          SELECT q.author_id FROM quiz_answers qa JOIN quizzes q ON q.id = qa.quiz_id
+          WHERE qa.created_at >= ${week} AND qa.user_id <> q.author_id
+          GROUP BY q.author_id HAVING count(DISTINCT qa.user_id) >= 3) t`),
+      this.prisma.$queryRaw<{ day: string; k: string; n: number }[]>(Prisma.sql`
+        SELECT to_char(d AT TIME ZONE ${TZ}, 'YYYY-MM-DD') AS day, k, count(*)::int AS n FROM (
+          SELECT created_at AS d, 'answers' AS k FROM quiz_answers WHERE created_at >= ${since}
+          UNION ALL SELECT created_at, 'letters' FROM letters WHERE created_at >= ${since}
+          UNION ALL SELECT published_at, 'newQuizzes' FROM quizzes
+                    WHERE status = 'published' AND published_at >= ${since}) x
+        GROUP BY 1, 2`),
+    ]);
+    const f = funnel ?? { quizzes: 0, answerers: 0, letter_after: 0, create_after: 0 };
+    const share = (n: number) => (f.answerers === 0 ? 0 : round1((n / f.answerers) * 100));
+    const labels = this.labels(days);
+    const line = (k: string) =>
+      this.series(
+        labels,
+        perDay.filter((r) => r.k === k).map((r) => ({ day: r.day, n: r.n })),
+      );
+    return {
+      kind: 'viral',
+      days,
+      columns: [
+        { key: 'step', type: 'text' },
+        { key: 'people', type: 'int' },
+        { key: 'rate', type: 'pct' },
+      ],
+      rows: [
+        { step: 'quizzes', people: f.quizzes },
+        { step: 'answerers', people: f.answerers },
+        { step: 'letterAfter', people: f.letter_after, rate: share(f.letter_after) },
+        { step: 'createAfter', people: f.create_after, rate: share(f.create_after) },
+        { step: 'northStar', people: star?.stars ?? 0 },
+      ],
+      totals: null,
+      chart: {
+        labels,
+        series: [
+          { key: 'answers', values: line('answers') },
+          { key: 'letters', values: line('letters') },
+          { key: 'newQuizzes', values: line('newQuizzes') },
+        ],
+      },
     };
   }
 }

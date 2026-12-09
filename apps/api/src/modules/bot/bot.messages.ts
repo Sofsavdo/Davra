@@ -7,6 +7,8 @@ export const BOT_LOCALES = ['uz', 'ru', 'en'] as const;
 export type BotLocale = (typeof BOT_LOCALES)[number];
 
 const uz = {
+  letterReceived:
+    '💌 Senga yangi sirli maktub keldi! Kim yozgan? Har kuni bitta so‘z ochiladi — topib ko‘r.',
   welcome:
     'Salom, {name}! 👋\n\n🏔 Davra — do‘stlar bilan bepul o‘yinlar: do‘stlik testi, BLITZ, so‘z o‘yini, duel va sovrinlar.\n\n👇 Boshlash uchun tugmani bos!',
   welcomeShort: 'Do‘stlar bilan bepul o‘yinlar: do‘stlik testi, BLITZ, duel va sovrinlar.',
@@ -75,6 +77,8 @@ const uz = {
 export type BotMessageKey = keyof typeof uz;
 
 const ru: Record<BotMessageKey, string> = {
+  letterReceived:
+    '💌 Тебе пришло новое тайное письмо! Кто написал? Каждый день открывается одно слово — попробуй угадать.',
   welcome:
     'Привет, {name}! 👋\n\n🏔 Davra — бесплатные игры с друзьями: тест дружбы, BLITZ, игра в слова, дуэли и призы.\n\n👇 Нажми на кнопку, чтобы начать!',
   welcomeShort: 'Бесплатные игры с друзьями: тест дружбы, BLITZ, дуэли и призы.',
@@ -140,6 +144,8 @@ const ru: Record<BotMessageKey, string> = {
 };
 
 const en: Record<BotMessageKey, string> = {
+  letterReceived:
+    '💌 You got a new secret letter! Who wrote it? One word opens every day — try to guess.',
   welcome:
     'Hi, {name}! 👋\n\n🏔 Davra is free games with friends: the friendship test, BLITZ, word games, duels and prizes.\n\n👇 Tap the button to start!',
   welcomeShort: 'Free games with friends: friendship test, BLITZ, duels and prizes.',
