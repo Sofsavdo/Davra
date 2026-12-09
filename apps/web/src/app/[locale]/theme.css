@@ -3154,27 +3154,6 @@ main[aria-busy='true'],
 .hub-rank[data-rank='emperor'] {
   color: #c9a3ff;
 }
-.rank-ladder {
-  display: flex;
-  justify-content: space-between;
-  gap: 4px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.rank-ladder li {
-  display: grid;
-  justify-items: center;
-  gap: 2px;
-  font-size: 0.68rem;
-  opacity: 0.45;
-}
-.rank-ladder li[data-on='true'] {
-  opacity: 1;
-}
-.rank-ladder li[aria-current='step'] span {
-  font-weight: 800;
-}
 .hub-chips .stat-card {
   align-content: start;
 }
@@ -3195,4 +3174,22 @@ main[aria-busy='true'],
 .hub-hero-top .profile-who h1,
 .hub-hero-top .profile-who p {
   text-align: left;
+}
+
+/* Profile: compact stat chips, no footer gap under the last card */
+.hub-chips .flame-badge {
+  width: 48px;
+  height: 48px;
+  border-radius: 16px;
+}
+.hub-chips .flame-badge svg {
+  width: 24px;
+  height: 24px;
+}
+.hub-chips .stat-card {
+  gap: 6px;
+  padding-block: 14px;
+}
+body:has([data-testid='progress']) .legal-links {
+  display: none;
 }

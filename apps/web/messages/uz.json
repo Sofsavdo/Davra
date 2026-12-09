@@ -2417,10 +2417,9 @@
     "levelProgress": "Keyingi darajagacha",
     "toNext": "{rank}gacha {xp} XP qoldi",
     "topRank": "Eng yuqori daraja!",
-    "ladder": "Darajalar",
     "invited": "{n} ta do‘st",
     "inviteCta": "Do‘st chaqirish",
-    "rankingTitle": "Reyting (XP bo‘yicha)",
+    "rankingTitle": "Reyting",
     "scope": {
       "all": "Hammasi",
       "friends": "Do‘stlar"
@@ -2429,20 +2428,17 @@
       "all": "Hali hech kim yo‘q.",
       "friends": "Do‘st chaqiring yoki duelda o‘ynang: ular shu yerda ko‘rinadi."
     },
-    "myPlace": "Siz {rank}-o‘rindasiz ({n} kishidan)",
     "title": "Yutuqlarim",
     "needName": "Yutuqlarni ko‘rish uchun avval ismingizni kiriting.",
     "signIn": "Boshlash",
     "telegramVerified": "Telegram bilan tasdiqlangan",
     "telegramNot": "Telegram ulanmagan: sovrinlar uchun ulang",
     "streakDays": "{days} kun ketma-ket",
-    "streakPlayToday": "Seriyani davom ettirish uchun bugun bitta o‘yin o‘ynang.",
-    "streakNext": "{goal} kunlik mukofotga {days} kun qoldi.",
-    "streakBest": "Eng yaxshi: {days} kun",
     "settings": "Sozlamalar",
     "settingsLetters": "Maktublar: kim yoza oladi",
     "settingsPrizes": "Sovrinlarim",
-    "settingsCards": "Kartalarim"
+    "settingsCards": "Kartalarim",
+    "you": "Siz"
   },
   "rank": {
     "bronze": "Bronza",

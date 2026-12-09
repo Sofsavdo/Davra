@@ -46,11 +46,11 @@ export class ProgressController {
 
   @Get()
   async get(@CurrentUser() user: AuthUser) {
-    const [xp, streak, league, invited, profile] = await Promise.all([
+    const [xp, streak, league, friends, profile] = await Promise.all([
       this.xp.summary(user.id),
       this.streaks.view(user.id),
       this.leagues.view(user.id),
-      this.prisma.user.count({ where: { signupRefUserId: user.id, id: { not: user.id } } }),
+      this.friendIds(user.id),
       this.prisma.user.findUnique({
         where: { id: user.id },
         select: { regionCode: true },
@@ -60,7 +60,8 @@ export class ProgressController {
       xp: { ...xp, rank: rankFor(xp.xpTotal) },
       streak,
       league,
-      invited,
+      // Friends = everybody tied to me by a link, a solved test or a duel (the viewer excluded).
+      invited: friends.size - 1,
       regionCode: profile?.regionCode ?? null,
     };
   }
@@ -100,12 +101,21 @@ export class ProgressController {
     };
   }
 
-  /** People the viewer is tied to by a link: who invited them, whom they invited, duel opponents. */
+  /**
+   * People the viewer is tied to: who invited them, whom they invited, people who solved their
+   * BIZ tests, and duel opponents. The viewer is always in the set.
+   */
   private async friendIds(userId: string): Promise<Set<string>> {
     const rows = await this.prisma.$queryRaw<{ id: string }[]>`
       SELECT id FROM users WHERE signup_ref_user_id = ${userId}::uuid
       UNION SELECT signup_ref_user_id FROM users
         WHERE id = ${userId}::uuid AND signup_ref_user_id IS NOT NULL
+      UNION SELECT a.user_id FROM quiz_answers a
+        JOIN quizzes q ON q.id = a.quiz_id
+        WHERE q.author_id = ${userId}::uuid AND a.user_id <> ${userId}::uuid
+      UNION SELECT q.author_id FROM quiz_answers a
+        JOIN quizzes q ON q.id = a.quiz_id
+        WHERE a.user_id = ${userId}::uuid AND q.author_id <> ${userId}::uuid
       UNION SELECT other.user_id FROM duel_plays mine
         JOIN duel_plays other ON other.duel_id = mine.duel_id AND other.user_id <> mine.user_id
         WHERE mine.user_id = ${userId}::uuid

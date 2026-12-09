@@ -167,6 +167,21 @@ describe('Streaks and weekly leagues (TZ 2.3)', () => {
     for (const d of ['2026-12-06', '2026-12-07']) await streaks.count(b.id, d);
     expect(await streaks.remindBurning(new Date('2026-12-08T14:00:00Z'))).toBe(1);
   });
+  it('counts people who solved my test as friends', async () => {
+    const a = await guest('Anvar');
+    const b = await guest('Bobur');
+    const q = await prisma.quiz.create({
+      data: {
+        publicId: `q${randomUUID().slice(0, 8)}`,
+        authorId: a.id,
+        lang: 'uz',
+        questionCount: 10,
+      },
+    });
+    await prisma.quizAnswer.create({ data: { quizId: q.id, userId: b.id, choices: [], score: 0 } });
+    expect((await progress(a)).invited).toBe(1);
+    expect((await progress(b)).invited).toBe(1);
+  });
   it('shows rank, invited count and one XP ranking for all, region and friends', async () => {
     const a = await guest('Anvar');
     const b = await guest('Bobur');

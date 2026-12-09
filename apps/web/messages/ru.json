@@ -2417,10 +2417,9 @@
     "levelProgress": "До следующего ранга",
     "toNext": "До ранга «{rank}» осталось {xp} XP",
     "topRank": "Высший ранг!",
-    "ladder": "Ранги",
     "invited": "Друзей: {n}",
     "inviteCta": "Позвать друга",
-    "rankingTitle": "Рейтинг (по XP)",
+    "rankingTitle": "Рейтинг",
     "scope": {
       "all": "Все",
       "friends": "Друзья"
@@ -2429,20 +2428,17 @@
       "all": "Пока никого нет.",
       "friends": "Позовите друга или сыграйте дуэль: они появятся здесь."
     },
-    "myPlace": "Вы на {rank}-м месте (из {n})",
     "title": "Мои достижения",
     "needName": "Чтобы увидеть достижения, сначала введите имя.",
     "signIn": "Начать",
     "telegramVerified": "Подтверждено через Telegram",
     "telegramNot": "Telegram не подключён: подключите для призов",
     "streakDays": "{days} дн. подряд",
-    "streakPlayToday": "Сыграйте сегодня хотя бы раз, чтобы продолжить серию.",
-    "streakNext": "До награды за {goal} дн. осталось {days} дн.",
-    "streakBest": "Рекорд: {days} дн.",
     "settings": "Настройки",
     "settingsLetters": "Письма: кто может писать",
     "settingsPrizes": "Мои призы",
-    "settingsCards": "Мои открытки"
+    "settingsCards": "Мои открытки",
+    "you": "Вы"
   },
   "rank": {
     "bronze": "Бронза",
