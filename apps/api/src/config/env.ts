@@ -129,7 +129,6 @@ export class EnvVars {
   @IsString()
   UPLOAD_DIR: string = './uploads';
 
-
   /** Staging only: lets k6 (header `x-load-test`) skip per-IP rate limits. Leave empty in production. */
   @IsOptional()
   @IsString()
