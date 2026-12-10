@@ -56,3 +56,30 @@ test.describe('streak, level and league screen (TZ 2.3)', () => {
     }
   });
 });
+
+test.describe('a crashed screen recovers itself', () => {
+  test('a render crash reloads the page once, then shows the message with technical details', async ({
+    page,
+  }) => {
+    await page.goto('/start', { waitUntil: 'domcontentloaded' });
+    await page.getByPlaceholder('Ismingni yoz').fill(uniqueName('Crash'));
+    await page.getByRole('button', { name: 'Davom etish' }).click();
+    await page.getByRole('button', { name: 'Saqlab qo‘ydim' }).click();
+    await page.getByTestId('nav-play').click();
+
+    // The server answers with a shape the screen cannot draw: the page itself throws.
+    await page.route('**/api/v1/progress', (route) =>
+      route.fulfill({ contentType: 'application/json', body: JSON.stringify({ xp: null }) }),
+    );
+    let loads = 0;
+    page.on('load', () => loads++);
+    await page.goto('/progress', { waitUntil: 'domcontentloaded' });
+
+    await expect(page.getByTestId('error-state')).toBeVisible();
+    await expect(page.getByTestId('error-details')).not.toBeEmpty();
+    // One automatic reload, never a loop.
+    await page.waitForTimeout(2500);
+    expect(loads).toBeLessThanOrEqual(2);
+    await expect(page.getByTestId('error-state')).toBeVisible();
+  });
+});

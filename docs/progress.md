@@ -1116,3 +1116,9 @@ Owner decision: the only mandatory gate is Davra's own Telegram channel, and onl
 - **Cut:** regions contest shows the top 5 and folds the other 10 into one row; TAXMIN tile is hidden while no question is open; duplicate "no letters yet" lines in Xabarlar; the "Boshlash" button of the custom question count appears only after a number is typed.
 - **Admin gaps closed:** BLITZ and SO'Z TOP question banks (counts + CSV check/apply) and card templates (rename, order, season, on/off) had API but no screen; both are now tabs in Admin → Kontent. Test: `admin.spec.ts`.
 - **Verified:** `pnpm verify` (540 API tests), full Playwright run, Railway production runs `main` (#33) on web/api/worker.
+
+## Crashed screens recover themselves (2026-12-10)
+
+- Owner report: Profil and O'yinlar showed "Nimadir xato ketdi" in production. No 5xx or API error was logged on the server and the screens could not be reproduced with fresh guests, Telegram users, all ranks or ru/en, so the cause is on the device (most likely an old page kept open in the Telegram webview across a deploy, whose scripts no longer match the new server).
+- `error.tsx`: the first crash reloads the page once (guarded by a 60 s `sessionStorage` stamp, never a loop), the retry button does a full reload, the error goes to the console and Sentry, and a "Technical details" fold shows the message so the next report carries the real cause (`states.errorDetails` in uz/ru/en).
+- e2e: `progress.spec.ts` forces a render crash and asserts the message, the details and at most one reload.

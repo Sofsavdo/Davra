@@ -2267,6 +2267,7 @@
     "errorTitle": "Nimadir xato ketdi",
     "errorText": "Qayta urinib ko‘ring. Muammo davom etsa, keyinroq kiring.",
     "retry": "Qayta urinish",
+    "errorDetails": "Texnik ma‘lumot",
     "notFoundTitle": "Sahifa topilmadi",
     "notFoundText": "Bu havola eskirgan yoki noto‘g‘ri.",
     "goHome": "Bosh sahifaga",

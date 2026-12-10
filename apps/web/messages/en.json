@@ -2267,6 +2267,7 @@
     "errorTitle": "Something went wrong",
     "errorText": "Please try again. If it keeps happening, come back later.",
     "retry": "Try again",
+    "errorDetails": "Technical details",
     "notFoundTitle": "Page not found",
     "notFoundText": "This link is outdated or wrong.",
     "goHome": "Go home",
