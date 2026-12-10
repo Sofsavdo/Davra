@@ -60,3 +60,20 @@ test('inside the Telegram Mini App the user is signed in automatically (TZ 3.2)'
   await expect(page.getByTestId('greeting')).toHaveText('Salom, Shahzod!');
   await expect(page.getByText('Telegram ulangan')).toBeVisible();
 });
+
+test('a server that is restarting never turns a Telegram user into an anonymous visitor (TZ 3.2)', async ({
+  page,
+}) => {
+  await mockTelegramScript(page, { first_name: 'Dilnoza' });
+  // A deploy: sign-in and the guest fallback both answer 500 for a while, then the API is back.
+  let failures = 0;
+  await page.route('**/api/v1/auth/telegram', (route) =>
+    failures++ < 2 ? route.fulfill({ status: 500, body: '{}' }) : route.continue(),
+  );
+  await page.route('**/api/v1/auth/guest', (route) => route.fulfill({ status: 500, body: '{}' }));
+  await page.goto('/#tgWebAppData=1', { waitUntil: 'domcontentloaded' });
+  // The guest home (its "Boshlash" button) must never flash up on the way.
+  await expect(page.getByRole('link', { name: 'Boshlash' })).toHaveCount(0);
+  await expect(page.getByTestId('greeting')).toHaveText('Salom, Dilnoza!', { timeout: 15_000 });
+  await expect(page.getByRole('link', { name: 'Boshlash' })).toHaveCount(0);
+});

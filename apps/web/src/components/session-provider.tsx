@@ -33,6 +33,30 @@ const useBrowserLayoutEffect = typeof window === 'undefined' ? useEffect : useLa
 
 type Status = 'loading' | 'anonymous' | 'signed-in';
 
+/**
+ * A deploy restarts the API for a few seconds: the first answers are 5xx or no answer at all. That
+ * must not look like "no account" (the guest home flashed up for a Telegram user, then swapped to
+ * their own). Sign-in retries quietly with these waits, then asks again every few seconds.
+ */
+const BOOT_RETRY_MS = [600, 1200, 2400, 4000, 6000];
+const BOOT_AGAIN_MS = 5000;
+
+function isTransient(error: unknown): boolean {
+  return !(error instanceof ApiError) || error.status >= 500;
+}
+
+async function withBackoff<T>(call: () => Promise<T>, cancelled: () => boolean): Promise<T> {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await call();
+    } catch (error) {
+      const wait = BOOT_RETRY_MS[attempt];
+      if (!isTransient(error) || wait === undefined || cancelled()) throw error;
+      await new Promise((resolve) => setTimeout(resolve, wait));
+    }
+  }
+}
+
 interface SessionValue {
   status: Status;
   me: Me | null;
@@ -106,24 +130,42 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let cancelled = false;
-    (async () => {
+    let timer: number | undefined;
+
+    /** One pass: Telegram sign-in, else the guest token, else anonymous. Returns false to ask again. */
+    const boot = async (): Promise<boolean> => {
       const webApp = await loadTelegramWebApp();
-      if (cancelled) return;
+      if (cancelled) return true;
       if (webApp?.initData) {
         setIsMiniApp(true);
         try {
-          accept(await authApi.telegram(webApp.initData));
-          return;
+          accept(
+            await withBackoff(
+              () => authApi.telegram(webApp.initData),
+              () => cancelled,
+            ),
+          );
+          return true;
         } catch (error) {
           // a blocked Telegram account must not continue as a fresh guest
-          if (error instanceof ApiError && error.code === 'USER_BLOCKED') return;
+          if (error instanceof ApiError && error.code === 'USER_BLOCKED') return true;
+          // A server that is down (a deploy) is not a reason to turn a Telegram user into a guest.
+          if (isTransient(error)) return false;
           // otherwise fall back to the guest flow below
         }
       }
       try {
-        accept(await authApi.resumeGuest());
-      } catch {
-        if (cancelled) return;
+        accept(
+          await withBackoff(
+            () => authApi.resumeGuest(),
+            () => cancelled,
+          ),
+        );
+        return true;
+      } catch (error) {
+        if (cancelled) return true;
+        // Same for a returning person: keep their cached screen and the skeleton, try again soon.
+        if (isTransient(error)) return false;
         if (readStorage(ME_KEY)) {
           writeStorage(ME_KEY, null);
           clearQueryCache();
@@ -132,10 +174,19 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         setStatus('anonymous');
         setAuthReady(true);
         releaseAuthGate();
+        return true;
       }
-    })();
+    };
+
+    const run = () => {
+      void boot().then((done) => {
+        if (!done && !cancelled) timer = window.setTimeout(run, BOOT_AGAIN_MS);
+      });
+    };
+    run();
     return () => {
       cancelled = true;
+      window.clearTimeout(timer);
     };
   }, [accept]);
 

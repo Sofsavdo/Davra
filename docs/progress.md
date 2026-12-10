@@ -1128,3 +1128,9 @@ Owner decision: the only mandatory gate is Davra's own Telegram channel, and onl
 
 - Owner report: the bot's "you got a secret letter" message came with the summit banner, and a letter that arrived yesterday had no word open today. The bot now sends `apps/web/public/bot/letter.jpg` (envelope) for `letter_received` and `letter_word`; the summit banner stays for prizes, milestones, streak rewards and leagues.
 - Word reveal counts Tashkent calendar days (`tashkentDayStart`), so yesterday's letter shows one word from 00:00 today; the 10:00 reminder job selects letters written before today. Unit and integration tests cover both.
+
+## Sign-in survives a restarting API (2026-12-10)
+
+- Owner report: opening the bot showed the guest home first, then switched to the owner's account. The web logs show why: during each deploy `/auth/telegram` and then `/auth/guest` answered 500 for a few seconds, and the session provider read that as "no account" and drew the anonymous home before the retry succeeded.
+- `SessionProvider` now treats 5xx and network failures as transient: sign-in retries with waits of 0.6-6 s, then every 5 s, while the skeleton (or the cached profile) stays on screen; a Telegram user never falls back to a guest because the server is restarting, and a cached profile is not wiped by an outage. Real answers (400/401) still end in the anonymous state.
+- e2e: `onboarding.spec.ts` fails sign-in with 500 twice and asserts the guest "Boshlash" link never shows.
