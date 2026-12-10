@@ -9,9 +9,10 @@ test.describe('streak, level and league screen (TZ 2.3)', () => {
     await page.getByRole('button', { name: 'Davom etish' }).click();
     await page.getByRole('button', { name: 'Saqlab qo‘ydim' }).click();
 
+    // The profile lives in the bottom bar only; the games hub has no second door to it.
     await page.getByTestId('nav-play').click();
-
-    await page.getByTestId('progress-link').click();
+    await expect(page.getByTestId('progress-link')).toHaveCount(0);
+    await page.getByTestId('nav-profile').click();
     await expect(page.getByTestId('progress-level')).toContainText('Bronza');
     await expect(page.getByTestId('streak-current')).toContainText('0 kun');
     await expect(page.getByTestId('progress-league')).toHaveCount(0);
@@ -30,6 +31,10 @@ test.describe('streak, level and league screen (TZ 2.3)', () => {
     await expect(page.getByTestId('hub-xp')).toContainText('0 XP');
     await expect(page.getByTestId('hub-next')).toContainText('Kumushgacha 1000 XP');
     await expect(page.getByTestId('invited-count')).toContainText('0 ta do‘st');
+    // Inviting a friend is one tap on a share link, not a detour into making a test.
+    await page.getByTestId('invite-friend').click();
+    await expect(page.getByTestId('invite-friend')).toContainText('Havola nusxalandi');
+    await expect(page).toHaveURL(/\/progress$/);
 
     // One hero per rank: bronze starts out as the explorer kid.
     await expect(page.getByTestId('hero-avatar').first()).toHaveAttribute('data-rank', 'bronze');
@@ -54,5 +59,32 @@ test.describe('streak, level and league screen (TZ 2.3)', () => {
     if (process.env.SHOT_DIR) {
       await page.screenshot({ path: `${process.env.SHOT_DIR}/hub.png`, fullPage: true });
     }
+  });
+});
+
+test.describe('a crashed screen recovers itself', () => {
+  test('a render crash reloads the page once, then shows the message with technical details', async ({
+    page,
+  }) => {
+    await page.goto('/start', { waitUntil: 'domcontentloaded' });
+    await page.getByPlaceholder('Ismingni yoz').fill(uniqueName('Crash'));
+    await page.getByRole('button', { name: 'Davom etish' }).click();
+    await page.getByRole('button', { name: 'Saqlab qo‘ydim' }).click();
+    await page.getByTestId('nav-play').click();
+
+    // The server answers with a shape the screen cannot draw: the page itself throws.
+    await page.route('**/api/v1/progress', (route) =>
+      route.fulfill({ contentType: 'application/json', body: JSON.stringify({ xp: null }) }),
+    );
+    let loads = 0;
+    page.on('load', () => loads++);
+    await page.goto('/progress', { waitUntil: 'domcontentloaded' });
+
+    await expect(page.getByTestId('error-state')).toBeVisible();
+    await expect(page.getByTestId('error-details')).not.toBeEmpty();
+    // One automatic reload, never a loop.
+    await page.waitForTimeout(2500);
+    expect(loads).toBeLessThanOrEqual(2);
+    await expect(page.getByTestId('error-state')).toBeVisible();
   });
 });

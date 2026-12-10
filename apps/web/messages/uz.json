@@ -2267,6 +2267,7 @@
     "errorTitle": "Nimadir xato ketdi",
     "errorText": "Qayta urinib ko‘ring. Muammo davom etsa, keyinroq kiring.",
     "retry": "Qayta urinish",
+    "errorDetails": "Texnik ma‘lumot",
     "notFoundTitle": "Sahifa topilmadi",
     "notFoundText": "Bu havola eskirgan yoki noto‘g‘ri.",
     "goHome": "Bosh sahifaga",
@@ -2462,6 +2463,8 @@
     "topRank": "Eng yuqori daraja!",
     "invited": "{n} ta do‘st",
     "inviteCta": "Do‘st chaqirish",
+    "inviteText": "Menga sirli maktub yoz — kim yozganini hech kim bilmaydi 👇",
+    "inviteCopied": "Havola nusxalandi",
     "rankingTitle": "Reyting",
     "scope": {
       "all": "Hammasi",

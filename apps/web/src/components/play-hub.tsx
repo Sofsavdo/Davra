@@ -57,7 +57,6 @@ const SECTIONS: { key: 'quick' | 'friends' | 'contest'; tiles: Tile[] }[] = [
     key: 'contest',
     tiles: [
       { key: 'regions', href: '/regions', testid: 'regions-link' },
-      { key: 'progress', href: '/progress', testid: 'progress-link' },
       { key: 'tasks', href: '/tasks', testid: 'tasks-link' },
       { key: 'prizes', href: '/prizes', testid: 'prizes-link', verified: true },
       { key: 'externalGames', href: '/games', testid: 'games-link' },

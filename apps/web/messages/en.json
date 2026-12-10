@@ -2267,6 +2267,7 @@
     "errorTitle": "Something went wrong",
     "errorText": "Please try again. If it keeps happening, come back later.",
     "retry": "Try again",
+    "errorDetails": "Technical details",
     "notFoundTitle": "Page not found",
     "notFoundText": "This link is outdated or wrong.",
     "goHome": "Go home",
@@ -2462,6 +2463,8 @@
     "topRank": "Top rank reached!",
     "invited": "{n} friends",
     "inviteCta": "Invite a friend",
+    "inviteText": "Write me a secret letter — nobody will know who wrote it 👇",
+    "inviteCopied": "Link copied",
     "rankingTitle": "Ranking",
     "scope": {
       "all": "Everyone",

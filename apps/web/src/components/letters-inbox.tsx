@@ -190,7 +190,7 @@ export function LettersInbox() {
     if (!box) return;
     const link = botLink('letter_box', box.publicId, me?.publicId, 'other');
     await navigator.clipboard?.writeText(link).catch(() => undefined);
-    void lettersApi.shareEvent({ objectId: box.publicId, event: 'share', ref: me?.publicId });
+    void lettersApi.shareEvent({ objectId: box.publicId, event: 'share_click', ref: me?.publicId });
     setCopied(true);
   }
 
