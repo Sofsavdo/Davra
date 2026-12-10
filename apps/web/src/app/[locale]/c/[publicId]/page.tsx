@@ -1,7 +1,8 @@
 import { type Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { CardPublicView } from '@/components/card-public-view';
-import { fetchPublicCard, webBaseUrl } from '@/lib/server-api';
+import { ServerRefresh } from '@/components/server-refresh';
+import { fetchPublicCard, loadPublicCard, webBaseUrl } from '@/lib/server-api';
 
 type Params = Promise<{ locale: string; publicId: string }>;
 
@@ -25,11 +26,17 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 export default async function CardPage({ params }: { params: Params }) {
   const { locale, publicId } = await params;
   setRequestLocale(locale);
-  const card = await fetchPublicCard(publicId);
+  const { value: card, unavailable } = await loadPublicCard(publicId);
   const t = await getTranslations('cardMaker');
   return (
     <main className="page">
-      {card ? <CardPublicView card={card} /> : <p className="card">{t('notFound')}</p>}
+      {card ? (
+        <CardPublicView card={card} />
+      ) : unavailable ? (
+        <ServerRefresh />
+      ) : (
+        <p className="card">{t('notFound')}</p>
+      )}
     </main>
   );
 }

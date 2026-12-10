@@ -1,7 +1,8 @@
 import { type Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { MilestoneView } from '@/components/milestone-view';
-import { fetchMilestone, webBaseUrl } from '@/lib/server-api';
+import { ServerRefresh } from '@/components/server-refresh';
+import { fetchMilestone, loadMilestone, webBaseUrl } from '@/lib/server-api';
 
 type Params = Promise<{ locale: string; publicId: string }>;
 
@@ -22,12 +23,14 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 export default async function MilestonePage({ params }: { params: Params }) {
   const { locale, publicId } = await params;
   setRequestLocale(locale);
-  const award = await fetchMilestone(publicId);
+  const { value: award, unavailable } = await loadMilestone(publicId);
   const t = await getTranslations('milestone');
   return (
     <main className="page">
       {award ? (
         <MilestoneView publicId={award.publicId} />
+      ) : unavailable ? (
+        <ServerRefresh />
       ) : (
         <p className="card">{t('notFound')}</p>
       )}
