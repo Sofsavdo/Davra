@@ -9,9 +9,10 @@ test.describe('streak, level and league screen (TZ 2.3)', () => {
     await page.getByRole('button', { name: 'Davom etish' }).click();
     await page.getByRole('button', { name: 'Saqlab qo‘ydim' }).click();
 
+    // The profile lives in the bottom bar only; the games hub has no second door to it.
     await page.getByTestId('nav-play').click();
-
-    await page.getByTestId('progress-link').click();
+    await expect(page.getByTestId('progress-link')).toHaveCount(0);
+    await page.getByTestId('nav-profile').click();
     await expect(page.getByTestId('progress-level')).toContainText('Bronza');
     await expect(page.getByTestId('streak-current')).toContainText('0 kun');
     await expect(page.getByTestId('progress-league')).toHaveCount(0);
@@ -30,6 +31,10 @@ test.describe('streak, level and league screen (TZ 2.3)', () => {
     await expect(page.getByTestId('hub-xp')).toContainText('0 XP');
     await expect(page.getByTestId('hub-next')).toContainText('Kumushgacha 1000 XP');
     await expect(page.getByTestId('invited-count')).toContainText('0 ta do‘st');
+    // Inviting a friend is one tap on a share link, not a detour into making a test.
+    await page.getByTestId('invite-friend').click();
+    await expect(page.getByTestId('invite-friend')).toContainText('Havola nusxalandi');
+    await expect(page).toHaveURL(/\/progress$/);
 
     // One hero per rank: bronze starts out as the explorer kid.
     await expect(page.getByTestId('hero-avatar').first()).toHaveAttribute('data-rank', 'bronze');

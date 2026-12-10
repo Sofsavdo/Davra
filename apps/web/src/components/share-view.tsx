@@ -188,7 +188,7 @@ export function ShareView({ publicId, progress }: { publicId: string; progress: 
     try {
       const box = await lettersApi.mine();
       const webApp = currentTelegramWebApp();
-      void lettersApi.shareEvent({ objectId: box.publicId, event: 'share', ref });
+      void lettersApi.shareEvent({ objectId: box.publicId, event: 'share_click', ref });
       if (isMiniApp && webApp) {
         webApp.openTelegramLink(
           telegramShareUrl(botLink('letter_box', box.publicId, ref, 'telegram'), t('lettersShare')),

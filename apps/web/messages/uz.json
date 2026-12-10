@@ -2463,6 +2463,8 @@
     "topRank": "Eng yuqori daraja!",
     "invited": "{n} ta do‘st",
     "inviteCta": "Do‘st chaqirish",
+    "inviteText": "Menga sirli maktub yoz — kim yozganini hech kim bilmaydi 👇",
+    "inviteCopied": "Havola nusxalandi",
     "rankingTitle": "Reyting",
     "scope": {
       "all": "Hammasi",

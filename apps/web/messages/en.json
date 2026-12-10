@@ -2463,6 +2463,8 @@
     "topRank": "Top rank reached!",
     "invited": "{n} friends",
     "inviteCta": "Invite a friend",
+    "inviteText": "Write me a secret letter — nobody will know who wrote it 👇",
+    "inviteCopied": "Link copied",
     "rankingTitle": "Ranking",
     "scope": {
       "all": "Everyone",
