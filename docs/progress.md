@@ -1134,3 +1134,11 @@ Owner decision: the only mandatory gate is Davra's own Telegram channel, and onl
 - Owner report: opening the bot showed the guest home first, then switched to the owner's account. The web logs show why: during each deploy `/auth/telegram` and then `/auth/guest` answered 500 for a few seconds, and the session provider read that as "no account" and drew the anonymous home before the retry succeeded.
 - `SessionProvider` now treats 5xx and network failures as transient: sign-in retries with waits of 0.6-6 s, then every 5 s, while the skeleton (or the cached profile) stays on screen; a Telegram user never falls back to a guest because the server is restarting, and a cached profile is not wiped by an outage. Real answers (400/401) still end in the anonymous state.
 - e2e: `onboarding.spec.ts` fails sign-in with 500 twice and asserts the guest "Boshlash" link never shows.
+
+## The author's result link survives a deploy (2026-12-10)
+
+- Owner report: the bot's "friend climbed your mountain" message, button "See results", opened the test-taking page instead of the results. Web logs: the owner opened `/q/<id>` at 03:46:25 while the API was being replaced (every `/api/v1/*` call answered 500 for ~20 s), and `GET /quizzes/<id>` was one of them. `AnswerFlow` swallowed that error, so the anonymous copy of the test (`isAuthor: false`) stayed on screen for the author.
+- `AnswerFlow` now waits for the signed-in answer behind a skeleton (max 6 s, so a friend is never blocked), retries 5xx/network errors with growing waits, and refetches when the session is confirmed (`authReady`), not only when the status changes. `AuthorQuizView` retries its own load and shows a skeleton instead of a blank page.
+- Server-rendered public pages (`/q`, `/c`, `/milestone`) tell "missing" from "API unavailable": two short server retries, then a `ServerRefresh` skeleton that re-renders every 2.5 s, instead of "not found" for a real page.
+- e2e: `biz.spec.ts` fails the first two `GET /quizzes/<id>` calls with 500 and asserts the author never sees the test and ends on the share screen.
+- Root cause of most "old screen, then the real one" reports: every merge replaces the API, and the API cannot start before the old one stops because its uploads volume can only be mounted once (about 20-35 s of 5xx per deploy, plus a slow first sign-in). See `docs/ops.md` → Releases.

@@ -2,6 +2,7 @@
 
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
+import { ApiError } from '@/lib/api';
 import { getDeviceId } from '@/lib/storage';
 import { bizApi, type MyResult, type PublicQuiz } from '@/lib/biz';
 import { lettersApi } from '@/lib/letters';
@@ -10,12 +11,16 @@ import { AuthorQuizView } from './author-quiz-view';
 import { ErrorText } from './error-text';
 import { MountainScene } from './mountain-scene';
 import { NameStep } from './name-step';
+import { PageSkeleton } from './page-skeleton';
 import { QuestionCard } from './question-card';
 import { QuestionProgress } from './question-progress';
 import { ResultView } from './result-view';
 import { useSession } from './session-provider';
 import { PlayStage } from './play-stage';
 import { haptic } from '@/lib/telegram';
+
+const VIEWER_RETRY_MS = [700, 1500, 3000, 5000, 8000];
+const VIEWER_WAIT_MS = 6000;
 
 type Phase = 'intro' | 'questions' | 'name' | 'sending' | 'result';
 
@@ -36,7 +41,7 @@ function linkParams(): { ref?: string; src?: string } {
 export function AnswerFlow({ initial }: { initial: PublicQuiz }) {
   const t = useTranslations('quiz');
   const locale = useLocale();
-  const { status } = useSession();
+  const { status, authReady } = useSession();
   const [quiz, setQuiz] = useState(initial);
   const [phase, setPhase] = useState<Phase>('intro');
   const [choices, setChoices] = useState<number[]>([]);
@@ -60,25 +65,48 @@ export function AnswerFlow({ initial }: { initial: PublicQuiz }) {
     void bizApi.shareEvent({ objectId: initial.publicId, event: 'open', ...linkParams() });
   }, [initial.publicId]);
 
-  // Once the session is known, reload with it to learn "already answered" / "this is mine".
+  // Once the session is known, reload with it to learn "already answered" / "this is mine". The
+  // first, anonymous copy cannot tell, so a signed-in person sees a skeleton (not the test) until
+  // this answer arrives. A deploy restarts the API for a few seconds: ask again instead of giving
+  // up, and never hold the page longer than VIEWER_WAIT_MS (a friend is never blocked).
+  const [viewerKnown, setViewerKnown] = useState(false);
   useEffect(() => {
     if (status !== 'signed-in') return;
+    const stop = window.setTimeout(() => setViewerKnown(true), VIEWER_WAIT_MS);
+    return () => window.clearTimeout(stop);
+  }, [status]);
+  useEffect(() => {
+    if (status !== 'signed-in' || !authReady) return;
     let cancelled = false;
-    bizApi
-      .get(initial.publicId)
-      .then((q) => {
-        if (cancelled) return;
-        setQuiz(q);
-        if (q.myResult) {
-          setResult(q.myResult);
-          setPhase('result');
-        }
-      })
-      .catch(() => undefined);
+    let timer: number | undefined;
+    const load = (attempt: number) => {
+      bizApi
+        .get(initial.publicId)
+        .then((q) => {
+          if (cancelled) return;
+          setQuiz(q);
+          if (q.myResult) {
+            setResult(q.myResult);
+            setPhase('result');
+          }
+          setViewerKnown(true);
+        })
+        .catch((error: unknown) => {
+          if (cancelled) return;
+          const transient = !(error instanceof ApiError) || error.status >= 500;
+          if (transient && attempt < VIEWER_RETRY_MS.length) {
+            timer = window.setTimeout(() => load(attempt + 1), VIEWER_RETRY_MS[attempt]);
+          } else {
+            setViewerKnown(true);
+          }
+        });
+    };
+    load(0);
     return () => {
       cancelled = true;
+      window.clearTimeout(timer);
     };
-  }, [status, initial.publicId]);
+  }, [status, authReady, initial.publicId]);
 
   async function submit(all: number[]) {
     setPhase('sending');
@@ -108,6 +136,7 @@ export function AnswerFlow({ initial }: { initial: PublicQuiz }) {
   }
 
   if (quiz.isAuthor) return <AuthorQuizView publicId={quiz.publicId} />;
+  if (status === 'signed-in' && !viewerKnown && phase === 'intro') return <PageSkeleton />;
   if (phase === 'result' && result)
     return (
       <ResultView

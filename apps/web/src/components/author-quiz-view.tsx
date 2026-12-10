@@ -3,16 +3,20 @@
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { Link, useRouter } from '@/i18n/navigation';
+import { ApiError } from '@/lib/api';
 import { lettersApi } from '@/lib/letters';
 import { type AuthorQuiz, bizApi } from '@/lib/biz';
 import { AdSlot } from './ad-slot';
 import { ChannelPostForm } from './channel-post-form';
 import { ConnectTelegram } from './connect-telegram';
 import { ErrorText } from './error-text';
+import { PageSkeleton } from './page-skeleton';
 import { QuestionCard } from './question-card';
 import { LeaderboardList } from './result-view';
 import { useSession } from './session-provider';
 import { ShareView } from './share-view';
+
+const EDIT_RETRY_MS = [700, 1500, 3000, 5000, 8000];
 
 /** Teaser for the secret letters waiting in the author's box: the count only, never the text (TZ 4.2). */
 function LettersTeaser() {
@@ -45,11 +49,32 @@ export function AuthorQuizView({ publicId }: { publicId: string }) {
   const [editing, setEditing] = useState<number | null>(null);
   const [error, setError] = useState<unknown>(null);
 
+  // A deploy restarts the API for a few seconds: ask again quietly before showing an error.
   useEffect(() => {
-    bizApi.edit(publicId).then(setQuiz, setError);
+    let cancelled = false;
+    let timer: number | undefined;
+    const load = (attempt: number) => {
+      bizApi.edit(publicId).then(
+        (q) => !cancelled && setQuiz(q),
+        (e: unknown) => {
+          if (cancelled) return;
+          const transient = !(e instanceof ApiError) || e.status >= 500;
+          if (transient && attempt < EDIT_RETRY_MS.length) {
+            timer = window.setTimeout(() => load(attempt + 1), EDIT_RETRY_MS[attempt]);
+          } else {
+            setError(e);
+          }
+        },
+      );
+    };
+    load(0);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
   }, [publicId]);
 
-  if (!quiz) return <ErrorText error={error} />;
+  if (!quiz) return error ? <ErrorText error={error} /> : <PageSkeleton />;
 
   if (editing !== null) {
     const question = quiz.questions[editing]!;

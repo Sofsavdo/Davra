@@ -181,6 +181,25 @@ test.describe('BIZ friendship test (TZ 4.1, 2.2)', () => {
     await context.close();
   });
 
+  test('the author who opens their test while the API restarts never lands on the test (TZ 4.1)', async ({
+    page,
+  }) => {
+    const publicId = await createQuiz(page, uniqueName('Muallif'));
+    // A deploy: the first answers about this test are 500, then the API is back.
+    let failures = 2;
+    await page.route(`**/api/v1/quizzes/${publicId}`, (route) => {
+      if (route.request().method() === 'GET' && failures-- > 0) {
+        return route.fulfill({ status: 500, body: '{}' });
+      }
+      return route.continue();
+    });
+    await page.goto(`/q/${publicId}`);
+    await page.waitForTimeout(1200);
+    await expect(page.getByTestId('quiz-start')).toHaveCount(0);
+    await expect(page.getByTestId('share-view')).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByTestId('quiz-start')).toHaveCount(0);
+  });
+
   test('an unknown test shows a friendly message', async ({ page }) => {
     await page.goto('/q/AAAAAAAAAA');
     await expect(page.getByText('Test topilmadi yoki o‘chirilgan.')).toBeVisible();

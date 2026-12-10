@@ -27,6 +27,7 @@
 ## Releases
 
 - `main` deploys to Railway; the pre-deploy command applies migrations (`db:deploy`). A migration must be backward compatible with the previous build for one deploy. Never drop or rename a column in the same release that stops using it: first release stops reading and writing it, the next release drops it (expand/contract). The `users.hero_gender` drop on 2026-12-09 broke Telegram sign-in for ~10 s while old pods were still running.
+- **Deploy downtime (known):** the `api` service has a volume (`/data`, uploads), and a Railway volume can be mounted by one deployment at a time, so the old API stops before the new one starts: every deploy is about 20-35 s of 5xx even with the health check set. The web app hides it (sign-in, test and card pages retry), but a person who opens the app in that window sees a skeleton for a while. Batch merges, and do not test right after one. The real fix is to move uploads to S3-compatible storage (`@aws-sdk/client-s3` is in the approved list; Railway buckets are S3-compatible), then remove the volume. Needs the owner's go-ahead (production data move).
 - Partitions: the worker job `analytics-partitions` creates the next 3 months of `analytics_events` and `share_events` every night. If it fails, rows land in the `_default` partition and the next month's partition cannot be created until they are moved.
 
 ## Scaling (2–3 M registered users)
