@@ -1123,3 +1123,8 @@ Owner decision: the only mandatory gate is Davra's own Telegram channel, and onl
 - `error.tsx`: the first crash reloads the page once (guarded by a 60 s `sessionStorage` stamp, never a loop), the retry button does a full reload, the error goes to the console and Sentry, and a "Technical details" fold shows the message so the next report carries the real cause (`states.errorDetails` in uz/ru/en).
 - e2e: `progress.spec.ts` forces a render crash and asserts the message, the details and at most one reload.
 - Follow-up from the owner's second report: the "Yutuqlarim" tile in O'yinlar opened the profile (a second door to the bottom-bar Profil) and is removed; the profile's "Do'st chaqirish" no longer jumps to test creation but opens the Telegram share sheet (or the OS share / copy) with the user's secret-letter link, which carries `ref` (TZ 2.2, 3.2). The letter-box share event sent `share`, which the API rejects (400); it now sends `share_click`.
+
+## Secret letters: envelope picture and calendar-day reveal (2026-12-10)
+
+- Owner report: the bot's "you got a secret letter" message came with the summit banner, and a letter that arrived yesterday had no word open today. The bot now sends `apps/web/public/bot/letter.jpg` (envelope) for `letter_received` and `letter_word`; the summit banner stays for prizes, milestones, streak rewards and leagues.
+- Word reveal counts Tashkent calendar days (`tashkentDayStart`), so yesterday's letter shows one word from 00:00 today; the 10:00 reminder job selects letters written before today. Unit and integration tests cover both.

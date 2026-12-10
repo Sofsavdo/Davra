@@ -1,4 +1,4 @@
-import { type BotLinkConfig, botImageUrl, webAppUrl } from '../bot/bot-links';
+import { type BotImage, type BotLinkConfig, botImageUrl, webAppUrl } from '../bot/bot-links';
 import { type BotLocale, botText, localizedPath } from '../bot/bot.messages';
 
 export interface RenderedMessage {
@@ -9,21 +9,26 @@ export interface RenderedMessage {
 }
 
 /** Turns a stored notification into bot text in the user's language. Payload values are plain text. */
-/** Moments worth a picture: prizes, milestones, streak rewards and league promotions. */
-const WITH_BANNER = new Set([
-  'letter_received',
-  'prize_won',
-  'milestone_reached',
-  'streak_reward',
-  'league_promoted',
-]);
+/**
+ * Moments worth a picture: secret letters get the envelope, prizes, milestones, streak rewards and
+ * league promotions the summit banner.
+ */
+const PICTURE: Record<string, BotImage> = {
+  letter_received: 'letter',
+  letter_word: 'letter',
+  prize_won: 'banner',
+  milestone_reached: 'banner',
+  streak_reward: 'banner',
+  league_promoted: 'banner',
+};
 
 export function renderNotification(
   ...args: Parameters<typeof renderPlain>
 ): RenderedMessage | null {
   const message = renderPlain(...args);
-  if (!message || !WITH_BANNER.has(args[0])) return message;
-  const photo = botImageUrl(args[3], 'banner');
+  const image = PICTURE[args[0]];
+  if (!message || !image) return message;
+  const photo = botImageUrl(args[3], image);
   return photo ? { ...message, photo } : message;
 }
 

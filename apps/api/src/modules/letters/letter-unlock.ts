@@ -103,9 +103,15 @@ function revealableIndexes(tokens: string[]): number[] {
   return out;
 }
 
+/** 00:00 Tashkent of the calendar day that contains `at`. */
+export function tashkentDayStart(at: Date): Date {
+  return new Date(Math.floor((at.getTime() + TZ_OFFSET) / DAY) * DAY - TZ_OFFSET);
+}
+
 /**
- * Daily word reveal: every full day since the letter was written opens one more word, in an order
- * fixed by the letter id (Q6). Hidden words are returned as `null` so the text never leaves the server.
+ * Daily word reveal: every Tashkent calendar day after the day a letter was written opens one more
+ * word (a letter that arrived yesterday shows one word this morning), in an order fixed by the
+ * letter id (Q6). Hidden words are returned as `null` so the text never leaves the server.
  */
 export function revealedWords(
   letterId: string,
@@ -119,7 +125,10 @@ export function revealedWords(
     const kb = createHash('sha256').update(`${letterId}:${b}`).digest('hex');
     return ka < kb ? -1 : 1;
   });
-  const days = Math.max(0, Math.floor((now.getTime() - createdAt.getTime()) / DAY));
+  const days = Math.max(
+    0,
+    Math.round((tashkentDayStart(now).getTime() - tashkentDayStart(createdAt).getTime()) / DAY),
+  );
   const open = new Set(order.slice(0, days));
   return tokens.map((t, i) => (open.has(i) || !/[\p{L}\p{N}]/u.test(t) ? t : null));
 }

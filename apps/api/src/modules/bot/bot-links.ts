@@ -40,7 +40,7 @@ export function webAppUrl(
   return url.toString();
 }
 
-export type BotImage = 'welcome' | 'banner' | 'avatar';
+export type BotImage = 'welcome' | 'banner' | 'letter' | 'avatar';
 
 /** `welcome` has one picture per language, with the headline written on it. */
 

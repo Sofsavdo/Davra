@@ -16,11 +16,14 @@ describe('renderNotification pictures', () => {
     expect(renderNotification('prize_won', {}, 'uz', local)?.photo).toBeUndefined();
   });
 
-  it('announces a secret letter without text, with the banner and the letters button', () => {
+  it('announces a secret letter without text, with the envelope picture and the letters button', () => {
     const m = renderNotification('letter_received', {}, 'uz', https);
     expect(m?.text).toContain('sirli maktub');
-    expect(m?.photo).toBe('https://davra.example/bot/banner.jpg');
+    expect(m?.photo).toBe('https://davra.example/bot/letter.jpg');
     expect(m?.button?.url).toBe('https://davra.example/letters');
+    expect(renderNotification('letter_word', {}, 'uz', https)?.photo).toBe(
+      'https://davra.example/bot/letter.jpg',
+    );
   });
 
   it('keeps routine messages as plain text', () => {
