@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { LettersDailyService } from '../src/modules/letters/letters-daily.service';
+import { tashkentDayStart } from '../src/modules/letters/letter-unlock';
 import { ModerationService } from '../src/modules/moderation/moderation.service';
 import { ContentClassifier } from '../src/modules/moderation/content-classifier';
 import { PrismaService } from '../src/prisma/prisma.service';
@@ -127,9 +128,11 @@ describe('Secret letters and moderation (TZ 4.2, 7.1, 7.2)', () => {
       expect(letter.body).toBeNull();
       expect(letter.authorName).toBeNull();
       expect(JSON.stringify(inbox.body)).not.toContain('Secret words');
-      // Two days later the daily reveal exposes words.
+      // Two Tashkent days later the daily reveal exposes two words.
       await prisma.letter.updateMany({
-        data: { createdAt: new Date(Date.now() - 2.5 * 86_400_000) },
+        data: {
+          createdAt: new Date(tashkentDayStart(new Date()).getTime() - 2 * 86_400_000 + 3_600_000),
+        },
       });
       const later = await http().get('/api/v1/me/letters').set(auth(owner)).expect(200);
       const revealed = (later.body.letters[0].words as (string | null)[]).filter(Boolean);

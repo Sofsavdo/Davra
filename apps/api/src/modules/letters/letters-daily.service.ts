@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { NotificationsService } from '../notifications/notifications.service';
-import { isOpen, revealedWords } from './letter-unlock';
+import { isOpen, revealedWords, tashkentDayStart } from './letter-unlock';
 import { LettersService } from './letters.service';
 
 const BATCH = 500;
@@ -30,7 +30,7 @@ export class LettersDailyService {
         ...(cursor ? { skip: 1, cursor: { id: cursor } } : {}),
         include: {
           letters: {
-            where: { status: 'visible', createdAt: { lte: new Date(now.getTime() - 86_400_000) } },
+            where: { status: 'visible', createdAt: { lt: tashkentDayStart(now) } },
             select: { id: true, body: true, createdAt: true, opensAt: true },
             take: 50,
           },

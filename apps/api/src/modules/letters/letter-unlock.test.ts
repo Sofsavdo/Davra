@@ -85,6 +85,18 @@ describe('daily word reveal (TZ 4.2, Q6)', () => {
     expect([0, 1, 2, 3].map(count)).toEqual([0, 1, 2, 3]);
   });
 
+  it('opens a word at Tashkent midnight, not 24 hours after the letter arrived', () => {
+    // Written 21:00 Tashkent on 1 Dec; at 02:00 Tashkent on 2 Dec (only 5 hours later) one word is open.
+    const evening = new Date('2026-12-01T16:00:00Z');
+    const open = (now: string) =>
+      revealedWords('letter-1', body, evening, new Date(now)).filter(
+        (w) => w !== null && /[\p{L}\p{N}]/u.test(w),
+      ).length;
+    expect(open('2026-12-01T18:59:00Z')).toBe(0); // 23:59 the same Tashkent day
+    expect(open('2026-12-01T19:00:00Z')).toBe(1); // 00:00 next Tashkent day
+    expect(open('2026-12-02T19:00:00Z')).toBe(2);
+  });
+
   it('keeps punctuation-only tokens visible and never reveals past the last word', () => {
     const all = revealedWords('letter-1', body, created, at(30));
     expect(all.join(' ')).toBe(body);
