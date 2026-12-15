@@ -15,6 +15,7 @@ import {
   type QuizStart,
   GroupQuizService,
 } from '../group-play/group-quiz.service';
+import { GroupRewardsService } from '../group-play/group-rewards.service';
 import { BASHORAT_LAST_DAY, bashoratText, pickBashorat, shortName, tashkentDay } from './bashorat';
 import { BashoratService } from './bashorat.service';
 import { addToGroupLink, botImageUrl, miniAppLink, webAppUrl } from './bot-links';
@@ -74,6 +75,7 @@ export class BotUpdatesService implements OnModuleInit {
     private readonly analytics: AnalyticsService,
     private readonly quiz: GroupQuizService,
     private readonly daily: GroupDailyService,
+    private readonly rewards: GroupRewardsService,
   ) {}
 
   onModuleInit(): void {
@@ -376,6 +378,7 @@ export class BotUpdatesService implements OnModuleInit {
       this.logger.warn(`bashorat not sent to chat ${ctx.chat?.id}: ${String(error)}`);
       return;
     }
+    if (isGroup && ctx.chat) await this.rewards.notePlayer(ctx.chat.id, telegramId);
     this.analytics.emit('game_started', {
       platform: 'bot',
       src: isGroup ? 'group' : 'telegram',
@@ -616,9 +619,17 @@ export class BotUpdatesService implements OnModuleInit {
     try {
       if (chat.type === 'group' || chat.type === 'supergroup') {
         // Added to a group: say how to play right away (TZ 4.5).
+        await this.rewards.noteAdder(chat.id, update.from.id);
         await ctx.api.sendMessage(chat.id, botText(locale, 'groupAdded'), {
           reply_markup: this.groupKeyboard(locale),
         });
+        // When a prize is set, the adder learns privately what brings it (Q121).
+        const hint = await this.rewards.hint(locale, title ?? '');
+        if (hint) {
+          await ctx.api
+            .sendMessage(update.from.id, hint)
+            .catch((error: unknown) => this.logger.warn(`reward hint not sent: ${String(error)}`));
+        }
       } else if (chat.type === 'channel' && mapped === 'administrator') {
         // Made a channel admin: tell the person who did it what to do next (TZ 2.1).
         await ctx.api.sendMessage(

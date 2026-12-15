@@ -20,6 +20,7 @@ import {
   quizPoints,
   roundId,
 } from './group-quiz';
+import { GroupRewardsService } from './group-rewards.service';
 import { chatGone, withRetryAfter } from './telegram-retry';
 
 /** A round's Redis state outlives its few minutes of play by a wide margin, then disappears. */
@@ -64,6 +65,7 @@ export class GroupQuizService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly bots: BotService,
+    private readonly rewards: GroupRewardsService,
     @Inject(REDIS) private readonly redis: Redis,
     @Inject(GROUP_PLAY) private readonly queue: Queue,
   ) {}
@@ -131,6 +133,7 @@ export class GroupQuizService {
     await this.redis.expire(keys.answers(rid, n), ROUND_TTL_SEC);
     await this.redis.hset(keys.names(rid), String(telegramId), name);
     await this.redis.expire(keys.names(rid), ROUND_TTL_SEC);
+    await this.rewards.notePlayer(round.chatId, telegramId);
     return 'accepted';
   }
 

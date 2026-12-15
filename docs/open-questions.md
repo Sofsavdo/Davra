@@ -260,3 +260,14 @@ daily post are jobs on the new `group-play` queue). Open: (1) whether 18:00 is t
 groups should be able to pick theirs; (2) the group's language is the one of whoever added the bot (Uzbek if
 unknown), so a per-group language setting may be needed; (3) whether quiz points should count toward the
 player's Davra profile or a group ranking; (4) ru and en texts need a native-speaker read.
+
+## Q121 — Reward for adding Davra to a group (owner request 2026-12-15)
+
+The owner asked that sharing should earn something, at little cost. Built: whoever first adds the bot to a
+group gets the prize set in `group_add.prize` (a Sellzen voucher through the normal prize pipeline: anti-fraud,
+staff review for new accounts, stock, winner message) once the group comes alive: at least
+`group_add.min_members` (10) members and `group_add.min_players` (5) other people who answered a quiz question or
+got a prediction there within 7 days. Once per group (re-adding does not count), at most
+`group_add.max_per_month` (3) per person. Off until the owner sets the prize id in admin settings; while it is
+set, the adder gets a private note saying what brings the gift. Open: (1) which Sellzen prize to use (e.g. a
+7-day Premium voucher) and how much stock; (2) whether the thresholds fit real groups.

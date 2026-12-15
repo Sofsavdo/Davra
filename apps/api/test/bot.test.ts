@@ -6,6 +6,9 @@ import { BASHORAT_LAST_DAY, tashkentDay } from '../src/modules/bot/bashorat';
 import { BotService } from '../src/modules/bot/bot.service';
 import { GroupDailyService } from '../src/modules/group-play/group-daily.service';
 import { GroupQuizService } from '../src/modules/group-play/group-quiz.service';
+import { GroupRewardsService } from '../src/modules/group-play/group-rewards.service';
+import { PrizesService } from '../src/modules/prizes/prizes.service';
+import { SettingsService } from '../src/modules/settings/settings.service';
 import { NotificationProcessor } from '../src/modules/notifications/notification.processor';
 import { NotificationsService } from '../src/modules/notifications/notifications.service';
 import { PrismaService } from '../src/prisma/prisma.service';
@@ -539,6 +542,100 @@ describe('Telegram bot and notifications (TZ 3.3, 9.2)', () => {
       expect(calls.filter((c) => c.method === 'deleteMessage')).toHaveLength(2);
       // After the prediction season the post offers only the quiz.
       expect(JSON.stringify(lastCall('sendMessage')!.payload.reply_markup)).not.toContain('bs:get');
+    });
+
+    it('rewards whoever added the bot once enough other people play in the group (Q121)', async () => {
+      const settings = app.get(SettingsService);
+      const prizes = app.get(PrizesService);
+      const rewards = app.get(GroupRewardsService);
+      const sponsor = await prisma.sponsor.create({
+        data: {
+          name: 'Sellzen',
+          contactName: 'A',
+          phone: '+998901234567',
+          email: 's@x.test',
+          status: 'approved',
+        },
+      });
+      const prize = await prisma.prize.create({
+        data: {
+          sponsorId: sponsor.id,
+          code: 'premium7',
+          name: 'Sellzen Premium 7 kun',
+          validityDays: 30,
+          limitMode: 'manual',
+          dailyMax: 1000,
+          inventory: { create: {} },
+        },
+      });
+      await prizes.importCsv(prize.id, 'codes.csv', 'code\nGA-1\nGA-2', null);
+      await prizes.setTodayLimit(prize.id, 1000, '00000000-0000-4000-8000-000000000000');
+      const adder = await prisma.user.create({
+        data: {
+          publicId: 'ga000001',
+          displayName: 'Adder',
+          isTelegramVerified: true,
+          lastActiveAt: new Date(),
+          telegramIdentity: { create: { telegramId: 5060n } },
+        },
+      });
+      try {
+        // Off by default: no prize set, no hint and no award.
+        expect(await rewards.run()).toEqual({ checked: 0, awarded: 0, held: 0 });
+        await settings.set('group_add.prize', prize.id);
+        await settings.set('group_add.min_players', 2);
+        await settings.set('group_add.min_members', 3);
+        let memberCount = 12;
+        responder = (call) =>
+          call.method === 'getChatMemberCount' ? { ok: true, result: memberCount } : undefined;
+
+        const group = { id: -100830, type: 'supergroup', title: 'Qo‘shnilar' };
+        await update({
+          my_chat_member: {
+            chat: group,
+            from: from(5060),
+            date: 0,
+            old_chat_member: {
+              status: 'left',
+              user: { id: 123456, is_bot: true, first_name: 'Davra' },
+            },
+            new_chat_member: {
+              status: 'member',
+              user: { id: 123456, is_bot: true, first_name: 'Davra' },
+            },
+          },
+        }).expect(200);
+        const hint = sends().find((c) => c.payload.chat_id === 5060)!;
+        expect(hint.payload.text).toContain('Qo‘shnilar');
+        expect(hint.payload.text).toContain('Sellzen Premium 7 kun');
+
+        expect(await rewards.run()).toMatchObject({ checked: 1, awarded: 0 });
+
+        await seedQuestions();
+        await update(tap(5061, group, 'gq:start', 'Ali')).expect(200);
+        const [, , rid] = answerButtons(lastCall('sendMessage')!)[0]!.split(':');
+        // The adder's own answer does not count toward the reward.
+        await update(tap(5060, group, `gq:a:${rid}:0:0`, 'Adder')).expect(200);
+        await update(tap(5061, group, `gq:a:${rid}:0:1`, 'Ali')).expect(200);
+        expect(await rewards.run()).toMatchObject({ awarded: 0 });
+
+        // Enough players, but too small a group: still nothing.
+        await update(tap(5062, group, `gq:a:${rid}:0:2`, 'Vali')).expect(200);
+        memberCount = 2;
+        expect(await rewards.run()).toMatchObject({ awarded: 0 });
+
+        memberCount = 12;
+        expect(await rewards.run()).toMatchObject({ awarded: 1 });
+        expect(
+          await prisma.voucher.count({ where: { userId: adder.id, source: 'group_add' } }),
+        ).toBe(1);
+        // Once per group.
+        expect(await rewards.run()).toMatchObject({ awarded: 0 });
+      } finally {
+        await settings.set('group_add.prize', '');
+        await settings.set('group_add.min_players', 5);
+        await settings.set('group_add.min_members', 10);
+      }
     });
 
     it('lets only a group admin switch the daily post off and on', async () => {

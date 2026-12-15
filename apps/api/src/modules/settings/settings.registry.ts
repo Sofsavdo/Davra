@@ -178,6 +178,34 @@ export const SETTING_DEFS = {
     max: 36,
     description: 'Prize given to Starter recommendations (Q109)',
   },
+  'group_add.prize': {
+    type: 'string',
+    default: '',
+    max: 36,
+    description: 'Prize (id) for a person whose added group comes alive; empty = no reward (Q121)',
+  },
+  'group_add.min_members': {
+    type: 'int',
+    default: 10,
+    min: 2,
+    max: 10_000,
+    description: 'Members a group needs before adding the bot to it can earn the prize (Q121)',
+  },
+  'group_add.min_players': {
+    type: 'int',
+    default: 5,
+    min: 1,
+    max: 200,
+    description:
+      'Different people, not counting the adder, who must play in the group within 7 days (Q121)',
+  },
+  'group_add.max_per_month': {
+    type: 'int',
+    default: 3,
+    min: 1,
+    max: 50,
+    description: 'Group-add prizes one person may get in 30 days (Q121)',
+  },
   'referral.min_active_days': {
     type: 'int',
     default: 2,

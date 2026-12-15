@@ -107,6 +107,8 @@ const uz = {
     'Kunlik o‘yin xabari bu guruhda o‘chirildi. Qayta yoqish uchun pastdagi tugmani bosing.',
   groupDailyOn: 'Kunlik o‘yin xabari yoqildi. Ertadan yana keladi.',
   groupDailyAdminsOnly: 'Buni faqat guruh adminlari o‘zgartira oladi.',
+  groupAddRewardHint:
+    '🎁 Davra’ni “{title}” guruhiga qo‘shganingiz uchun rahmat! {days} kun ichida u yerda kamida {players} kishi viktorina o‘ynasa yoki bashorat olsa, sizga sovg‘a beriladi: {prize}.',
   adsOptedOut: 'Tushunarli, endi reklama xabarlari yuborilmaydi.',
 } as const;
 
@@ -211,6 +213,8 @@ const ru: Record<BotMessageKey, string> = {
     'Ежедневное сообщение с игрой в этой группе отключено. Чтобы включить снова, нажмите кнопку ниже.',
   groupDailyOn: 'Ежедневное сообщение с игрой включено. Следующее придёт завтра.',
   groupDailyAdminsOnly: 'Это могут изменить только администраторы группы.',
+  groupAddRewardHint:
+    '🎁 Спасибо, что добавили Davra в группу «{title}»! Если за {days} дней там сыграют в викторину или получат предсказание хотя бы {players} человек, вы получите подарок: {prize}.',
   adsOptedOut: 'Готово, рекламные сообщения больше не придут.',
 };
 
@@ -315,6 +319,8 @@ const en: Record<BotMessageKey, string> = {
     'The daily game post is off in this group. Tap the button below to turn it back on.',
   groupDailyOn: 'The daily game post is on. The next one comes tomorrow.',
   groupDailyAdminsOnly: 'Only group admins can change this.',
+  groupAddRewardHint:
+    '🎁 Thanks for adding Davra to “{title}”! If at least {players} people play the quiz or get a prediction there within {days} days, you get a gift: {prize}.',
   adsOptedOut: 'Done — you will not get ad messages any more.',
 };
 

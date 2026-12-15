@@ -1168,3 +1168,14 @@ Owner decision: the only mandatory gate is Davra's own Telegram channel, and onl
 - Group welcome, prediction posts and the command menu now offer the quiz.
 - Analytics: `game_started` with `game: group_quiz` and `chat: group|private`.
 - Verify: unit `group-play/group-quiz.test.ts`; integration in `test/bot.test.ts` (Q120 block).
+
+## Reward for adding Davra to a group (2026-12-15, Q121)
+
+- `group-play/group-rewards.service.ts`: players are noted per group (quiz answers, group predictions), the
+  first adder is noted when the bot joins; an hourly `group-rewards` job (group-play queue) awards the prize
+  in `group_add.prize` through `PrizeAwardService` with key `group_add:<chatId>`.
+- New settings: `group_add.prize` (empty = off), `group_add.min_members` (10), `group_add.min_players` (5),
+  `group_add.max_per_month` (3).
+- The adder gets a private note on join while a prize is set (uz/ru/en).
+- `prizes/prize-award.module.ts`: worker-safe module (award, fraud, voucher assignment) so the worker can award without the admin controllers.
+- Verify: integration test "rewards whoever added the bot…" in `test/bot.test.ts`; `test/worker.test.ts` boots the worker.
