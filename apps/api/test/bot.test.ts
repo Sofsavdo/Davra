@@ -2,7 +2,13 @@ import { type INestApplication } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { BASHORAT_LAST_DAY, tashkentDay } from '../src/modules/bot/bashorat';
 import { BotService } from '../src/modules/bot/bot.service';
+import { GroupDailyService } from '../src/modules/group-play/group-daily.service';
+import { GroupQuizService } from '../src/modules/group-play/group-quiz.service';
+import { GroupRewardsService } from '../src/modules/group-play/group-rewards.service';
+import { PrizesService } from '../src/modules/prizes/prizes.service';
+import { SettingsService } from '../src/modules/settings/settings.service';
 import { NotificationProcessor } from '../src/modules/notifications/notification.processor';
 import { NotificationsService } from '../src/modules/notifications/notifications.service';
 import { PrismaService } from '../src/prisma/prisma.service';
@@ -337,6 +343,325 @@ describe('Telegram bot and notifications (TZ 3.3, 9.2)', () => {
         (await prisma.telegramIdentity.findUniqueOrThrow({ where: { userId: user.id } }))
           .botBlockedAt,
       ).not.toBeNull();
+    });
+  });
+
+  describe('2027 bashorat in groups (Q119)', () => {
+    const seasonOver = tashkentDay(new Date()) > BASHORAT_LAST_DAY;
+    const press = (id: number, chat: Record<string, unknown>) => ({
+      callback_query: {
+        id: `cb-${updateId}`,
+        from: from(id),
+        chat_instance: 'ci',
+        data: 'bs:get',
+        message: { message_id: 1, date: Math.floor(Date.now() / 1000), chat, text: 'x' },
+      },
+    });
+
+    it.skipIf(seasonOver)(
+      'posts one prediction per person a day, with buttons that spread it',
+      async () => {
+        const group = { id: -100790, type: 'supergroup', title: 'Oila' };
+        await update(startMessage(5030, '/bashorat', group)).expect(200);
+        const first = lastCall('sendMessage')!;
+        expect(first.payload.chat_id).toBe(-100790);
+        expect(first.payload.text).toContain('Sardor, 2027 yil uchun bashoratingiz');
+        const buttons = JSON.stringify(first.payload.reply_markup);
+        expect(buttons).toContain('bs:get');
+        expect(buttons).toContain('startgroup=bashorat');
+
+        await update(startMessage(5030, '/bashorat', group)).expect(200);
+        expect(lastCall('sendMessage')!.payload.text).toBe(
+          'Sardor, bugungi bashoratingiz yuqorida ✨ Ertaga yangisi chiqadi.',
+        );
+      },
+    );
+
+    it.skipIf(seasonOver)(
+      'posts the presser’s own prediction, then answers a second press privately',
+      async () => {
+        const group = { id: -100791, type: 'group', title: '9-V' };
+        await update(press(5031, group)).expect(200);
+        expect(lastCall('sendMessage')!.payload.text).toContain('2027 yil uchun bashoratingiz');
+        const sends = calls.filter((c) => c.method === 'sendMessage').length;
+        await update(press(5031, group)).expect(200);
+        expect(calls.filter((c) => c.method === 'sendMessage').length).toBe(sends);
+        expect(lastCall('answerCallbackQuery')!.payload).toMatchObject({ show_alert: true });
+      },
+    );
+
+    it.skipIf(seasonOver)('gives the first prediction from an add-to-group link', async () => {
+      const group = { id: -100792, type: 'group', title: 'Kursdoshlar' };
+      await update(startMessage(5032, '/start bashorat', group)).expect(200);
+      expect(lastCall('sendMessage')!.payload.text).toContain('2027 yil uchun bashoratingiz');
+    });
+
+    it.runIf(seasonOver)('says the season is over after its last day', async () => {
+      const group = { id: -100793, type: 'group', title: 'Oila' };
+      await update(startMessage(5033, '/bashorat', group)).expect(200);
+      expect(lastCall('sendMessage')!.payload.text).toContain('mavsumi tugadi');
+    });
+  });
+
+  describe('button quiz and daily post in groups (Q120)', () => {
+    const tap = (id: number, chat: Record<string, unknown>, data: string, name = 'Sardor') => ({
+      callback_query: {
+        id: `cb-${updateId}`,
+        from: from(id, { first_name: name }),
+        chat_instance: 'ci',
+        data,
+        message: { message_id: 1, date: Math.floor(Date.now() / 1000), chat, text: 'x' },
+      },
+    });
+    const seedQuestions = (count = 5) =>
+      prisma.blitzQuestion.createMany({
+        data: Array.from({ length: count }, (_, i) => ({
+          category: 'general',
+          lang: 'uz',
+          text: `Savol matni ${i}`,
+          options: ['a', 'b', 'c', 'd'],
+          correct: i % 4,
+        })),
+      });
+    const sends = () => calls.filter((c) => c.method === 'sendMessage');
+    const answerButtons = (call: ApiCall) =>
+      (
+        call.payload.reply_markup as { inline_keyboard: { callback_data: string }[][] }
+      ).inline_keyboard[0]!.map((b) => b.callback_data);
+    const correctFor = async (call: ApiCall) => {
+      const text = String(call.payload.text);
+      const rows = await prisma.blitzQuestion.findMany();
+      return rows.find((r) => text.includes(r.text))!.correct;
+    };
+
+    it('plays five questions with buttons, scores the fastest right answer, and frees the chat', async () => {
+      await seedQuestions();
+      const group = { id: -100800, type: 'supergroup', title: 'Sinf' };
+      await update(tap(5040, group, 'gq:start')).expect(200);
+      const first = lastCall('sendMessage')!;
+      expect(first.payload.chat_id).toBe(-100800);
+      expect(first.payload.text).toContain('Sardor viktorina boshladi');
+      expect(first.payload.text).toContain('Savol 1/5');
+      const buttons = answerButtons(first);
+      expect(buttons).toHaveLength(4);
+      const [, , rid] = buttons[0]!.split(':');
+      // The correct answer is never in what the group sees.
+      expect(JSON.stringify(first.payload)).not.toContain('correct');
+
+      await update(tap(5041, group, 'gq:start')).expect(200);
+      expect(lastCall('answerCallbackQuery')!.payload).toMatchObject({ show_alert: true });
+      expect(sends()).toHaveLength(1);
+
+      const right = await correctFor(first);
+      const wrong = (right + 1) % 4;
+      await update(tap(5041, group, `gq:a:${rid}:0:${right}`, 'Ali')).expect(200);
+      expect(lastCall('answerCallbackQuery')!.payload.text).toContain('qabul qilindi');
+      await update(tap(5041, group, `gq:a:${rid}:0:${wrong}`, 'Ali')).expect(200);
+      expect(lastCall('answerCallbackQuery')!.payload.text).toContain('javob berib bo‘ldingiz');
+      await update(tap(5042, group, `gq:a:${rid}:0:${wrong}`, 'Vali')).expect(200);
+
+      const quiz = app.get(GroupQuizService);
+      await quiz.close(rid!, 0);
+      const edit = lastCall('editMessageText')!;
+      expect(edit.payload.chat_id).toBe(-100800);
+      expect(edit.payload.text).toContain('To‘g‘ri javob');
+      expect(edit.payload.text).toContain('Birinchi topganlar: Ali');
+      expect(edit.payload.text).toContain('Javob berganlar: 2');
+      expect(edit.payload.reply_markup).toBeUndefined();
+      expect(lastCall('sendMessage')!.payload.text).toContain('Savol 2/5');
+
+      // A late press and a second close change nothing.
+      await update(tap(5043, group, `gq:a:${rid}:0:${right}`, 'Gul')).expect(200);
+      expect(lastCall('answerCallbackQuery')!.payload.text).toContain('vaqti tugadi');
+      const before = calls.length;
+      await quiz.close(rid!, 0);
+      expect(calls.length).toBe(before);
+
+      for (let n = 1; n < 5; n++) await quiz.close(rid!, n);
+      const board = lastCall('sendMessage')!;
+      expect(board.payload.text).toContain('Viktorina tugadi');
+      expect(board.payload.text).toMatch(/🥇 Ali — 1[0-5]/);
+      expect(board.payload.text).toContain('Vali — 0');
+      expect(JSON.stringify(board.payload.reply_markup)).toContain('gq:start');
+      expect(JSON.stringify(board.payload.reply_markup)).toContain('startgroup=quiz');
+
+      // The round is over: the group can start the next one.
+      await update(tap(5040, group, 'gq:start')).expect(200);
+      expect(lastCall('sendMessage')!.payload.text).toContain('Savol 1/5');
+    });
+
+    it('starts from /viktorina and the add-to-group link, and says so when no questions exist', async () => {
+      const group = { id: -100801, type: 'group', title: 'Oila' };
+      await update(startMessage(5044, '/viktorina', group)).expect(200);
+      expect(lastCall('sendMessage')!.payload.text).toBe(
+        'Viktorina hozir ishlamayapti. Keyinroq urinib ko‘ring.',
+      );
+      await seedQuestions();
+      await update(startMessage(5044, '/start quiz', group)).expect(200);
+      expect(lastCall('sendMessage')!.payload.text).toContain('Savol 1/5');
+    });
+
+    it('posts once a day in each group with buttons, replaces yesterday’s post, and drops groups that removed the bot', async () => {
+      await prisma.botChat.createMany({
+        data: [
+          { chatId: -100810n, type: 'group', title: 'A', status: 'member' },
+          { chatId: -100811n, type: 'supergroup', title: 'B', status: 'administrator' },
+          { chatId: -100812n, type: 'group', title: 'C', status: 'left' },
+          { chatId: -100813n, type: 'channel', title: 'D', status: 'administrator' },
+          { chatId: -100814n, type: 'group', title: 'E', status: 'member' },
+        ],
+      });
+      responder = (call) =>
+        call.method === 'sendMessage' && call.payload.chat_id === -100814
+          ? {
+              ok: false,
+              error_code: 403,
+              description: 'Forbidden: bot was kicked from the group chat',
+            }
+          : undefined;
+      const daily = app.get(GroupDailyService);
+      const day1 = new Date('2026-12-20T13:00:00Z');
+      expect(await daily.run(day1, 0)).toEqual({ sent: 2, skipped: 0, gone: 1 });
+      const posted = sends().map((c) => c.payload.chat_id);
+      expect(posted).toEqual(expect.arrayContaining([-100810, -100811]));
+      const post = sends().find((c) => c.payload.chat_id === -100810)!;
+      expect(post.payload.text).toContain('Bugungi guruh o‘yini');
+      const markup = JSON.stringify(post.payload.reply_markup);
+      expect(markup).toContain('gq:start');
+      expect(markup).toContain('bs:get');
+      expect(markup).toContain('gd:off');
+      expect((await prisma.botChat.findUniqueOrThrow({ where: { chatId: -100814n } })).status).toBe(
+        'kicked',
+      );
+
+      expect(await daily.run(day1, 0)).toMatchObject({ sent: 0, skipped: 2 });
+
+      calls = [];
+      const day2 = new Date('2027-01-20T13:00:00Z');
+      expect(await daily.run(day2, 0)).toMatchObject({ sent: 2 });
+      expect(calls.filter((c) => c.method === 'deleteMessage')).toHaveLength(2);
+      // After the prediction season the post offers only the quiz.
+      expect(JSON.stringify(lastCall('sendMessage')!.payload.reply_markup)).not.toContain('bs:get');
+    });
+
+    it('rewards whoever added the bot once enough other people play in the group (Q121)', async () => {
+      const settings = app.get(SettingsService);
+      const prizes = app.get(PrizesService);
+      const rewards = app.get(GroupRewardsService);
+      const sponsor = await prisma.sponsor.create({
+        data: {
+          name: 'Sellzen',
+          contactName: 'A',
+          phone: '+998901234567',
+          email: 's@x.test',
+          status: 'approved',
+        },
+      });
+      const prize = await prisma.prize.create({
+        data: {
+          sponsorId: sponsor.id,
+          code: 'premium7',
+          name: 'Sellzen Premium 7 kun',
+          validityDays: 30,
+          limitMode: 'manual',
+          dailyMax: 1000,
+          inventory: { create: {} },
+        },
+      });
+      await prizes.importCsv(prize.id, 'codes.csv', 'code\nGA-1\nGA-2', null);
+      await prizes.setTodayLimit(prize.id, 1000, '00000000-0000-4000-8000-000000000000');
+      const adder = await prisma.user.create({
+        data: {
+          publicId: 'ga000001',
+          displayName: 'Adder',
+          isTelegramVerified: true,
+          lastActiveAt: new Date(),
+          telegramIdentity: { create: { telegramId: 5060n } },
+        },
+      });
+      try {
+        // Off by default: no prize set, no hint and no award.
+        expect(await rewards.run()).toEqual({ checked: 0, awarded: 0, held: 0 });
+        await settings.set('group_add.prize', prize.id);
+        await settings.set('group_add.min_players', 2);
+        await settings.set('group_add.min_members', 3);
+        let memberCount = 12;
+        responder = (call) =>
+          call.method === 'getChatMemberCount' ? { ok: true, result: memberCount } : undefined;
+
+        const group = { id: -100830, type: 'supergroup', title: 'Qo‘shnilar' };
+        await update({
+          my_chat_member: {
+            chat: group,
+            from: from(5060),
+            date: 0,
+            old_chat_member: {
+              status: 'left',
+              user: { id: 123456, is_bot: true, first_name: 'Davra' },
+            },
+            new_chat_member: {
+              status: 'member',
+              user: { id: 123456, is_bot: true, first_name: 'Davra' },
+            },
+          },
+        }).expect(200);
+        const hint = sends().find((c) => c.payload.chat_id === 5060)!;
+        expect(hint.payload.text).toContain('Qo‘shnilar');
+        expect(hint.payload.text).toContain('Sellzen Premium 7 kun');
+
+        expect(await rewards.run()).toMatchObject({ checked: 1, awarded: 0 });
+
+        await seedQuestions();
+        await update(tap(5061, group, 'gq:start', 'Ali')).expect(200);
+        const [, , rid] = answerButtons(lastCall('sendMessage')!)[0]!.split(':');
+        // The adder's own answer does not count toward the reward.
+        await update(tap(5060, group, `gq:a:${rid}:0:0`, 'Adder')).expect(200);
+        await update(tap(5061, group, `gq:a:${rid}:0:1`, 'Ali')).expect(200);
+        expect(await rewards.run()).toMatchObject({ awarded: 0 });
+
+        // Enough players, but too small a group: still nothing.
+        await update(tap(5062, group, `gq:a:${rid}:0:2`, 'Vali')).expect(200);
+        memberCount = 2;
+        expect(await rewards.run()).toMatchObject({ awarded: 0 });
+
+        memberCount = 12;
+        expect(await rewards.run()).toMatchObject({ awarded: 1 });
+        expect(
+          await prisma.voucher.count({ where: { userId: adder.id, source: 'group_add' } }),
+        ).toBe(1);
+        // Once per group.
+        expect(await rewards.run()).toMatchObject({ awarded: 0 });
+      } finally {
+        await settings.set('group_add.prize', '');
+        await settings.set('group_add.min_players', 5);
+        await settings.set('group_add.min_members', 10);
+      }
+    });
+
+    it('lets only a group admin switch the daily post off and on', async () => {
+      await prisma.botChat.create({
+        data: { chatId: -100820n, type: 'group', title: 'A', status: 'member' },
+      });
+      const group = { id: -100820, type: 'group', title: 'A' };
+      let status = 'member';
+      responder = (call) =>
+        call.method === 'getChatMember'
+          ? { ok: true, result: { status, user: from(5050) } }
+          : undefined;
+      await update(tap(5050, group, 'gd:off')).expect(200);
+      expect(lastCall('answerCallbackQuery')!.payload.text).toContain('faqat guruh adminlari');
+
+      status = 'administrator';
+      await update(tap(5050, group, 'gd:off')).expect(200);
+      expect(lastCall('editMessageText')!.payload.text).toContain('o‘chirildi');
+      const daily = app.get(GroupDailyService);
+      expect(await daily.run(new Date('2026-12-21T13:00:00Z'), 0)).toMatchObject({
+        sent: 0,
+        skipped: 1,
+      });
+
+      await update(tap(5050, group, 'gd:on')).expect(200);
+      expect(await daily.run(new Date('2026-12-22T13:00:00Z'), 0)).toMatchObject({ sent: 1 });
     });
   });
 

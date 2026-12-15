@@ -5,6 +5,7 @@ import { ChannelPostsModule } from './modules/channel-posts/channel-posts.module
 import { AnalyticsCoreModule } from './modules/analytics/analytics.module';
 import { MilestonesModule } from './modules/milestones/milestones.module';
 import { GroupChallengesModule } from './modules/group-challenges/group-challenges.module';
+import { GroupPlayModule } from './modules/group-play/group-play.module';
 import { BizModule } from './modules/biz/biz.module';
 import { RegionsModule } from './modules/regions/regions.module';
 import { ProgressModule } from './modules/progress/progress.module';
@@ -47,6 +48,7 @@ import { WorkersService } from './workers.service';
     MilestonesModule,
     AnalyticsCoreModule,
     GroupChallengesModule,
+    GroupPlayModule,
   ],
   providers: [WorkersService],
 })

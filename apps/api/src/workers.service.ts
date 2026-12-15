@@ -17,6 +17,9 @@ import { ChannelPostsService } from './modules/channel-posts/channel-posts.servi
 import { AnalyticsService } from './modules/analytics/analytics.service';
 import { MilestonesService } from './modules/milestones/milestones.service';
 import { GroupChallengesService } from './modules/group-challenges/group-challenges.service';
+import { GROUP_DAILY_JOB, GroupDailyService } from './modules/group-play/group-daily.service';
+import { GroupQuizService, QUIZ_CLOSE_JOB } from './modules/group-play/group-quiz.service';
+import { GROUP_REWARDS_JOB, GroupRewardsService } from './modules/group-play/group-rewards.service';
 import { RegionsService } from './modules/regions/regions.service';
 import { StreaksService } from './modules/streaks/streaks.service';
 import { PrizeLifecycleService } from './modules/prizes/prize-lifecycle.service';
@@ -28,10 +31,11 @@ import {
   NotificationProcessor,
   type Outcome,
 } from './modules/notifications/notification.processor';
-import { BROADCAST, MAINTENANCE } from './queues/queues.module';
+import { BROADCAST, GROUP_PLAY, MAINTENANCE } from './queues/queues.module';
 import {
   BROADCAST_QUEUE,
   bullConnection,
+  GROUP_PLAY_QUEUE,
   MAINTENANCE_QUEUE,
   NOTIFICATIONS_QUEUE,
 } from './queues/queues';
@@ -51,6 +55,10 @@ const LEAGUE_CLOSE_CRON = '10 * * * *';
 const GATE_RECHECK_CRON = '*/15 * * * *';
 /** Unclaimed prizes return to stock, old ones expire, reminders go out (TZ 6.3, 6.7). */
 const PRIZE_LIFECYCLE_CRON = '*/10 * * * *';
+/** Daily button post in groups (Q120): early evening, when group chats are most active. */
+const GROUP_DAILY_CRON = '0 18 * * *';
+/** Group-add prizes (Q121): hourly check of groups the bot joined in the last week. */
+const GROUP_REWARDS_CRON = '25 * * * *';
 
 /**
  * BullMQ consumers (TZ 9.2). The notification worker is limited to TELEGRAM_SEND_RATE_PER_SEC
@@ -79,8 +87,12 @@ export class WorkersService implements OnApplicationBootstrap, OnApplicationShut
     private readonly milestones: MilestonesService,
     private readonly analytics: AnalyticsService,
     private readonly groupChallenges: GroupChallengesService,
+    private readonly groupQuiz: GroupQuizService,
+    private readonly groupDaily: GroupDailyService,
+    private readonly groupRewards: GroupRewardsService,
     @Inject(MAINTENANCE) private readonly maintenance: Queue,
     @Inject(BROADCAST) private readonly broadcastQueue: Queue,
+    @Inject(GROUP_PLAY) private readonly groupPlayQueue: Queue,
   ) {}
 
   async onApplicationBootstrap(): Promise<void> {
@@ -207,7 +219,36 @@ export class WorkersService implements OnApplicationBootstrap, OnApplicationShut
       { name: 'broadcast-pump' },
     );
 
-    for (const worker of [notifications, maintenance, broadcast]) {
+    // Question timers must not wait behind the long daily run, so several jobs run side by side.
+    const groupPlay = new Worker(
+      GROUP_PLAY_QUEUE,
+      async (job: Job) => {
+        if (job.name === QUIZ_CLOSE_JOB) {
+          const data = job.data as { rid?: string; n?: number };
+          if (typeof data.rid === 'string' && typeof data.n === 'number') {
+            await this.groupQuiz.close(data.rid, data.n);
+          }
+          return null;
+        }
+        if (job.name === GROUP_DAILY_JOB) return this.groupDaily.run();
+        if (job.name === GROUP_REWARDS_JOB) return this.groupRewards.run();
+        this.logger.warn(`unknown group-play job ${job.name}`);
+        return null;
+      },
+      { connection: bullConnection(url), concurrency: 8 },
+    );
+    await this.groupPlayQueue.upsertJobScheduler(
+      GROUP_DAILY_JOB,
+      { pattern: GROUP_DAILY_CRON, tz: 'Asia/Tashkent' },
+      { name: GROUP_DAILY_JOB },
+    );
+    await this.groupPlayQueue.upsertJobScheduler(
+      GROUP_REWARDS_JOB,
+      { pattern: GROUP_REWARDS_CRON, tz: 'Asia/Tashkent' },
+      { name: GROUP_REWARDS_JOB },
+    );
+
+    for (const worker of [notifications, maintenance, broadcast, groupPlay]) {
       worker.on('failed', (job, error) => {
         this.logger.warn(`${worker.name} job ${job?.id} failed: ${error.message}`);
         reportError(error);

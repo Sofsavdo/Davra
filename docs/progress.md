@@ -1142,3 +1142,40 @@ Owner decision: the only mandatory gate is Davra's own Telegram channel, and onl
 - Server-rendered public pages (`/q`, `/c`, `/milestone`) tell "missing" from "API unavailable": two short server retries, then a `ServerRefresh` skeleton that re-renders every 2.5 s, instead of "not found" for a real page.
 - e2e: `biz.spec.ts` fails the first two `GET /quizzes/<id>` calls with 500 and asserts the author never sees the test and ends on the share screen.
 - Root cause of most "old screen, then the real one" reports: every merge replaces the API, and the API cannot start before the old one stops because its uploads volume can only be mounted once (about 20-35 s of 5xx per deploy, plus a slow first sign-in). See `docs/ops.md` → Releases.
+
+## "2027 bashorat" group command (2026-12-15, Q119)
+
+- `/bashorat` (groups and private chats): one positive 2027 prediction per person per chat per day,
+  same answer on repeat, a new one tomorrow. Texts in uz, ru and en (`bot/bashorat.ts`, `bot.messages.ts`).
+- Buttons: "Predict mine too" (`bs:get`) posts the presser's prediction; a second press that day answers
+  privately with an alert. "Add to your group" uses `?startgroup=bashorat`.
+- Per-group budget of 12 posts a minute in Redis (`BashoratService`); Redis failure lets the post through.
+- Command menu gains `bashorat`; the group welcome mentions it and its first button is the prediction.
+- Analytics: `game_started` with `game: bashorat2027` and `chat: group|private`.
+- Verify: unit tests `bashorat.test.ts`, `bashorat.service.test.ts`; integration in `test/bot.test.ts`.
+
+## Group games without typing: daily button post and in-chat quiz (2026-12-15, Q120)
+
+- Button quiz (`modules/group-play/group-quiz.service.ts`): "🧠 Start the quiz" button, `/viktorina` or
+  `?startgroup=quiz`. Five active BLITZ questions in the starter's language (Uzbek fallback), four answer
+  buttons, one answer per person, 30 s per question. When time is up the worker edits the question once:
+  right answer, first three names, answer count, buttons removed. Then the next question or a leaderboard
+  with "Play again" and "Add to your group". One round per chat at a time, at most 6 an hour.
+- Daily post (`group-daily.service.ts`): 18:00 Tashkent, every group/supergroup where the bot is a member,
+  buttons only; yesterday's post is deleted; 403 marks the chat kicked/left; group admins can switch it off
+  and on with a button. Language follows whoever added the bot.
+- New BullMQ queue `group-play` (worker concurrency 8) with jobs `quiz-close` (delayed) and `group-daily`.
+- Group welcome, prediction posts and the command menu now offer the quiz.
+- Analytics: `game_started` with `game: group_quiz` and `chat: group|private`.
+- Verify: unit `group-play/group-quiz.test.ts`; integration in `test/bot.test.ts` (Q120 block).
+
+## Reward for adding Davra to a group (2026-12-15, Q121)
+
+- `group-play/group-rewards.service.ts`: players are noted per group (quiz answers, group predictions), the
+  first adder is noted when the bot joins; an hourly `group-rewards` job (group-play queue) awards the prize
+  in `group_add.prize` through `PrizeAwardService` with key `group_add:<chatId>`.
+- New settings: `group_add.prize` (empty = off), `group_add.min_members` (10), `group_add.min_players` (5),
+  `group_add.max_per_month` (3).
+- The adder gets a private note on join while a prize is set (uz/ru/en).
+- `prizes/prize-award.module.ts`: worker-safe module (award, fraud, voucher assignment) so the worker can award without the admin controllers.
+- Verify: integration test "rewards whoever added the bot…" in `test/bot.test.ts`; `test/worker.test.ts` boots the worker.

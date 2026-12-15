@@ -31,6 +31,9 @@ describe('bot links (TZ 3.2)', () => {
 
   it('builds the add-to-group and add-to-channel links', () => {
     expect(addToGroupLink(cfg(false))).toBe('https://t.me/davra_bot?startgroup=challenge');
+    expect(addToGroupLink(cfg(false), 'bashorat')).toBe(
+      'https://t.me/davra_bot?startgroup=bashorat',
+    );
     expect(addToChannelLink(cfg(false))).toBe(
       'https://t.me/davra_bot?startchannel&admin=post_messages+edit_messages',
     );
