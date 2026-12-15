@@ -2,6 +2,7 @@ import { type INestApplication } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { BASHORAT_LAST_DAY, tashkentDay } from '../src/modules/bot/bashorat';
 import { BotService } from '../src/modules/bot/bot.service';
 import { NotificationProcessor } from '../src/modules/notifications/notification.processor';
 import { NotificationsService } from '../src/modules/notifications/notifications.service';
@@ -337,6 +338,63 @@ describe('Telegram bot and notifications (TZ 3.3, 9.2)', () => {
         (await prisma.telegramIdentity.findUniqueOrThrow({ where: { userId: user.id } }))
           .botBlockedAt,
       ).not.toBeNull();
+    });
+  });
+
+  describe('2027 bashorat in groups (Q119)', () => {
+    const seasonOver = tashkentDay(new Date()) > BASHORAT_LAST_DAY;
+    const press = (id: number, chat: Record<string, unknown>) => ({
+      callback_query: {
+        id: `cb-${updateId}`,
+        from: from(id),
+        chat_instance: 'ci',
+        data: 'bs:get',
+        message: { message_id: 1, date: Math.floor(Date.now() / 1000), chat, text: 'x' },
+      },
+    });
+
+    it.skipIf(seasonOver)(
+      'posts one prediction per person a day, with buttons that spread it',
+      async () => {
+        const group = { id: -100790, type: 'supergroup', title: 'Oila' };
+        await update(startMessage(5030, '/bashorat', group)).expect(200);
+        const first = lastCall('sendMessage')!;
+        expect(first.payload.chat_id).toBe(-100790);
+        expect(first.payload.text).toContain('Sardor, 2027 yil uchun bashoratingiz');
+        const buttons = JSON.stringify(first.payload.reply_markup);
+        expect(buttons).toContain('bs:get');
+        expect(buttons).toContain('startgroup=bashorat');
+
+        await update(startMessage(5030, '/bashorat', group)).expect(200);
+        expect(lastCall('sendMessage')!.payload.text).toBe(
+          'Sardor, bugungi bashoratingiz yuqorida ✨ Ertaga yangisi chiqadi.',
+        );
+      },
+    );
+
+    it.skipIf(seasonOver)(
+      'posts the presser’s own prediction, then answers a second press privately',
+      async () => {
+        const group = { id: -100791, type: 'group', title: '9-V' };
+        await update(press(5031, group)).expect(200);
+        expect(lastCall('sendMessage')!.payload.text).toContain('2027 yil uchun bashoratingiz');
+        const sends = calls.filter((c) => c.method === 'sendMessage').length;
+        await update(press(5031, group)).expect(200);
+        expect(calls.filter((c) => c.method === 'sendMessage').length).toBe(sends);
+        expect(lastCall('answerCallbackQuery')!.payload).toMatchObject({ show_alert: true });
+      },
+    );
+
+    it.skipIf(seasonOver)('gives the first prediction from an add-to-group link', async () => {
+      const group = { id: -100792, type: 'group', title: 'Kursdoshlar' };
+      await update(startMessage(5032, '/start bashorat', group)).expect(200);
+      expect(lastCall('sendMessage')!.payload.text).toContain('2027 yil uchun bashoratingiz');
+    });
+
+    it.runIf(seasonOver)('says the season is over after its last day', async () => {
+      const group = { id: -100793, type: 'group', title: 'Oila' };
+      await update(startMessage(5033, '/bashorat', group)).expect(200);
+      expect(lastCall('sendMessage')!.payload.text).toContain('mavsumi tugadi');
     });
   });
 

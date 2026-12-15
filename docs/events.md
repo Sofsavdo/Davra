@@ -4,13 +4,13 @@ Draft for owner approval. Names are stable: dashboards and PostHog depend on the
 `analytics_events` (monthly partitions, created ahead by the worker job `analytics-partitions`) and are forwarded to PostHog when
 `POSTHOG_API_KEY` is set. `props` never holds names, free text, Telegram ids or emails; the PostHog `distinct_id` is the internal user id.
 
-| Event            | Emitted by           | When                                                                 | Props                                                    |
-| ---------------- | -------------------- | -------------------------------------------------------------------- | -------------------------------------------------------- |
-| `signup`         | server (auth)        | A new profile is created (guest name step or first Telegram sign-in) | `referred` (bool); `src` column holds the traffic source |
-| `app_open`       | browser, whitelisted | Once per person per local day after the session is restored          | `platform` is `web` or `miniapp`                         |
-| `share_click`    | browser, whitelisted | Reserved for share buttons (the funnel itself is in `share_events`)  | `src`                                                    |
-| `game_started`   | server (game engine) | A game session is created                                            | `game`                                                   |
-| `game_completed` | server (game engine) | A session is finished for the first time                             | `game`, `suspicious`                                     |
+| Event            | Emitted by           | When                                                                   | Props                                                    |
+| ---------------- | -------------------- | ---------------------------------------------------------------------- | -------------------------------------------------------- |
+| `signup`         | server (auth)        | A new profile is created (guest name step or first Telegram sign-in)   | `referred` (bool); `src` column holds the traffic source |
+| `app_open`       | browser, whitelisted | Once per person per local day after the session is restored            | `platform` is `web` or `miniapp`                         |
+| `share_click`    | browser, whitelisted | Reserved for share buttons (the funnel itself is in `share_events`)    | `src`                                                    |
+| `game_started`   | server (game engine) | A game session is created; also a `/bashorat` prediction posted (Q119) | `game` (`bashorat2027` adds `chat`)                      |
+| `game_completed` | server (game engine) | A session is finished for the first time                               | `game`, `suspicious`                                     |
 
 Loop funnels (share → open → play → create) are read from `share_events` (`objectType` × `event`); they are not duplicated here.
 

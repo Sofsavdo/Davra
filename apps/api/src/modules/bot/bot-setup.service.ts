@@ -7,9 +7,9 @@ import { ALLOWED_UPDATES, BotService } from './bot.service';
 
 /** Command list shown in Telegram's menu, per language (TZ 3.3). */
 export const COMMAND_DESCRIPTIONS = {
-  uz: { start: 'Boshlash', lang: 'Til' },
-  ru: { start: 'Начать', lang: 'Язык' },
-  en: { start: 'Start', lang: 'Language' },
+  uz: { start: 'Boshlash', bashorat: '2027 bashorat', lang: 'Til' },
+  ru: { start: 'Начать', bashorat: 'Предсказание на 2027', lang: 'Язык' },
+  en: { start: 'Start', bashorat: '2027 prediction', lang: 'Language' },
 } as const;
 
 /**
@@ -53,8 +53,9 @@ export class BotSetupService implements OnApplicationBootstrap {
       secret_token: this.config.get('TELEGRAM_WEBHOOK_SECRET', { infer: true }),
       allowed_updates: [...ALLOWED_UPDATES],
     });
-    const list = (d: { start: string; lang: string }) => [
+    const list = (d: { start: string; bashorat: string; lang: string }) => [
       { command: 'start', description: d.start },
+      { command: 'bashorat', description: d.bashorat },
       { command: 'lang', description: d.lang },
     ];
     await api.setMyCommands(list(COMMAND_DESCRIPTIONS.uz));

@@ -1142,3 +1142,14 @@ Owner decision: the only mandatory gate is Davra's own Telegram channel, and onl
 - Server-rendered public pages (`/q`, `/c`, `/milestone`) tell "missing" from "API unavailable": two short server retries, then a `ServerRefresh` skeleton that re-renders every 2.5 s, instead of "not found" for a real page.
 - e2e: `biz.spec.ts` fails the first two `GET /quizzes/<id>` calls with 500 and asserts the author never sees the test and ends on the share screen.
 - Root cause of most "old screen, then the real one" reports: every merge replaces the API, and the API cannot start before the old one stops because its uploads volume can only be mounted once (about 20-35 s of 5xx per deploy, plus a slow first sign-in). See `docs/ops.md` → Releases.
+
+## "2027 bashorat" group command (2026-12-15, Q119)
+
+- `/bashorat` (groups and private chats): one positive 2027 prediction per person per chat per day,
+  same answer on repeat, a new one tomorrow. Texts in uz, ru and en (`bot/bashorat.ts`, `bot.messages.ts`).
+- Buttons: "Predict mine too" (`bs:get`) posts the presser's prediction; a second press that day answers
+  privately with an alert. "Add to your group" uses `?startgroup=bashorat`.
+- Per-group budget of 12 posts a minute in Redis (`BashoratService`); Redis failure lets the post through.
+- Command menu gains `bashorat`; the group welcome mentions it and its first button is the prediction.
+- Analytics: `game_started` with `game: bashorat2027` and `chat: group|private`.
+- Verify: unit tests `bashorat.test.ts`, `bashorat.service.test.ts`; integration in `test/bot.test.ts`.

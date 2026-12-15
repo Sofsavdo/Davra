@@ -28,7 +28,7 @@ const uz = {
   inlineQuizDescription: '{count} ta savol · do‘stlik testi',
   inlineCreate: 'Test yaratish',
   groupAdded:
-    'Salom! Men Davra botiman 🎲 Guruhda o‘yin boshlash uchun pastdagi tugmani bosing yoki /challenge yozing (so‘z o‘yini: /challenge words). Hamma bitta kartada bellashadi, natijalar shu yerda yangilanadi.',
+    'Salom! Men Davra botiman 🎲\n\n🔮 /bashorat — har kim 2027 yil uchun o‘z bashoratini oladi.\n🏁 /challenge — guruh chellenji (so‘z o‘yini: /challenge words). Hamma bitta kartada bellashadi.\n\nPastdagi tugmani bosing yoki buyruqni yozing!',
   startChallenge: '🏁 Chellenjni boshlash',
   channelAdded:
     '✅ Bot «{title}» kanalida admin bo‘ldi. Endi testingiz sahifasida «Kanalimga joylash»ga kanal nomini yozing — bot testni joylaydi va natijalarni o‘zi yangilab turadi.',
@@ -71,6 +71,15 @@ const uz = {
   groupChallengeFailed: 'Chellenjni boshlab bo‘lmadi. Birozdan keyin urinib ko‘ring.',
   groupChallengeOnlyGroups: 'Bu buyruq faqat guruhlarda ishlaydi.',
   openGroupChallenge: 'Chellenjni ochish',
+  bashoratHeader: '🔮 {name}, 2027 yil uchun bashoratingiz:',
+  bashoratLuckyMonth: '📅 Eng omadli oyingiz: {month}',
+  bashoratWord: '🌟 Yilingiz so‘zi: {word}',
+  bashoratFooter: 'Har kuni yangi bashorat: ertaga yana /bashorat yozing.',
+  bashoratAlready: '{name}, bugungi bashoratingiz yuqorida ✨ Ertaga yangisi chiqadi.',
+  bashoratBusy: 'Hozir bashoratlar juda ko‘p. Bir daqiqadan keyin bosing.',
+  bashoratEnded: '🔮 2027 bashorat mavsumi tugadi. Davra’da boshqa o‘yinlar kutmoqda!',
+  bashoratButton: '🔮 Menga ham bashorat',
+  bashoratAddGroup: '➕ Guruhingizga qo‘shing',
   adsOptedOut: 'Tushunarli, endi reklama xabarlari yuborilmaydi.',
 } as const;
 
@@ -98,7 +107,7 @@ const ru: Record<BotMessageKey, string> = {
   inlineQuizDescription: 'Вопросов: {count} · тест дружбы',
   inlineCreate: 'Создать тест',
   groupAdded:
-    'Привет! Я бот Davra 🎲 Чтобы начать игру в группе, нажмите кнопку ниже или напишите /challenge (игра в слова: /challenge words). Все соревнуются на одной карточке, результаты обновляются здесь.',
+    'Привет! Я бот Davra 🎲\n\n🔮 /bashorat — каждый получит своё предсказание на 2027 год.\n🏁 /challenge — групповой челлендж (игра в слова: /challenge words). Все соревнуются на одной карточке.\n\nНажмите кнопку ниже или напишите команду!',
   startChallenge: '🏁 Начать челлендж',
   channelAdded:
     '✅ Бот стал админом канала «{title}». Теперь на странице теста в «Опубликовать в канале» укажите канал — бот опубликует тест и сам будет обновлять результаты.',
@@ -140,6 +149,15 @@ const ru: Record<BotMessageKey, string> = {
   groupChallengeFailed: 'Не удалось начать челлендж. Попробуйте позже.',
   groupChallengeOnlyGroups: 'Эта команда работает только в группах.',
   openGroupChallenge: 'Открыть челлендж',
+  bashoratHeader: '🔮 {name}, ваше предсказание на 2027 год:',
+  bashoratLuckyMonth: '📅 Самый удачный месяц: {month}',
+  bashoratWord: '🌟 Слово вашего года: {word}',
+  bashoratFooter: 'Каждый день новое предсказание: завтра снова напишите /bashorat.',
+  bashoratAlready: '{name}, ваше предсказание на сегодня уже выше ✨ Завтра будет новое.',
+  bashoratBusy: 'Сейчас очень много предсказаний. Нажмите через минуту.',
+  bashoratEnded: '🔮 Сезон предсказаний на 2027 год закончился. В Davra ждут другие игры!',
+  bashoratButton: '🔮 И мне предсказание',
+  bashoratAddGroup: '➕ Добавить в свою группу',
   adsOptedOut: 'Готово, рекламные сообщения больше не придут.',
 };
 
@@ -165,7 +183,7 @@ const en: Record<BotMessageKey, string> = {
   inlineQuizDescription: '{count} questions · friendship test',
   inlineCreate: 'Create a test',
   groupAdded:
-    'Hi! I’m the Davra bot 🎲 To start a game in this group, press the button below or type /challenge (word game: /challenge words). Everyone competes on one card and the results update here.',
+    'Hi! I’m the Davra bot 🎲\n\n🔮 /bashorat — everyone gets their own prediction for 2027.\n🏁 /challenge — a group challenge (word game: /challenge words). Everyone competes on one card.\n\nPress a button below or send a command!',
   startChallenge: '🏁 Start a challenge',
   channelAdded:
     '✅ The bot is now an admin of “{title}”. On your test’s page, enter the channel under “Post to my channel” — the bot posts the test and keeps the results up to date.',
@@ -208,6 +226,15 @@ const en: Record<BotMessageKey, string> = {
   groupChallengeFailed: 'Could not start the challenge. Try again later.',
   groupChallengeOnlyGroups: 'This command works in groups only.',
   openGroupChallenge: 'Open the challenge',
+  bashoratHeader: '🔮 {name}, your prediction for 2027:',
+  bashoratLuckyMonth: '📅 Your luckiest month: {month}',
+  bashoratWord: '🌟 Your word of the year: {word}',
+  bashoratFooter: 'A new prediction every day: send /bashorat again tomorrow.',
+  bashoratAlready: '{name}, today’s prediction is above ✨ A new one comes tomorrow.',
+  bashoratBusy: 'Lots of predictions right now. Tap again in a minute.',
+  bashoratEnded: '🔮 The 2027 prediction season is over. Other games are waiting in Davra!',
+  bashoratButton: '🔮 Predict mine too',
+  bashoratAddGroup: '➕ Add to your group',
   adsOptedOut: 'Done — you will not get ad messages any more.',
 };
 

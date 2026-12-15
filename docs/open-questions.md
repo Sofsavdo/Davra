@@ -236,3 +236,13 @@ default today: same adult scale, with the disclaimer); (3) a lawyer should check
 ## Data copy / deletion requests (TZ 10.1) — profile no longer has the box
 
 The owner asked to remove "My data" (copy, delete) from the profile. The privacy policy still promises both. The API (`/me/data-requests`) and the admin queue are untouched. Needs a new entry point (e.g. bot command or a link inside the privacy page). Owner to decide.
+
+## Q119 — "2027 bashorat" group command (owner request 2026-12-15)
+
+The owner chose a New Year group game to grow through Telegram groups. Built: `/bashorat` in groups and
+private chats gives one playful, always-positive 2027 prediction per person per chat per day (derived from
+the Telegram id and the Tashkent date, no database rows, no prizes, no stakes). "Predict mine too" under each
+prediction posts the presser's own; an add-to-group link (`?startgroup=bashorat`) gives the adder the first one.
+At most 12 bot posts a minute per group (Telegram allows 20). Open: (1) the last day is set to 2027-01-14
+(Eski Yangi yil) as a conservative default; (2) whether a daily group summary ("kun qahramoni") and a group
+ranking by region should follow; (3) the texts should get a native-speaker read in ru and en.

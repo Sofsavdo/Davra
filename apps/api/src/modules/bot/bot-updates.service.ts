@@ -7,8 +7,11 @@ import { BroadcastEngineService } from '../broadcast/broadcast-engine.service';
 import { GateService } from '../gate/gate.service';
 import { AuthService } from '../auth/auth.service';
 import { type TelegramUserData } from '../auth/telegram-auth';
+import { AnalyticsService } from '../analytics/analytics.service';
 import { GroupChallengesService } from '../group-challenges/group-challenges.service';
-import { botImageUrl, miniAppLink, webAppUrl } from './bot-links';
+import { BASHORAT_LAST_DAY, bashoratText, pickBashorat, shortName, tashkentDay } from './bashorat';
+import { BashoratService } from './bashorat.service';
+import { addToGroupLink, botImageUrl, miniAppLink, webAppUrl } from './bot-links';
 import {
   type BotLocale,
   botLocale,
@@ -48,6 +51,8 @@ export class BotUpdatesService implements OnModuleInit {
     private readonly gate: GateService,
     private readonly broadcasts: BroadcastEngineService,
     private readonly challenges: GroupChallengesService,
+    private readonly bashorat: BashoratService,
+    private readonly analytics: AnalyticsService,
   ) {}
 
   onModuleInit(): void {
@@ -55,6 +60,8 @@ export class BotUpdatesService implements OnModuleInit {
     bot.command('start', (ctx) => this.onStart(ctx));
     bot.command('lang', (ctx) => this.onLangMenu(ctx));
     bot.command('challenge', (ctx) => this.onChallenge(ctx));
+    bot.command('bashorat', (ctx) => this.onBashorat(ctx));
+    bot.callbackQuery('bs:get', (ctx) => this.onBashoratButton(ctx));
     bot.callbackQuery(/^lang:(uz|ru|en)$/, (ctx) => this.onLangChosen(ctx));
     bot.callbackQuery('gc:start', async (ctx) => {
       await ctx.answerCallbackQuery();
@@ -88,6 +95,11 @@ export class BotUpdatesService implements OnModuleInit {
         await this.onChallenge(ctx, '');
         return;
       }
+      // `?startgroup=bashorat`: the person who added the bot gets the first prediction at once.
+      if (arg === 'bashorat') {
+        await this.onBashorat(ctx);
+        return;
+      }
       await ctx.reply(botText(locale, 'groupAdded'), { reply_markup: this.groupKeyboard(locale) });
       return;
     }
@@ -102,6 +114,10 @@ export class BotUpdatesService implements OnModuleInit {
     if (payload.startsWith('link_')) {
       const ok = await this.auth.confirmLink(payload.slice(5), telegramUser(ctx.from));
       await ctx.reply(botText(locale, ok ? 'linkConfirmed' : 'linkInvalid'));
+      return;
+    }
+    if (payload === 'bashorat') {
+      await this.onBashorat(ctx);
       return;
     }
     if (payload === 'create') {
@@ -160,9 +176,11 @@ export class BotUpdatesService implements OnModuleInit {
     await ctx.reply(text, { reply_markup });
   }
 
-  /** Group buttons: start a challenge right here, or open the app (URL buttons only in groups). */
+  /** Group buttons: a prediction, a challenge right here, or the app (URL buttons only in groups). */
   private groupKeyboard(locale: BotLocale): InlineKeyboard {
     return new InlineKeyboard()
+      .text(botText(locale, 'bashoratButton'), 'bs:get')
+      .row()
       .text(botText(locale, 'startChallenge'), 'gc:start')
       .row()
       .url(botText(locale, 'openApp'), miniAppLink(this.bots.links));
@@ -230,6 +248,105 @@ export class BotUpdatesService implements OnModuleInit {
             ),
           }
         : {}),
+    });
+  }
+
+  /**
+   * `/bashorat` (owner request 2026-12-15, Q119): one playful 2027 prediction per person per chat per
+   * day, posted in the chat so everyone sees it and can press "Predict mine too". Quiet when the group
+   * has used its message budget for the minute.
+   */
+  async onBashorat(ctx: Context): Promise<void> {
+    const chat = ctx.chat;
+    const from = ctx.from;
+    if (!chat || !from) return;
+    const locale = await this.localeFor(from.id);
+    const now = new Date();
+    const day = tashkentDay(now);
+    const isGroup = chat.type === 'group' || chat.type === 'supergroup';
+    if (day > BASHORAT_LAST_DAY) {
+      if (await this.bashorat.allowPost(chat.id, now.getTime())) {
+        await ctx.reply(botText(locale, 'bashoratEnded'), {
+          reply_markup: new InlineKeyboard().url(
+            botText(locale, 'openApp'),
+            miniAppLink(this.bots.links),
+          ),
+        });
+      }
+      return;
+    }
+    const name = shortName(from.first_name);
+    const claim = await this.bashorat.claim(chat.id, from.id, day, now.getTime());
+    if (claim === 'busy') return;
+    if (claim === 'seen') {
+      if (await this.bashorat.allowPost(chat.id, now.getTime())) {
+        await ctx.reply(botText(locale, 'bashoratAlready', { name }));
+      }
+      return;
+    }
+    await this.postBashorat(ctx, locale, name, from.id, day, isGroup);
+  }
+
+  /** "Predict mine too" under a prediction: posts the presser's own, or tells them privately why not. */
+  async onBashoratButton(ctx: Context): Promise<void> {
+    const chat = ctx.chat;
+    const from = ctx.from;
+    if (!chat || !from) {
+      await ctx.answerCallbackQuery();
+      return;
+    }
+    const locale = await this.localeFor(from.id);
+    const now = new Date();
+    const day = tashkentDay(now);
+    if (day > BASHORAT_LAST_DAY) {
+      await ctx.answerCallbackQuery({ text: botText(locale, 'bashoratEnded'), show_alert: true });
+      return;
+    }
+    const name = shortName(from.first_name);
+    const claim = await this.bashorat.claim(chat.id, from.id, day, now.getTime());
+    if (claim !== 'post') {
+      const key = claim === 'seen' ? 'bashoratAlready' : 'bashoratBusy';
+      await ctx.answerCallbackQuery({ text: botText(locale, key, { name }), show_alert: true });
+      return;
+    }
+    await ctx.answerCallbackQuery();
+    const isGroup = chat.type === 'group' || chat.type === 'supergroup';
+    await this.postBashorat(ctx, locale, name, from.id, day, isGroup);
+  }
+
+  private async postBashorat(
+    ctx: Context,
+    locale: BotLocale,
+    name: string,
+    telegramId: number,
+    day: string,
+    isGroup: boolean,
+  ): Promise<void> {
+    const links = this.bots.links;
+    const keyboard = isGroup
+      ? new InlineKeyboard()
+          .text(botText(locale, 'bashoratButton'), 'bs:get')
+          .row()
+          .url(botText(locale, 'bashoratAddGroup'), addToGroupLink(links, 'bashorat'))
+          .row()
+          .url(botText(locale, 'openApp'), miniAppLink(links))
+      : new InlineKeyboard()
+          .url(botText(locale, 'bashoratAddGroup'), addToGroupLink(links, 'bashorat'))
+          .row()
+          .webApp(botText(locale, 'openApp'), webAppUrl(links, localizedPath(locale, '/')));
+    try {
+      await ctx.reply(bashoratText(locale, name, pickBashorat(telegramId, day)), {
+        reply_markup: keyboard,
+      });
+    } catch (error) {
+      // No write access or a Telegram 429: the game is light, so it is only logged.
+      this.logger.warn(`bashorat not sent to chat ${ctx.chat?.id}: ${String(error)}`);
+      return;
+    }
+    this.analytics.emit('game_started', {
+      platform: 'bot',
+      src: isGroup ? 'group' : 'telegram',
+      props: { game: 'bashorat2027', chat: isGroup ? 'group' : 'private' },
     });
   }
 
