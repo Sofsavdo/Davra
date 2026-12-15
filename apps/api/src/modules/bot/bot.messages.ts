@@ -28,7 +28,7 @@ const uz = {
   inlineQuizDescription: '{count} ta savol · do‘stlik testi',
   inlineCreate: 'Test yaratish',
   groupAdded:
-    'Salom! Men Davra botiman 🎲\n\n🔮 /bashorat — har kim 2027 yil uchun o‘z bashoratini oladi.\n🏁 /challenge — guruh chellenji (so‘z o‘yini: /challenge words). Hamma bitta kartada bellashadi.\n\nPastdagi tugmani bosing yoki buyruqni yozing!',
+    'Salom! Men Davra botiman 🎲\n\n🔮 /bashorat — har kim 2027 yil uchun o‘z bashoratini oladi.\n🧠 /viktorina — 5 savollik viktorina, javob tugma bilan beriladi.\n🏁 /challenge — guruh chellenji (so‘z o‘yini: /challenge words). Hamma bitta kartada bellashadi.\n\nPastdagi tugmani bosing yoki buyruqni yozing!',
   startChallenge: '🏁 Chellenjni boshlash',
   channelAdded:
     '✅ Bot «{title}» kanalida admin bo‘ldi. Endi testingiz sahifasida «Kanalimga joylash»ga kanal nomini yozing — bot testni joylaydi va natijalarni o‘zi yangilab turadi.',
@@ -80,6 +80,33 @@ const uz = {
   bashoratEnded: '🔮 2027 bashorat mavsumi tugadi. Davra’da boshqa o‘yinlar kutmoqda!',
   bashoratButton: '🔮 Menga ham bashorat',
   bashoratAddGroup: '➕ Guruhingizga qo‘shing',
+  quizButton: '🧠 Viktorinani boshlash',
+  quizQuestion:
+    '🧠 Savol {n}/{total}\n\n{text}\n\n{options}\n\n⏱ {seconds} soniya. Tugmani bosing!',
+  quizReveal: '✅ To‘g‘ri javob: {answer}',
+  quizFirst: '🏅 Birinchi topganlar: {names}',
+  quizNobodyRight: 'Bu safar hech kim topmadi.',
+  quizAnswered: 'Javob berganlar: {count}',
+  quizFinal: '🏆 Viktorina tugadi!\n\n{board}\n\nYana bir raund o‘ynaysizmi?',
+  quizFinalEmpty: '🏁 Viktorina tugadi, lekin hech kim javob bermadi. Yana urinib ko‘ramizmi?',
+  quizAgain: '🔁 Yana o‘ynash',
+  quizAccepted: 'Javobingiz qabul qilindi ✅ Natija 30 soniyadan keyin chiqadi.',
+  quizAlreadyAnswered: 'Siz bu savolga javob berib bo‘ldingiz.',
+  quizTooLate: 'Bu savolning vaqti tugadi.',
+  quizRunning: 'Bu guruhda viktorina hozir ketyapti, savollarga javob bering!',
+  quizLimit: 'Bu soat uchun viktorinalar yetarli. Birozdan keyin yana boshlang.',
+  quizUnavailable: 'Viktorina hozir ishlamayapti. Keyinroq urinib ko‘ring.',
+  quizStarted: '🧠 {name} viktorina boshladi! {total} ta savol, har biriga {seconds} soniya.',
+  groupDaily:
+    '☀️ Bugungi guruh o‘yini!\n\n🧠 {total} savollik viktorina: kim tezroq topadi?\n🔮 2027 yil bashoratingizni ham oling.\n\nPastdagi tugmani bosing.',
+  groupDailyNoBashorat:
+    '☀️ Bugungi guruh o‘yini!\n\n🧠 {total} savollik viktorina: kim tezroq topadi?\n\nPastdagi tugmani bosing.',
+  groupDailyOffButton: '🔕 Kunlik xabarni o‘chirish',
+  groupDailyOnButton: '🔔 Kunlik xabarni yoqish',
+  groupDailyOff:
+    'Kunlik o‘yin xabari bu guruhda o‘chirildi. Qayta yoqish uchun pastdagi tugmani bosing.',
+  groupDailyOn: 'Kunlik o‘yin xabari yoqildi. Ertadan yana keladi.',
+  groupDailyAdminsOnly: 'Buni faqat guruh adminlari o‘zgartira oladi.',
   adsOptedOut: 'Tushunarli, endi reklama xabarlari yuborilmaydi.',
 } as const;
 
@@ -107,7 +134,7 @@ const ru: Record<BotMessageKey, string> = {
   inlineQuizDescription: 'Вопросов: {count} · тест дружбы',
   inlineCreate: 'Создать тест',
   groupAdded:
-    'Привет! Я бот Davra 🎲\n\n🔮 /bashorat — каждый получит своё предсказание на 2027 год.\n🏁 /challenge — групповой челлендж (игра в слова: /challenge words). Все соревнуются на одной карточке.\n\nНажмите кнопку ниже или напишите команду!',
+    'Привет! Я бот Davra 🎲\n\n🔮 /bashorat — каждый получит своё предсказание на 2027 год.\n🧠 /viktorina — викторина из 5 вопросов, ответы кнопками.\n🏁 /challenge — групповой челлендж (игра в слова: /challenge words). Все соревнуются на одной карточке.\n\nНажмите кнопку ниже или напишите команду!',
   startChallenge: '🏁 Начать челлендж',
   channelAdded:
     '✅ Бот стал админом канала «{title}». Теперь на странице теста в «Опубликовать в канале» укажите канал — бот опубликует тест и сам будет обновлять результаты.',
@@ -158,6 +185,32 @@ const ru: Record<BotMessageKey, string> = {
   bashoratEnded: '🔮 Сезон предсказаний на 2027 год закончился. В Davra ждут другие игры!',
   bashoratButton: '🔮 И мне предсказание',
   bashoratAddGroup: '➕ Добавить в свою группу',
+  quizButton: '🧠 Начать викторину',
+  quizQuestion: '🧠 Вопрос {n}/{total}\n\n{text}\n\n{options}\n\n⏱ {seconds} секунд. Жмите кнопку!',
+  quizReveal: '✅ Правильный ответ: {answer}',
+  quizFirst: '🏅 Первыми ответили: {names}',
+  quizNobodyRight: 'На этот раз никто не угадал.',
+  quizAnswered: 'Ответили: {count}',
+  quizFinal: '🏆 Викторина окончена!\n\n{board}\n\nСыграем ещё раунд?',
+  quizFinalEmpty: '🏁 Викторина окончена, но никто не ответил. Попробуем ещё раз?',
+  quizAgain: '🔁 Играть ещё',
+  quizAccepted: 'Ответ принят ✅ Результат через 30 секунд.',
+  quizAlreadyAnswered: 'Вы уже ответили на этот вопрос.',
+  quizTooLate: 'Время на этот вопрос вышло.',
+  quizRunning: 'В этой группе уже идёт викторина, отвечайте на вопросы!',
+  quizLimit: 'На этот час викторин достаточно. Начните чуть позже.',
+  quizUnavailable: 'Викторина сейчас недоступна. Попробуйте позже.',
+  quizStarted: '🧠 {name} начинает викторину! {total} вопросов, на каждый {seconds} секунд.',
+  groupDaily:
+    '☀️ Игра дня для группы!\n\n🧠 Викторина из {total} вопросов: кто ответит быстрее?\n🔮 И получите своё предсказание на 2027 год.\n\nЖмите кнопку ниже.',
+  groupDailyNoBashorat:
+    '☀️ Игра дня для группы!\n\n🧠 Викторина из {total} вопросов: кто ответит быстрее?\n\nЖмите кнопку ниже.',
+  groupDailyOffButton: '🔕 Отключить ежедневное сообщение',
+  groupDailyOnButton: '🔔 Включить ежедневное сообщение',
+  groupDailyOff:
+    'Ежедневное сообщение с игрой в этой группе отключено. Чтобы включить снова, нажмите кнопку ниже.',
+  groupDailyOn: 'Ежедневное сообщение с игрой включено. Следующее придёт завтра.',
+  groupDailyAdminsOnly: 'Это могут изменить только администраторы группы.',
   adsOptedOut: 'Готово, рекламные сообщения больше не придут.',
 };
 
@@ -183,7 +236,7 @@ const en: Record<BotMessageKey, string> = {
   inlineQuizDescription: '{count} questions · friendship test',
   inlineCreate: 'Create a test',
   groupAdded:
-    'Hi! I’m the Davra bot 🎲\n\n🔮 /bashorat — everyone gets their own prediction for 2027.\n🏁 /challenge — a group challenge (word game: /challenge words). Everyone competes on one card.\n\nPress a button below or send a command!',
+    'Hi! I’m the Davra bot 🎲\n\n🔮 /bashorat — everyone gets their own prediction for 2027.\n🧠 /viktorina — a 5-question quiz, answered with buttons.\n🏁 /challenge — a group challenge (word game: /challenge words). Everyone competes on one card.\n\nPress a button below or send a command!',
   startChallenge: '🏁 Start a challenge',
   channelAdded:
     '✅ The bot is now an admin of “{title}”. On your test’s page, enter the channel under “Post to my channel” — the bot posts the test and keeps the results up to date.',
@@ -235,6 +288,33 @@ const en: Record<BotMessageKey, string> = {
   bashoratEnded: '🔮 The 2027 prediction season is over. Other games are waiting in Davra!',
   bashoratButton: '🔮 Predict mine too',
   bashoratAddGroup: '➕ Add to your group',
+  quizButton: '🧠 Start the quiz',
+  quizQuestion:
+    '🧠 Question {n}/{total}\n\n{text}\n\n{options}\n\n⏱ {seconds} seconds. Tap a button!',
+  quizReveal: '✅ Correct answer: {answer}',
+  quizFirst: '🏅 First to get it: {names}',
+  quizNobodyRight: 'Nobody got this one.',
+  quizAnswered: 'Answers: {count}',
+  quizFinal: '🏆 The quiz is over!\n\n{board}\n\nPlay another round?',
+  quizFinalEmpty: '🏁 The quiz is over, but nobody answered. Try again?',
+  quizAgain: '🔁 Play again',
+  quizAccepted: 'Answer saved ✅ The result comes in 30 seconds.',
+  quizAlreadyAnswered: 'You have already answered this question.',
+  quizTooLate: 'Time is up for this question.',
+  quizRunning: 'A quiz is already running in this group, answer the questions!',
+  quizLimit: 'That is enough quizzes for this hour. Start another a bit later.',
+  quizUnavailable: 'The quiz is not available right now. Try again later.',
+  quizStarted: '🧠 {name} started a quiz! {total} questions, {seconds} seconds each.',
+  groupDaily:
+    '☀️ Today’s group game!\n\n🧠 A {total}-question quiz: who answers fastest?\n🔮 Get your 2027 prediction too.\n\nTap a button below.',
+  groupDailyNoBashorat:
+    '☀️ Today’s group game!\n\n🧠 A {total}-question quiz: who answers fastest?\n\nTap a button below.',
+  groupDailyOffButton: '🔕 Turn off the daily post',
+  groupDailyOnButton: '🔔 Turn on the daily post',
+  groupDailyOff:
+    'The daily game post is off in this group. Tap the button below to turn it back on.',
+  groupDailyOn: 'The daily game post is on. The next one comes tomorrow.',
+  groupDailyAdminsOnly: 'Only group admins can change this.',
   adsOptedOut: 'Done — you will not get ad messages any more.',
 };
 

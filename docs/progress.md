@@ -1153,3 +1153,18 @@ Owner decision: the only mandatory gate is Davra's own Telegram channel, and onl
 - Command menu gains `bashorat`; the group welcome mentions it and its first button is the prediction.
 - Analytics: `game_started` with `game: bashorat2027` and `chat: group|private`.
 - Verify: unit tests `bashorat.test.ts`, `bashorat.service.test.ts`; integration in `test/bot.test.ts`.
+
+## Group games without typing: daily button post and in-chat quiz (2026-12-15, Q120)
+
+- Button quiz (`modules/group-play/group-quiz.service.ts`): "🧠 Start the quiz" button, `/viktorina` or
+  `?startgroup=quiz`. Five active BLITZ questions in the starter's language (Uzbek fallback), four answer
+  buttons, one answer per person, 30 s per question. When time is up the worker edits the question once:
+  right answer, first three names, answer count, buttons removed. Then the next question or a leaderboard
+  with "Play again" and "Add to your group". One round per chat at a time, at most 6 an hour.
+- Daily post (`group-daily.service.ts`): 18:00 Tashkent, every group/supergroup where the bot is a member,
+  buttons only; yesterday's post is deleted; 403 marks the chat kicked/left; group admins can switch it off
+  and on with a button. Language follows whoever added the bot.
+- New BullMQ queue `group-play` (worker concurrency 8) with jobs `quiz-close` (delayed) and `group-daily`.
+- Group welcome, prediction posts and the command menu now offer the quiz.
+- Analytics: `game_started` with `game: group_quiz` and `chat: group|private`.
+- Verify: unit `group-play/group-quiz.test.ts`; integration in `test/bot.test.ts` (Q120 block).

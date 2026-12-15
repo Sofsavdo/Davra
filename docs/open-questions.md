@@ -246,3 +246,17 @@ prediction posts the presser's own; an add-to-group link (`?startgroup=bashorat`
 At most 12 bot posts a minute per group (Telegram allows 20). Open: (1) the last day is set to 2027-01-14
 (Eski Yangi yil) as a conservative default; (2) whether a daily group summary ("kun qahramoni") and a group
 ranking by region should follow; (3) the texts should get a native-speaker read in ru and en.
+
+## Q120 — Group games without typing: daily button post and in-chat quiz (owner request 2026-12-15)
+
+The owner noted that people in groups do not type `/` commands and that Davra could not be played inside a
+group. Built: (1) a daily post at 18:00 Tashkent in every group the bot is in, with buttons only (start the
+quiz, 2027 prediction until its last day, "turn off" for admins); yesterday's post is deleted first, and a
+group that removed the bot is marked so; (2) a button quiz played in the chat: 5 random active BLITZ questions
+in the starter's language, 4 answer buttons, one answer per person, 30 s per question, then one edit with the
+right answer and the fastest names, then a leaderboard (10 points + up to 5 for speed). Correct answers stay
+in Redis; at most 6 rounds per group per hour. Needs the worker process running (question timers and the
+daily post are jobs on the new `group-play` queue). Open: (1) whether 18:00 is the right hour and whether
+groups should be able to pick theirs; (2) the group's language is the one of whoever added the bot (Uzbek if
+unknown), so a per-group language setting may be needed; (3) whether quiz points should count toward the
+player's Davra profile or a group ranking; (4) ru and en texts need a native-speaker read.

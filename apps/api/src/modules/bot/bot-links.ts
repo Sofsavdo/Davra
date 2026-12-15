@@ -22,7 +22,7 @@ export function miniAppLink(cfg: BotLinkConfig, payload?: SharePayload): string 
 /** "Add the bot to a group" link (TZ 3.3): Telegram then sends `/start <param>` in that group. */
 export function addToGroupLink(
   cfg: BotLinkConfig,
-  param: 'challenge' | 'bashorat' = 'challenge',
+  param: 'challenge' | 'bashorat' | 'quiz' = 'challenge',
 ): string {
   return `https://t.me/${cfg.botUsername}?startgroup=${param}`;
 }
